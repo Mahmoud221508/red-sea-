@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl" id="html-root" class="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#06b6d4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Red Sea Center | لوحة العميل 9D — حجز وتتبع الصيانة</title>
 <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Red%20Sea%20Center%22%2C%22short_name%22%3A%22RSC%20Client%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23030712%22%2C%22theme_color%22%3A%22%2306b6d4%22%7D">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -59,10 +61,24 @@ window.ClientAppInit?.dbReady?.();
   --mx: 50%;
   --my: 50%;
 }
+html, body {
+  -webkit-tap-highlight-color: transparent;
+}
 body {
   font-family: "Cairo", sans-serif;
   scroll-behavior: smooth;
   overflow-x: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+button, a, select {
+  touch-action: manipulation;
+}
+@media (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }
 
 .cloud-sky-9d {
@@ -177,7 +193,7 @@ html:not(.dark) textarea {
 
 #toasts {
   position: fixed;
-  bottom: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
   left: 16px;
   z-index: 120;
   display: flex;
@@ -287,7 +303,7 @@ html:not(.dark) textarea {
 }
 </style>
 </head>
-<body class="min-h-screen relative">
+<body class="relative">
 
 <div class="cloud-sky-9d" aria-hidden="true">
   <div class="cloud-puff w-96 h-96 -top-20 -right-16"></div>
@@ -334,7 +350,7 @@ html:not(.dark) textarea {
         <i id="theme-icon" class="fa-solid fa-sun"></i>
       </button>
 
-      <a id="whatsapp-header-btn" href="#" target="_blank" rel="noopener noreferrer"
+      <a id="whatsapp-header-btn" href="https://wa.me/201000000000" target="_blank" rel="noopener noreferrer"
         class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/25 transition">
         <i class="fa-brands fa-whatsapp text-sm"></i>
         <span class="hidden sm:inline" data-i18n="whatsappSupport">دعم واتساب</span>
@@ -393,12 +409,12 @@ html:not(.dark) textarea {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblName">الاسم / المنشأة *</label>
-          <input id="book-name" type="text" required maxlength="80" placeholder="مثال: مطعم أو اسم العميل"
+          <input id="book-name" type="text" required maxlength="80" autocomplete="name" placeholder="مثال: مطعم أو اسم العميل"
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none">
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblPhone">رقم الهاتف (واتساب) *</label>
-          <input id="book-phone" type="tel" required maxlength="20" placeholder="010xxxxxxxx"
+          <input id="book-phone" type="tel" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="010xxxxxxxx"
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" dir="ltr">
         </div>
       </div>
@@ -406,7 +422,7 @@ html:not(.dark) textarea {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblLocation">العنوان / المنطقة *</label>
-          <input id="book-location" type="text" required maxlength="140" placeholder="مثال: الغردقة - الدهار - شارع النصر"
+          <input id="book-location" type="text" required maxlength="140" autocomplete="street-address" placeholder="مثال: الغردقة - الدهار - شارع النصر"
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none">
         </div>
         <div>
@@ -471,7 +487,7 @@ html:not(.dark) textarea {
           </button>
         </div>
       </div>
-      <p class="text-xs text-slate-300">احتفظ بكود الطلب ورقم هاتفك لتتبع حالة الفني في أي وقت.</p>
+      <p class="text-xs text-slate-300">احتفظ بكود الطلب ورقم هاتفك لتتبع حالة الفني، أو أرسل التفاصيل مباشرة عبر واتساب:</p>
       <div class="flex flex-wrap gap-2">
         <a id="whatsapp-order-btn" href="#" target="_blank" rel="noopener noreferrer"
           class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
@@ -511,7 +527,7 @@ html:not(.dark) textarea {
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" dir="ltr">
         </div>
         <div class="sm:col-span-4">
-          <input id="track-phone-input" type="tel" required placeholder="رقم الهاتف المسجل بالطلب"
+          <input id="track-phone-input" type="tel" required inputmode="tel" placeholder="رقم الهاتف المسجل بالطلب"
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" dir="ltr">
         </div>
         <div class="sm:col-span-3 flex gap-2">
@@ -553,10 +569,10 @@ html:not(.dark) textarea {
     <div id="game-power-status" class="text-[11px] font-bold text-cyan-300 min-h-[16px]"></div>
     <canvas id="offline-game-canvas"></canvas>
     <div class="flex items-center justify-center gap-3 pt-1">
-      <button type="button" onpointerdown="setPadDir(1)" onpointerup="setPadDir(0)" onpointerleave="setPadDir(0)"
+      <button type="button" onpointerdown="setPadDir(1)" onpointerup="setPadDir(0)" onpointerleave="setPadDir(0)" onpointercancel="setPadDir(0)" ontouchcancel="setPadDir(0)"
         class="px-5 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white text-sm font-black select-none">يمين ▶</button>
       <span class="text-[11px] text-slate-400">أو اسحب بإصبعك</span>
-      <button type="button" onpointerdown="setPadDir(-1)" onpointerup="setPadDir(0)" onpointerleave="setPadDir(0)"
+      <button type="button" onpointerdown="setPadDir(-1)" onpointerup="setPadDir(0)" onpointerleave="setPadDir(0)" onpointercancel="setPadDir(0)" ontouchcancel="setPadDir(0)"
         class="px-5 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white text-sm font-black select-none">◀ يسار</button>
     </div>
     <div id="game-over-bar" class="hidden flex items-center justify-center gap-2 pt-1">
@@ -649,6 +665,16 @@ html:not(.dark) textarea {
   let babyAutoCloseTimer = null;
   let sharedAudioCtx = null;
   const inFlightLocks = new Set();
+
+  function storageGet(store, key, fallback = null) {
+    try { return store.getItem(key) ?? fallback; } catch (_) { return fallback; }
+  }
+  function storageSet(store, key, value) {
+    try { store.setItem(key, value); } catch (_) {}
+  }
+  function storageRemove(store, key) {
+    try { store.removeItem(key); } catch (_) {}
+  }
 
   function getAudioCtx() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -793,13 +819,13 @@ html:not(.dark) textarea {
   }
 
   function saveClientProfile(name, phone, location) {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, phone, location }));
+    storageSet(localStorage, PROFILE_KEY, JSON.stringify({ name, phone, location }));
     document.getElementById("clear-profile-btn")?.classList.remove("hidden");
   }
 
   function loadSavedProfile() {
     try {
-      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+      const p = JSON.parse(storageGet(localStorage, PROFILE_KEY, "null"));
       if (!p) return;
       if (p.name) document.getElementById("book-name").value = p.name;
       if (p.phone) document.getElementById("book-phone").value = p.phone;
@@ -811,7 +837,7 @@ html:not(.dark) textarea {
   }
 
   window.clearSavedProfile = function() {
-    localStorage.removeItem(PROFILE_KEY);
+    storageRemove(localStorage, PROFILE_KEY);
     document.getElementById("book-name").value = "";
     document.getElementById("book-phone").value = "";
     document.getElementById("book-location").value = "";
@@ -821,7 +847,7 @@ html:not(.dark) textarea {
 
   function buildWhatsappOrderUrl(o) {
     const lines = [
-      `طلب صيانة جديد - Red Sea Center`,
+      "طلب صيانة جديد - Red Sea Center",
       `كود الطلب: ${o.code}`,
       `الاسم: ${o.customerName}`,
       `الهاتف: ${o.phone}`,
@@ -836,7 +862,7 @@ html:not(.dark) textarea {
 
   function getMyTickets() {
     try {
-      const arr = JSON.parse(localStorage.getItem(MY_TICKETS_KEY) || "[]");
+      const arr = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]"));
       return Array.isArray(arr) ? arr : [];
     } catch (_) { return []; }
   }
@@ -850,7 +876,7 @@ html:not(.dark) textarea {
       lastStatus: ticket.status || "new",
       createdAt: Date.now()
     });
-    localStorage.setItem(MY_TICKETS_KEY, JSON.stringify(list.slice(0, 8)));
+    storageSet(localStorage, MY_TICKETS_KEY, JSON.stringify(list.slice(0, 8)));
     renderMyRecentTickets();
   }
 
@@ -952,7 +978,7 @@ html:not(.dark) textarea {
   async function syncPendingOrders() {
     if (!navigator.onLine || !window.db) return;
     let pending = [];
-    try { pending = JSON.parse(localStorage.getItem(PENDING_ORDERS_KEY) || "[]"); } catch (_) {}
+    try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
     if (!Array.isArray(pending) || !pending.length) return;
 
     const remaining = [];
@@ -965,7 +991,7 @@ html:not(.dark) textarea {
         toast(`تم إرسال طلبك المحفوظ (${item.code}) تلقائياً!`, "success");
       } catch (_) { remaining.push(item); }
     }
-    localStorage.setItem(PENDING_ORDERS_KEY, JSON.stringify(remaining));
+    storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(remaining));
   }
 
   window.handleBookingSubmit = async function(e) {
@@ -1001,7 +1027,6 @@ html:not(.dark) textarea {
         status: "new", source: "client_portal_9d", uid: window.auth?.currentUser?.uid || null
       };
 
-      let savedOffline = false;
       try {
         if (!navigator.onLine || !window.db) throw new Error("offline");
         await window.addDoc(window.collection(window.db, "orders"), {
@@ -1009,10 +1034,11 @@ html:not(.dark) textarea {
         });
         toast("تم إرسال طلب الصيانة بنجاح", "success");
       } catch (_) {
-        savedOffline = true;
-        const pending = JSON.parse(localStorage.getItem(PENDING_ORDERS_KEY) || "[]");
+        let pending = [];
+        try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
+        if (!Array.isArray(pending)) pending = [];
         pending.push(payload);
-        localStorage.setItem(PENDING_ORDERS_KEY, JSON.stringify(pending));
+        storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(pending));
         toast("الإنترنت مفصول — تم حفظ طلبك وسيُرفع تلقائياً عند عودة الشبكة!", "info");
       } finally {
         btn.disabled = false;
@@ -1024,16 +1050,15 @@ html:not(.dark) textarea {
       document.getElementById("success-order-code").textContent = code;
       const waOrderBtn = document.getElementById("whatsapp-order-btn");
       if (waOrderBtn) waOrderBtn.href = buildWhatsappOrderUrl(payload);
-      document.getElementById("booking-success-box").classList.remove("hidden");
+
+      const successBox = document.getElementById("booking-success-box");
+      successBox.classList.remove("hidden");
+      successBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
       document.getElementById("book-equip-code").value = "";
       document.getElementById("book-issue").value = "";
       document.getElementById("book-no-equip-code").checked = false;
       toggleNoEquipCode(false);
-
-      if (savedOffline) {
-        setTimeout(() => openOfflineGame(), 750);
-      }
     });
   };
 
@@ -1106,16 +1131,20 @@ html:not(.dark) textarea {
       saveMyTicket(activeOrder);
       renderOrderDetails(activeOrder);
 
-      const unsub = window.onSnapshot(window.doc(window.db, matchedCol, matched.id), docSnap => {
-        if (!docSnap.exists()) return;
-        const updated = { id: docSnap.id, ...docSnap.data(), _col: matchedCol };
-        if (activeOrder && updated.status !== activeOrder.status) {
-          toast(`تم تحديث حالة طلبك ${updated.code} إلى: ${statusLabel(updated.status)}`, "info");
-        }
-        activeOrder = updated;
-        saveMyTicket(updated);
-        renderOrderDetails(updated);
-      });
+      const unsub = window.onSnapshot(
+        window.doc(window.db, matchedCol, matched.id),
+        docSnap => {
+          if (!docSnap.exists()) return;
+          const updated = { id: docSnap.id, ...docSnap.data(), _col: matchedCol };
+          if (activeOrder && updated.status !== activeOrder.status) {
+            toast(`تم تحديث حالة طلبك ${updated.code} إلى: ${statusLabel(updated.status)}`, "info");
+          }
+          activeOrder = updated;
+          saveMyTicket(updated);
+          renderOrderDetails(updated);
+        },
+        () => {}
+      );
       activeListeners.push(unsub);
     } catch (_) {
       container.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-sm text-rose-400 font-bold">تعذر التحقق من الطلب حالياً، تأكد من الاتصال بالإنترنت.</div>`;
@@ -1260,8 +1289,13 @@ html:not(.dark) textarea {
     } catch (_) {
       const ta = document.createElement("textarea");
       ta.value = text;
+      ta.readOnly = true;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
       document.body.appendChild(ta);
+      ta.focus();
       ta.select();
+      try { ta.setSelectionRange(0, 999999); } catch (_) {}
       document.execCommand("copy");
       ta.remove();
       toast("تم النسخ", "success");
@@ -1357,7 +1391,7 @@ html:not(.dark) textarea {
     }
   }
 
-  // ===== محرك لعبة الأوفلاين: Turbo v2 =====
+  // ===== محرك لعبة الأوفلاين: Turbo v2 (محسّن للبطارية) =====
   const GAME_W = 340;
   const GAME_H = 360;
   const PADDLE_W = 74;
@@ -1369,13 +1403,16 @@ html:not(.dark) textarea {
   let gameLives = 3;
   let gameCombo = 0;
   let gameLevel = 1;
-  let recordBroken = false;
+  let bestScoreCache = 0;
   let initialBest = 0;
+  let recordBroken = false;
   let shieldUntil = 0;
   let magnetUntil = 0;
   let shakeUntil = 0;
   let bannerText = "";
   let bannerUntil = 0;
+  let lastPowerHudText = "";
+  let lastPowerCheck = 0;
   let playerX = GAME_W / 2;
   let prevPlayerX = GAME_W / 2;
   let fallingItems = [];
@@ -1507,6 +1544,18 @@ html:not(.dark) textarea {
     return "فني تبريد مبتدئ";
   }
 
+  function updatePowerHud(now) {
+    const active = [];
+    if (shieldUntil > now) active.push(`درع حماية (${Math.ceil((shieldUntil - now) / 1000)}ث)`);
+    if (magnetUntil > now) active.push(`مغناطيس (${Math.ceil((magnetUntil - now) / 1000)}ث)`);
+    const nextText = active.join(" | ");
+    if (nextText !== lastPowerHudText) {
+      lastPowerHudText = nextText;
+      const pwrEl = document.getElementById("game-power-status");
+      if (pwrEl) pwrEl.textContent = nextText;
+    }
+  }
+
   function updateGameHud(now = performance.now()) {
     document.getElementById("game-score").textContent = String(gameScore);
     const mult = gameCombo >= 12 ? 3 : gameCombo >= 5 ? 2 : 1;
@@ -1522,27 +1571,18 @@ html:not(.dark) textarea {
         : '<i class="fa-solid fa-heart-crack"></i>';
     }
 
-    const pwrEl = document.getElementById("game-power-status");
-    if (pwrEl) {
-      const active = [];
-      if (shieldUntil > now) active.push(`درع حماية (${Math.ceil((shieldUntil - now) / 1000)}ث)`);
-      if (magnetUntil > now) active.push(`مغناطيس (${Math.ceil((magnetUntil - now) / 1000)}ث)`);
-      pwrEl.textContent = active.join(" | ");
-    }
-
-    const best = Number(localStorage.getItem(GAME_BEST_KEY) || 0);
-    if (gameScore > best) {
-      localStorage.setItem(GAME_BEST_KEY, String(gameScore));
-      document.getElementById("game-best").textContent = String(gameScore);
+    if (gameScore > bestScoreCache) {
+      bestScoreCache = gameScore;
+      storageSet(localStorage, GAME_BEST_KEY, String(bestScoreCache));
       if (initialBest > 0 && !recordBroken) {
         recordBroken = true;
         bannerText = "رقم قياسي جديد!";
         bannerUntil = now + 1500;
         playGameSfx("level");
       }
-    } else {
-      document.getElementById("game-best").textContent = String(best);
     }
+    document.getElementById("game-best").textContent = String(bestScoreCache);
+    updatePowerHud(now);
   }
 
   function setupGameCanvas() {
@@ -1614,7 +1654,6 @@ html:not(.dark) textarea {
 
     const py = GAME_H - 34;
 
-    // أثر ضوئي خلف المضرب
     if (Math.abs(playerX - prevPlayerX) > 1.5) {
       ctx.fillStyle = "rgba(6, 182, 212, 0.22)";
       drawRoundedRect(ctx, prevPlayerX - PADDLE_W / 2, py, PADDLE_W, PADDLE_H, 9);
@@ -1777,7 +1816,10 @@ html:not(.dark) textarea {
       ctx.fillText(bannerText, GAME_W / 2, 60);
     }
 
-    updateGameHud(ts);
+    if (ts - lastPowerCheck >= 300) {
+      lastPowerCheck = ts;
+      updatePowerHud(ts);
+    }
     ctx.restore();
     gameRaf = requestAnimationFrame(stepOfflineGame);
   }
@@ -1808,11 +1850,14 @@ html:not(.dark) textarea {
     gameLevel = 1;
     gamePaused = false;
     recordBroken = false;
-    initialBest = Number(localStorage.getItem(GAME_BEST_KEY) || 0);
+    bestScoreCache = Number(storageGet(localStorage, GAME_BEST_KEY, "0"));
+    initialBest = bestScoreCache;
     shieldUntil = 0;
     magnetUntil = 0;
     shakeUntil = 0;
     bannerUntil = 0;
+    lastPowerHudText = "";
+    lastPowerCheck = 0;
     fallingItems = [];
     floatingTexts = [];
     gameSparks = [];
@@ -2009,11 +2054,11 @@ html:not(.dark) textarea {
     overlay.style.display = "none";
   };
 
-  function handleNetworkState(autoOpenGameOnDrop = false) {
+  function handleNetworkState(autoOpenGame = false) {
     const banner = document.getElementById("offline-banner");
     if (!navigator.onLine) {
       banner?.classList.remove("hidden");
-      if (autoOpenGameOnDrop) openOfflineGame();
+      if (autoOpenGame) openOfflineGame();
     } else {
       banner?.classList.add("hidden");
       syncPendingOrders();
@@ -2039,12 +2084,15 @@ html:not(.dark) textarea {
     }
   });
 
+  document.addEventListener("touchstart", () => { getAudioCtx(); }, { once: true, passive: true });
+  document.addEventListener("pointerdown", () => { getAudioCtx(); }, { once: true, passive: true });
+
   window.addEventListener("online", () => {
     toast("عاد الاتصال بالإنترنت!", "success");
     handleNetworkState(false);
   });
   window.addEventListener("offline", () => {
-    toast("انقطع الاتصال بالإنترنت — يمكنك اللعب حتى يعود", "info");
+    toast("انقطع الاتصال بالإنترنت — استمتع باللعب حتى يعود", "info");
     handleNetworkState(true);
   });
 
@@ -2069,8 +2117,8 @@ html:not(.dark) textarea {
       loadPublicSettings();
       syncPendingOrders();
     }
-    if (!sessionStorage.getItem(BABY_SHOWN_KEY)) {
-      sessionStorage.setItem(BABY_SHOWN_KEY, "1");
+    if (navigator.onLine && !storageGet(sessionStorage, BABY_SHOWN_KEY)) {
+      storageSet(sessionStorage, BABY_SHOWN_KEY, "1");
       setTimeout(() => openBabySurprise(false), 350);
     }
   });

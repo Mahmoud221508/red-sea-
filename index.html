@@ -3,20 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Red Sea Center | لوحة العميل — حجز وتتبع الصيانة</title>
+<meta name="theme-color" content="#06b6d4">
+<title>Red Sea Center | لوحة العميل 9D — حجز وتتبع الصيانة</title>
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Red%20Sea%20Center%22%2C%22short_name%22%3A%22RSC%20Client%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23030712%22%2C%22theme_color%22%3A%22%2306b6d4%22%7D">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-tailwind.config = { darkMode: "class" };
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      boxShadow: {
+        "cloud-9d": "0 16px 42px rgba(6, 182, 212, 0.2)"
+      }
+    }
+  }
+};
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
 
+<!-- Firebase Auth + Firestore -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import {
-  getFirestore, collection, addDoc, getDocs, doc, updateDoc,
-  onSnapshot, query, orderBy, serverTimestamp
+  getFirestore, collection, addDoc, getDoc, getDocs, doc, updateDoc,
+  onSnapshot, query, where, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const app = initializeApp({
@@ -28,32 +41,96 @@ const app = initializeApp({
   appId: "1:636976902247:web:5ffe643af368b6bad7a4c2"
 });
 
+const auth = getAuth(app);
 const db = getFirestore(app);
+
+signInAnonymously(auth).catch(() => {});
+
 Object.assign(window, {
-  db, collection, addDoc, getDocs, doc, updateDoc,
-  onSnapshot, query, orderBy, serverTimestamp
+  auth, db, signInAnonymously, onAuthStateChanged,
+  collection, addDoc, getDoc, getDocs, doc, updateDoc,
+  onSnapshot, query, where, limit, serverTimestamp
 });
 window.ClientAppInit?.dbReady?.();
 </script>
 
 <style>
-body { font-family: "Cairo", sans-serif; scroll-behavior: smooth; }
+:root {
+  --mx: 50%;
+  --my: 50%;
+}
+body {
+  font-family: "Cairo", sans-serif;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+.cloud-sky-9d {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+html.dark .cloud-sky-9d {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(6, 182, 212, 0.16), transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(99, 102, 241, 0.14), transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.12), transparent 50%),
+    #030712;
+}
+html:not(.dark) .cloud-sky-9d {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(14, 165, 233, 0.18), transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.16), transparent 45%),
+    linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+}
+.cloud-puff {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, transparent 70%);
+  transform: translateZ(0);
+}
+
 .glass-card {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 html.dark body { background-color: #030712; color: #f3f4f6; }
 html.dark .glass-card {
-  background: rgba(17, 24, 39, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
 }
 html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
 html:not(.dark) .glass-card {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.12);
 }
+
+.card-9d {
+  position: relative;
+}
+.card-9d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.12), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.card-9d:hover::after {
+  opacity: 1;
+}
+
+.cloud-title-9d {
+  background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 45%, #818cf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 html:not(.dark) .text-white { color: #0f172a !important; }
 html:not(.dark) .text-slate-100,
 html:not(.dark) .text-slate-200,
@@ -69,6 +146,10 @@ html:not(.dark) .bg-slate-900\/60 { background-color: #f8fafc !important; border
 html:not(.dark) .bg-slate-800,
 html:not(.dark) .bg-slate-800\/80,
 html:not(.dark) .bg-slate-800\/90 { background-color: #e2e8f0 !important; border-color: #cbd5e1 !important; }
+html:not(.dark) button.bg-cyan-600.text-white,
+html:not(.dark) button.bg-emerald-600.text-white,
+html:not(.dark) button.bg-rose-600.text-white,
+html:not(.dark) a.bg-emerald-600.text-white { color: #ffffff !important; }
 html:not(.dark) select,
 html:not(.dark) input,
 html:not(.dark) textarea {
@@ -76,19 +157,29 @@ html:not(.dark) textarea {
   background-color: #ffffff !important;
   border-color: #94a3b8 !important;
 }
+
 .glow-btn {
-  box-shadow: 0 0 25px rgba(6, 182, 212, 0.35);
-  transition: all 0.25s ease;
+  box-shadow: 0 0 22px rgba(6, 182, 212, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .glow-btn:hover {
-  box-shadow: 0 0 35px rgba(6, 182, 212, 0.65);
-  transform: translateY(-2px);
+  box-shadow: 0 0 32px rgba(6, 182, 212, 0.55);
+  transform: translateY(-1px);
 }
+
+.view-animate {
+  animation: viewFadeSlide 0.24s ease-out;
+}
+@keyframes viewFadeSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 #toasts {
   position: fixed;
   bottom: 16px;
   left: 16px;
-  z-index: 100;
+  z-index: 120;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -106,1930 +197,1884 @@ html:not(.dark) textarea {
 .toast.error   { background: #dc2626; }
 .toast.info    { background: #0891b2; }
 
-/* مفاجأة المولود الجديد يس */
 #baby-surprise-overlay {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 95;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(3, 7, 18, 0.72);
-  backdrop-filter: blur(6px);
-  opacity: 0;
-  transition: opacity 0.45s ease;
+  background: rgba(3, 7, 18, 0.86);
+  cursor: pointer;
 }
 #baby-surprise-overlay.is-open {
   display: flex;
-  opacity: 1;
 }
-#baby-surprise-overlay.is-closing {
-  display: flex;
-  opacity: 0;
+#baby-physics-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+  z-index: 96;
 }
 .baby-surprise-card {
   position: relative;
-  z-index: 92;
-  max-width: 520px;
+  z-index: 98;
+  max-width: 500px;
   width: 100%;
-  padding: 32px 24px;
-  border-radius: 28px;
-  background: rgba(15, 23, 42, 0.96);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 40px rgba(56, 189, 248, 0.22);
+  padding: 28px 22px;
+  border-radius: 26px;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
   text-align: center;
-  transform: scale(0.94);
-  transition: transform 0.45s ease;
-}
-#baby-surprise-overlay.is-open .baby-surprise-card {
-  transform: scale(1);
-}
-#baby-surprise-overlay.is-closing .baby-surprise-card {
-  transform: scale(0.9) translateY(-10px);
+  color: #f8fafc;
+  cursor: default;
 }
 .baby-congrats-text {
-  font-size: clamp(22px, 4.5vw, 34px);
+  font-size: clamp(22px, 4.5vw, 32px);
   font-weight: 900;
   line-height: 1.4;
-  background: linear-gradient(90deg, #fde047, #f472b6, #38bdf8, #4ade80);
+  background: linear-gradient(135deg, #fde68a 0%, #38bdf8 48%, #f472b6 100%);
   -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
-#baby-particles {
-  position: fixed;
-  inset: 0;
-  z-index: 91;
-  pointer-events: none;
+.baby-progress-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
   overflow: hidden;
+  margin-top: 16px;
 }
-.baby-item {
-  position: absolute;
+.baby-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  transform-origin: right center;
+}
+@keyframes babyShrink {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+#offline-game-canvas {
+  touch-action: none;
   user-select: none;
-  will-change: transform, opacity;
-}
-.baby-flower {
-  top: -55px;
-  font-size: var(--size, 30px);
-  animation: babyFallFlower var(--dur, 4.2s) linear var(--delay, 0s) forwards;
-}
-@keyframes babyFallFlower {
-  0% { transform: translate3d(0, -45px, 0) rotate(0deg); opacity: 0; }
-  12% { opacity: 1; }
-  100% { transform: translate3d(var(--drift, 40px), 108vh, 0) rotate(var(--rot, 360deg)); opacity: 0; }
-}
-.baby-bubble {
-  bottom: -55px;
-  width: var(--size, 30px);
-  height: var(--size, 30px);
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.85), var(--color, #38bdf8) 58%, rgba(255,255,255,0.14));
-  box-shadow: inset 0 0 10px rgba(255,255,255,0.55), 0 8px 18px rgba(0,0,0,0.28);
-  animation: babyRiseBubble var(--dur, 4.5s) ease-in var(--delay, 0s) forwards;
-}
-@keyframes babyRiseBubble {
-  0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
-  15% { opacity: 0.95; }
-  85% { opacity: 0.88; }
-  100% { transform: translate3d(var(--drift, -35px), -112vh, 0) scale(1.15); opacity: 0; }
+  -webkit-user-select: none;
+  background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 20px;
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: 360px;
+  margin: 0 auto;
 }
 
 @media print {
-  body > :not(#printable-receipt) { display: none !important; }
-  #printable-receipt {
-    display: block !important;
-    width: 100%;
-    background: #ffffff !important;
-    color: #000000 !important;
+  body * { visibility: hidden !important; }
+  #print-receipt-area, #print-receipt-area * { visibility: visible !important; }
+  #print-receipt-area {
+    position: fixed;
+    inset: 0;
+    background: #fff !important;
+    color: #000 !important;
+    padding: 24px !important;
   }
 }
 </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+<body class="min-h-screen relative">
 
-  <!-- مفاجأة المولود الجديد يس (تظهر تلقائياً عند الفتح فقط) -->
-  <div id="baby-surprise-overlay" aria-hidden="true">
-    <div id="baby-particles"></div>
-    <div class="baby-surprise-card text-white">
-      <div class="inline-block px-4 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 text-xs font-extrabold mb-3" data-i18n="baby_badge">
-        👶 قدوم المولود الجديد • يس
+<div class="cloud-sky-9d" aria-hidden="true">
+  <div class="cloud-puff w-96 h-96 -top-20 -right-16"></div>
+  <div class="cloud-puff w-96 h-96 top-1/3 -left-24"></div>
+</div>
+
+<!-- الهيدر -->
+<header class="sticky top-0 z-40 glass-card border-b border-cyan-500/20">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/30">
+        <i class="fa-solid fa-snowflake text-xl"></i>
       </div>
-      <h2 class="baby-congrats-text mb-2" data-i18n="baby_title">مليون مبروك على المولود الجديد يا أبو يس</h2>
-      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4" data-i18n="baby_desc">
-        جعله الله من مواليد السعادة والبركة، وأقرّ به أعين والديه، وأنبته نباتاً حسناً.
-      </p>
-      <button type="button" onclick="ClientApp.dismissBabySurprise()" class="px-6 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 text-xs font-extrabold transition cursor-pointer" data-i18n="btn_close_now">
-        إغلاق الآن
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-black cloud-title-9d">Red Sea Center</h1>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">9D CLOUD</span>
+        </div>
+        <p class="text-xs text-slate-400" data-i18n="subtitle">بوابة العميل — حجز وتتبع الصيانة الفوري</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="openOfflineGame()" title="لعبة التبريد السريع (Offline)"
+        class="w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-400 transition">
+        <i class="fa-solid fa-gamepad"></i>
+      </button>
+
+      <button id="replay-celebration-btn" type="button" onclick="openBabySurprise(true)" title="احتفال المولود الجديد"
+        class="w-9 h-9 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 flex items-center justify-center text-amber-400 transition">
+        <i class="fa-solid fa-gift"></i>
+      </button>
+
+      <select id="lang-select" onchange="setLanguage(this.value)" aria-label="Language"
+        class="text-xs font-bold rounded-xl px-2.5 py-2 bg-slate-900/80 border border-slate-700 text-slate-200 outline-none">
+        <option value="ar">عربي</option>
+        <option value="en">EN</option>
+        <option value="de">DE</option>
+        <option value="ru">RU</option>
+      </select>
+
+      <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Toggle Theme"
+        class="w-9 h-9 rounded-xl bg-slate-900/80 border border-slate-700 flex items-center justify-center text-cyan-400 hover:border-cyan-400 transition">
+        <i id="theme-icon" class="fa-solid fa-sun"></i>
+      </button>
+
+      <a id="whatsapp-header-btn" href="#" target="_blank" rel="noopener noreferrer"
+        class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/25 transition">
+        <i class="fa-brands fa-whatsapp text-sm"></i>
+        <span class="hidden sm:inline" data-i18n="whatsappSupport">دعم واتساب</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="relative z-10 max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+  <!-- شريط انقطاع الإنترنت -->
+  <div id="offline-banner" class="hidden glass-card rounded-2xl p-3.5 border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-xs font-bold text-amber-300">
+      <i class="fa-solid fa-wifi text-amber-400"></i>
+      <span>انقطع الإنترنت! يمكنك تسجيل طلبك محلياً وسيُرسل تلقائياً فور عودة الاتصال.</span>
+    </div>
+    <button type="button" onclick="openOfflineGame()"
+      class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black">
+      العب الآن <i class="fa-solid fa-gamepad mr-1"></i>
+    </button>
+  </div>
+
+  <!-- التبويبات -->
+  <div class="grid grid-cols-2 gap-3 p-1.5 glass-card rounded-2xl">
+    <button id="tab-book" type="button" onclick="switchTab('book')"
+      class="py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition">
+      <i class="fa-solid fa-calendar-plus"></i>
+      <span data-i18n="tabBook">حجز صيانة جديد</span>
+    </button>
+    <button id="tab-track" type="button" onclick="switchTab('track')"
+      class="py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition">
+      <i class="fa-solid fa-magnifying-glass-location"></i>
+      <span data-i18n="tabTrack">تتبع طلبي</span>
+    </button>
+  </div>
+
+  <!-- تبويب 1: حجز صيانة جديد -->
+  <section id="view-book" class="view-animate glass-card card-9d rounded-3xl p-5 sm:p-7 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-lg sm:text-xl font-black text-white" data-i18n="bookTitle">طلب زيارة فني / صيانة فورية</h2>
+        <p class="text-xs text-slate-400" data-i18n="bookSub">الغردقة والبحر الأحمر — تكييف مركزي، غرف تبريد، هود مطابخ، صانعات ثلج</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="clear-profile-btn" type="button" onclick="clearSavedProfile()"
+          class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 hover:bg-rose-600/30 text-slate-300 border border-slate-700 transition">
+          مسح بياناتي المحفوظة
+        </button>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+          <i class="fa-solid fa-bolt ml-1"></i> استجابة سريعة
+        </span>
+      </div>
+    </div>
+
+    <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblName">الاسم / المنشأة *</label>
+          <input id="book-name" type="text" required maxlength="80" placeholder="مثال: مطعم أو اسم العميل"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblPhone">رقم الهاتف (واتساب) *</label>
+          <input id="book-phone" type="tel" required maxlength="20" placeholder="010xxxxxxxx"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" dir="ltr">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblLocation">العنوان / المنطقة *</label>
+          <input id="book-location" type="text" required maxlength="140" placeholder="مثال: الغردقة - الدهار - شارع النصر"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblDevice">نوع الجهاز / الخدمة *</label>
+          <select id="book-device" required
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none">
+            <option value="تكييف سبليت / مركزي">تكييف سبليت / مركزي</option>
+            <option value="غرفة تبريد / تجميد">غرفة تبريد / تجميد</option>
+            <option value="ثلاجة عرض / مطبخ تجاري">ثلاجة عرض / مطبخ تجاري</option>
+            <option value="هود مطابخ وشفاطات">هود مطابخ وشفاطات</option>
+            <option value="صانعة ثلج (Ice Maker)">صانعة ثلج (Ice Maker)</option>
+            <option value="عقد صيانة دورية">عقد صيانة دورية</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblUrgency">مستوى الأولوية</label>
+          <select id="book-urgency"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none">
+            <option value="عادي">عادي (خلال 24 ساعة)</option>
+            <option value="عاجل">عاجل (توقف تبريد / طوارئ)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblEquipCode">كود المعدة (اختياري — اتركه فارغاً إذا لم يوجد)</label>
+          <input id="book-equip-code" type="text" maxlength="40" placeholder="مثال: EQ-104"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none disabled:opacity-50" dir="ltr">
+          <label class="inline-flex items-center gap-2 mt-2 text-xs text-slate-400 cursor-pointer select-none">
+            <input id="book-no-equip-code" type="checkbox" onchange="toggleNoEquipCode(this.checked)"
+              class="w-4 h-4 rounded accent-cyan-500">
+            <span data-i18n="lblNoEquipCode">لا يوجد كود معدة / طلب جديد</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblIssue">وصف العطل أو المطلوب *</label>
+        <textarea id="book-issue" rows="3" required maxlength="500" placeholder="اكتب تفاصيل العطل بوضوح..."
+          class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none"></textarea>
+      </div>
+
+      <button id="book-submit-btn" type="submit"
+        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-600 to-indigo-600 text-white font-black text-sm glow-btn flex items-center justify-center gap-2">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span data-i18n="btnSubmit">تأكيد وإرسال طلب الصيانة</span>
+      </button>
+    </form>
+
+    <div id="booking-success-box" class="hidden rounded-2xl p-5 bg-emerald-500/10 border border-emerald-500/35 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-emerald-400 font-black">
+          <i class="fa-solid fa-circle-check text-xl"></i>
+          <span>تم تسجيل طلبك بنجاح!</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="success-order-code" class="px-3 py-1 rounded-xl bg-slate-900 text-cyan-300 font-black text-sm" dir="ltr"></span>
+          <button type="button" onclick="copyText(document.getElementById('success-order-code').textContent)"
+            class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs text-white hover:bg-slate-700">
+            <i class="fa-regular fa-copy"></i> نسخ
+          </button>
+        </div>
+      </div>
+      <p class="text-xs text-slate-300">احتفظ بكود الطلب ورقم هاتفك لتتبع حالة الفني في أي وقت.</p>
+      <div class="flex flex-wrap gap-2">
+        <a id="whatsapp-order-btn" href="#" target="_blank" rel="noopener noreferrer"
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-brands fa-whatsapp"></i> إرسال الطلب عبر واتساب
+        </a>
+        <button type="button" onclick="trackJustCreated()"
+          class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">
+          تتبع الطلب الآن
+        </button>
+        <button type="button" onclick="printCurrentOrder()"
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+          <i class="fa-solid fa-print ml-1"></i> طباعة الإيصال
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- تبويب 2: تتبع طلبي -->
+  <section id="view-track" class="hidden view-animate space-y-5">
+    <div class="glass-card card-9d rounded-3xl p-5 sm:p-7 space-y-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-black text-white" data-i18n="trackTitle">تتبع حالة طلبك</h2>
+        <p class="text-xs text-slate-400" data-i18n="trackSub">أدخل كود الطلب مع رقم الهاتف للتحقق من الهوية وعرض التفاصيل بأمان</p>
+      </div>
+
+      <div id="my-recent-tickets-wrap" class="hidden space-y-2">
+        <div class="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>طلباتي المسجلة من هذا الجهاز:</span>
+        </div>
+        <div id="my-recent-tickets" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <form onsubmit="handleSearchSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-5">
+          <input id="track-code-input" type="text" required placeholder="كود الطلب (مثال: RSC-482910)"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" dir="ltr">
+        </div>
+        <div class="sm:col-span-4">
+          <input id="track-phone-input" type="tel" required placeholder="رقم الهاتف المسجل بالطلب"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" dir="ltr">
+        </div>
+        <div class="sm:col-span-3 flex gap-2">
+          <button id="track-search-btn" type="submit"
+            class="flex-1 py-3 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-sm glow-btn">
+            <i class="fa-solid fa-magnifying-glass ml-1"></i> بحث
+          </button>
+          <button type="button" onclick="toggleQrModal(true)" title="مسح QR"
+            class="px-3.5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700">
+            <i class="fa-solid fa-qrcode"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div id="track-result-container" class="hidden"></div>
+  </section>
+</main>
+
+<!-- مودال لعبة الأوفلاين: تحدي التبريد السريع Turbo v2 -->
+<div id="offline-game-modal" class="hidden fixed inset-0 z-[105] bg-slate-950/92 flex items-center justify-center p-4">
+  <div class="glass-card rounded-3xl max-w-md w-full p-5 space-y-3 text-center">
+    <div class="flex items-center justify-between gap-2">
+      <h3 class="font-black text-cyan-400 text-base"><i class="fa-solid fa-snowflake ml-1"></i> تحدي التبريد Turbo</h3>
+      <span id="game-level-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">المستوى 1</span>
+      <div class="flex items-center gap-1.5">
+        <button id="game-pause-btn" type="button" onclick="togglePauseGame()" title="إيقاف مؤقت"
+          class="w-8 h-8 rounded-xl bg-slate-800 text-cyan-300 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-pause text-xs"></i>
+        </button>
+        <button type="button" onclick="closeOfflineGame()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+    </div>
+    <div class="flex items-center justify-between text-xs font-bold px-2">
+      <span>النقاط: <strong id="game-score" class="text-cyan-400">0</strong> <span id="game-combo" class="text-amber-300 text-[11px]"></span></span>
+      <span id="game-lives" class="text-rose-400 flex items-center gap-1"></span>
+      <span>الأعلى: <strong id="game-best" class="text-amber-400">0</strong></span>
+    </div>
+    <div id="game-power-status" class="text-[11px] font-bold text-cyan-300 min-h-[16px]"></div>
+    <canvas id="offline-game-canvas"></canvas>
+    <div class="flex items-center justify-center gap-3 pt-1">
+      <button type="button" onpointerdown="setPadDir(1)" onpointerup="setPadDir(0)" onpointerleave="setPadDir(0)"
+        class="px-5 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white text-sm font-black select-none">يمين ▶</button>
+      <span class="text-[11px] text-slate-400">أو اسحب بإصبعك</span>
+      <button type="button" onpointerdown="setPadDir(-1)" onpointerup="setPadDir(0)" onpointerleave="setPadDir(0)"
+        class="px-5 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white text-sm font-black select-none">◀ يسار</button>
+    </div>
+    <div id="game-over-bar" class="hidden flex items-center justify-center gap-2 pt-1">
+      <button type="button" onclick="startOfflineGame()" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black">
+        العب مرة أخرى
+      </button>
+      <button type="button" onclick="closeOfflineGame()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">
+        العودة للبوابة
       </button>
     </div>
   </div>
+</div>
 
-  <div id="offline-banner" class="hidden bg-rose-600 text-white text-center text-xs font-bold py-1.5 px-3">
-    <i class="fa-solid fa-wifi-slash ml-1"></i>
-    <span data-i18n="offline">أنت غير متصل — سيتم حفظ طلبك محلياً ومزامنته فور عودة الاتصال</span>
-  </div>
-
-  <div id="toasts" aria-live="polite"></div>
-
-  <!-- Header -->
-  <header class="glass-card sticky top-0 z-40 border-b px-4 py-3 shadow-xl">
-    <div class="max-w-6xl mx-auto flex flex-col gap-3">
-      <div class="flex flex-col md:flex-row justify-between items-center gap-3">
-        <div class="flex items-center gap-3">
-          <div class="bg-gradient-to-tr from-cyan-500 to-blue-600 p-2.5 rounded-2xl text-slate-950 font-black shadow-lg">
-            <i class="fa-solid fa-snowflake text-xl"></i>
-          </div>
-          <div>
-            <h1 class="text-base sm:text-lg font-black tracking-wide">
-              Red Sea Center <span class="text-cyan-500 text-xs" data-i18n="client_badge">لوحة العميل</span>
-            </h1>
-            <p class="text-[11px] text-cyan-600 dark:text-cyan-400 font-bold" data-i18n="header_sub">
-              تكييف / ثلاجات وتبريد / هود / أيس ميكر / غرف تبريد
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 flex-wrap justify-end">
-          <button type="button" onclick="ClientApp.openWhatsAppSupport()" class="px-3.5 py-1.5 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs hover:bg-emerald-400 transition flex items-center gap-1.5 shadow-md">
-            <i class="fa-brands fa-whatsapp text-sm"></i> <span data-i18n="btn_wa_admin">واتساب الإدارة</span>
-          </button>
-
-          <button type="button" onclick="ClientApp.toggleTheme()" class="p-2 rounded-2xl bg-slate-200 dark:bg-slate-900 text-slate-800 dark:text-amber-400 border border-slate-300 dark:border-slate-700 text-xs transition shadow-md" data-i18n-title="title_theme" title="تغيير الثيم">
-            <i id="theme-icon" class="fa-solid fa-moon"></i>
-          </button>
-
-          <div class="flex items-center gap-1 bg-slate-200 dark:bg-slate-900 p-1 rounded-2xl border border-cyan-500/30 shadow-md">
-            <button type="button" onclick="ClientApp.changeLanguage('ar')" id="lang-btn-ar" class="px-2 py-1 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs">AR</button>
-            <button type="button" onclick="ClientApp.changeLanguage('en')" id="lang-btn-en" class="px-2 py-1 rounded-xl bg-slate-300 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">EN</button>
-            <button type="button" onclick="ClientApp.changeLanguage('de')" id="lang-btn-de" class="px-2 py-1 rounded-xl bg-slate-300 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">DE</button>
-            <button type="button" onclick="ClientApp.changeLanguage('ru')" id="lang-btn-ru" class="px-2 py-1 rounded-xl bg-slate-300 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">RU</button>
-          </div>
-
-          <button type="button" onclick="ClientApp.openB2BModal()" class="px-3.5 py-1.5 rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-bold text-xs hover:bg-emerald-500/25 transition flex items-center gap-1.5 shadow-md">
-            <i class="fa-solid fa-hotel"></i> <span data-i18n="b2b_portal">بوابة الفنادق (B2B)</span>
-          </button>
-        </div>
-      </div>
-
-      <nav class="flex items-center gap-2 border-t border-slate-300 dark:border-slate-800 pt-2 flex-wrap">
-        <button type="button" onclick="ClientApp.switchView('home')" id="nav-home" class="px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs transition shadow-md">
-          <i class="fa-solid fa-calendar-plus ml-1"></i> <span data-i18n="nav_home">حجز صيانة</span>
-        </button>
-        <button type="button" onclick="ClientApp.switchView('track')" id="nav-track" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-300 dark:hover:bg-slate-700 transition">
-          <i class="fa-solid fa-magnifying-glass ml-1"></i> <span data-i18n="nav_track">تتبع طلبي</span>
-        </button>
-        <button type="button" onclick="ClientApp.switchView('equipment')" id="nav-equipment" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-300 dark:hover:bg-slate-700 transition">
-          <i class="fa-solid fa-qrcode ml-1"></i> <span data-i18n="nav_qr">فحص المعدة بالـ QR</span>
-        </button>
-        <button type="button" onclick="ClientApp.switchView('btu')" id="nav-btu" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800/80 text-cyan-700 dark:text-cyan-400 font-bold text-xs hover:bg-slate-300 dark:hover:bg-slate-700 transition border border-cyan-500/20">
-          <i class="fa-solid fa-calculator ml-1"></i> <span data-i18n="nav_btu">حاسبة التبريد BTU</span>
-        </button>
-      </nav>
+<!-- مودال QR -->
+<div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+  <div class="glass-card rounded-3xl max-w-md w-full p-5 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="font-black text-white text-base"><i class="fa-solid fa-qrcode text-cyan-400 ml-1"></i> مسح كود الطلب / المعدة</h3>
+      <button type="button" onclick="toggleQrModal(false)" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white">✕</button>
     </div>
-  </header>
-
-  <main class="flex-grow max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-8">
-
-    <!-- ===== 1. حجز الصيانة والرئيسية ===== -->
-    <div id="view-home" class="space-y-8">
-      <section class="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden shadow-2xl">
-        <div class="absolute -top-32 -right-32 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-32 -left-32 w-80 h-80 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
-
-        <span class="inline-block px-4 py-1.5 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 text-xs font-bold mb-3 border border-cyan-500/20">
-          <i class="fa-solid fa-bolt ml-1"></i> <span data-i18n="hero_badge">Red Sea Center | صيانة الفنادق والمطاعم والتبريد التجاري</span>
-        </span>
-        <h2 class="text-2xl sm:text-4xl font-black mb-3 leading-tight" data-i18n="hero_title">
-          احجز صيانة معداتك وتابع التنفيذ خطوة بخطوة
-        </h2>
-        <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto mb-6 leading-relaxed" data-i18n="hero_desc">
-          سجّل بلاغك أو موعد الصيانة فوراً واحصل على رقم تذكرة لتتبع الحالة والتعديل أو الإلغاء قبل البدء وإرسال الإشعار عبر واتساب.
-        </p>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto mb-6 text-xs">
-          <button type="button" onclick="ClientApp.quickSelectDevice('تكييف اسبليت / مركزي', 'كشف وإصلاح عطل فوري')" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900/70 hover:bg-cyan-500/15 border border-slate-300 dark:border-slate-800 hover:border-cyan-500/40 transition flex flex-col items-center gap-1.5">
-            <i class="fa-solid fa-snowflake text-cyan-500 text-base"></i>
-            <span class="font-bold" data-i18n="card_ac">تكييف مركزي واسبليت</span>
-          </button>
-          <button type="button" onclick="ClientApp.quickSelectDevice('ثلاجات وتبريد المطاعم / الفنادق', 'كشف وإصلاح عطل فوري')" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900/70 hover:bg-cyan-500/15 border border-slate-300 dark:border-slate-800 hover:border-cyan-500/40 transition flex flex-col items-center gap-1.5">
-            <i class="fa-solid fa-temperature-low text-sky-500 text-base"></i>
-            <span class="font-bold" data-i18n="card_ref">ثلاجات وغرف تبريد</span>
-          </button>
-          <button type="button" onclick="ClientApp.quickSelectDevice('اصلاح وصيانة هود', 'غسيل كيماوي وتنظيف فلاتر الدهون')" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900/70 hover:bg-amber-500/15 border border-slate-300 dark:border-slate-800 hover:border-amber-500/40 transition flex flex-col items-center gap-1.5">
-            <i class="fa-solid fa-fan text-amber-500 text-base"></i>
-            <span class="font-bold" data-i18n="card_hood">صيانة وغسيل الهود</span>
-          </button>
-          <button type="button" onclick="ClientApp.quickSelectDevice('ايس ميكر (صانعة الثلج)', 'كشف وإصلاح عطل فوري')" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900/70 hover:bg-emerald-500/15 border border-slate-300 dark:border-slate-800 hover:border-emerald-500/40 transition flex flex-col items-center gap-1.5">
-            <i class="fa-solid fa-cubes text-emerald-500 text-base"></i>
-            <span class="font-bold" data-i18n="card_ice">ماكينات أيس ميكر</span>
-          </button>
-        </div>
-
-        <div class="flex flex-wrap justify-center gap-3">
-          <a href="#booking-section" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold glow-btn text-sm" data-i18n="btn_book">
-            احجز موعد صيانة الآن
-          </a>
-          <button type="button" onclick="ClientApp.switchView('track')" class="px-7 py-3 rounded-2xl bg-slate-200 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 transition text-sm">
-            <i class="fa-solid fa-magnifying-glass ml-1"></i> <span data-i18n="nav_track">تتبع طلبي</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- إيصال تأكيد الحجز الفوري -->
-      <div id="client-receipt-banner" class="hidden glass-card p-5 rounded-3xl max-w-3xl mx-auto border border-emerald-500/40 bg-emerald-950/15 shadow-xl"></div>
-
-      <!-- نموذج حجز طلب صيانة -->
-      <div id="booking-section" class="glass-card p-6 sm:p-10 rounded-3xl max-w-3xl mx-auto shadow-2xl border border-slate-300 dark:border-slate-800">
-        <div class="text-center mb-6">
-          <h3 class="text-xl font-black mb-2" data-i18n="booking_title">حجز موعد صيانة أو تجهيز فوري</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="booking_desc">
-            املأ بياناتك وسيتم منحك رقم تذكرة خاصة للمتابعة الفورية وإرسال تفاصيل الحجز عبر واتساب.
-          </p>
-        </div>
-
-        <form id="public-booking-form" onsubmit="ClientApp.handleBookingSubmit(event)" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold mb-1" data-i18n="label_name">الاسم ثلاثي أو اسم المنشأة *</label>
-              <input type="text" id="pub-name" required minlength="3" class="w-full bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-2.5 text-sm focus:border-cyan-500 outline-none" data-i18n-placeholder="ph_name" placeholder="مثال: محمود زين السيد">
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" data-i18n="label_phone">رقم الهاتف *</label>
-              <input type="tel" id="pub-phone" required pattern="01[0-9]{9}" class="w-full bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-2.5 text-sm focus:border-cyan-500 outline-none" data-i18n-placeholder="ph_phone" placeholder="010xxxxxxxx">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold mb-1" data-i18n="label_device">نوع المعدة أو الخدمة *</label>
-              <select id="pub-device" class="w-full bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-2.5 text-sm focus:border-cyan-500 outline-none">
-                <option value="تكييف اسبليت / مركزي" data-i18n="opt_dev_ac">تكييف اسبليت / مركزي</option>
-                <option value="ثلاجات وتبريد المطاعم / الفنادق" data-i18n="opt_dev_ref">ثلاجات وتبريد المطاعم / الفنادق</option>
-                <option value="اصلاح وصيانة هود" data-i18n="opt_dev_hood">اصلاح وصيانة هود</option>
-                <option value="ايس ميكر (صانعة الثلج)" data-i18n="opt_dev_ice">ايس ميكر (صانعة الثلج)</option>
-                <option value="غرف تبريد وتجميد" data-i18n="opt_dev_cold">غرف تبريد وتجميد</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" data-i18n="label_service">طبيعة الخدمة المطلوبة *</label>
-              <select id="pub-service" class="w-full bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-2.5 text-sm focus:border-cyan-500 outline-none">
-                <option value="كشف وإصلاح عطل فوري" data-i18n="opt_srv_repair">كشف وإصلاح عطل فوري</option>
-                <option value="صيانة دورية وعقود سنوية" data-i18n="opt_srv_maint">صيانة دورية وعقود سنوية</option>
-                <option value="شحن فريون وتغيير قطع غيار" data-i18n="opt_srv_freon">شحن فريون وتغيير قطع غيار</option>
-                <option value="غسيل كيماوي وتنظيف فلاتر الدهون" data-i18n="opt_srv_wash">غسيل كيماوي وتنظيف فلاتر الدهون</option>
-                <option value="تركيب وتجهيز جديد بالكامل" data-i18n="opt_srv_install">تركيب وتجهيز جديد بالكامل</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <label class="block text-xs font-bold" data-i18n="label_address">العنوان بالتفصيل *</label>
-              <button type="button" id="btn-gps-location" onclick="ClientApp.getLiveLocation()" class="text-[11px] text-cyan-700 dark:text-cyan-400 font-bold bg-cyan-500/10 px-2.5 py-0.5 rounded-lg border border-cyan-500/30 hover:bg-cyan-500/20 transition">
-                <i class="fa-solid fa-location-crosshairs ml-1"></i> <span data-i18n="btn_gps">تحديد موقعي GPS</span>
-              </button>
-            </div>
-            <input type="text" id="pub-address" required class="w-full bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-2.5 text-sm focus:border-cyan-500 outline-none" data-i18n-placeholder="ph_address" placeholder="المدينة، الفندق أو المطعم، المنطقة">
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold mb-1" data-i18n="label_details">تفاصيل إضافية</label>
-            <textarea id="pub-details" rows="2" class="w-full bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-2.5 text-sm focus:border-cyan-500 outline-none" data-i18n-placeholder="ph_details" placeholder="رقم الغرفة أو المطبخ، كود المعدة (إن وُجد)، أو وصف العطل"></textarea>
-          </div>
-
-          <label class="flex items-center gap-2 text-xs font-bold cursor-pointer select-none p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300">
-            <input type="checkbox" id="pub-auto-wa" checked class="accent-emerald-500 w-4 h-4 rounded">
-            <span data-i18n="label_auto_wa">فتح واتساب وإرسال تفاصيل الحجز تلقائياً بعد التأكيد</span>
-          </label>
-
-          <button type="submit" id="btn-submit-booking" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-sm sm:text-base glow-btn" data-i18n="btn_submit_order">
-            تأكيد حجز طلب الصيانة
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- ===== 2. تتبع الطلبات ===== -->
-    <div id="view-track" class="hidden space-y-6 max-w-2xl mx-auto">
-      <div class="glass-card p-6 sm:p-8 rounded-3xl text-center space-y-4 shadow-xl">
-        <h3 class="text-xl sm:text-2xl font-black" data-i18n="track_title">تتبع حالة طلبك ومراحل التنفيذ</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="track_desc">
-          ادخل رقم التذكرة أو رقم الهاتف أو اسم العميل / الفندق — ويمكنك تعديل أو إلغاء الطلب طالما لم يبدأ التنفيذ.
-        </p>
-
-        <div class="flex gap-2 max-w-md mx-auto">
-          <input type="text" id="track-input" onkeydown="if(event.key==='Enter'){event.preventDefault();ClientApp.searchOrders();}" class="flex-1 bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-cyan-500" data-i18n-placeholder="ph_track" placeholder="مثال: RSC-... أو 010...">
-          <button type="button" onclick="ClientApp.searchOrders()" class="px-6 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-sm shadow-md hover:bg-cyan-400 transition" data-i18n="btn_search">
-            بحث
-          </button>
-        </div>
-
-        <div id="client-track-filter-bar" class="hidden flex justify-center gap-2 pt-1 text-xs flex-wrap">
-          <button type="button" onclick="ClientApp.setTrackFilter('all')" id="trk-filter-all" class="px-4 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold" data-i18n="flt_all">الكل</button>
-          <button type="button" onclick="ClientApp.setTrackFilter('new')" id="trk-filter-new" class="px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/20" data-i18n="flt_new">جديد</button>
-          <button type="button" onclick="ClientApp.setTrackFilter('progress')" id="trk-filter-progress" class="px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-rose-600 dark:text-rose-400 font-bold border border-rose-500/20" data-i18n="flt_progress">جاري التنفيذ</button>
-          <button type="button" onclick="ClientApp.setTrackFilter('done')" id="trk-filter-done" class="px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20" data-i18n="flt_done">منتهي</button>
-          <button type="button" onclick="ClientApp.setTrackFilter('cancelled')" id="trk-filter-cancelled" class="px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold border border-slate-500/20" data-i18n="flt_cancelled">ملغي</button>
-        </div>
-
-        <div id="client-track-summary" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs"></div>
-      </div>
-
-      <div id="track-result-container" class="space-y-4"></div>
-    </div>
-
-    <!-- ===== 3. فحص المعدة بالـ QR ===== -->
-    <div id="view-equipment" class="hidden space-y-6 max-w-2xl mx-auto">
-      <div class="glass-card p-6 sm:p-8 rounded-3xl text-center space-y-4 shadow-xl border border-cyan-500/30">
-        <div class="w-12 h-12 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 rounded-2xl mx-auto flex items-center justify-center text-xl border border-cyan-500/20">
-          <i class="fa-solid fa-qrcode"></i>
-        </div>
-        <h3 class="text-xl font-black" data-i18n="eq_title">بوابة فحص المعدة وسجل الصيانة (QR Asset)</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="eq_desc">
-          افتح الكاميرا لمسح الـ QR مباشرة، أو ارفع صورة QR، أو أدخل كود المعدة يدوياً.
-        </p>
-
-        <div class="max-w-md mx-auto space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" id="qr-cam-toggle-btn" onclick="ClientApp.startQrScanner()" class="w-full py-3 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-xs shadow-md flex items-center justify-center gap-2 glow-btn">
-              <i class="fa-solid fa-camera"></i> <span data-i18n="btn_scan">فتح الكاميرا لمسح QR</span>
-            </button>
-            <label class="w-full py-3 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 font-extrabold text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer transition">
-              <i class="fa-solid fa-image"></i> <span data-i18n="btn_scan_img">فحص صورة QR</span>
-              <input type="file" id="qr-file-input" accept="image/*" onchange="ClientApp.scanQrFromFile(this)" class="hidden">
-            </label>
-          </div>
-          <div id="qr-scanner-status" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
-          <div id="reader" class="hidden w-full rounded-2xl overflow-hidden border border-cyan-500/40 bg-slate-950 p-2"></div>
-        </div>
-
-        <div class="flex gap-2 max-w-md mx-auto pt-2">
-          <input type="text" id="eq-code-input" onkeydown="if(event.key==='Enter'){event.preventDefault();ClientApp.searchEquipment();}" class="flex-1 bg-slate-100 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700/80 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-cyan-500" data-i18n-placeholder="ph_eq" placeholder="كود المعدة مثل: EQ-2026">
-          <button type="button" onclick="ClientApp.searchEquipment()" class="px-6 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-sm shadow-md hover:bg-cyan-400 transition" data-i18n="btn_check">
-            فحص المعدة
-          </button>
-        </div>
-      </div>
-
-      <div id="eq-result-container" class="space-y-4"></div>
-    </div>
-
-    <!-- ===== 4. حاسبة التبريد BTU ===== -->
-    <div id="view-btu" class="hidden space-y-6 max-w-3xl mx-auto">
-      <div class="glass-card p-6 sm:p-8 rounded-3xl space-y-6 shadow-2xl border border-cyan-500/30">
-        <div class="text-center">
-          <div class="w-12 h-12 bg-cyan-500/10 text-cyan-500 rounded-2xl mx-auto flex items-center justify-center text-xl mb-2 border border-cyan-500/20">
-            <i class="fa-solid fa-calculator"></i>
-          </div>
-          <h3 class="text-xl font-black" data-i18n="btu_title">حاسبة القدرة التبريدية الذكية (BTU / Ton / HP)</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="btu_desc">
-            احسب القدرة الهندسية المناسبة للغرف والمطاعم والمطابخ التجارية
-          </p>
-        </div>
-
-        <form onsubmit="ClientApp.calculateCoolingLoad(event)" class="space-y-4 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block font-bold mb-1" data-i18n="btu_len">الطول (متر) *</label>
-              <input type="number" id="btu-length" required step="0.1" min="0.5" placeholder="5" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 outline-none">
-            </div>
-            <div>
-              <label class="block font-bold mb-1" data-i18n="btu_wid">العرض (متر) *</label>
-              <input type="number" id="btu-width" required step="0.1" min="0.5" placeholder="4" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 outline-none">
-            </div>
-            <div>
-              <label class="block font-bold mb-1" data-i18n="btu_hei">الارتفاع (متر) *</label>
-              <input type="number" id="btu-height" required step="0.1" min="1.5" value="3" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 outline-none">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block font-bold mb-1" data-i18n="btu_exp">طبيعة المكان / التعرض للشمس</label>
-              <select id="btu-exposure" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 outline-none">
-                <option value="300" data-i18n="opt_exp_hotel">غرفة فندقية / دور متوسط (عزل جيد)</option>
-                <option value="400" data-i18n="opt_exp_sun">دور أخير / واجهة مشمسة</option>
-                <option value="550" data-i18n="opt_exp_kit">مطبخ تجاري / منطقة أفران وهود</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold mb-1" data-i18n="btu_ppl">عدد الأفراد المتواجدين</label>
-              <input type="number" id="btu-people" min="0" value="2" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 outline-none">
-            </div>
-            <div>
-              <label class="block font-bold mb-1" data-i18n="btu_app">أجهزة حرارية إضافية (kW)</label>
-              <input type="number" id="btu-appliances" min="0" step="0.5" value="0" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 outline-none">
-            </div>
-          </div>
-
-          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-sm glow-btn" data-i18n="btn_calc_btu">
-            احسب القدرة التبريدية والترشيح الهندسي
-          </button>
-        </form>
-
-        <div id="btu-result-box" class="hidden p-5 rounded-2xl bg-cyan-950/30 border border-cyan-500/40 space-y-3 text-center"></div>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- نافذة تعديل الطلب (متاحة فقط في حالة new) -->
-  <div id="edit-order-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="glass-card max-w-lg w-full p-6 rounded-3xl space-y-4 shadow-2xl border border-cyan-500/30">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-base font-black text-cyan-600 dark:text-cyan-400">
-          <i class="fa-solid fa-pen-to-square ml-2"></i> <span data-i18n="edit_modal_title">تعديل بيانات الطلب</span> <span id="edit-ord-ticket" class="font-mono text-xs"></span>
-        </h3>
-        <button type="button" onclick="ClientApp.closeEditOrderModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <form id="edit-order-form" onsubmit="ClientApp.saveEditedOrder(event)" class="space-y-3 text-xs">
-        <input type="hidden" id="edit-ord-id">
-        <div>
-          <label class="block font-bold mb-1" data-i18n="edit_lbl_device">نوع المعدة *</label>
-          <select id="edit-ord-device" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 outline-none">
-            <option value="تكييف اسبليت / مركزي" data-i18n="opt_dev_ac">تكييف اسبليت / مركزي</option>
-            <option value="ثلاجات وتبريد المطاعم / الفنادق" data-i18n="opt_dev_ref">ثلاجات وتبريد المطاعم / الفنادق</option>
-            <option value="اصلاح وصيانة هود" data-i18n="opt_dev_hood">اصلاح وصيانة هود</option>
-            <option value="ايس ميكر (صانعة الثلج)" data-i18n="opt_dev_ice">ايس ميكر (صانعة الثلج)</option>
-            <option value="غرف تبريد وتجميد" data-i18n="opt_dev_cold">غرف تبريد وتجميد</option>
-          </select>
-        </div>
-        <div>
-          <label class="block font-bold mb-1" data-i18n="edit_lbl_service">طبيعة الخدمة *</label>
-          <select id="edit-ord-service" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 outline-none">
-            <option value="كشف وإصلاح عطل فوري" data-i18n="opt_srv_repair">كشف وإصلاح عطل فوري</option>
-            <option value="صيانة دورية وعقود سنوية" data-i18n="opt_srv_maint">صيانة دورية وعقود سنوية</option>
-            <option value="شحن فريون وتغيير قطع غيار" data-i18n="opt_srv_freon">شحن فريون وتغيير قطع غيار</option>
-            <option value="غسيل كيماوي وتنظيف فلاتر الدهون" data-i18n="opt_srv_wash">غسيل كيماوي وتنظيف فلاتر الدهون</option>
-            <option value="تركيب وتجهيز جديد بالكامل" data-i18n="opt_srv_install">تركيب وتجهيز جديد بالكامل</option>
-          </select>
-        </div>
-        <div>
-          <label class="block font-bold mb-1" data-i18n="label_address">العنوان بالتفصيل *</label>
-          <input type="text" id="edit-ord-address" required minlength="3" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 outline-none">
-        </div>
-        <div>
-          <label class="block font-bold mb-1" data-i18n="label_details">تفاصيل إضافية</label>
-          <textarea id="edit-ord-details" rows="2" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 outline-none"></textarea>
-        </div>
-        <label class="flex items-center gap-2 font-bold cursor-pointer p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300">
-          <input type="checkbox" id="edit-ord-send-wa" checked class="accent-emerald-500 w-4 h-4 rounded">
-          <span data-i18n="edit_send_wa">إرسال إشعار التعديل عبر واتساب للإدارة</span>
-        </label>
-        <div class="flex gap-2 pt-2">
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold" data-i18n="btn_save_changes">حفظ التعديلات</button>
-          <button type="button" onclick="ClientApp.closeEditOrderModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold" data-i18n="btn_cancel_modal">إلغاء</button>
-        </div>
-      </form>
+    <div id="qr-reader" class="rounded-2xl overflow-hidden bg-slate-950 min-h-[220px]"></div>
+    <div class="flex items-center justify-between gap-2">
+      <label class="flex-1 cursor-pointer py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-center text-cyan-300">
+        <i class="fa-solid fa-image ml-1"></i> اختيار صورة QR من الجهاز
+        <input type="file" accept="image/*" class="hidden" onchange="scanQrFromFile(this.files[0])">
+      </label>
+      <button type="button" onclick="toggleQrModal(false)" class="py-2.5 px-4 rounded-xl bg-rose-600 text-white text-xs font-bold">إغلاق</button>
     </div>
   </div>
+</div>
 
-  <!-- نافذة إلغاء الطلب (متاحة فقط في حالة new) -->
-  <div id="cancel-order-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="glass-card max-w-md w-full p-6 rounded-3xl space-y-4 shadow-2xl border border-rose-500/40">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-base font-black text-rose-600 dark:text-rose-400">
-          <i class="fa-solid fa-ban ml-2"></i> <span data-i18n="cancel_modal_title">إلغاء الطلب</span> <span id="cancel-ord-ticket" class="font-mono text-xs"></span>
-        </h3>
-        <button type="button" onclick="ClientApp.closeCancelOrderModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <form id="cancel-order-form" onsubmit="ClientApp.confirmCancelOrder(event)" class="space-y-3 text-xs">
-        <input type="hidden" id="cancel-ord-id">
-        <p class="text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="cancel_confirm_desc">
-          هل أنت متأكد من إلغاء هذا الطلب قبل بدء التنفيذ؟ يمكنك ذكر السبب وسيتم إشعار الإدارة عبر واتساب.
-        </p>
-        <div>
-          <label class="block font-bold mb-1" data-i18n="cancel_reason_lbl">سبب الإلغاء</label>
-          <select id="cancel-ord-reason" class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 outline-none">
-            <option value="تم حل المشكلة مؤقتاً" data-i18n="opt_rsn_temp">تم حل المشكلة مؤقتاً</option>
-            <option value="تأجيل الموعد لوقت لاحق" data-i18n="opt_rsn_postpone">تأجيل الموعد لوقت لاحق</option>
-            <option value="حجز مكرر بالخطأ" data-i18n="opt_rsn_dup">حجز مكرر بالخطأ</option>
-            <option value="تغيير تفاصيل الصيانة وإعادة الحجز" data-i18n="opt_rsn_rebook">تغيير تفاصيل الصيانة وإعادة الحجز</option>
-          </select>
-        </div>
-        <label class="flex items-center gap-2 font-bold cursor-pointer p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300">
-          <input type="checkbox" id="cancel-ord-send-wa" checked class="accent-emerald-500 w-4 h-4 rounded">
-          <span data-i18n="cancel_send_wa">إبلاغ الإدارة بالإلغاء عبر واتساب</span>
-        </label>
-        <div class="flex gap-2 pt-2">
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold" data-i18n="btn_confirm_cancel">تأكيد إلغاء الطلب</button>
-          <button type="button" onclick="ClientApp.closeCancelOrderModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold" data-i18n="btn_back">رجوع</button>
-        </div>
-      </form>
+<!-- مودال تعديل الطلب -->
+<div id="edit-order-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+  <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="font-black text-white text-base">تعديل بيانات الطلب</h3>
+      <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300">✕</button>
+    </div>
+    <form onsubmit="handleEditOrderSubmit(event)" class="space-y-3">
+      <input id="edit-location" type="text" required maxlength="140" placeholder="العنوان"
+        class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none">
+      <textarea id="edit-issue" rows="3" required maxlength="500" placeholder="وصف العطل"
+        class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none"></textarea>
+      <button id="edit-save-btn" type="submit" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm">
+        حفظ التعديلات
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- مفاجأة المولود الجديد يس -->
+<div id="baby-surprise-overlay" onclick="handleCelebrationTap(event)">
+  <canvas id="baby-physics-canvas"></canvas>
+  <div class="baby-surprise-card" onclick="event.stopPropagation()">
+    <div class="text-4xl mb-3 text-cyan-400"><i class="fa-solid fa-baby-carriage"></i></div>
+    <h2 class="baby-congrats-text mb-3">مليون مبروك على المولود الجديد يا أبو يس</h2>
+    <p class="text-sm text-slate-300 leading-relaxed mb-5">
+      بارك الله لكم في الموهوب وشكرتم الواهب، وجعله الله قرة عينٍ لكم ومن الذرية الصالحة.
+    </p>
+    <button id="baby-close-btn" type="button" onclick="closeBabySurprise()"
+      class="px-7 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-black text-sm glow-btn cursor-pointer">
+      شكراً جزيلاً — دخول للبوابة
+    </button>
+    <div class="baby-progress-track">
+      <div id="baby-progress-fill" class="baby-progress-fill"></div>
     </div>
   </div>
+</div>
 
-  <!-- نافذة بوابة الفنادق والمطاعم (B2B) -->
-  <div id="b2b-portal-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="glass-card max-w-lg w-full p-6 rounded-3xl space-y-4 shadow-2xl border border-emerald-500/30 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-base font-black text-emerald-600 dark:text-emerald-400">
-          <i class="fa-solid fa-hotel ml-2"></i> <span data-i18n="b2b_portal">بوابة الفنادق (B2B)</span>
-        </h3>
-        <button type="button" onclick="ClientApp.closeB2BModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="b2b_desc">
-        اكتب اسم الفندق أو المطعم لعرض المعدات المسجلة والطلبات السارية والمنتهية:
-      </p>
-      <div class="flex gap-2">
-        <input type="text" id="b2b-hotel-search" onkeydown="if(event.key==='Enter'){event.preventDefault();ClientApp.loadB2BData();}" data-i18n-placeholder="ph_b2b" placeholder="مثال: سيفا جراند أو المرسى" class="flex-1 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs outline-none">
-        <button type="button" onclick="ClientApp.loadB2BData()" class="px-4 py-2 bg-emerald-500 text-slate-950 font-bold rounded-xl text-xs" data-i18n="b2b_show">
-          عرض الملف
-        </button>
-      </div>
-      <div id="b2b-portal-results" class="space-y-3 pt-2"></div>
-    </div>
-  </div>
-
-  <!-- قالب طباعة الإيصال -->
-  <div id="printable-receipt" class="hidden p-8 max-w-2xl mx-auto text-slate-950 bg-white">
-    <div class="text-center border-b-2 border-slate-800 pb-4 mb-6">
-      <h2 class="text-3xl font-black text-cyan-700">RED SEA CENTER</h2>
-      <p class="text-xs text-gray-600 font-bold mt-1" data-i18n="receipt_sub">إيصال خدمة صيانة معتمد — الغردقة</p>
-      <p id="receipt-sub-date" class="text-[11px] text-gray-500 mt-1"></p>
-    </div>
-    <div id="receipt-body" class="space-y-4 text-sm"></div>
-  </div>
+<div id="print-receipt-area" class="hidden"></div>
+<div id="toasts"></div>
 
 <script>
-"use strict";
+(() => {
+  "use strict";
 
-const CACHE_KEY = "rsc_client_portal_cache_v6";
-const BABY_SHOWN_KEY = "rsc_baby_yassin_shown_session_v2";
-const WHATSAPP_OFFICE_PHONE = "201000000000";
+  const MY_TICKETS_KEY = "rsc_client_my_tickets_v1";
+  const PROFILE_KEY = "rsc_client_profile_v1";
+  const PENDING_ORDERS_KEY = "rsc_client_pending_orders_v1";
+  const BABY_SHOWN_KEY = "rsc_baby_yassin_shown_session_v3";
+  const GAME_BEST_KEY = "rsc_offline_best_score_v1";
+  const BABY_AUTO_CLOSE_MS = 5000;
 
-const I18N = {
-  ar: {
-    dir: "rtl",
-    currency: "ج.م",
-    title_theme: "تغيير الثيم",
-    offline: "أنت غير متصل — سيتم حفظ طلبك محلياً ومزامنته فور عودة الاتصال",
-    baby_badge: "👶 قدوم المولود الجديد • يس",
-    baby_title: "مليون مبروك على المولود الجديد يا أبو يس",
-    baby_desc: "جعله الله من مواليد السعادة والبركة، وأقرّ به أعين والديه، وأنبته نباتاً حسناً.",
-    btn_close_now: "إغلاق الآن",
-    client_badge: "لوحة العميل",
-    header_sub: "تكييف / ثلاجات وتبريد / هود / أيس ميكر / غرف تبريد",
-    btn_wa_admin: "واتساب الإدارة",
-    b2b_portal: "بوابة الفنادق (B2B)",
-    b2b_desc: "اكتب اسم الفندق أو المطعم لعرض المعدات المسجلة والطلبات السارية والمنتهية:",
-    b2b_show: "عرض الملف",
-    ph_b2b: "مثال: سيفا جراند أو المرسى",
-    nav_home: "حجز صيانة",
-    nav_track: "تتبع طلبي",
-    nav_qr: "فحص المعدة بالـ QR",
-    nav_btu: "حاسبة التبريد BTU",
-    hero_badge: "Red Sea Center | صيانة الفنادق والمطاعم والتبريد التجاري",
-    hero_title: "احجز صيانة معداتك وتابع التنفيذ خطوة بخطوة",
-    hero_desc: "سجّل بلاغك أو موعد الصيانة فوراً واحصل على رقم تذكرة لتتبع الحالة والتعديل أو الإلغاء قبل البدء وإرسال الإشعار عبر واتساب.",
-    card_ac: "تكييف مركزي واسبليت",
-    card_ref: "ثلاجات وغرف تبريد",
-    card_hood: "صيانة وغسيل الهود",
-    card_ice: "ماكينات أيس ميكر",
-    btn_book: "احجز موعد صيانة الآن",
-    booking_title: "حجز موعد صيانة أو تجهيز فوري",
-    booking_desc: "املأ بياناتك وسيتم منحك رقم تذكرة خاصة للمتابعة الفورية وإرسال تفاصيل الحجز عبر واتساب.",
-    label_name: "الاسم ثلاثي أو اسم المنشأة *",
-    ph_name: "مثال: محمود زين السيد",
-    label_phone: "رقم الهاتف *",
-    ph_phone: "010xxxxxxxx",
-    label_device: "نوع المعدة أو الخدمة *",
-    label_service: "طبيعة الخدمة المطلوبة *",
-    label_address: "العنوان بالتفصيل *",
-    ph_address: "المدينة، الفندق أو المطعم، المنطقة",
-    btn_gps: "تحديد موقعي GPS",
-    label_details: "تفاصيل إضافية",
-    ph_details: "رقم الغرفة أو المطبخ، كود المعدة (إن وُجد)، أو وصف العطل",
-    label_auto_wa: "فتح واتساب وإرسال تفاصيل الحجز تلقائياً بعد التأكيد",
-    btn_submit_order: "تأكيد حجز طلب الصيانة",
-    opt_dev_ac: "تكييف اسبليت / مركزي",
-    opt_dev_ref: "ثلاجات وتبريد المطاعم / الفنادق",
-    opt_dev_hood: "اصلاح وصيانة هود",
-    opt_dev_ice: "ايس ميكر (صانعة الثلج)",
-    opt_dev_cold: "غرف تبريد وتجميد",
-    opt_srv_repair: "كشف وإصلاح عطل فوري",
-    opt_srv_maint: "صيانة دورية وعقود سنوية",
-    opt_srv_freon: "شحن فريون وتغيير قطع غيار",
-    opt_srv_wash: "غسيل كيماوي وتنظيف فلاتر الدهون",
-    opt_srv_install: "تركيب وتجهيز جديد بالكامل",
-    track_title: "تتبع حالة طلبك ومراحل التنفيذ",
-    track_desc: "ادخل رقم التذكرة أو رقم الهاتف أو اسم العميل / الفندق — ويمكنك تعديل أو إلغاء الطلب طالما لم يبدأ التنفيذ.",
-    ph_track: "مثال: RSC-... أو 010...",
-    btn_search: "بحث",
-    flt_all: "الكل",
-    flt_new: "جديد",
-    flt_progress: "جاري التنفيذ",
-    flt_done: "منتهي",
-    flt_cancelled: "ملغي",
-    eq_title: "بوابة فحص المعدة وسجل الصيانة (QR Asset)",
-    eq_desc: "افتح الكاميرا لمسح الـ QR مباشرة، أو ارفع صورة QR، أو أدخل كود المعدة يدوياً.",
-    btn_scan: "فتح الكاميرا لمسح QR",
-    btn_stop_cam: "إيقاف الكاميرا",
-    btn_scan_img: "فحص صورة QR",
-    ph_eq: "كود المعدة مثل: EQ-2026",
-    btn_check: "فحص المعدة",
-    btu_title: "حاسبة القدرة التبريدية الذكية (BTU / Ton / HP)",
-    btu_desc: "احسب القدرة الهندسية المناسبة للغرف والمطاعم والمطابخ التجارية",
-    btu_len: "الطول (متر) *",
-    btu_wid: "العرض (متر) *",
-    btu_hei: "الارتفاع (متر) *",
-    btu_exp: "طبيعة المكان / التعرض للشمس",
-    opt_exp_hotel: "غرفة فندقية / دور متوسط (عزل جيد)",
-    opt_exp_sun: "دور أخير / واجهة مشمسة",
-    opt_exp_kit: "مطبخ تجاري / منطقة أفران وهود",
-    btu_ppl: "عدد الأفراد المتواجدين",
-    btu_app: "أجهزة حرارية إضافية (kW)",
-    btn_calc_btu: "احسب القدرة التبريدية والترشيح الهندسي",
-    edit_modal_title: "تعديل بيانات الطلب",
-    edit_lbl_device: "نوع المعدة *",
-    edit_lbl_service: "طبيعة الخدمة *",
-    edit_send_wa: "إرسال إشعار التعديل عبر واتساب للإدارة",
-    btn_save_changes: "حفظ التعديلات",
-    btn_cancel_modal: "إلغاء",
-    cancel_modal_title: "إلغاء الطلب",
-    cancel_confirm_desc: "هل أنت متأكد من إلغاء هذا الطلب قبل بدء التنفيذ؟ يمكنك ذكر السبب وسيتم إشعار الإدارة عبر واتساب.",
-    cancel_reason_lbl: "سبب الإلغاء",
-    opt_rsn_temp: "تم حل المشكلة مؤقتاً",
-    opt_rsn_postpone: "تأجيل الموعد لوقت لاحق",
-    opt_rsn_dup: "حجز مكرر بالخطأ",
-    opt_rsn_rebook: "تغيير تفاصيل الصيانة وإعادة الحجز",
-    cancel_send_wa: "إبلاغ الإدارة بالإلغاء عبر واتساب",
-    btn_confirm_cancel: "تأكيد إلغاء الطلب",
-    btn_back: "رجوع",
-    receipt_sub: "إيصال خدمة صيانة معتمد — الغردقة",
-    toast_copied: "تم النسخ إلى الحافظة",
-    toast_copy_fail: "تعذر النسخ التلقائي — انسخ النص يدوياً"
-  },
-  en: {
-    dir: "ltr",
-    currency: "EGP",
-    title_theme: "Toggle Theme",
-    offline: "You are offline — your request is saved locally and will sync automatically",
-    baby_badge: "👶 New Baby Arrival • Yassin",
-    baby_title: "Congratulations on the New Baby, Abu Yassin",
-    baby_desc: "May Allah bless him with happiness and barakah and make him a joy to his parents.",
-    btn_close_now: "Close Now",
-    client_badge: "Client Portal",
-    header_sub: "AC / Refrigeration / Hoods / Ice Maker / Cold Rooms",
-    btn_wa_admin: "Admin WhatsApp",
-    b2b_portal: "Hotels Portal (B2B)",
-    b2b_desc: "Enter hotel or restaurant name to view registered equipment and orders:",
-    b2b_show: "Show Profile",
-    ph_b2b: "e.g. Siva Grand or El Marsa",
-    nav_home: "Book Service",
-    nav_track: "Track Order",
-    nav_qr: "QR Asset Check",
-    nav_btu: "BTU Calculator",
-    hero_badge: "Red Sea Center | Hotels, Restaurants & Commercial Cooling",
-    hero_title: "Book Equipment Maintenance & Track Every Step",
-    hero_desc: "Submit your request, get a ticket number, edit or cancel while pending, and share via WhatsApp.",
-    card_ac: "Central & Split AC",
-    card_ref: "Fridges & Cold Rooms",
-    card_hood: "Kitchen Hoods",
-    card_ice: "Ice Makers",
-    btn_book: "Book Maintenance Now",
-    booking_title: "Instant Maintenance or Setup Booking",
-    booking_desc: "Fill in your details to receive a tracking ticket number and WhatsApp summary.",
-    label_name: "Full Name or Facility Name *",
-    ph_name: "e.g. Mahmoud Zain El Sayed",
-    label_phone: "Phone Number *",
-    ph_phone: "010xxxxxxxx",
-    label_device: "Equipment or Service Type *",
-    label_service: "Required Service *",
-    label_address: "Detailed Address *",
-    ph_address: "City, hotel or restaurant, area",
-    btn_gps: "Use My GPS",
-    label_details: "Additional Details",
-    ph_details: "Room or kitchen number, asset code (if any), or issue details",
-    label_auto_wa: "Open WhatsApp and send booking details automatically",
-    btn_submit_order: "Confirm Maintenance Request",
-    opt_dev_ac: "Split / Central AC",
-    opt_dev_ref: "Restaurant & Hotel Fridges / Cooling",
-    opt_dev_hood: "Kitchen Hood Repair & Maintenance",
-    opt_dev_ice: "Ice Maker",
-    opt_dev_cold: "Cold & Freezer Rooms",
-    opt_srv_repair: "Instant Fault Diagnosis & Repair",
-    opt_srv_maint: "Periodic Maintenance & Annual Contracts",
-    opt_srv_freon: "Refrigerant Charging & Spare Parts",
-    opt_srv_wash: "Chemical Wash & Grease Filter Cleaning",
-    opt_srv_install: "Full New Installation & Setup",
-    track_title: "Track Order Status & Progress",
-    track_desc: "Enter ticket number, phone number, or client/hotel name — edit or cancel before execution starts.",
-    ph_track: "e.g. RSC-... or 010...",
-    btn_search: "Search",
-    flt_all: "All",
-    flt_new: "New",
-    flt_progress: "In Progress",
-    flt_done: "Done",
-    flt_cancelled: "Cancelled",
-    eq_title: "Equipment Inspection & Service Log (QR Asset)",
-    eq_desc: "Open camera to scan QR, upload a QR image, or enter the equipment code manually.",
-    btn_scan: "Open Camera to Scan QR",
-    btn_stop_cam: "Stop Camera",
-    btn_scan_img: "Scan QR Image",
-    ph_eq: "Equipment code e.g. EQ-2026",
-    btn_check: "Inspect Asset",
-    btu_title: "Smart Cooling Capacity Calculator (BTU / Ton / HP)",
-    btu_desc: "Calculate recommended cooling capacity for rooms, restaurants, and commercial kitchens",
-    btu_len: "Length (m) *",
-    btu_wid: "Width (m) *",
-    btu_hei: "Height (m) *",
-    btu_exp: "Space Type / Sun Exposure",
-    opt_exp_hotel: "Hotel Room / Mid Floor (Good Insulation)",
-    opt_exp_sun: "Top Floor / Sunny Facade",
-    opt_exp_kit: "Commercial Kitchen / Ovens & Hood",
-    btu_ppl: "Number of People",
-    btu_app: "Extra Heat Appliances (kW)",
-    btn_calc_btu: "Calculate Cooling Load & Recommendation",
-    edit_modal_title: "Edit Order Details",
-    edit_lbl_device: "Equipment Type *",
-    edit_lbl_service: "Service Type *",
-    edit_send_wa: "Send update notification to admin via WhatsApp",
-    btn_save_changes: "Save Changes",
-    btn_cancel_modal: "Cancel",
-    cancel_modal_title: "Cancel Order",
-    cancel_confirm_desc: "Are you sure you want to cancel this order before work begins? You can select a reason and notify admin on WhatsApp.",
-    cancel_reason_lbl: "Cancellation Reason",
-    opt_rsn_temp: "Issue resolved temporarily",
-    opt_rsn_postpone: "Postponed to a later time",
-    opt_rsn_dup: "Duplicate booking by mistake",
-    opt_rsn_rebook: "Changing details and rebooking",
-    cancel_send_wa: "Notify admin of cancellation via WhatsApp",
-    btn_confirm_cancel: "Confirm Cancellation",
-    btn_back: "Back",
-    receipt_sub: "Certified Maintenance Service Receipt — Hurghada",
-    toast_copied: "Copied to clipboard",
-    toast_copy_fail: "Could not copy automatically — please copy manually"
-  },
-  de: {
-    dir: "ltr",
-    currency: "EGP",
-    title_theme: "Design wechseln",
-    offline: "Offline — Ihre Anfrage wird lokal gespeichert und automatisch synchronisiert",
-    baby_badge: "👶 Neugeborenes • Yassin",
-    baby_title: "Herzlichen Glückwunsch zum Nachwuchs, Abu Yassin",
-    baby_desc: "Möge Allah ihn mit Glück und Segen erfüllen und den Eltern viel Freude bereiten.",
-    btn_close_now: "Jetzt schließen",
-    client_badge: "Kundenportal",
-    header_sub: "Klima / Kühlung / Hauben / Eisbereiter / Kühlräume",
-    btn_wa_admin: "Admin WhatsApp",
-    b2b_portal: "Hotelportal (B2B)",
-    b2b_desc: "Hotel- oder Restaurantnamen eingeben, um Geräte und Aufträge anzuzeigen:",
-    b2b_show: "Profil anzeigen",
-    ph_b2b: "z. B. Siva Grand oder El Marsa",
-    nav_home: "Wartung buchen",
-    nav_track: "Auftrag verfolgen",
-    nav_qr: "QR-Gerätecheck",
-    nav_btu: "BTU-Rechner",
-    hero_badge: "Red Sea Center | Hotels, Restaurants & Gewerbekälte",
-    hero_title: "Wartung buchen & jeden Schritt verfolgen",
-    hero_desc: "Anfrage senden, Ticketnummer erhalten, vor Beginn bearbeiten/stornieren und per WhatsApp teilen.",
-    card_ac: "Zentral- & Split-Klima",
-    card_ref: "Kühlschränke & Kühlräume",
-    card_hood: "Küchenhauben",
-    card_ice: "Eisbereiter",
-    btn_book: "Wartung jetzt buchen",
-    booking_title: "Sofortige Wartung oder Montage buchen",
-    booking_desc: "Daten ausfüllen, Ticketnummer erhalten und Details per WhatsApp senden.",
-    label_name: "Vollständiger Name oder Betrieb *",
-    ph_name: "z. B. Mahmoud Zain El Sayed",
-    label_phone: "Telefonnummer *",
-    ph_phone: "010xxxxxxxx",
-    label_device: "Geräte- oder Serviceart *",
-    label_service: "Gewünschter Service *",
-    label_address: "Genaue Adresse *",
-    ph_address: "Stadt, Hotel oder Restaurant, Bereich",
-    btn_gps: "Mein GPS nutzen",
-    label_details: "Zusätzliche Details",
-    ph_details: "Zimmer- oder Küchennummer, Gerätecode oder Fehlerbeschreibung",
-    label_auto_wa: "WhatsApp öffnen und Buchungsdetails automatisch senden",
-    btn_submit_order: "Wartungsanfrage bestätigen",
-    opt_dev_ac: "Split- / Zentralklima",
-    opt_dev_ref: "Kühlschränke & Kühlung (Hotels/Restaurants)",
-    opt_dev_hood: "Küchenhauben Reparatur & Wartung",
-    opt_dev_ice: "Eisbereiter",
-    opt_dev_cold: "Kühl- & Tiefkühlräume",
-    opt_srv_repair: "Sofortige Störungsdiagnose & Reparatur",
-    opt_srv_maint: "Regelmäßige Wartung & Jahresverträge",
-    opt_srv_freon: "Kältemittel & Ersatzteile",
-    opt_srv_wash: "Chemische Reinigung & Fettfilter",
-    opt_srv_install: "Komplette Neuinstallation",
-    track_title: "Auftragsstatus & Fortschritt verfolgen",
-    track_desc: "Ticketnummer, Telefonnummer oder Kunden-/Hotelnamen eingeben — vor Beginn bearbeitbar.",
-    ph_track: "z. B. RSC-... oder 010...",
-    btn_search: "Suchen",
-    flt_all: "Alle",
-    flt_new: "Neu",
-    flt_progress: "In Arbeit",
-    flt_done: "Erledigt",
-    flt_cancelled: "Storniert",
-    eq_title: "Geräteprüfung & Servicehistorie (QR Asset)",
-    eq_desc: "Kamera für QR öffnen, QR-Bild hochladen oder Gerätecode manuell eingeben.",
-    btn_scan: "Kamera für QR öffnen",
-    btn_stop_cam: "Kamera stoppen",
-    btn_scan_img: "QR-Bild prüfen",
-    ph_eq: "Gerätecode z. B. EQ-2026",
-    btn_check: "Prüfen",
-    btu_title: "Intelligenter Kühlleistungsrechner (BTU / Ton / HP)",
-    btu_desc: "Passende Kühlleistung für Räume, Restaurants und Großküchen berechnen",
-    btu_len: "Länge (m) *",
-    btu_wid: "Breite (m) *",
-    btu_hei: "Höhe (m) *",
-    btu_exp: "Raumart / Sonneneinstrahlung",
-    opt_exp_hotel: "Hotelzimmer / Mittelgeschoss (Gute Dämmung)",
-    opt_exp_sun: "Dachgeschoss / Sonnige Fassade",
-    opt_exp_kit: "Großküche / Öfen & Haube",
-    btu_ppl: "Anzahl Personen",
-    btu_app: "Zusätzliche Wärmegeräte (kW)",
-    btn_calc_btu: "Kühllast berechnen",
-    edit_modal_title: "Auftragsdaten bearbeiten",
-    edit_lbl_device: "Gerätetyp *",
-    edit_lbl_service: "Serviceart *",
-    edit_send_wa: "Änderung per WhatsApp an Admin senden",
-    btn_save_changes: "Änderungen speichern",
-    btn_cancel_modal: "Abbrechen",
-    cancel_modal_title: "Auftrag stornieren",
-    cancel_confirm_desc: "Möchten Sie diesen Auftrag vor Arbeitsbeginn stornieren? Grund wählen und Admin per WhatsApp informieren.",
-    cancel_reason_lbl: "Stornierungsgrund",
-    opt_rsn_temp: "Problem vorübergehend behoben",
-    opt_rsn_postpone: "Auf später verschoben",
-    opt_rsn_dup: "Versehentliche Doppelbuchung",
-    opt_rsn_rebook: "Details ändern und neu buchen",
-    cancel_send_wa: "Admin per WhatsApp über Stornierung informieren",
-    btn_confirm_cancel: "Stornierung bestätigen",
-    btn_back: "Zurück",
-    receipt_sub: "Zertifizierter Servicebeleg — Hurghada",
-    toast_copied: "In die Zwischenablage kopiert",
-    toast_copy_fail: "Automatisches Kopieren fehlgeschlagen — bitte manuell kopieren"
-  },
-  ru: {
-    dir: "ltr",
-    currency: "EGP",
-    title_theme: "Сменить тему",
-    offline: "Нет сети — заявка сохранена локально и отправится автоматически",
-    baby_badge: "👶 Новорождённый • Яссин",
-    baby_title: "Поздравляем с пополнением, Абу Яссин",
-    baby_desc: "Пусть Аллах дарует ему счастье, благодать и радость родителям.",
-    btn_close_now: "Закрыть",
-    client_badge: "Кабинет клиента",
-    header_sub: "Климат / Холод / Зонты / Льдогенераторы / Камеры",
-    btn_wa_admin: "WhatsApp админа",
-    b2b_portal: "Портал отелей (B2B)",
-    b2b_desc: "Введите название отеля или ресторана для просмотра оборудования и заявок:",
-    b2b_show: "Показать",
-    ph_b2b: "напр. Siva Grand или El Marsa",
-    nav_home: "Заявка на сервис",
-    nav_track: "Статус заказа",
-    nav_qr: "QR-проверка",
-    nav_btu: "Калькулятор BTU",
-    hero_badge: "Red Sea Center | Отели, рестораны и коммерческий холод",
-    hero_title: "Запишитесь на сервис и следите за каждым этапом",
-    hero_desc: "Оставьте заявку, получите номер тикета, измените или отмените до начала работ и отправьте в WhatsApp.",
-    card_ac: "Центральный и сплит-климат",
-    card_ref: "Холодильники и камеры",
-    card_hood: "Кухонные зонты",
-    card_ice: "Льдогенераторы",
-    btn_book: "Записаться на сервис",
-    booking_title: "Быстрая заявка на ремонт или монтаж",
-    booking_desc: "Заполните данные, чтобы получить номер тикета и отправить детали в WhatsApp.",
-    label_name: "ФИО или название объекта *",
-    ph_name: "напр. Махмуд Зейн Эль Сайед",
-    label_phone: "Телефон *",
-    ph_phone: "010xxxxxxxx",
-    label_device: "Тип оборудования или услуги *",
-    label_service: "Требуемая услуга *",
-    label_address: "Подробный адрес *",
-    ph_address: "Город, отель или ресторан, район",
-    btn_gps: "Моё GPS",
-    label_details: "Дополнительные детали",
-    ph_details: "Номер комнаты/кухни, код оборудования или описание поломки",
-    label_auto_wa: "Открыть WhatsApp и отправить детали заявки автоматически",
-    btn_submit_order: "Подтвердить заявку",
-    opt_dev_ac: "Сплит / Центральный кондиционер",
-    opt_dev_ref: "Холодильники и охлаждение (отели/рестораны)",
-    opt_dev_hood: "Ремонт и обслуживание зонтов",
-    opt_dev_ice: "Льдогенератор",
-    opt_dev_cold: "Холодильные и морозильные камеры",
-    opt_srv_repair: "Диагностика и срочный ремонт",
-    opt_srv_maint: "ТО и годовые контракты",
-    opt_srv_freon: "Заправка фреоном и запчасти",
-    opt_srv_wash: "Химическая мойка и жировые фильтры",
-    opt_srv_install: "Полный монтаж под ключ",
-    track_title: "Отслеживание статуса и этапов выполнения",
-    track_desc: "Введите номер тикета, телефон или имя/отель — можно изменить или отменить до начала работ.",
-    ph_track: "напр. RSC-... или 010...",
-    btn_search: "Поиск",
-    flt_all: "Все",
-    flt_new: "Новая",
-    flt_progress: "В работе",
-    flt_done: "Готово",
-    flt_cancelled: "Отменена",
-    eq_title: "Проверка оборудования и история (QR Asset)",
-    eq_desc: "Откройте камеру для QR, загрузите фото QR или введите код вручную.",
-    btn_scan: "Открыть камеру QR",
-    btn_stop_cam: "Остановить камеру",
-    btn_scan_img: "Проверить фото QR",
-    ph_eq: "Код оборудования, напр. EQ-2026",
-    btn_check: "Проверить",
-    btu_title: "Калькулятор мощности охлаждения (BTU / Ton / HP)",
-    btu_desc: "Рассчитайте мощность охлаждения для помещений, ресторанов и кухонь",
-    btu_len: "Длина (м) *",
-    btu_wid: "Ширина (м) *",
-    btu_hei: "Высота (м) *",
-    btu_exp: "Тип помещения / солнце",
-    opt_exp_hotel: "Номер отеля / средний этаж (хорошая изоляция)",
-    opt_exp_sun: "Верхний этаж / солнечная сторона",
-    opt_exp_kit: "Коммерческая кухня / печи и зонт",
-    btu_ppl: "Количество людей",
-    btu_app: "Доп. тепловые приборы (kW)",
-    btn_calc_btu: "Рассчитать нагрузку BTU",
-    edit_modal_title: "Редактировать заявку",
-    edit_lbl_device: "Тип оборудования *",
-    edit_lbl_service: "Тип услуги *",
-    edit_send_wa: "Отправить уведомление об изменении в WhatsApp админу",
-    btn_save_changes: "Сохранить изменения",
-    btn_cancel_modal: "Отмена",
-    cancel_modal_title: "Отменить заявку",
-    cancel_confirm_desc: "Вы уверены, что хотите отменить заявку до начала работ? Укажите причину и уведомите админа в WhatsApp.",
-    cancel_reason_lbl: "Причина отмены",
-    opt_rsn_temp: "Проблема временно решена",
-    opt_rsn_postpone: "Перенос на другое время",
-    opt_rsn_dup: "Случайный дубликат заявки",
-    opt_rsn_rebook: "Изменение деталей и перезапись",
-    cancel_send_wa: "Уведомить админа об отмене в WhatsApp",
-    btn_confirm_cancel: "Подтвердить отмену",
-    btn_back: "Назад",
-    receipt_sub: "Квитанция сервисного обслуживания — Хургада",
-    toast_copied: "Скопировано в буфер обмена",
-    toast_copy_fail: "Не удалось скопировать автоматически — скопируйте вручную"
-  }
-};
+  let currentLang = "ar";
+  let supportWhatsapp = "201000000000";
+  let activeOrder = null;
+  let activeListeners = [];
+  let qrScannerInstance = null;
+  let lastCreatedTicket = null;
+  let babyAutoCloseTimer = null;
+  let sharedAudioCtx = null;
+  const inFlightLocks = new Set();
 
-const state = {
-  orders: [],
-  archiveOrders: [],
-  equipment: [],
-  trackFilter: "all",
-  lastBooking: null,
-  lang: "ar"
-};
-
-let html5QrCode = null;
-let isQrScanning = false;
-let babyAutoCloseTimer = null;
-let babyFinishCloseTimer = null;
-
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-}[c]));
-const ea = s => esc(String(s ?? "").replace(/[\\'"\n\r]/g, c => "\\" + ({ "\n": "n", "\r": "r" }[c] || c)));
-const round2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
-const t = k => ({ ...I18N.ar, ...(I18N[state.lang] || {}) })[k] || I18N.ar[k] || k;
-const money = n => `${round2(n).toLocaleString("en-US", { maximumFractionDigits: 2 })} ${t("currency")}`;
-const genTicket = () => "RSC-" + Date.now().toString(36).toUpperCase().slice(-5) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().slice(0, 3);
-
-function toast(msg, type = "info", ms = 3200) {
-  const el = document.createElement("div");
-  el.className = "toast " + type;
-  el.textContent = msg;
-  document.getElementById("toasts").appendChild(el);
-  setTimeout(() => el.remove(), ms);
-}
-
-/* مفاجأة المولود الجديد يس مع زيادة النفافيخ والورد والاختفاء التلقائي */
-function clearBabyTimers() {
-  if (babyAutoCloseTimer) { clearTimeout(babyAutoCloseTimer); babyAutoCloseTimer = null; }
-  if (babyFinishCloseTimer) { clearTimeout(babyFinishCloseTimer); babyFinishCloseTimer = null; }
-}
-
-function dismissBabySurprise() {
-  clearBabyTimers();
-  const overlay = document.getElementById("baby-surprise-overlay");
-  const particles = document.getElementById("baby-particles");
-  if (!overlay) return;
-  overlay.classList.remove("is-open");
-  overlay.classList.add("is-closing");
-  babyFinishCloseTimer = setTimeout(() => {
-    overlay.classList.remove("is-closing");
-    if (particles) particles.innerHTML = "";
-  }, 450);
-}
-
-function triggerBabySurprise() {
-  clearBabyTimers();
-  const overlay = document.getElementById("baby-surprise-overlay");
-  const particles = document.getElementById("baby-particles");
-  if (!overlay || !particles) return;
-
-  particles.innerHTML = "";
-  overlay.classList.remove("is-closing");
-  void overlay.offsetWidth;
-  overlay.classList.add("is-open");
-
-  const flowers = ["🌸", "🌹", "🌷", "🌺", "🌼", "💐", "🪷", "✨"];
-  const colors = ["#38bdf8", "#f472b6", "#facc15", "#4ade80", "#c084fc", "#fb7185", "#2dd4bf"];
-
-  for (let i = 0; i < 95; i++) {
-    const isBubble = i % 2 === 0;
-    const item = document.createElement("div");
-    item.style.left = (Math.random() * 96) + "%";
-    item.style.setProperty("--dur", (3.2 + Math.random() * 2.4).toFixed(2) + "s");
-    item.style.setProperty("--delay", (Math.random() * 1.8).toFixed(2) + "s");
-    item.style.setProperty("--drift", ((Math.random() - 0.5) * 170).toFixed(0) + "px");
-
-    if (isBubble) {
-      item.className = "baby-item baby-bubble";
-      item.style.setProperty("--size", (20 + Math.random() * 22).toFixed(0) + "px");
-      item.style.setProperty("--color", colors[i % colors.length]);
-    } else {
-      item.className = "baby-item baby-flower";
-      item.textContent = flowers[i % flowers.length];
-      item.style.setProperty("--size", (26 + Math.random() * 18).toFixed(0) + "px");
-      item.style.setProperty("--rot", ((Math.random() > 0.5 ? 1 : -1) * (240 + Math.random() * 340)).toFixed(0) + "deg");
+  function getAudioCtx() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
     }
-    particles.appendChild(item);
+    return sharedAudioCtx;
   }
 
-  babyAutoCloseTimer = setTimeout(() => {
-    dismissBabySurprise();
-  }, 6000);
-}
-
-function saveCache() {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({
-      orders: state.orders,
-      archiveOrders: state.archiveOrders,
-      equipment: state.equipment
-    }));
-  } catch (_) {}
-}
-
-function loadCache() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
-    if (Array.isArray(raw.orders)) state.orders = raw.orders;
-    if (Array.isArray(raw.archiveOrders)) state.archiveOrders = raw.archiveOrders;
-    if (Array.isArray(raw.equipment)) state.equipment = raw.equipment;
-  } catch (_) {}
-}
-
-function openWhatsAppUrl(text) {
-  const cleanPhone = String(WHATSAPP_OFFICE_PHONE || "").replace(/\D/g, "");
-  const base = cleanPhone ? `https://wa.me/${cleanPhone}` : "https://wa.me/";
-  window.open(`${base}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-}
-
-function openWhatsAppSupport() {
-  openWhatsAppUrl("مرحباً Red Sea Center، أحتاج مساعدة بخصوص طلب صيانة.");
-}
-
-function changeLanguage(lang) {
-  state.lang = lang;
-  const dict = { ...I18N.ar, ...(I18N[lang] || {}) };
-  document.getElementById("html-root").setAttribute("dir", dict.dir);
-  document.getElementById("html-root").setAttribute("lang", lang);
-
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const k = el.getAttribute("data-i18n");
-    if (dict[k]) el.textContent = dict[k];
-  });
-
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-    const k = el.getAttribute("data-i18n-placeholder");
-    if (dict[k]) el.setAttribute("placeholder", dict[k]);
-  });
-
-  document.querySelectorAll("[data-i18n-title]").forEach(el => {
-    const k = el.getAttribute("data-i18n-title");
-    if (dict[k]) el.setAttribute("title", dict[k]);
-  });
-
-  ["ar", "en", "de", "ru"].forEach(l => {
-    const b = document.getElementById(`lang-btn-${l}`);
-    if (b) {
-      b.className = l === lang
-        ? "px-2 py-1 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs"
-        : "px-2 py-1 rounded-xl bg-slate-300 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs";
-    }
-  });
-
-  const camBtn = document.getElementById("qr-cam-toggle-btn");
-  if (camBtn) {
-    camBtn.innerHTML = isQrScanning
-      ? `<i class="fa-solid fa-stop"></i> <span>${esc(dict.btn_stop_cam)}</span>`
-      : `<i class="fa-solid fa-camera"></i> <span>${esc(dict.btn_scan)}</span>`;
-  }
-
-  if (state.lastBooking) renderBookingBanner(state.lastBooking);
-  if (document.getElementById("track-input")?.value.trim()) searchOrders();
-  if (document.getElementById("eq-code-input")?.value.trim() && document.getElementById("eq-result-container")?.innerHTML.trim()) {
-    searchEquipment();
-  }
-  if (document.getElementById("b2b-hotel-search")?.value.trim() && document.getElementById("b2b-portal-results")?.innerHTML.trim()) {
-    loadB2BData();
-  }
-}
-
-function toggleTheme() {
-  const root = document.getElementById("html-root");
-  root.classList.toggle("dark");
-  const isDark = root.classList.contains("dark");
-  document.getElementById("theme-icon").className = isDark ? "fa-solid fa-moon" : "fa-solid fa-sun";
-}
-
-function switchView(viewName) {
-  if (viewName !== "equipment") stopQrScanner();
-  ["home", "track", "equipment", "btu"].forEach(v => {
-    document.getElementById(`view-${v}`)?.classList.toggle("hidden", v !== viewName);
-    const nav = document.getElementById(`nav-${v}`);
-    if (nav) {
-      nav.className = v === viewName
-        ? "px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs transition shadow-md"
-        : "px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-300 dark:hover:bg-slate-700 transition";
-    }
-  });
-}
-
-function quickSelectDevice(deviceVal, serviceVal) {
-  const devEl = document.getElementById("pub-device");
-  const srvEl = document.getElementById("pub-service");
-  if (devEl) devEl.value = deviceVal;
-  if (srvEl) srvEl.value = serviceVal;
-  document.getElementById("booking-section")?.scrollIntoView({ behavior: "smooth" });
-  toast("تم تحديد نوع المعدة في نموذج الحجز", "info");
-}
-
-function getLiveLocation() {
-  const addrInput = document.getElementById("pub-address");
-  const gpsBtn = document.getElementById("btn-gps-location");
-
-  if (!navigator.geolocation) {
-    return toast("المتصفح أو التطبيق لا يدعم تحديد الموقع GPS", "error");
-  }
-  if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-    return toast("تحديد الموقع يتطلب اتصال HTTPS آمن", "error");
-  }
-
-  if (gpsBtn) gpsBtn.disabled = true;
-  toast("جاري تحديد موقعك الجغرافي...", "info", 2500);
-
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      if (gpsBtn) gpsBtn.disabled = false;
-      const lat = pos.coords.latitude.toFixed(6);
-      const lng = pos.coords.longitude.toFixed(6);
-      const acc = Math.round(pos.coords.accuracy || 0);
-      const mapsLink = `https://maps.google.com/?q=${lat},${lng}`;
-      if (addrInput) {
-        const current = addrInput.value.trim();
-        const gpsText = `GPS: ${lat}, ${lng} (دقة ±${acc}م) — ${mapsLink}`;
-        addrInput.value = current && !current.includes("GPS:") ? `${current} | ${gpsText}` : gpsText;
-      }
-      toast("تم تحديد موقعك وإضافة رابط الخريطة بنجاح", "success");
+  const I18N = {
+    ar: {
+      subtitle: "بوابة العميل — حجز وتتبع الصيانة الفوري",
+      whatsappSupport: "دعم واتساب",
+      tabBook: "حجز صيانة جديد",
+      tabTrack: "تتبع طلبي",
+      bookTitle: "طلب زيارة فني / صيانة فورية",
+      bookSub: "الغردقة والبحر الأحمر — تكييف مركزي، غرف تبريد، هود مطابخ، صانعات ثلج",
+      lblName: "الاسم / المنشأة *",
+      lblPhone: "رقم الهاتف (واتساب) *",
+      lblLocation: "العنوان / المنطقة *",
+      lblDevice: "نوع الجهاز / الخدمة *",
+      lblUrgency: "مستوى الأولوية",
+      lblEquipCode: "كود المعدة (اختياري — اتركه فارغاً إذا لم يوجد)",
+      lblNoEquipCode: "لا يوجد كود معدة / طلب جديد",
+      lblIssue: "وصف العطل أو المطلوب *",
+      btnSubmit: "تأكيد وإرسال طلب الصيانة",
+      trackTitle: "تتبع حالة طلبك",
+      trackSub: "أدخل كود الطلب مع رقم الهاتف للتحقق من الهوية وعرض التفاصيل بأمان"
     },
-    err => {
-      if (gpsBtn) gpsBtn.disabled = false;
-      if (err.code === 1) {
-        toast("تم رفض إذن الموقع — فعّل صلاحية الموقع من إعدادات المتصفح/التطبيق", "error", 4000);
-      } else if (err.code === 2) {
-        toast("تعذر تحديد الإشارة — تأكد من تشغيل GPS / الموقع", "error", 4000);
-      } else if (err.code === 3) {
-        toast("انتهت مهلة تحديد الموقع — حاول مرة أخرى أو اكتب العنوان يدوياً", "error", 4000);
-      } else {
-        toast("تعذر الحصول على الموقع الجغرافي", "error");
-      }
+    en: {
+      subtitle: "Client Portal — Instant Booking & Tracking",
+      whatsappSupport: "WhatsApp Support",
+      tabBook: "New Maintenance Request",
+      tabTrack: "Track My Order",
+      bookTitle: "Request Technician Visit",
+      bookSub: "Hurghada & Red Sea — HVAC, Cold Rooms, Kitchen Hoods, Ice Makers",
+      lblName: "Name / Business *",
+      lblPhone: "Phone / WhatsApp *",
+      lblLocation: "Address / Area *",
+      lblDevice: "Equipment / Service *",
+      lblUrgency: "Priority Level",
+      lblEquipCode: "Equipment Code (Optional — leave blank if none)",
+      lblNoEquipCode: "No equipment code / New request",
+      lblIssue: "Issue Description *",
+      btnSubmit: "Confirm & Submit Request",
+      trackTitle: "Track Your Request",
+      trackSub: "Enter your Order Code and Phone Number to verify identity securely"
     },
-    {
-      enableHighAccuracy: true,
-      timeout: 12000,
-      maximumAge: 60000
+    de: {
+      subtitle: "Kundenportal — Wartung buchen & verfolgen",
+      whatsappSupport: "WhatsApp-Support",
+      tabBook: "Neue Wartung buchen",
+      tabTrack: "Auftrag verfolgen",
+      bookTitle: "Technikerbesuch anfordern",
+      bookSub: "Hurghada & Rotes Meer — Klima, Kühlräume, Küchenabzugshauben, Eisbereiter",
+      lblName: "Name / Firma *",
+      lblPhone: "Telefon / WhatsApp *",
+      lblLocation: "Adresse / Gebiet *",
+      lblDevice: "Gerät / Service *",
+      lblUrgency: "Priorität",
+      lblEquipCode: "Gerätecode (Optional)",
+      lblNoEquipCode: "Kein Gerätecode vorhanden",
+      lblIssue: "Problembeschreibung *",
+      btnSubmit: "Anfrage absenden",
+      trackTitle: "Auftragsstatus prüfen",
+      trackSub: "Geben Sie Auftragscode und Telefonnummer zur sicheren Überprüfung ein"
+    },
+    ru: {
+      subtitle: "Клиентский портал — Заказ и отслеживание",
+      whatsappSupport: "Поддержка WhatsApp",
+      tabBook: "Новая заявка",
+      tabTrack: "Отследить заказ",
+      bookTitle: "Вызов мастера / Сервис",
+      bookSub: "Хургада и Красное море — Кондиционеры, холодильные камеры, вытяжки",
+      lblName: "Имя / Организация *",
+      lblPhone: "Телефон / WhatsApp *",
+      lblLocation: "Адрес / Район *",
+      lblDevice: "Тип оборудования *",
+      lblUrgency: "Приоритет",
+      lblEquipCode: "Код оборудования (опц.)",
+      lblNoEquipCode: "Нет кода оборудования",
+      lblIssue: "Описание неисправности *",
+      btnSubmit: "Отправить заявку",
+      trackTitle: "Отследить заявку",
+      trackSub: "Введите код заказа и номер телефона для безопасной проверки"
     }
-  );
-}
-
-function copyText(text, successMsg = t("toast_copied")) {
-  if (!text) return;
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(text)
-      .then(() => toast(successMsg, "success"))
-      .catch(() => toast(t("toast_copy_fail"), "error"));
-  } else {
-    toast(t("toast_copy_fail"), "error");
-  }
-}
-
-function buildBookingSummaryText(order, tag = "تأكيد حجز صيانة") {
-  return [
-    `${tag} — Red Sea Center`,
-    `رقم التذكرة: ${order.id}`,
-    `العميل / المنشأة: ${order.name}`,
-    `الهاتف: ${order.phone}`,
-    `المعدة: ${order.device}`,
-    `الخدمة: ${order.service}`,
-    `العنوان: ${order.address}`,
-    order.details && order.details !== "-" ? `تفاصيل: ${order.details}` : "",
-    order.cancelReason ? `سبب الإلغاء: ${order.cancelReason}` : "",
-    `التاريخ: ${order.date} — ${order.time}`
-  ].filter(Boolean).join("\n");
-}
-
-function renderBookingBanner(order) {
-  state.lastBooking = order;
-  const banner = document.getElementById("client-receipt-banner");
-  if (!banner || !order) return;
-  banner.classList.remove("hidden");
-  banner.innerHTML = `
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs">
-      <div class="space-y-1">
-        <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-extrabold">تم تسجيل طلب الصيانة بنجاح</span>
-        <h4 class="text-base font-black pt-1">رقم التذكرة: <span class="text-cyan-600 dark:text-cyan-400 font-mono">${esc(order.id)}</span></h4>
-        <p class="text-slate-700 dark:text-slate-300">العميل: <strong>${esc(order.name)}</strong> — المعدة: <strong>${esc(order.device)}</strong></p>
-        <p class="text-slate-500 dark:text-slate-400 text-[11px]">العنوان: <strong>${esc(order.address)}</strong></p>
-      </div>
-      <div class="flex gap-2 flex-wrap shrink-0">
-        <button type="button" onclick="ClientApp.goTrackTicket('${ea(order.id)}')" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold flex items-center gap-1.5 shadow-md">
-          <i class="fa-solid fa-magnifying-glass"></i> ${esc(t("nav_track"))}
-        </button>
-        <button type="button" onclick="ClientApp.copyText('${ea(order.id)}', '${ea(t("toast_copied"))}: ${ea(order.id)}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-bold flex items-center gap-1">
-          <i class="fa-solid fa-hashtag"></i> نسخ الرقم
-        </button>
-        <button type="button" onclick="ClientApp.copyBookingText('${ea(order.id)}')" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold flex items-center gap-1.5 shadow-md">
-          <i class="fa-solid fa-copy"></i> نسخ التفاصيل
-        </button>
-        <button type="button" onclick="ClientApp.shareBookingWhatsApp('${ea(order.id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold flex items-center gap-1.5 shadow-md">
-          <i class="fa-brands fa-whatsapp"></i> إرسال واتساب
-        </button>
-      </div>
-    </div>`;
-}
-
-function goTrackTicket(ticketId) {
-  switchView("track");
-  const inp = document.getElementById("track-input");
-  if (inp) inp.value = ticketId;
-  searchOrders();
-}
-
-function findOrderById(orderId, allowFallback = false) {
-  const found = [...state.orders, ...state.archiveOrders].find(o => o.id === orderId);
-  if (found) return found;
-  return allowFallback ? state.lastBooking : null;
-}
-
-function updateOrderInState(orderId, patch) {
-  state.orders = state.orders.map(o => o.id === orderId ? { ...o, ...patch } : o);
-  state.archiveOrders = state.archiveOrders.map(o => o.id === orderId ? { ...o, ...patch } : o);
-  if (state.lastBooking && state.lastBooking.id === orderId) {
-    state.lastBooking = { ...state.lastBooking, ...patch };
-  }
-  saveCache();
-}
-
-function copyBookingText(orderId) {
-  const order = findOrderById(orderId, true);
-  if (order) copyText(buildBookingSummaryText(order), t("toast_copied"));
-}
-
-function shareBookingWhatsApp(orderId, customTag = "تأكيد حجز صيانة") {
-  const order = findOrderById(orderId, true);
-  if (!order) return;
-  openWhatsAppUrl(buildBookingSummaryText(order, customTag));
-}
-
-async function handleBookingSubmit(e) {
-  e.preventDefault();
-  const btn = document.getElementById("btn-submit-booking");
-  const autoWa = Boolean(document.getElementById("pub-auto-wa")?.checked);
-  if (btn) btn.disabled = true;
-
-  const now = new Date();
-  const ticketId = genTicket();
-  const order = {
-    id: ticketId,
-    name: document.getElementById("pub-name").value.trim(),
-    phone: document.getElementById("pub-phone").value.trim(),
-    device: document.getElementById("pub-device").value,
-    service: document.getElementById("pub-service").value,
-    address: document.getElementById("pub-address").value.trim(),
-    details: document.getElementById("pub-details").value.trim() || "-",
-    status: "new",
-    assignedTechUser: "1",
-    laborCost: 0,
-    partsCost: 0,
-    partsBuyCost: 0,
-    rating: 5,
-    invoiced: false,
-    date: now.toISOString().slice(0, 10),
-    time: now.toLocaleTimeString(),
-    timestampMs: now.getTime()
   };
 
-  try {
-    if (window.db && window.addDoc && window.collection) {
-      const ref = await window.addDoc(window.collection(window.db, "orders"), {
-        ...order,
-        createdAt: window.serverTimestamp ? window.serverTimestamp() : now.toISOString()
-      });
-      order.firebaseId = ref.id;
-    } else {
-      order.firebaseId = "local-" + Date.now();
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function normalizeDigits(val) {
+    const map = {
+      "\u0660":"0","\u0661":"1","\u0662":"2","\u0663":"3","\u0664":"4",
+      "\u0665":"5","\u0666":"6","\u0667":"7","\u0668":"8","\u0669":"9",
+      "\u06F0":"0","\u06F1":"1","\u06F2":"2","\u06F3":"3","\u06F4":"4",
+      "\u06F5":"5","\u06F6":"6","\u06F7":"7","\u06F8":"8","\u06F9":"9"
+    };
+    return String(val || "").replace(/[\u0660-\u0669\u06F0-\u06F9]/g, d => map[d] || d);
+  }
+
+  function normalizePhone(raw) {
+    return normalizeDigits(raw).replace(/[\s\-()+]/g, "");
+  }
+
+  function phoneMatches(storedPhone, inputPhone) {
+    const a = normalizePhone(storedPhone);
+    const b = normalizePhone(inputPhone);
+    if (!a || !b || b.length < 4) return false;
+    return a === b || a.endsWith(b) || b.endsWith(a);
+  }
+
+  function toast(msg, type = "info") {
+    const container = document.getElementById("toasts");
+    if (!container) return;
+    const el = document.createElement("div");
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  async function runOnceGuard(key, fn) {
+    if (inFlightLocks.has(key)) return;
+    inFlightLocks.add(key);
+    try { return await fn(); } finally { inFlightLocks.delete(key); }
+  }
+
+  function clearActiveListeners() {
+    while (activeListeners.length) {
+      const unsub = activeListeners.pop();
+      try { if (typeof unsub === "function") unsub(); } catch (_) {}
     }
-    state.orders.unshift(order);
-    saveCache();
-    e.target.reset();
-    if (document.getElementById("pub-auto-wa")) document.getElementById("pub-auto-wa").checked = autoWa;
-    renderBookingBanner(order);
-    toast(`تم تأكيد حجز طلبك — رقم التذكرة: ${ticketId}`, "success", 4500);
-    if (autoWa) openWhatsAppUrl(buildBookingSummaryText(order, "طلب صيانة جديد"));
-    goTrackTicket(ticketId);
-  } catch (err) {
-    order.firebaseId = "local-" + Date.now();
-    state.orders.unshift(order);
-    saveCache();
-    renderBookingBanner(order);
-    toast("تم حفظ الطلب محلياً؛ سيُرفع للقاعدة عند توفر الاتصال", "info", 4500);
-    if (autoWa) openWhatsAppUrl(buildBookingSummaryText(order, "طلب صيانة جديد"));
-    goTrackTicket(ticketId);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-function openEditOrderModal(orderId) {
-  const order = findOrderById(orderId, false);
-  if (!order) return toast("الطلب غير موجود", "error");
-  if (order.status !== "new") {
-    return toast("يمكن تعديل الطلب فقط قبل بدء التنفيذ (حالة: جديد)", "error");
-  }
-  document.getElementById("edit-ord-id").value = order.id;
-  document.getElementById("edit-ord-ticket").textContent = `(${order.id})`;
-  const devSel = document.getElementById("edit-ord-device");
-  const srvSel = document.getElementById("edit-ord-service");
-  if (devSel) {
-    if (![...devSel.options].some(o => o.value === order.device)) {
-      devSel.add(new Option(order.device, order.device));
-    }
-    devSel.value = order.device;
-  }
-  if (srvSel) {
-    if (![...srvSel.options].some(o => o.value === order.service)) {
-      srvSel.add(new Option(order.service, order.service));
-    }
-    srvSel.value = order.service;
-  }
-  document.getElementById("edit-ord-address").value = order.address || "";
-  document.getElementById("edit-ord-details").value = order.details === "-" ? "" : (order.details || "");
-  document.getElementById("edit-order-modal")?.classList.remove("hidden");
-}
-
-function closeEditOrderModal() {
-  document.getElementById("edit-order-modal")?.classList.add("hidden");
-}
-
-async function saveEditedOrder(e) {
-  e.preventDefault();
-  const orderId = document.getElementById("edit-ord-id").value;
-  const order = findOrderById(orderId, false);
-  if (!order || order.status !== "new") return toast("تعذر تعديل الطلب بعد بدء التنفيذ", "error");
-
-  const newAddress = document.getElementById("edit-ord-address").value.trim();
-  if (newAddress.length < 3) return toast("يرجى إدخال عنوان واضح", "error");
-
-  const patch = {
-    device: document.getElementById("edit-ord-device").value,
-    service: document.getElementById("edit-ord-service").value,
-    address: newAddress,
-    details: document.getElementById("edit-ord-details").value.trim() || "-",
-    updatedAtMs: Date.now()
-  };
-  const sendWa = Boolean(document.getElementById("edit-ord-send-wa")?.checked);
-
-  updateOrderInState(orderId, patch);
-
-  if (order.firebaseId && !String(order.firebaseId).startsWith("local-") && window.updateDoc && window.doc && window.db) {
-    try { await window.updateDoc(window.doc(window.db, "orders", order.firebaseId), patch); } catch (_) {}
   }
 
-  const updatedOrder = findOrderById(orderId, false);
-  closeEditOrderModal();
-  toast("تم تحديث بيانات الطلب بنجاح", "success");
-  if (sendWa && updatedOrder) {
-    openWhatsAppUrl(buildBookingSummaryText(updatedOrder, "تعديل طلب صيانة"));
-  }
-  searchOrders();
-}
-
-function openCancelOrderModal(orderId) {
-  const order = findOrderById(orderId, false);
-  if (!order) return toast("الطلب غير موجود", "error");
-  if (order.status !== "new") {
-    return toast("يمكن إلغاء الطلب فقط قبل بدء التنفيذ (حالة: جديد)", "error");
-  }
-  document.getElementById("cancel-ord-id").value = order.id;
-  document.getElementById("cancel-ord-ticket").textContent = `(${order.id})`;
-  document.getElementById("cancel-order-modal")?.classList.remove("hidden");
-}
-
-function closeCancelOrderModal() {
-  document.getElementById("cancel-order-modal")?.classList.add("hidden");
-}
-
-async function confirmCancelOrder(e) {
-  e.preventDefault();
-  const orderId = document.getElementById("cancel-ord-id").value;
-  const order = findOrderById(orderId, false);
-  if (!order || order.status !== "new") return toast("تعذر إلغاء الطلب بعد بدء التنفيذ", "error");
-
-  const reason = document.getElementById("cancel-ord-reason").value;
-  const sendWa = Boolean(document.getElementById("cancel-ord-send-wa")?.checked);
-  const patch = {
-    status: "cancelled",
-    cancelReason: reason,
-    cancelledAtMs: Date.now()
-  };
-
-  updateOrderInState(orderId, patch);
-
-  if (order.firebaseId && !String(order.firebaseId).startsWith("local-") && window.updateDoc && window.doc && window.db) {
-    try { await window.updateDoc(window.doc(window.db, "orders", order.firebaseId), patch); } catch (_) {}
+  function saveClientProfile(name, phone, location) {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, phone, location }));
+    document.getElementById("clear-profile-btn")?.classList.remove("hidden");
   }
 
-  const cancelledOrder = findOrderById(orderId, false);
-  closeCancelOrderModal();
-  toast("تم إلغاء الطلب بنجاح", "info");
-  if (sendWa && cancelledOrder) {
-    openWhatsAppUrl(buildBookingSummaryText(cancelledOrder, "إلغاء طلب صيانة"));
-  }
-  searchOrders();
-}
-
-function setTrackFilter(mode) {
-  state.trackFilter = mode;
-  const styles = {
-    all: "px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs",
-    new: "px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-amber-600 dark:text-amber-400 font-bold text-xs border border-amber-500/20",
-    progress: "px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-rose-600 dark:text-rose-400 font-bold text-xs border border-rose-500/20",
-    done: "px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 font-bold text-xs border border-emerald-500/20",
-    cancelled: "px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs border border-slate-500/20"
-  };
-  Object.keys(styles).forEach(k => {
-    const b = document.getElementById(`trk-filter-${k}`);
-    if (!b) return;
-    b.className = k === mode ? "px-4 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs" : styles[k];
-  });
-  searchOrders();
-}
-
-function searchOrders() {
-  const q = (document.getElementById("track-input")?.value || "").trim().toLowerCase();
-  const container = document.getElementById("track-result-container");
-  const sumBox = document.getElementById("client-track-summary");
-  const filterBar = document.getElementById("client-track-filter-bar");
-  if (!container) return;
-
-  if (!q) {
-    sumBox?.classList.add("hidden");
-    filterBar?.classList.add("hidden");
-    container.innerHTML = "";
-    return;
-  }
-
-  const matched = [...state.orders, ...state.archiveOrders].filter(o =>
-    String(o.id || "").toLowerCase().includes(q) ||
-    String(o.phone || "").includes(q) ||
-    String(o.name || "").toLowerCase().includes(q) ||
-    String(o.address || "").toLowerCase().includes(q)
-  );
-
-  if (!matched.length) {
-    sumBox?.classList.add("hidden");
-    filterBar?.classList.add("hidden");
-    container.innerHTML = `<div class="glass-card p-6 rounded-2xl text-center text-xs text-slate-500 dark:text-slate-400">لا توجد طلبات مطابقة لبحثك.</div>`;
-    return;
-  }
-
-  filterBar?.classList.remove("hidden");
-  const newCnt = matched.filter(o => o.status === "new").length;
-  const progCnt = matched.filter(o => o.status === "progress").length;
-  const doneCnt = matched.filter(o => o.status === "done").length;
-  const cancelledCnt = matched.filter(o => o.status === "cancelled").length;
-
-  if (sumBox) {
-    sumBox.classList.remove("hidden");
-    sumBox.innerHTML = `
-      <div class="p-2.5 rounded-2xl bg-amber-950/20 border border-amber-500/30">
-        <span class="text-amber-600 dark:text-amber-400 block">${esc(t("flt_new"))}</span>
-        <strong class="text-amber-600 dark:text-amber-400 text-sm">${newCnt}</strong>
-      </div>
-      <div class="p-2.5 rounded-2xl bg-rose-950/20 border border-rose-500/30">
-        <span class="text-rose-600 dark:text-rose-400 block">${esc(t("flt_progress"))}</span>
-        <strong class="text-rose-600 dark:text-rose-400 text-sm">${progCnt}</strong>
-      </div>
-      <div class="p-2.5 rounded-2xl bg-emerald-950/20 border border-emerald-500/30">
-        <span class="text-emerald-600 dark:text-emerald-400 block">${esc(t("flt_done"))}</span>
-        <strong class="text-emerald-600 dark:text-emerald-400 text-sm">${doneCnt}</strong>
-      </div>
-      <div class="p-2.5 rounded-2xl bg-slate-200/60 dark:bg-slate-800/70 border border-slate-400/30">
-        <span class="text-slate-600 dark:text-slate-300 block">${esc(t("flt_cancelled"))}</span>
-        <strong class="text-slate-700 dark:text-slate-200 text-sm">${cancelledCnt}</strong>
-      </div>`;
-  }
-
-  const list = matched.filter(o => state.trackFilter === "all" || o.status === state.trackFilter);
-
-  if (!list.length) {
-    container.innerHTML = `<div class="glass-card p-6 rounded-2xl text-center text-xs text-slate-500 dark:text-slate-400">لا توجد طلبات ضمن هذه الحالة.</div>`;
-    return;
-  }
-
-  container.innerHTML = list.map(order => {
-    const isDone = order.status === "done";
-    const isCancelled = order.status === "cancelled";
-    const isProgress = order.status === "progress";
-    const canModify = order.status === "new";
-    const totalInvoice = round2((Number(order.laborCost) || 0) + (Number(order.partsCost) || 0));
-
-    const badgeClass = isDone
-      ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"
-      : isCancelled
-        ? "bg-slate-500/20 text-slate-700 dark:text-slate-300"
-        : isProgress
-          ? "bg-rose-500/20 text-rose-700 dark:text-rose-400"
-          : "bg-amber-500/20 text-amber-700 dark:text-amber-400";
-    const badgeLabel = isDone ? t("flt_done") : isCancelled ? t("flt_cancelled") : isProgress ? t("flt_progress") : t("flt_new");
-    const cardBorder = isDone ? "border-emerald-500/40" : isCancelled ? "border-slate-500/40" : isProgress ? "border-rose-500/40" : "border-amber-500/40";
-
-    return `
-      <div class="glass-card p-6 rounded-3xl space-y-4 border ${cardBorder} shadow-xl text-xs">
-        <div class="flex justify-between items-center border-b pb-3 gap-2 flex-wrap">
-          <div class="flex items-center gap-2">
-            <span class="text-cyan-600 dark:text-cyan-400 font-bold">#</span>
-            <strong class="text-base font-mono">${esc(order.id)}</strong>
-            <button type="button" onclick="ClientApp.copyText('${ea(order.id)}', '${ea(t("toast_copied"))}')" class="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-cyan-700 dark:text-cyan-400 text-[10px] font-bold">
-              <i class="fa-solid fa-copy"></i>
-            </button>
-          </div>
-          <span class="px-3 py-1 rounded-full font-bold ${badgeClass}">${esc(badgeLabel)}</span>
-        </div>
-
-        ${isCancelled ? `
-          <div class="p-3 rounded-2xl bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 font-bold">
-            <i class="fa-solid fa-ban ml-1"></i> ${esc(t("flt_cancelled"))} — ${esc(order.cancelReason || "-")}
-          </div>` : `
-          <div class="grid grid-cols-3 gap-2 p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-800 text-center text-[11px]">
-            <div class="p-2 rounded-xl bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 font-bold"><i class="fa-solid fa-check-circle ml-1"></i> 1. ${esc(t("flt_new"))}</div>
-            <div class="p-2 rounded-xl ${isProgress || isDone ? "bg-rose-500/20 text-rose-800 dark:text-rose-300 font-bold" : "text-slate-500"}"><i class="fa-solid fa-screwdriver-wrench ml-1"></i> 2. ${esc(t("flt_progress"))}</div>
-            <div class="p-2 rounded-xl ${isDone ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-bold" : "text-slate-500"}"><i class="fa-solid fa-flag-checkered ml-1"></i> 3. ${esc(t("flt_done"))}</div>
-          </div>`}
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div><strong>${esc(order.name)}</strong></div>
-          <div><strong>${esc(order.device)}</strong></div>
-          <div>${esc(order.service)}</div>
-          <div class="sm:col-span-2">${esc(order.address)}</div>
-          ${order.details && order.details !== "-" ? `<div class="sm:col-span-2">${esc(order.details)}</div>` : ""}
-          ${isDone && totalInvoice > 0 ? `<div class="sm:col-span-2 text-emerald-700 dark:text-emerald-400 font-bold">${money(totalInvoice)}</div>` : ""}
-        </div>
-
-        <div class="pt-3 border-t flex flex-wrap justify-between items-center gap-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            ${canModify ? `
-              <button type="button" onclick="ClientApp.openEditOrderModal('${ea(order.id)}')" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold flex items-center gap-1.5 shadow-md">
-                <i class="fa-solid fa-pen-to-square"></i> ${esc(t("edit_modal_title"))}
-              </button>
-              <button type="button" onclick="ClientApp.openCancelOrderModal('${ea(order.id)}')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold flex items-center gap-1.5 shadow-md">
-                <i class="fa-solid fa-ban"></i> ${esc(t("cancel_modal_title"))}
-              </button>` : ""}
-            <button type="button" onclick="ClientApp.shareBookingWhatsApp('${ea(order.id)}', 'متابعة طلب صيانة')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold flex items-center gap-1.5 shadow-md">
-              <i class="fa-brands fa-whatsapp"></i> WhatsApp
-            </button>
-          </div>
-
-          ${isDone ? `
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-bold text-amber-700 dark:text-amber-400">${esc(order.rating || 5)} ★</span>
-              ${[5, 4, 3].map(st => `<button type="button" onclick="ClientApp.rateOrder('${ea(order.firebaseId)}', '${ea(order.id)}', ${st})" class="px-2.5 py-1 rounded-lg ${Number(order.rating) === st ? "bg-amber-500 text-slate-950 font-black" : "bg-slate-200 dark:bg-slate-800 text-amber-700 dark:text-amber-400"}">${st} ★</button>`).join("")}
-              <button type="button" onclick="ClientApp.printReceipt('${ea(order.id)}')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-extrabold flex items-center gap-1.5 shadow-md">
-                <i class="fa-solid fa-file-pdf"></i> PDF
-              </button>
-              <button type="button" onclick="ClientApp.shareReceiptWhatsApp('${ea(order.id)}')" class="px-3.5 py-2 rounded-xl bg-teal-400 text-slate-950 font-extrabold flex items-center gap-1.5 shadow-md">
-                <i class="fa-brands fa-whatsapp"></i> WhatsApp
-              </button>
-            </div>` : ""}
-        </div>
-      </div>`;
-  }).join("");
-}
-
-async function rateOrder(fid, ticketId, ratingVal) {
-  updateOrderInState(ticketId, { rating: ratingVal });
-  if (fid && !String(fid).startsWith("local-") && window.updateDoc && window.doc && window.db) {
-    try { await window.updateDoc(window.doc(window.db, "orders", fid), { rating: ratingVal }); } catch (_) {}
-  }
-  toast(`${ratingVal} ★`, "success");
-  searchOrders();
-}
-
-function buildReceiptText(order) {
-  const labor = round2(Number(order.laborCost) || 0);
-  const parts = round2(Number(order.partsCost) || 0);
-  return [
-    "إيصال صيانة — Red Sea Center",
-    `رقم التذكرة: ${order.id}`,
-    `العميل: ${order.name}`,
-    `المعدة: ${order.device}`,
-    `الخدمة: ${order.service}`,
-    `الأجور: ${money(labor)}`,
-    `قطع الغيار: ${money(parts)}`,
-    `الإجمالي: ${money(round2(labor + parts))}`,
-    `التقييم: ${order.rating || 5} / 5 ★`
-  ].join("\n");
-}
-
-function printReceipt(orderId) {
-  const order = findOrderById(orderId, false);
-  if (!order) return;
-  const labor = round2(Number(order.laborCost) || 0);
-  const parts = round2(Number(order.partsCost) || 0);
-  document.getElementById("receipt-sub-date").textContent = `${order.id} — ${order.doneDate || order.date || ""}`;
-  document.getElementById("receipt-body").innerHTML = `
-    <div class="grid grid-cols-2 gap-3 p-4 bg-gray-50 border border-gray-300 rounded">
-      <div><strong>${esc(order.name)}</strong></div>
-      <div>${esc(order.phone)}</div>
-      <div>${esc(order.device)}</div>
-      <div>${esc(order.service)}</div>
-      <div class="col-span-2">${esc(order.address)}</div>
-    </div>
-    <table class="w-full border-collapse border border-gray-400 text-right mt-4">
-      <tr><td class="border border-gray-400 p-2">${money(labor)}</td></tr>
-      <tr><td class="border border-gray-400 p-2">${money(parts)}</td></tr>
-      <tr class="bg-gray-200 font-black"><td class="border border-gray-400 p-2">${money(round2(labor + parts))}</td></tr>
-    </table>`;
-  const box = document.getElementById("printable-receipt");
-  box.classList.remove("hidden");
-  setTimeout(() => {
+  function loadSavedProfile() {
     try {
-      window.print();
-    } catch (_) {
-      copyText(buildReceiptText(order), t("toast_copied"));
+      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+      if (!p) return;
+      if (p.name) document.getElementById("book-name").value = p.name;
+      if (p.phone) document.getElementById("book-phone").value = p.phone;
+      if (p.location) document.getElementById("book-location").value = p.location;
+      if (p.name || p.phone || p.location) {
+        document.getElementById("clear-profile-btn")?.classList.remove("hidden");
+      }
+    } catch (_) {}
+  }
+
+  window.clearSavedProfile = function() {
+    localStorage.removeItem(PROFILE_KEY);
+    document.getElementById("book-name").value = "";
+    document.getElementById("book-phone").value = "";
+    document.getElementById("book-location").value = "";
+    document.getElementById("clear-profile-btn")?.classList.add("hidden");
+    toast("تم مسح البيانات المحفوظة", "info");
+  };
+
+  function buildWhatsappOrderUrl(o) {
+    const lines = [
+      `طلب صيانة جديد - Red Sea Center`,
+      `كود الطلب: ${o.code}`,
+      `الاسم: ${o.customerName}`,
+      `الهاتف: ${o.phone}`,
+      `العنوان: ${o.location}`,
+      `الجهاز: ${o.device}`,
+      `الأولوية: ${o.urgency || "عادي"}`,
+      `كود المعدة: ${o.equipCode || "بدون كود"}`,
+      `الوصف: ${o.issue}`
+    ];
+    return `https://wa.me/${supportWhatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
+  }
+
+  function getMyTickets() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(MY_TICKETS_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+
+  function saveMyTicket(ticket) {
+    const list = getMyTickets().filter(t => t.code !== ticket.code);
+    list.unshift({
+      code: ticket.code,
+      phone: normalizePhone(ticket.phone),
+      device: ticket.device || "",
+      lastStatus: ticket.status || "new",
+      createdAt: Date.now()
+    });
+    localStorage.setItem(MY_TICKETS_KEY, JSON.stringify(list.slice(0, 8)));
+    renderMyRecentTickets();
+  }
+
+  function renderMyRecentTickets() {
+    const wrap = document.getElementById("my-recent-tickets-wrap");
+    const box = document.getElementById("my-recent-tickets");
+    if (!wrap || !box) return;
+    const list = getMyTickets();
+    if (!list.length) { wrap.classList.add("hidden"); return; }
+    wrap.classList.remove("hidden");
+    box.innerHTML = list.map(t => `
+      <button type="button" onclick="quickTrack('${esc(t.code)}','${esc(t.phone)}')"
+        class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-cyan-600/25 border border-cyan-500/30 text-xs font-bold text-slate-200 flex items-center gap-2 transition">
+        <span class="text-cyan-400" dir="ltr">${esc(t.code)}</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-300">${esc(statusLabel(t.lastStatus))}</span>
+      </button>
+    `).join("");
+  }
+
+  function statusLabel(st) {
+    const map = {
+      new: "جديد", assigned: "تم تعيين فني", in_progress: "قيد التنفيذ",
+      pending_parts: "بانتظار قطع غيار", done: "مكتمل", cancelled: "ملغي"
+    };
+    return map[st] || st || "قيد المراجعة";
+  }
+
+  function statusBadgeClass(st) {
+    const map = {
+      new: "bg-sky-500/20 text-sky-300 border-sky-500/35",
+      assigned: "bg-indigo-500/20 text-indigo-300 border-indigo-500/35",
+      in_progress: "bg-amber-500/20 text-amber-300 border-amber-500/35",
+      pending_parts: "bg-purple-500/20 text-purple-300 border-purple-500/35",
+      done: "bg-emerald-500/20 text-emerald-300 border-emerald-500/35",
+      cancelled: "bg-rose-500/20 text-rose-300 border-rose-500/35"
+    };
+    return map[st] || "bg-slate-700/40 text-slate-300 border-slate-600";
+  }
+
+  window.toggleNoEquipCode = function(checked) {
+    const input = document.getElementById("book-equip-code");
+    if (!input) return;
+    input.disabled = !!checked;
+    if (checked) input.value = "";
+  };
+
+  window.setLanguage = function(lang) {
+    currentLang = I18N[lang] ? lang : "ar";
+    const root = document.getElementById("html-root");
+    root.lang = currentLang;
+    root.dir = currentLang === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (I18N[currentLang][k]) el.textContent = I18N[currentLang][k];
+    });
+  };
+
+  window.toggleTheme = function() {
+    const root = document.getElementById("html-root");
+    const icon = document.getElementById("theme-icon");
+    const isDark = root.classList.toggle("dark");
+    icon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+  };
+
+  window.switchTab = function(tab) {
+    const bookView = document.getElementById("view-book");
+    const trackView = document.getElementById("view-track");
+    const bookBtn = document.getElementById("tab-book");
+    const trackBtn = document.getElementById("tab-track");
+
+    if (tab === "book") {
+      bookView.classList.remove("hidden");
+      trackView.classList.add("hidden");
+      bookBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
+      trackBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
+      clearActiveListeners();
+    } else {
+      trackView.classList.remove("hidden");
+      bookView.classList.add("hidden");
+      trackBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
+      bookBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
+      renderMyRecentTickets();
     }
-    setTimeout(() => box.classList.add("hidden"), 500);
-  }, 200);
-}
+  };
 
-function shareReceiptWhatsApp(orderId) {
-  const order = findOrderById(orderId, false);
-  if (!order) return;
-  openWhatsAppUrl(buildReceiptText(order));
-}
-
-function searchEquipment(forcedCode) {
-  const inp = document.getElementById("eq-code-input");
-  const code = String(forcedCode ?? inp?.value ?? "").trim().toUpperCase();
-  if (inp && forcedCode) inp.value = code;
-  const container = document.getElementById("eq-result-container");
-  if (!code) return toast("أدخل كود المعدة أولاً", "error");
-
-  const eq = state.equipment.find(e => String(e.code || "").toUpperCase() === code);
-  if (!eq) {
-    container.innerHTML = `<div class="glass-card p-6 rounded-2xl text-center text-xs text-rose-600 dark:text-rose-400">${esc(code)}</div>`;
-    return;
+  async function loadPublicSettings() {
+    if (!window.db) return;
+    try {
+      const snap = await window.getDoc(window.doc(window.db, "settings", "public"));
+      if (snap.exists()) {
+        const data = snap.data() || {};
+        if (data.whatsapp) supportWhatsapp = normalizePhone(data.whatsapp);
+      }
+    } catch (_) {}
+    const waBtn = document.getElementById("whatsapp-header-btn");
+    if (waBtn) waBtn.href = `https://wa.me/${supportWhatsapp}`;
   }
 
-  const related = [...state.orders, ...state.archiveOrders].filter(o =>
-    String(o.address || "").toLowerCase().includes(String(eq.hotel || "").toLowerCase()) ||
-    String(o.name || "").toLowerCase().includes(String(eq.hotel || "").toLowerCase()) ||
-    String(o.details || "").toUpperCase().includes(code)
-  );
+  async function syncPendingOrders() {
+    if (!navigator.onLine || !window.db) return;
+    let pending = [];
+    try { pending = JSON.parse(localStorage.getItem(PENDING_ORDERS_KEY) || "[]"); } catch (_) {}
+    if (!Array.isArray(pending) || !pending.length) return;
 
-  container.innerHTML = `
-    <div class="glass-card p-6 rounded-3xl space-y-4 border border-cyan-500/40 text-xs shadow-xl">
-      <div class="flex justify-between items-center border-b pb-3 gap-2 flex-wrap">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 font-mono font-bold">${esc(eq.code)}</span>
-          <strong class="text-base mr-2">${esc(eq.name)}</strong>
+    const remaining = [];
+    for (const item of pending) {
+      try {
+        await window.addDoc(window.collection(window.db, "orders"), {
+          ...item,
+          createdAt: window.serverTimestamp()
+        });
+        toast(`تم إرسال طلبك المحفوظ (${item.code}) تلقائياً!`, "success");
+      } catch (_) { remaining.push(item); }
+    }
+    localStorage.setItem(PENDING_ORDERS_KEY, JSON.stringify(remaining));
+  }
+
+  window.handleBookingSubmit = async function(e) {
+    e.preventDefault();
+    await runOnceGuard("booking", async () => {
+      const btn = document.getElementById("book-submit-btn");
+      const name = document.getElementById("book-name").value.trim();
+      const phone = normalizePhone(document.getElementById("book-phone").value);
+      const location = document.getElementById("book-location").value.trim();
+      const device = document.getElementById("book-device").value;
+      const urgency = document.getElementById("book-urgency").value;
+      const noEquip = document.getElementById("book-no-equip-code")?.checked;
+      const rawEquip = normalizeDigits(document.getElementById("book-equip-code").value.trim().toUpperCase());
+      const equipCode = noEquip || !rawEquip ? "بدون كود" : rawEquip;
+      const issue = document.getElementById("book-issue").value.trim();
+
+      if (phone.length < 10) {
+        toast("يرجى إدخال رقم هاتف صحيح (10 أرقام على الأقل)", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+      saveClientProfile(name, phone, location);
+
+      if (window.auth && !window.auth.currentUser && window.signInAnonymously && navigator.onLine) {
+        try { await window.signInAnonymously(window.auth); } catch (_) {}
+      }
+
+      const code = "RSC-" + Math.floor(100000 + Math.random() * 900000);
+      const payload = {
+        code, customerName: name, phone, location, device, urgency, equipCode, issue,
+        status: "new", source: "client_portal_9d", uid: window.auth?.currentUser?.uid || null
+      };
+
+      let savedOffline = false;
+      try {
+        if (!navigator.onLine || !window.db) throw new Error("offline");
+        await window.addDoc(window.collection(window.db, "orders"), {
+          ...payload, createdAt: window.serverTimestamp()
+        });
+        toast("تم إرسال طلب الصيانة بنجاح", "success");
+      } catch (_) {
+        savedOffline = true;
+        const pending = JSON.parse(localStorage.getItem(PENDING_ORDERS_KEY) || "[]");
+        pending.push(payload);
+        localStorage.setItem(PENDING_ORDERS_KEY, JSON.stringify(pending));
+        toast("الإنترنت مفصول — تم حفظ طلبك وسيُرفع تلقائياً عند عودة الشبكة!", "info");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+
+      lastCreatedTicket = { ...payload };
+      saveMyTicket(payload);
+      document.getElementById("success-order-code").textContent = code;
+      const waOrderBtn = document.getElementById("whatsapp-order-btn");
+      if (waOrderBtn) waOrderBtn.href = buildWhatsappOrderUrl(payload);
+      document.getElementById("booking-success-box").classList.remove("hidden");
+
+      document.getElementById("book-equip-code").value = "";
+      document.getElementById("book-issue").value = "";
+      document.getElementById("book-no-equip-code").checked = false;
+      toggleNoEquipCode(false);
+
+      if (savedOffline) {
+        setTimeout(() => openOfflineGame(), 750);
+      }
+    });
+  };
+
+  window.trackJustCreated = function() {
+    if (!lastCreatedTicket) return;
+    switchTab("track");
+    quickTrack(lastCreatedTicket.code, lastCreatedTicket.phone);
+  };
+
+  window.quickTrack = function(code, phone) {
+    document.getElementById("track-code-input").value = code;
+    document.getElementById("track-phone-input").value = phone;
+    fetchVerifiedOrder(code, phone);
+  };
+
+  window.handleSearchSubmit = function(e) {
+    e.preventDefault();
+    const code = normalizeDigits(document.getElementById("track-code-input").value.trim().toUpperCase());
+    const phone = normalizePhone(document.getElementById("track-phone-input").value);
+    fetchVerifiedOrder(code, phone);
+  };
+
+  async function fetchVerifiedOrder(code, phone) {
+    if (!code || phone.length < 4) {
+      toast("أدخل كود الطلب ورقم الهاتف (أو آخر 4 أرقام)", "error");
+      return;
+    }
+    if (!window.db) {
+      toast("جاري الاتصال بقاعدة البيانات...", "info");
+      return;
+    }
+
+    clearActiveListeners();
+    const container = document.getElementById("track-result-container");
+    container.classList.remove("hidden");
+    container.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-sm text-cyan-400 font-bold">جاري التحقق وجلب بيانات طلبك...</div>`;
+
+    const cols = ["orders", "active_tickets", "archiveOrders", "admin_archive"];
+    try {
+      const snaps = await Promise.all(
+        cols.map(col =>
+          window.getDocs(
+            window.query(window.collection(window.db, col), window.where("code", "==", code), window.limit(1))
+          )
+        )
+      );
+
+      let matched = null;
+      let matchedCol = null;
+      for (let i = 0; i < snaps.length; i++) {
+        if (!snaps[i].empty) {
+          const d = snaps[i].docs[0];
+          matched = { id: d.id, ...d.data() };
+          matchedCol = cols[i];
+          break;
+        }
+      }
+
+      if (!matched || !phoneMatches(matched.phone, phone)) {
+        activeOrder = null;
+        container.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 text-center space-y-2 border-rose-500/35">
+            <i class="fa-solid fa-lock text-2xl text-rose-400"></i>
+            <p class="font-bold text-rose-300 text-sm">لم يتم العثور على طلب مطابق لكود الطلب ورقم الهاتف المدخل.</p>
+          </div>`;
+        return;
+      }
+
+      activeOrder = { ...matched, _col: matchedCol };
+      saveMyTicket(activeOrder);
+      renderOrderDetails(activeOrder);
+
+      const unsub = window.onSnapshot(window.doc(window.db, matchedCol, matched.id), docSnap => {
+        if (!docSnap.exists()) return;
+        const updated = { id: docSnap.id, ...docSnap.data(), _col: matchedCol };
+        if (activeOrder && updated.status !== activeOrder.status) {
+          toast(`تم تحديث حالة طلبك ${updated.code} إلى: ${statusLabel(updated.status)}`, "info");
+        }
+        activeOrder = updated;
+        saveMyTicket(updated);
+        renderOrderDetails(updated);
+      });
+      activeListeners.push(unsub);
+    } catch (_) {
+      container.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-sm text-rose-400 font-bold">تعذر التحقق من الطلب حالياً، تأكد من الاتصال بالإنترنت.</div>`;
+    }
+  }
+
+  function renderOrderDetails(o) {
+    const container = document.getElementById("track-result-container");
+    const isOwner = !o.uid || o.uid === window.auth?.currentUser?.uid;
+    const canModify = o.status === "new" && o._col === "orders" && isOwner;
+    const canRate = o.status === "done" && !o.clientRating;
+
+    container.classList.remove("hidden");
+    container.innerHTML = `
+      <div class="glass-card card-9d rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
+          <div>
+            <span class="text-xs text-slate-400">كود الطلب</span>
+            <div class="text-lg font-black text-cyan-400" dir="ltr">${esc(o.code)}</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl text-xs font-extrabold border ${statusBadgeClass(o.status)}">${esc(statusLabel(o.status))}</span>
         </div>
-        <button type="button" onclick="ClientApp.requestOrderForEquipment('${ea(eq.code)}', '${ea(eq.name)}', '${ea(eq.hotel)}', '${ea(eq.location)}')" class="px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold">
-          ${esc(t("btn_book"))}
-        </button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <div>${esc(eq.hotel)}</div>
-        <div>${esc(eq.location)}</div>
-        <div><strong class="text-emerald-600 dark:text-emerald-400">${esc(eq.status || "-")}</strong></div>
-        <div><strong class="text-amber-600 dark:text-amber-400">${esc(eq.nextFilterDate || "-")}</strong></div>
-      </div>
-      <div class="pt-2 border-t space-y-1.5">
-        ${related.length ? related.map(o => `<div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 flex justify-between items-center"><span><strong>${esc(o.id)}</strong> — ${esc(o.service)} (${esc(o.date || "")})</span><span class="font-bold ${o.status === "done" ? "text-emerald-600" : o.status === "cancelled" ? "text-slate-500" : "text-rose-600"}">${esc(o.status === "done" ? t("flt_done") : o.status === "cancelled" ? t("flt_cancelled") : o.status === "progress" ? t("flt_progress") : t("flt_new"))}</span></div>`).join("") : `<p class="text-slate-500">-</p>`}
-      </div>
-    </div>`;
-}
 
-function requestOrderForEquipment(code, name, hotel, location) {
-  switchView("home");
-  document.getElementById("pub-name").value = hotel;
-  document.getElementById("pub-address").value = `${hotel} — ${location}`;
-  document.getElementById("pub-details").value = `${code} (${name})`;
-  document.getElementById("booking-section")?.scrollIntoView({ behavior: "smooth" });
-}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-2xl bg-slate-900/60">
+            <span class="text-slate-400 block">العميل</span>
+            <strong class="text-white text-sm">${esc(o.customerName)}</strong>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-900/60">
+            <span class="text-slate-400 block">الجهاز / الخدمة</span>
+            <strong class="text-white text-sm">${esc(o.device)}</strong>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-900/60">
+            <span class="text-slate-400 block">العنوان</span>
+            <strong class="text-white">${esc(o.location)}</strong>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-900/60">
+            <span class="text-slate-400 block">الفني المسؤول</span>
+            <strong class="text-cyan-300">${esc(o.technician || "قيد التوجيه")}</strong>
+          </div>
+        </div>
 
-function setQrStatus(msg) {
-  const el = document.getElementById("qr-scanner-status");
-  if (el) el.textContent = msg || "";
-}
+        <div class="p-3.5 rounded-2xl bg-slate-900/60 text-xs">
+          <span class="text-slate-400 block mb-1">وصف العطل</span>
+          <p class="text-slate-200 leading-relaxed">${esc(o.issue)}</p>
+        </div>
 
-function startQrScanner() {
-  const readerDiv = document.getElementById("reader");
-  const btn = document.getElementById("qr-cam-toggle-btn");
-  if (isQrScanning) { stopQrScanner(); return; }
-  if (!window.Html5Qrcode) return toast("QR library unavailable", "error");
-  if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-    setQrStatus("HTTPS");
-    return;
+        ${canRate ? `
+          <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+            <div class="text-xs font-black text-amber-300">قيّم جودة الخدمة بعد الانتهاء:</div>
+            <div class="flex items-center gap-2">
+              ${[1,2,3,4,5].map(n => `
+                <button type="button" onclick="submitRating(${n})"
+                  class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-black text-xs transition">
+                  ${n} \u2605
+                </button>`).join("")}
+            </div>
+          </div>` : ""}
+
+        <div class="flex flex-wrap gap-2 pt-2">
+          <a href="${esc(buildWhatsappOrderUrl(o))}" target="_blank" rel="noopener noreferrer"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp"></i> متابعة عبر واتساب
+          </a>
+          <button type="button" onclick="printCurrentOrder()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+            <i class="fa-solid fa-print ml-1"></i> طباعة الإيصال
+          </button>
+          ${canModify ? `
+            <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">
+              <i class="fa-solid fa-pen ml-1"></i> تعديل الطلب
+            </button>
+            <button type="button" onclick="cancelActiveOrder()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+              <i class="fa-solid fa-ban ml-1"></i> إلغاء الطلب
+            </button>` : ""}
+        </div>
+      </div>
+    `;
   }
-  readerDiv.classList.remove("hidden");
-  if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
-  html5QrCode.start(
-    { facingMode: "environment" },
-    { fps: 10, qrbox: { width: 220, height: 220 } },
-    decoded => {
-      stopQrScanner();
-      searchEquipment(decoded);
-      toast(`${decoded}`, "success");
-    },
-    () => {}
-  ).then(() => {
-    isQrScanning = true;
-    if (btn) btn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>${esc(t("btn_stop_cam"))}</span>`;
-  }).catch(() => {
-    isQrScanning = false;
-    readerDiv.classList.add("hidden");
+
+  window.openEditModal = function() {
+    if (!activeOrder) return;
+    document.getElementById("edit-location").value = activeOrder.location || "";
+    document.getElementById("edit-issue").value = activeOrder.issue || "";
+    document.getElementById("edit-order-modal").classList.remove("hidden");
+  };
+
+  window.closeEditModal = function() {
+    document.getElementById("edit-order-modal").classList.add("hidden");
+  };
+
+  window.handleEditOrderSubmit = async function(e) {
+    e.preventDefault();
+    if (!activeOrder || activeOrder.status !== "new") return;
+    await runOnceGuard("editOrder", async () => {
+      try {
+        const location = document.getElementById("edit-location").value.trim();
+        const issue = document.getElementById("edit-issue").value.trim();
+        await window.updateDoc(window.doc(window.db, activeOrder._col, activeOrder.id), { location, issue });
+        toast("تم تحديث بيانات الطلب", "success");
+        closeEditModal();
+      } catch (_) {
+        toast("تعذر تعديل الطلب — يرجى التواصل عبر الواتساب", "error");
+      }
+    });
+  };
+
+  window.cancelActiveOrder = async function() {
+    if (!activeOrder || activeOrder.status !== "new") return;
+    await runOnceGuard("cancelOrder", async () => {
+      try {
+        await window.updateDoc(window.doc(window.db, activeOrder._col, activeOrder.id), { status: "cancelled" });
+        toast("تم إلغاء الطلب", "info");
+      } catch (_) {
+        toast("تعذر إلغاء الطلب — يرجى التواصل عبر الواتساب", "error");
+      }
+    });
+  };
+
+  window.submitRating = async function(stars) {
+    if (!activeOrder) return;
+    await runOnceGuard("rateOrder", async () => {
+      try {
+        await window.addDoc(window.collection(window.db, "publicRatingOrders"), {
+          code: activeOrder.code, rating: stars, createdAt: window.serverTimestamp()
+        });
+        if (activeOrder._col === "orders") {
+          await window.updateDoc(window.doc(window.db, "orders", activeOrder.id), { clientRating: stars }).catch(() => {});
+        }
+        activeOrder.clientRating = stars;
+        renderOrderDetails(activeOrder);
+        toast("شكراً لتقييمك!", "success");
+      } catch (_) {
+        toast("تعذر إرسال التقييم حالياً", "error");
+      }
+    });
+  };
+
+  window.copyText = async function(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("تم النسخ بنجاح", "success");
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      toast("تم النسخ", "success");
+    }
+  };
+
+  window.printCurrentOrder = function() {
+    const o = activeOrder || lastCreatedTicket;
+    if (!o) return;
+    const area = document.getElementById("print-receipt-area");
+    area.innerHTML = `
+      <div dir="rtl" style="font-family:Cairo,sans-serif;max-width:480px;margin:auto;border:2px solid #0891b2;padding:24px;border-radius:16px">
+        <h2 style="margin:0 0 8px;color:#0891b2">Red Sea Center — إيصال طلب صيانة</h2>
+        <p><strong>كود الطلب:</strong> ${esc(o.code)}</p>
+        <p><strong>العميل:</strong> ${esc(o.customerName)}</p>
+        <p><strong>الهاتف:</strong> ${esc(o.phone)}</p>
+        <p><strong>العنوان:</strong> ${esc(o.location)}</p>
+        <p><strong>الخدمة:</strong> ${esc(o.device)}</p>
+        <p><strong>كود المعدة:</strong> ${esc(o.equipCode || "بدون كود")}</p>
+        <p><strong>الوصف:</strong> ${esc(o.issue)}</p>
+        <p><strong>الحالة:</strong> ${esc(statusLabel(o.status))}</p>
+      </div>`;
+    area.classList.remove("hidden");
+    const done = () => { area.classList.add("hidden"); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    setTimeout(() => area.classList.add("hidden"), 5000);
+    window.print();
+  };
+
+  window.stopQrScanner = async function() {
+    if (qrScannerInstance) {
+      try { await qrScannerInstance.stop(); } catch (_) {}
+      try { qrScannerInstance.clear(); } catch (_) {}
+      qrScannerInstance = null;
+    }
+  };
+
+  window.toggleQrModal = async function(open) {
+    const modal = document.getElementById("qr-modal");
+    if (!open) {
+      await stopQrScanner();
+      modal.classList.add("hidden");
+      return;
+    }
+    modal.classList.remove("hidden");
+    if (typeof Html5Qrcode === "undefined") return;
+    try {
+      qrScannerInstance = new Html5Qrcode("qr-reader");
+      await qrScannerInstance.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 200 },
+        decoded => {
+          document.getElementById("track-code-input").value = decoded.trim().toUpperCase();
+          toggleQrModal(false);
+          toast("تم مسح الكود، أدخل رقم الهاتف للتحقق", "success");
+        }
+      );
+    } catch (_) {
+      toast("تعذر فتح الكاميرا — يمكنك رفع صورة QR", "info");
+    }
+  };
+
+  window.scanQrFromFile = async function(file) {
+    if (!file || typeof Html5Qrcode === "undefined") return;
+    await stopQrScanner();
+    const tempId = "qr-temp-" + Date.now();
+    const div = document.createElement("div");
+    div.id = tempId;
+    div.style.display = "none";
+    document.body.appendChild(div);
+    try {
+      const scanner = new Html5Qrcode(tempId);
+      const decoded = await scanner.scanFile(file, true);
+      document.getElementById("track-code-input").value = decoded.trim().toUpperCase();
+      toggleQrModal(false);
+      toast("تمت قراءة الكود من الصورة", "success");
+    } catch (_) {
+      toast("لم يتم العثور على QR واضح في الصورة", "error");
+    } finally {
+      div.remove();
+    }
+  };
+
+  function init9DCloudEffects() {
+    if (window.matchMedia("(pointer: fine)").matches) {
+      document.addEventListener("pointermove", e => {
+        const card = e.target.closest(".card-9d");
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }, { passive: true });
+    }
+  }
+
+  // ===== محرك لعبة الأوفلاين: Turbo v2 =====
+  const GAME_W = 340;
+  const GAME_H = 360;
+  const PADDLE_W = 74;
+  const PADDLE_H = 18;
+  let gameRaf = null;
+  let gameRunning = false;
+  let gamePaused = false;
+  let gameScore = 0;
+  let gameLives = 3;
+  let gameCombo = 0;
+  let gameLevel = 1;
+  let recordBroken = false;
+  let initialBest = 0;
+  let shieldUntil = 0;
+  let magnetUntil = 0;
+  let shakeUntil = 0;
+  let bannerText = "";
+  let bannerUntil = 0;
+  let playerX = GAME_W / 2;
+  let prevPlayerX = GAME_W / 2;
+  let fallingItems = [];
+  let floatingTexts = [];
+  let gameSparks = [];
+  let bgSnow = [];
+  let lastSpawnTime = 0;
+  let lastFrameTime = 0;
+  let padDir = 0;
+  const keyState = { left: false, right: false };
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawSnowflakeVector(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = "#7dd3fc";
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(10, 0);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#e0f2fe";
+    ctx.beginPath();
+    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawIceCubeVector(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "#38bdf8";
+    drawRoundedRect(ctx, -10, -10, 20, 20, 5);
+    ctx.fill();
+    ctx.strokeStyle = "#bae6fd";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    ctx.fillRect(-6, -6, 6, 4);
+    ctx.restore();
+  }
+
+  function drawFlameVector(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "#f97316";
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.quadraticCurveTo(11, 0, 8, 9);
+    ctx.quadraticCurveTo(0, 14, -8, 9);
+    ctx.quadraticCurveTo(-11, 0, 0, -12);
+    ctx.fill();
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.moveTo(0, -5);
+    ctx.quadraticCurveTo(5, 3, 3, 8);
+    ctx.quadraticCurveTo(0, 10, -3, 8);
+    ctx.quadraticCurveTo(-5, 3, 0, -5);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOrbVector(ctx, x, y, fill, stroke, letter) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 10px Cairo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.direction = "ltr";
+    ctx.fillText(letter, 0, 1);
+    ctx.restore();
+  }
+
+  function spawnGameSparks(x, y, color) {
+    for (let i = 0; i < 8; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = 1.4 + Math.random() * 2.8;
+      gameSparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 18, color });
+    }
+  }
+
+  function playGameSfx(type) {
+    try {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type === "hit" ? "sawtooth" : "sine";
+      const freq = type === "freeze" ? 1046 : type === "level" ? 987 : type === "power" ? 784 : type === "bonus" ? 880 : type === "hit" ? 170 : 620;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.025, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.17);
+    } catch (_) {}
+  }
+
+  function getGameRank(score) {
+    if (score >= 500) return "أسطورة التكييف في البحر الأحمر";
+    if (score >= 250) return "مهندس تبريد محترف";
+    if (score >= 100) return "فني تبريد متميز";
+    return "فني تبريد مبتدئ";
+  }
+
+  function updateGameHud(now = performance.now()) {
+    document.getElementById("game-score").textContent = String(gameScore);
+    const mult = gameCombo >= 12 ? 3 : gameCombo >= 5 ? 2 : 1;
+    const comboEl = document.getElementById("game-combo");
+    if (comboEl) comboEl.textContent = mult > 1 ? ` (x${mult})` : "";
+    const lvlEl = document.getElementById("game-level-badge");
+    if (lvlEl) lvlEl.textContent = `المستوى ${gameLevel}`;
+
+    const livesEl = document.getElementById("game-lives");
+    if (livesEl) {
+      livesEl.innerHTML = gameLives > 0
+        ? Array.from({ length: gameLives }, () => '<i class="fa-solid fa-heart"></i>').join("")
+        : '<i class="fa-solid fa-heart-crack"></i>';
+    }
+
+    const pwrEl = document.getElementById("game-power-status");
+    if (pwrEl) {
+      const active = [];
+      if (shieldUntil > now) active.push(`درع حماية (${Math.ceil((shieldUntil - now) / 1000)}ث)`);
+      if (magnetUntil > now) active.push(`مغناطيس (${Math.ceil((magnetUntil - now) / 1000)}ث)`);
+      pwrEl.textContent = active.join(" | ");
+    }
+
+    const best = Number(localStorage.getItem(GAME_BEST_KEY) || 0);
+    if (gameScore > best) {
+      localStorage.setItem(GAME_BEST_KEY, String(gameScore));
+      document.getElementById("game-best").textContent = String(gameScore);
+      if (initialBest > 0 && !recordBroken) {
+        recordBroken = true;
+        bannerText = "رقم قياسي جديد!";
+        bannerUntil = now + 1500;
+        playGameSfx("level");
+      }
+    } else {
+      document.getElementById("game-best").textContent = String(best);
+    }
+  }
+
+  function setupGameCanvas() {
+    const canvas = document.getElementById("offline-game-canvas");
+    if (!canvas) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== GAME_W * dpr || canvas.height !== GAME_H * dpr) {
+      canvas.width = GAME_W * dpr;
+      canvas.height = GAME_H * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+
+  function stepOfflineGame(ts) {
+    if (!gameRunning || gamePaused || document.hidden) {
+      gameRaf = null;
+      return;
+    }
+    const ctx = setupGameCanvas();
+    if (!ctx) return;
+
+    if (!lastFrameTime) lastFrameTime = ts;
+    if (!lastSpawnTime) lastSpawnTime = ts;
+    const dt = Math.min((ts - lastFrameTime) / 16.67, 2.5);
+    lastFrameTime = ts;
+
+    prevPlayerX = playerX;
+    const moveStep = 6 * dt;
+    if (keyState.left || padDir === -1) playerX -= moveStep;
+    if (keyState.right || padDir === 1) playerX += moveStep;
+    playerX = Math.max(PADDLE_W / 2 + 4, Math.min(GAME_W - PADDLE_W / 2 - 4, playerX));
+
+    ctx.save();
+    if (shakeUntil > ts) {
+      ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+    }
+    ctx.clearRect(0, 0, GAME_W, GAME_H);
+
+    ctx.fillStyle = "rgba(186, 230, 253, 0.25)";
+    for (const s of bgSnow) {
+      s.y += s.vy * dt;
+      if (s.y > GAME_H) { s.y = -4; s.x = Math.random() * GAME_W; }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const spawnInterval = Math.max(320, 860 - gameLevel * 55);
+    if (ts - lastSpawnTime >= spawnInterval) {
+      lastSpawnTime = ts;
+      const r = Math.random();
+      let type = "snow";
+      if (r < 0.03) type = "freeze";
+      else if (r < 0.07) type = "shield";
+      else if (r < 0.11) type = "magnet";
+      else if (r < 0.14 && gameLives < 3) type = "heart";
+      else if (r < 0.39) type = "fire";
+      else if (r < 0.64) type = "ice";
+
+      fallingItems.push({
+        x: 24 + Math.random() * (GAME_W - 48),
+        y: -16,
+        vy: 2.2 + Math.min(4.5, gameLevel * 0.45) + Math.random() * 1.1,
+        type
+      });
+    }
+
+    const py = GAME_H - 34;
+
+    // أثر ضوئي خلف المضرب
+    if (Math.abs(playerX - prevPlayerX) > 1.5) {
+      ctx.fillStyle = "rgba(6, 182, 212, 0.22)";
+      drawRoundedRect(ctx, prevPlayerX - PADDLE_W / 2, py, PADDLE_W, PADDLE_H, 9);
+      ctx.fill();
+    }
+
+    if (shieldUntil > ts) {
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.75)";
+      ctx.lineWidth = 3;
+      drawRoundedRect(ctx, playerX - PADDLE_W / 2 - 5, py - 5, PADDLE_W + 10, PADDLE_H + 10, 12);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = magnetUntil > ts ? "#8b5cf6" : "#06b6d4";
+    drawRoundedRect(ctx, playerX - PADDLE_W / 2, py, PADDLE_W, PADDLE_H, 9);
+    ctx.fill();
+    ctx.fillStyle = "#ecfeff";
+    ctx.font = "bold 11px Cairo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.direction = "ltr";
+    ctx.fillText("RSC COOL", playerX, py + PADDLE_H / 2 + 1);
+
+    const nextItems = [];
+    for (const item of fallingItems) {
+      if (magnetUntil > ts && (item.type === "snow" || item.type === "ice")) {
+        item.x += (playerX - item.x) * 0.08 * dt;
+      }
+      item.y += item.vy * dt;
+
+      if (item.type === "fire") drawFlameVector(ctx, item.x, item.y);
+      else if (item.type === "ice") drawIceCubeVector(ctx, item.x, item.y);
+      else if (item.type === "freeze") drawOrbVector(ctx, item.x, item.y, "#0284c7", "#fde047", "F");
+      else if (item.type === "shield") drawOrbVector(ctx, item.x, item.y, "#0891b2", "#67e8f9", "S");
+      else if (item.type === "magnet") drawOrbVector(ctx, item.x, item.y, "#7c3aed", "#c4b5fd", "M");
+      else if (item.type === "heart") drawOrbVector(ctx, item.x, item.y, "#059669", "#6ee7b7", "+");
+      else drawSnowflakeVector(ctx, item.x, item.y);
+
+      const hitY = item.y + 10 >= py && item.y - 10 <= py + PADDLE_H;
+      const hitX = Math.abs(item.x - playerX) <= PADDLE_W / 2 + 11;
+
+      if (hitY && hitX) {
+        if (item.type === "fire") {
+          if (shieldUntil > ts) {
+            shieldUntil = 0;
+            playGameSfx("power");
+            spawnGameSparks(item.x, py, "#67e8f9");
+            floatingTexts.push({ x: item.x, y: py - 12, text: "SHIELD!", color: "#67e8f9", life: 30 });
+          } else {
+            gameLives--;
+            gameCombo = 0;
+            shakeUntil = ts + 140;
+            playGameSfx("hit");
+            spawnGameSparks(item.x, py, "#fb7185");
+            floatingTexts.push({ x: item.x, y: py - 12, text: "-1", color: "#fb7185", life: 32 });
+            if (gameLives <= 0) {
+              updateGameHud(ts);
+              gameRunning = false;
+              document.getElementById("game-over-bar").classList.remove("hidden");
+              ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
+              ctx.fillRect(0, 0, GAME_W, GAME_H);
+              ctx.direction = "rtl";
+              ctx.fillStyle = "#38bdf8";
+              ctx.font = "900 22px Cairo, sans-serif";
+              ctx.fillText("انتهت الجولة!", GAME_W / 2, GAME_H / 2 - 24);
+              ctx.fillStyle = "#f8fafc";
+              ctx.font = "700 15px Cairo, sans-serif";
+              ctx.fillText(`نتيجتك: ${gameScore}`, GAME_W / 2, GAME_H / 2 + 6);
+              ctx.fillStyle = "#fbbf24";
+              ctx.font = "700 13px Cairo, sans-serif";
+              ctx.fillText(getGameRank(gameScore), GAME_W / 2, GAME_H / 2 + 32);
+              ctx.restore();
+              gameRaf = null;
+              return;
+            }
+          }
+        } else if (item.type === "freeze") {
+          let cleared = 0;
+          for (const other of fallingItems) {
+            if (other.type === "fire") {
+              other.type = "snow";
+              cleared++;
+              spawnGameSparks(other.x, other.y, "#fde047");
+            }
+          }
+          gameScore += 15 + cleared * 10;
+          playGameSfx("freeze");
+          bannerText = "تجميد شامل!";
+          bannerUntil = ts + 1100;
+          floatingTexts.push({ x: item.x, y: py - 12, text: "FREEZE!", color: "#fde047", life: 32 });
+        } else if (item.type === "shield") {
+          shieldUntil = ts + 7000;
+          playGameSfx("power");
+          spawnGameSparks(item.x, py, "#67e8f9");
+          floatingTexts.push({ x: item.x, y: py - 12, text: "SHIELD", color: "#67e8f9", life: 30 });
+        } else if (item.type === "magnet") {
+          magnetUntil = ts + 6000;
+          playGameSfx("power");
+          spawnGameSparks(item.x, py, "#c4b5fd");
+          floatingTexts.push({ x: item.x, y: py - 12, text: "MAGNET", color: "#c4b5fd", life: 30 });
+        } else if (item.type === "heart") {
+          gameLives = Math.min(3, gameLives + 1);
+          playGameSfx("power");
+          spawnGameSparks(item.x, py, "#6ee7b7");
+          floatingTexts.push({ x: item.x, y: py - 12, text: "+1 LIFE", color: "#6ee7b7", life: 30 });
+        } else {
+          gameCombo++;
+          const mult = gameCombo >= 12 ? 3 : gameCombo >= 5 ? 2 : 1;
+          const pts = (item.type === "ice" ? 25 : 10) * mult;
+          gameScore += pts;
+          const newLvl = Math.floor(gameScore / 150) + 1;
+          if (newLvl > gameLevel) {
+            gameLevel = newLvl;
+            bannerText = `المستوى ${gameLevel}!`;
+            bannerUntil = ts + 1400;
+            playGameSfx("level");
+          } else {
+            playGameSfx(item.type === "ice" ? "bonus" : "catch");
+          }
+          spawnGameSparks(item.x, py, "#38bdf8");
+          floatingTexts.push({ x: item.x, y: py - 12, text: `+${pts}`, color: mult > 1 ? "#fbbf24" : "#38bdf8", life: 28 });
+        }
+        updateGameHud(ts);
+        continue;
+      }
+      if (item.y < GAME_H + 22) nextItems.push(item);
+    }
+    fallingItems = nextItems;
+
+    gameSparks = gameSparks.filter(sp => sp.life > 0);
+    for (const sp of gameSparks) {
+      ctx.globalAlpha = sp.life / 18;
+      ctx.fillStyle = sp.color;
+      ctx.fillRect(sp.x, sp.y, 3, 3);
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.life -= dt;
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.font = "bold 13px Cairo, sans-serif";
+    ctx.direction = "ltr";
+    floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+    for (const ft of floatingTexts) {
+      ctx.globalAlpha = ft.life / 32;
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ft.y -= 0.9 * dt;
+      ft.life -= dt;
+    }
+    ctx.globalAlpha = 1;
+
+    if (bannerUntil > ts && bannerText) {
+      ctx.direction = "rtl";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      drawRoundedRect(ctx, GAME_W / 2 - 80, 42, 160, 34, 12);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "900 15px Cairo, sans-serif";
+      ctx.fillText(bannerText, GAME_W / 2, 60);
+    }
+
+    updateGameHud(ts);
+    ctx.restore();
+    gameRaf = requestAnimationFrame(stepOfflineGame);
+  }
+
+  window.setPadDir = function(dir) {
+    padDir = dir;
+  };
+
+  window.togglePauseGame = function() {
+    if (!gameRunning) return;
+    gamePaused = !gamePaused;
+    const btn = document.getElementById("game-pause-btn");
+    if (btn) {
+      btn.innerHTML = gamePaused
+        ? '<i class="fa-solid fa-play text-xs"></i>'
+        : '<i class="fa-solid fa-pause text-xs"></i>';
+    }
+    if (!gamePaused && !gameRaf) {
+      lastFrameTime = 0;
+      gameRaf = requestAnimationFrame(stepOfflineGame);
+    }
+  };
+
+  window.startOfflineGame = function() {
+    gameScore = 0;
+    gameLives = 3;
+    gameCombo = 0;
+    gameLevel = 1;
+    gamePaused = false;
+    recordBroken = false;
+    initialBest = Number(localStorage.getItem(GAME_BEST_KEY) || 0);
+    shieldUntil = 0;
+    magnetUntil = 0;
+    shakeUntil = 0;
+    bannerUntil = 0;
+    fallingItems = [];
+    floatingTexts = [];
+    gameSparks = [];
+    bgSnow = Array.from({ length: 24 }, () => ({
+      x: Math.random() * GAME_W,
+      y: Math.random() * GAME_H,
+      r: 1 + Math.random() * 1.6,
+      vy: 0.4 + Math.random() * 0.9
+    }));
+    lastSpawnTime = 0;
+    lastFrameTime = 0;
+    padDir = 0;
+    playerX = GAME_W / 2;
+    prevPlayerX = playerX;
+    const btn = document.getElementById("game-pause-btn");
+    if (btn) btn.innerHTML = '<i class="fa-solid fa-pause text-xs"></i>';
+    document.getElementById("game-over-bar").classList.add("hidden");
+    updateGameHud();
+    gameRunning = true;
+    if (gameRaf) cancelAnimationFrame(gameRaf);
+    gameRaf = requestAnimationFrame(stepOfflineGame);
+  };
+
+  window.openOfflineGame = function() {
+    document.getElementById("offline-game-modal").classList.remove("hidden");
+    startOfflineGame();
+  };
+
+  window.closeOfflineGame = function() {
+    gameRunning = false;
+    gamePaused = false;
+    padDir = 0;
+    if (gameRaf) { cancelAnimationFrame(gameRaf); gameRaf = null; }
+    document.getElementById("offline-game-modal").classList.add("hidden");
+  };
+
+  function bindOfflineGameControls() {
+    const canvas = document.getElementById("offline-game-canvas");
+    if (!canvas) return;
+    const moveToClientX = clientX => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const relX = ((clientX - rect.left) / rect.width) * GAME_W;
+      playerX = Math.max(PADDLE_W / 2 + 4, Math.min(GAME_W - PADDLE_W / 2 - 4, relX));
+    };
+    canvas.addEventListener("pointerdown", e => { if (gameRunning && !gamePaused) moveToClientX(e.clientX); });
+    canvas.addEventListener("pointermove", e => { if (gameRunning && !gamePaused && (e.buttons || e.pointerType === "touch")) moveToClientX(e.clientX); }, { passive: true });
+    canvas.addEventListener("touchstart", e => {
+      if (gameRunning && !gamePaused && e.touches[0]) moveToClientX(e.touches[0].clientX);
+    }, { passive: true });
+    canvas.addEventListener("touchmove", e => {
+      if (gameRunning && !gamePaused && e.touches[0]) {
+        e.preventDefault();
+        moveToClientX(e.touches[0].clientX);
+      }
+    }, { passive: false });
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") keyState.left = true;
+      if (e.key === "ArrowRight") keyState.right = true;
+    });
+    document.addEventListener("keyup", e => {
+      if (e.key === "ArrowLeft") keyState.left = false;
+      if (e.key === "ArrowRight") keyState.right = false;
+    });
+  }
+
+  // ===== محرك الاحتفال =====
+  let rafId = null;
+  let particles = [];
+  let celebrationRunning = false;
+
+  function playCelebrationChime() {
+    try {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1046.50];
+      notes.forEach((freq, i) => {
+        const t = ctx.currentTime + i * 0.14;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.032, t + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.68);
+      });
+    } catch (_) {}
+  }
+
+  function spawnBurst(x, y, count = 36) {
+    const colors = ["#38bdf8", "#fde047", "#f472b6", "#34d399", "#a78bfa", "#fb7185"];
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2.5 + Math.random() * 6;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2,
+        size: 4 + Math.random() * 5,
+        color: colors[i % colors.length],
+        alpha: 1,
+        rot: Math.random() * 6.28,
+        vRot: (Math.random() - 0.5) * 0.25
+      });
+    }
+    if (celebrationRunning && !rafId && !document.hidden) {
+      rafId = requestAnimationFrame(stepCelebration);
+    }
+  }
+
+  function stepCelebration() {
+    const canvas = document.getElementById("baby-physics-canvas");
+    const ctx = canvas?.getContext("2d");
+    if (!celebrationRunning || document.hidden || !ctx || !particles.length) {
+      if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      rafId = null;
+      return;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.alpha > 0.04 && p.y < canvas.height + 24);
+
+    for (const p of particles) {
+      p.vy += 0.16;
+      p.vx *= 0.99;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vRot;
+      p.alpha *= 0.982;
+
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+      ctx.restore();
+    }
+
+    if (particles.length) {
+      rafId = requestAnimationFrame(stepCelebration);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      rafId = null;
+    }
+  }
+
+  window.handleCelebrationTap = function(e) {
+    spawnBurst(e.clientX, e.clientY, 40);
+  };
+
+  window.openBabySurprise = function(withSound = false) {
+    if (babyAutoCloseTimer) clearTimeout(babyAutoCloseTimer);
+    const overlay = document.getElementById("baby-surprise-overlay");
+    const canvas = document.getElementById("baby-physics-canvas");
+    const fill = document.getElementById("baby-progress-fill");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    overlay.style.display = "flex";
+    overlay.classList.add("is-open");
+
+    if (fill) {
+      fill.style.animation = "none";
+      void fill.offsetWidth;
+      fill.style.animation = `babyShrink ${BABY_AUTO_CLOSE_MS}ms linear forwards`;
+    }
+
+    celebrationRunning = true;
+    particles = [];
+    spawnBurst(canvas.width * 0.18, canvas.height * 0.85, 50);
+    spawnBurst(canvas.width * 0.82, canvas.height * 0.85, 50);
+    if (withSound) playCelebrationChime();
+
+    babyAutoCloseTimer = setTimeout(() => {
+      window.closeBabySurprise();
+    }, BABY_AUTO_CLOSE_MS);
+  };
+
+  window.closeBabySurprise = function() {
+    if (babyAutoCloseTimer) {
+      clearTimeout(babyAutoCloseTimer);
+      babyAutoCloseTimer = null;
+    }
+    const overlay = document.getElementById("baby-surprise-overlay");
+    celebrationRunning = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    particles = [];
+    overlay.classList.remove("is-open");
+    overlay.style.display = "none";
+  };
+
+  function handleNetworkState(autoOpenGameOnDrop = false) {
+    const banner = document.getElementById("offline-banner");
+    if (!navigator.onLine) {
+      banner?.classList.remove("hidden");
+      if (autoOpenGameOnDrop) openOfflineGame();
+    } else {
+      banner?.classList.add("hidden");
+      syncPendingOrders();
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && celebrationRunning && particles.length && !rafId) {
+      rafId = requestAnimationFrame(stepCelebration);
+    }
+    if (!document.hidden && gameRunning && !gamePaused && !gameRaf) {
+      lastFrameTime = 0;
+      gameRaf = requestAnimationFrame(stepOfflineGame);
+    }
   });
-}
 
-function stopQrScanner() {
-  const btn = document.getElementById("qr-cam-toggle-btn");
-  if (btn) btn.innerHTML = `<i class="fa-solid fa-camera"></i> <span>${esc(t("btn_scan"))}</span>`;
-  if (html5QrCode && isQrScanning) {
-    isQrScanning = false;
-    html5QrCode.stop().finally(() => { document.getElementById("reader")?.classList.add("hidden"); setQrStatus(""); });
-  } else {
-    isQrScanning = false;
-    document.getElementById("reader")?.classList.add("hidden");
-    setQrStatus("");
-  }
-}
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      closeBabySurprise();
+      closeOfflineGame();
+      toggleQrModal(false);
+      closeEditModal();
+    }
+  });
 
-async function scanQrFromFile(input) {
-  const file = input?.files?.[0];
-  if (!file) return;
-  if (!window.Html5Qrcode) return toast("QR library unavailable", "error");
-  if (isQrScanning) stopQrScanner();
+  window.addEventListener("online", () => {
+    toast("عاد الاتصال بالإنترنت!", "success");
+    handleNetworkState(false);
+  });
+  window.addEventListener("offline", () => {
+    toast("انقطع الاتصال بالإنترنت — يمكنك اللعب حتى يعود", "info");
+    handleNetworkState(true);
+  });
 
-  const readerDiv = document.getElementById("reader");
-  readerDiv?.classList.remove("hidden");
+  window.ClientAppInit = {
+    dbReady() {
+      loadPublicSettings();
+      syncPendingOrders();
+    }
+  };
 
-  try {
-    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
-    const decoded = await html5QrCode.scanFile(file, true);
-    readerDiv?.classList.add("hidden");
-    setQrStatus("");
-    searchEquipment(decoded);
-    toast(`${decoded}`, "success");
-  } catch (_) {
-    readerDiv?.classList.add("hidden");
-    toast("QR", "error");
-  } finally {
-    input.value = "";
-  }
-}
-
-function calculateCoolingLoad(e) {
-  e.preventDefault();
-  const l = parseFloat(document.getElementById("btu-length").value) || 0;
-  const w = parseFloat(document.getElementById("btu-width").value) || 0;
-  const h = parseFloat(document.getElementById("btu-height").value) || 3;
-  const factor = parseFloat(document.getElementById("btu-exposure").value) || 350;
-  const people = parseInt(document.getElementById("btu-people").value, 10) || 0;
-  const kw = parseFloat(document.getElementById("btu-appliances").value) || 0;
-
-  const area = l * w;
-  const volume = area * h;
-  const spaceBtu = volume * factor;
-  const peopleBtu = people * 600;
-  const appBtu = kw * 3412;
-  const totalBtu = Math.round(spaceBtu + peopleBtu + appBtu);
-  const tons = (totalBtu / 12000).toFixed(2);
-  const hp = (totalBtu / 8000).toFixed(1);
-  const recHp = Math.ceil((totalBtu / 8000) * 2) / 2;
-
-  const box = document.getElementById("btu-result-box");
-  box.classList.remove("hidden");
-  box.innerHTML = `
-    <div class="text-xs text-cyan-700 dark:text-cyan-400 font-bold">${area.toFixed(1)} m² | ${volume.toFixed(1)} m³</div>
-    <div class="text-2xl font-black">${totalBtu.toLocaleString()} BTU/hr</div>
-    <div class="text-xs text-slate-600 dark:text-slate-300">${Math.round(spaceBtu).toLocaleString()} | ${peopleBtu.toLocaleString()} | ${Math.round(appBtu).toLocaleString()} BTU</div>
-    <div class="text-sm font-bold text-amber-600 dark:text-amber-400">${tons} Ton (~${hp} HP) — (${recHp} HP)</div>
-    <button type="button" onclick="ClientApp.bookFromBtu('${ea(`${recHp} HP / ${tons} Ton (${totalBtu.toLocaleString()} BTU)`)}')" class="mt-2 px-5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs">
-      ${esc(t("btn_book"))}
-    </button>`;
-}
-
-function bookFromBtu(spec) {
-  switchView("home");
-  document.getElementById("pub-device").value = "تكييف اسبليت / مركزي";
-  document.getElementById("pub-service").value = "تركيب وتجهيز جديد بالكامل";
-  document.getElementById("pub-details").value = `BTU: ${spec}`;
-  document.getElementById("booking-section")?.scrollIntoView({ behavior: "smooth" });
-}
-
-const openB2BModal = () => document.getElementById("b2b-portal-modal")?.classList.remove("hidden");
-const closeB2BModal = () => document.getElementById("b2b-portal-modal")?.classList.add("hidden");
-
-function loadB2BData() {
-  const q = (document.getElementById("b2b-hotel-search")?.value || "").trim().toLowerCase();
-  const resBox = document.getElementById("b2b-portal-results");
-  if (!q) return toast("B2B", "error");
-
-  const eqList = state.equipment.filter(e => String(e.hotel || "").toLowerCase().includes(q));
-  const ordList = [...state.orders, ...state.archiveOrders].filter(o =>
-    String(o.address || "").toLowerCase().includes(q) || String(o.name || "").toLowerCase().includes(q)
-  );
-
-  resBox.innerHTML = `
-    <div class="space-y-3 text-xs">
-      <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800">
-        <strong class="text-cyan-700 dark:text-cyan-400 block mb-1">QR (${eqList.length}):</strong>
-        ${eqList.length ? eqList.map(e => `<div class="py-1 border-b border-slate-200 dark:border-slate-800 flex justify-between"><span>${esc(e.code)} — ${esc(e.name)}</span><span class="text-emerald-600 dark:text-emerald-400 font-bold">${esc(e.status || "-")}</span></div>`).join("") : `<span class="text-slate-500">-</span>`}
-      </div>
-      <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800">
-        <strong class="text-emerald-700 dark:text-emerald-400 block mb-1">${esc(t("nav_track"))} (${ordList.length}):</strong>
-        ${ordList.length ? ordList.map(o => `<div class="py-1 border-b border-slate-200 dark:border-slate-800 flex justify-between"><span>${esc(o.id)} — ${esc(o.device)}</span><span class="font-bold ${o.status === "done" ? "text-emerald-600" : o.status === "cancelled" ? "text-slate-500" : o.status === "progress" ? "text-rose-600" : "text-amber-600"}">${esc(o.status === "done" ? t("flt_done") : o.status === "cancelled" ? t("flt_cancelled") : o.status === "progress" ? t("flt_progress") : t("flt_new"))}</span></div>`).join("") : `<span class="text-slate-500">-</span>`}
-      </div>
-    </div>`;
-}
-
-function subscribeFirestore() {
-  if (!window.db || !window.onSnapshot) return;
-  try {
-    window.onSnapshot(
-      window.query(window.collection(window.db, "orders"), window.orderBy("timestampMs", "desc")),
-      snap => {
-        const cloud = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }));
-        const localOnly = state.orders.filter(o => String(o.firebaseId || "").startsWith("local-"));
-        state.orders = [...localOnly, ...cloud];
-        saveCache();
-        if (document.getElementById("track-input")?.value.trim()) searchOrders();
-      },
-      () => {}
-    );
-  } catch (_) {}
-
-  try {
-    window.onSnapshot(window.collection(window.db, "equipment"), snap => {
-      state.equipment = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }));
-      saveCache();
-    }, () => {});
-  } catch (_) {}
-
-  try {
-    window.onSnapshot(window.collection(window.db, "archiveOrders"), snap => {
-      state.archiveOrders = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }));
-      saveCache();
-    }, () => {});
-  } catch (_) {}
-}
-
-window.ClientAppInit = { dbReady() { subscribeFirestore(); } };
-window.ClientApp = {
-  changeLanguage, toggleTheme, switchView, quickSelectDevice,
-  getLiveLocation, copyText, goTrackTicket, copyBookingText, shareBookingWhatsApp,
-  openWhatsAppSupport, handleBookingSubmit, openEditOrderModal, closeEditOrderModal,
-  saveEditedOrder, openCancelOrderModal, closeCancelOrderModal, confirmCancelOrder,
-  setTrackFilter, searchOrders, rateOrder, printReceipt, shareReceiptWhatsApp,
-  searchEquipment, requestOrderForEquipment, startQrScanner, stopQrScanner,
-  scanQrFromFile, calculateCoolingLoad, bookFromBtu, openB2BModal, closeB2BModal, loadB2BData,
-  dismissBabySurprise
-};
-
-window.addEventListener("online", () => document.getElementById("offline-banner")?.classList.add("hidden"));
-window.addEventListener("offline", () => document.getElementById("offline-banner")?.classList.remove("hidden"));
-document.addEventListener("DOMContentLoaded", () => {
-  if (!navigator.onLine) document.getElementById("offline-banner")?.classList.remove("hidden");
-  loadCache();
-  subscribeFirestore();
-  try {
+  document.addEventListener("DOMContentLoaded", () => {
+    init9DCloudEffects();
+    bindOfflineGameControls();
+    loadSavedProfile();
+    renderMyRecentTickets();
+    handleNetworkState(!navigator.onLine);
+    document.getElementById("baby-close-btn")?.addEventListener("click", window.closeBabySurprise);
+    if ("serviceWorker" in navigator && !location.hostname.includes("blogspot")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    if (window.db) {
+      loadPublicSettings();
+      syncPendingOrders();
+    }
     if (!sessionStorage.getItem(BABY_SHOWN_KEY)) {
       sessionStorage.setItem(BABY_SHOWN_KEY, "1");
-      triggerBabySurprise();
+      setTimeout(() => openBabySurprise(false), 350);
     }
-  } catch (_) {
-    triggerBabySurprise();
-  }
-});
+  });
+})();
 </script>
 </body>
 </html>

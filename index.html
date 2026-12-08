@@ -552,7 +552,7 @@ html:not(.dark) textarea {
           <i class="fa-solid fa-cubes text-cyan-400"></i>
           <span>تحدي التبريد 3D Turbo</span>
         </h3>
-        <p class="text-[11px] text-slate-400">التقط ثلج هاني وبسام وجلال ونجمة التدمير (محمود)</p>
+        <p class="text-[11px] text-slate-400">التقط ثلج هاني وبسام وجلال ونجمة القبطان لتحية الاحترام</p>
       </div>
       <div class="flex items-center gap-1.5">
         <button id="game-mute-btn" type="button" onclick="toggleGameMute()" title="كتم / تشغيل الصوت"
@@ -1385,7 +1385,7 @@ function closeQrScanner() {
 
 /* ===== Offline Game: تحدي التبريد 3D Turbo ===== */
 const ICE_NAMES = ["هاني", "بسام", "جلال"];
-const STAR_NAME = "محمود";
+const CAPTAIN_STAR_LABEL = "القبطان";
 
 let gameAnimId = null;
 let gameCtx = null;
@@ -1431,6 +1431,12 @@ function playBeep(freq, dur, type = "sine", vol = 0.07) {
     osc.start();
     osc.stop(sharedAudioCtx.currentTime + dur);
   } catch (_) {}
+}
+
+function playCaptainSaluteSound() {
+  if (gameMuted) return;
+  playBeep(587.33, 0.09, "triangle", 0.08);
+  setTimeout(() => playBeep(783.99, 0.14, "triangle", 0.08), 85);
 }
 
 function toggleGameMute() {
@@ -1556,23 +1562,23 @@ function draw3DPowerStar(ctx, x, y, r, angle, label) {
   ctx.save();
   ctx.translate(x, y);
 
-  const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.45);
-  aura.addColorStop(0, "rgba(251, 191, 36, 0.55)");
+  const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.55);
+  aura.addColorStop(0, "rgba(251, 191, 36, 0.65)");
   aura.addColorStop(1, "rgba(251, 191, 36, 0)");
   ctx.fillStyle = aura;
   ctx.beginPath();
-  ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+  ctx.arc(0, 0, r * 1.55, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
   ctx.rotate(angle);
-  ctx.fillStyle = "#b45309";
+  ctx.fillStyle = "#92400e";
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
-    const rad = i % 2 === 0 ? r : r * 0.48;
+    const rad = i % 2 === 0 ? r * 1.12 : r * 0.52;
     const a = (i * Math.PI) / 5 - Math.PI / 2;
-    const px = Math.cos(a) * rad + 2;
-    const py = Math.sin(a) * rad + 2;
+    const px = Math.cos(a) * rad + 2.5;
+    const py = Math.sin(a) * rad + 2.5;
     if (i === 0) ctx.moveTo(px, py);
     else ctx.lineTo(px, py);
   }
@@ -1585,10 +1591,10 @@ function draw3DPowerStar(ctx, x, y, r, angle, label) {
   sg.addColorStop(1, "#d97706");
   ctx.fillStyle = sg;
   ctx.strokeStyle = "#fffbeb";
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
-    const rad = i % 2 === 0 ? r : r * 0.48;
+    const rad = i % 2 === 0 ? r * 1.12 : r * 0.52;
     const a = (i * Math.PI) / 5 - Math.PI / 2;
     const px = Math.cos(a) * rad;
     const py = Math.sin(a) * rad;
@@ -1601,10 +1607,127 @@ function draw3DPowerStar(ctx, x, y, r, angle, label) {
   ctx.restore();
 
   ctx.fillStyle = "#451a03";
-  ctx.font = "900 8.5px Cairo, sans-serif";
+  ctx.font = "900 8px Cairo, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(label, 0, 1);
+  ctx.restore();
+}
+
+/**
+ * رسم شخصية ظل ثلاثية الأبعاد (3D Shadow) تؤدي تحية احترام بالقبعة
+ * progress: من 0 (بداية الظهور) إلى 1 (نهاية التحية)
+ */
+function draw3DCaptainShadowSalute(ctx, progress) {
+  if (!gameState || progress <= 0 || progress >= 1) return;
+
+  // دخول وانصراف ناعم
+  const enter = Math.min(1, progress / 0.22);
+  const leave = progress > 0.78 ? Math.max(0, 1 - (progress - 0.78) / 0.22) : 1;
+  const alpha = enter * leave;
+
+  // حركة رفع القبضة/القبعة للتحية (ذروة التحية بين 0.28 و 0.72)
+  let saluteLift = 0;
+  if (progress >= 0.2 && progress <= 0.8) {
+    const mid = (progress - 0.2) / 0.6;
+    saluteLift = Math.sin(mid * Math.PI);
+  }
+
+  const baseX = 278;
+  const baseY = 252 - (1 - enter) * 28;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // ظل إسقاطي على أرضية 3D
+  ctx.fillStyle = "rgba(2, 6, 23, 0.55)";
+  ctx.beginPath();
+  ctx.ellipse(baseX + 8, baseY + 34, 24, 7, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  // هالة إضاءة خلفية خفيفة لإبراز الظل 3D
+  const rimGlow = ctx.createRadialGradient(baseX, baseY - 6, 4, baseX, baseY - 6, 42);
+  rimGlow.addColorStop(0, "rgba(251, 191, 36, 0.28)");
+  rimGlow.addColorStop(0.6, "rgba(56, 189, 248, 0.14)");
+  rimGlow.addColorStop(1, "rgba(2, 6, 23, 0)");
+  ctx.fillStyle = rimGlow;
+  ctx.beginPath();
+  ctx.arc(baseX, baseY - 6, 42, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(baseX, baseY);
+
+  // عمق ظل 3D خلفي
+  ctx.save();
+  ctx.translate(4, 3);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+  // جذع + رأس + قبعة ظلية
+  drawRoundedRect(ctx, -11, -2, 22, 32, 8);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, -13, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // جسم الشخص الظلي 3D (أكتاف وجذع)
+  const bodyGrad = ctx.createLinearGradient(-14, -22, 16, 32);
+  bodyGrad.addColorStop(0, "#1e293b");
+  bodyGrad.addColorStop(1, "#090d16");
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+  ctx.lineWidth = 1.2;
+
+  drawRoundedRect(ctx, -12, -2, 24, 33, 9);
+  ctx.fill();
+  ctx.stroke();
+
+  // الرأس الظلي 3D
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(0, -13, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // الذراع اليمنى تؤدي حركة تحية الاحترام نحو القبعة
+  ctx.save();
+  ctx.translate(10, 4);
+  const armAngle = -0.35 - saluteLift * 1.15;
+  ctx.rotate(armAngle);
+  ctx.fillStyle = "#1e293b";
+  drawRoundedRect(ctx, -3, -2, 6, 18, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // القبعة (ترتفع قليلاً وتميل باحترام عند ذروة التحية)
+  const hatY = -21 - saluteLift * 9;
+  const hatTilt = -saluteLift * 0.24;
+  ctx.save();
+  ctx.translate(0, hatY);
+  ctx.rotate(hatTilt);
+
+  // تاج القبعة 3D
+  ctx.fillStyle = "#0f172a";
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.75)";
+  ctx.lineWidth = 1.2;
+  drawRoundedRect(ctx, -8, -8, 16, 9, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  // حافة القبعة
+  ctx.fillStyle = "#1e293b";
+  drawRoundedRect(ctx, -14, -1, 28, 3.5, 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+
+  // شارة/نص تحية القبطان
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "900 10px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("تحية القبطان!", -18, -36 - saluteLift * 5);
+
   ctx.restore();
 }
 
@@ -1671,7 +1794,7 @@ function spawnParticles(x, y, color, count) {
 
 function addFloatingText(x, y, text, color) {
   if (!gameState || gameState.popups.length >= 18) return;
-  gameState.popups.push({ x, y, text, color, life: 0.8 });
+  gameState.popups.push({ x, y, text, color, life: 0.85 });
 }
 
 function resetGameState() {
@@ -1691,6 +1814,8 @@ function resetGameState() {
     magnetUntil: 0,
     heatwaveUntil: 0,
     lastHeatLevel: 0,
+    saluteTimer: 0,
+    saluteDuration: 1.5,
     shakeTime: 0,
     shockwave: null,
     items: [],
@@ -1715,7 +1840,8 @@ function updateGameHud(force = false) {
   const mOn = gameState.magnetUntil > now ? 1 : 0;
   const hOn = gameState.heatwaveUntil > now ? 1 : 0;
   const cTier = gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1;
-  const sig = `${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${hOn}|${cTier}`;
+  const salOn = gameState.saluteTimer > 0 ? 1 : 0;
+  const sig = `${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${hOn}${salOn}|${cTier}`;
   if (!force && sig === lastHudSig) return;
   lastHudSig = sig;
 
@@ -1735,7 +1861,8 @@ function updateGameHud(force = false) {
   }
 
   const badges = [];
-  if (cTier > 1) badges.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Combo x${cTier}</span>`);
+  if (salOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">تحية القبطان</span>');
+  if (cTier > 1) badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">Combo x${cTier}</span>`);
   if (fOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تجميد</span>');
   if (sOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">درع</span>');
   if (mOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">مغناطيس</span>');
@@ -1758,21 +1885,21 @@ function spawnGameItem() {
   if (heat && r < 0.48) kind = "flame";
   else if (r < 0.22) kind = "flame";
   else if (r < 0.48) kind = "cube";
-  else if (r < 0.56) kind = "star";
-  else if (r < 0.59) kind = "freeze";
-  else if (r < 0.62) kind = "shield";
-  else if (r < 0.65) kind = "magnet";
-  else if (r < 0.67 && gameState.lives < 4) kind = "life";
+  else if (r < 0.57) kind = "captain";
+  else if (r < 0.60) kind = "freeze";
+  else if (r < 0.63) kind = "shield";
+  else if (r < 0.66) kind = "magnet";
+  else if (r < 0.68 && gameState.lives < 4) kind = "life";
 
-  const label = kind === "star"
-    ? STAR_NAME
+  const label = kind === "captain"
+    ? CAPTAIN_STAR_LABEL
     : ICE_NAMES[Math.floor(Math.random() * ICE_NAMES.length)];
 
   gameState.items.push({
-    x: 24 + Math.random() * 292,
+    x: 26 + Math.random() * 288,
     y: -22,
     vy: 115 + gameState.level * 17 + Math.random() * 42,
-    r: kind === "star" ? 17 : 14,
+    r: kind === "captain" ? 18 : 14,
     kind,
     label,
     rot: Math.random() * Math.PI
@@ -1829,6 +1956,10 @@ function gameLoop(ts) {
     return;
   }
 
+  if (gameState.saluteTimer > 0) {
+    gameState.saluteTimer = Math.max(0, gameState.saluteTimer - dt);
+  }
+
   gameState.prevPx = gameState.px;
   if (gameMoveDir !== 0) {
     gameState.vx = gameMoveDir * 330;
@@ -1858,7 +1989,6 @@ function gameLoop(ts) {
   }
 
   const py = 324;
-  let triggerDestroy = false;
   const nextItems = [];
 
   for (const it of gameState.items) {
@@ -1902,15 +2032,14 @@ function gameLoop(ts) {
           gameState.score += pts;
           spawnParticles(it.x, it.y, "#38bdf8", 9);
           addFloatingText(it.x, it.y - 10, `+${pts}`, "#bae6fd");
-        } else if (it.kind === "star") {
+        } else if (it.kind === "captain") {
           const pts = 50 * mult;
           gameState.score += pts;
-          triggerDestroy = true;
-          gameState.shakeTime = 0.22;
-          gameState.shockwave = { x: it.x, y: it.y, r: 10, maxR: 380 };
+          gameState.saluteTimer = gameState.saluteDuration;
+          gameState.shockwave = { x: it.x, y: it.y, r: 10, maxR: 340 };
           spawnParticles(it.x, it.y, "#fbbf24", 16);
-          addFloatingText(it.x, it.y - 14, `تدمير محمود! +${pts}`, "#fde047");
-          playBeep(880, 0.16, "triangle");
+          addFloatingText(it.x, it.y - 14, `القبطان +${pts}`, "#fde047");
+          playCaptainSaluteSound();
         } else if (it.kind === "freeze") {
           gameState.freezeUntil = ts + 5000;
           gameState.score += 15;
@@ -1934,37 +2063,21 @@ function gameLoop(ts) {
 
         if (gameState.score > gameState.best) gameState.best = gameState.score;
         gameState.level = 1 + Math.floor(gameState.score / 120);
-        if (it.kind !== "star") playBeep(540 + Math.min(gameState.combo * 22, 320), 0.06);
+        if (it.kind !== "captain") playBeep(540 + Math.min(gameState.combo * 22, 320), 0.06);
       }
       continue;
     }
 
     if (it.y < 385) nextItems.push(it);
   }
-
-  if (triggerDestroy) {
-    const survived = [];
-    for (const it of nextItems) {
-      if (it.kind === "flame") {
-        gameState.score += 15;
-        spawnParticles(it.x, it.y, "#fbbf24", 8);
-        addFloatingText(it.x, it.y, "+15", "#fde047");
-      } else {
-        survived.push(it);
-      }
-    }
-    if (gameState.score > gameState.best) gameState.best = gameState.score;
-    gameState.items = survived;
-  } else {
-    gameState.items = nextItems;
-  }
+  gameState.items = nextItems;
 
   if (gameState.shockwave) {
     const sw = gameState.shockwave;
-    sw.r += 720 * dt;
+    sw.r += 680 * dt;
     const alpha = Math.max(0, 1 - sw.r / sw.maxR);
     ctx.strokeStyle = `rgba(251, 191, 36, ${alpha})`;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
     ctx.stroke();
@@ -1974,12 +2087,18 @@ function gameLoop(ts) {
   for (const it of gameState.items) {
     if (it.kind === "snow") draw3DIceCube(ctx, it.x, it.y, 13, it.label, true);
     else if (it.kind === "cube") draw3DIceCube(ctx, it.x, it.y, 14, it.label, false);
-    else if (it.kind === "star") draw3DPowerStar(ctx, it.x, it.y, it.r, it.rot, it.label);
+    else if (it.kind === "captain") draw3DPowerStar(ctx, it.x, it.y, it.r, it.rot, it.label);
     else if (it.kind === "flame") draw3DFlame(ctx, it.x, it.y, 13, it.rot * 2);
     else if (it.kind === "freeze") draw3DOrb(ctx, it.x, it.y, 12, "F", "#67e8f9", "#0891b2");
     else if (it.kind === "shield") draw3DOrb(ctx, it.x, it.y, 12, "S", "#6ee7b7", "#059669");
     else if (it.kind === "magnet") draw3DOrb(ctx, it.x, it.y, 12, "M", "#a5b4fc", "#4f46e5");
     else if (it.kind === "life") draw3DOrb(ctx, it.x, it.y, 12, "+", "#f9a8d4", "#db2777");
+  }
+
+  // رسم شخصية الظل 3D وهي تؤدي تحية الاحترام بالقبعة عند التقاط نجمة القبطان
+  if (gameState.saluteTimer > 0) {
+    const prog = 1 - gameState.saluteTimer / gameState.saluteDuration;
+    draw3DCaptainShadowSalute(ctx, prog);
   }
 
   const tilt = Math.max(-0.14, Math.min(0.14, (gameState.px - gameState.prevPx) * 0.016));

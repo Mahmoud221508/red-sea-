@@ -46,16 +46,56 @@ const app = initializeApp({
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-signInAnonymously(auth).catch((e) => {
-  window.__firebaseAuthError = e?.code || e?.message || "auth_error";
-});
+let authReadyPromise = null;
+function waitForAnonUser() {
+  if (auth.currentUser) return Promise.resolve(auth.currentUser);
+  if (!authReadyPromise) {
+    authReadyPromise = new Promise((resolve, reject) => {
+      let settled = false;
+      const unsub = onAuthStateChanged(auth, (user) => {
+        if (user && !settled) {
+          settled = true;
+          unsub();
+          resolve(user);
+        }
+      });
+      signInAnonymously(auth)
+        .then((cred) => {
+          if (!settled) {
+            settled = true;
+            unsub();
+            resolve(cred.user);
+          }
+        })
+        .catch((err) => {
+          authReadyPromise = null;
+          if (!settled) {
+            settled = true;
+            unsub();
+            reject(err);
+          }
+        });
+    });
+  }
+  return authReadyPromise;
+}
 
 Object.assign(window, {
-  auth, db, signInAnonymously, onAuthStateChanged,
+  auth, db, signInAnonymously, onAuthStateChanged, waitForAnonUser,
   collection, addDoc, getDoc, getDocs, doc, updateDoc,
   onSnapshot, query, where, limit, serverTimestamp
 });
-window.ClientAppInit?.dbReady?.();
+
+waitForAnonUser()
+  .then(() => {
+    window.__dbConnected = true;
+    window.ClientAppInit?.dbReady?.();
+  })
+  .catch((e) => {
+    window.__dbConnected = false;
+    window.__firebaseAuthError = e?.code || e?.message || "auth_error";
+    window.ClientAppInit?.dbError?.(e);
+  });
 </script>
 
 <style>
@@ -210,7 +250,7 @@ html:not(.dark) textarea {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 340px;
+  max-width: 360px;
 }
 .toast {
   padding: 11px 16px;
@@ -282,6 +322,9 @@ html:not(.dark) textarea {
         <div class="flex items-center gap-2">
           <h1 class="text-lg sm:text-xl font-black cloud-title-9d">Red Sea Center</h1>
           <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">9D CLOUD</span>
+          <span id="db-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            جاري الربط...
+          </span>
         </div>
         <p class="text-xs text-slate-400" data-i18n="subtitle">بوابة العميل — حجز وتتبع الصيانة الفوري</p>
       </div>
@@ -307,10 +350,10 @@ html:not(.dark) textarea {
         <i id="theme-icon" class="fa-solid fa-sun"></i>
       </button>
 
-      <a id="whatsapp-header-btn" href="https://wa.me/201000000000" target="_blank" rel="noopener noreferrer"
+      <a id="whatsapp-header-btn" href="https://wa.me/201030567142" target="_blank" rel="noopener noreferrer"
         class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/25 transition">
         <i class="fa-brands fa-whatsapp text-sm"></i>
-        <span class="hidden sm:inline" data-i18n="whatsappSupport">دعم واتساب</span>
+        <span class="hidden sm:inline" data-i18n="whatsappSupport">واتساب: 01030567142</span>
       </a>
     </div>
   </div>
@@ -434,7 +477,7 @@ html:not(.dark) textarea {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-emerald-400 font-black">
           <i class="fa-solid fa-circle-check text-xl"></i>
-          <span>تم تسجيل طلبك بنجاح!</span>
+          <span id="success-banner-text">تم تسجيل طلبك وحفظه في قاعدة البيانات بنجاح!</span>
         </div>
         <div class="flex items-center gap-2">
           <span id="success-order-code" class="px-3 py-1 rounded-xl bg-slate-900 text-cyan-300 font-black text-sm" dir="ltr"></span>
@@ -444,7 +487,7 @@ html:not(.dark) textarea {
           </button>
         </div>
       </div>
-      <p class="text-xs text-slate-300">احتفظ بكود الطلب ورقم هاتفك لتتبع حالة الفني، أو أرسل التفاصيل مباشرة عبر واتساب:</p>
+      <p class="text-xs text-slate-300">احتفظ بكود الطلب ورقم هاتفك لتتبع حالة الفني، أو أرسل التفاصيل مباشرة عبر واتساب (01030567142):</p>
       <div class="flex flex-wrap gap-2">
         <a id="whatsapp-order-btn" href="#" target="_blank" rel="noopener noreferrer"
           class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
@@ -566,7 +609,7 @@ html:not(.dark) textarea {
           <i class="fa-solid fa-cubes text-cyan-400"></i>
           <span>تحدي التبريد 3D Turbo</span>
         </h3>
-        <p class="text-[11px] text-slate-400">التقط ثلج هاني وبسام وجلال ونجمة القبطان لتحية الاحترام</p>
+        <p id="game-stage-subtitle" class="text-[11px] text-slate-400">المرحلة 1: غرف التبريد السماوية — التقط ثلج هاني وبسام وجلال ونجمة القبطان</p>
       </div>
       <div class="flex items-center gap-1.5">
         <button id="game-mute-btn" type="button" onclick="toggleGameMute()" title="كتم / تشغيل الصوت"
@@ -640,7 +683,7 @@ html:not(.dark) textarea {
 <script>
 "use strict";
 
-const DEFAULT_WHATSAPP = "201000000000";
+const DEFAULT_WHATSAPP = "201030567142";
 const MY_TICKETS_KEY = "rsc_client_my_tickets_v1";
 const PROFILE_KEY = "rsc_client_profile_v1";
 const PENDING_ORDERS_KEY = "rsc_client_pending_orders_v1";
@@ -650,7 +693,7 @@ const GAME_MUTE_KEY = "rsc_game_muted_v1";
 const I18N = {
   ar: {
     subtitle: "بوابة العميل — حجز وتتبع الصيانة الفوري",
-    whatsappSupport: "دعم واتساب",
+    whatsappSupport: "واتساب: 01030567142",
     offlineNotice: "انقطع الإنترنت! يمكنك تسجيل طلبك محلياً وسيُرسل تلقائياً فور عودة الاتصال.",
     playNow: "العب الآن",
     fastResponse: "استجابة سريعة",
@@ -673,7 +716,7 @@ const I18N = {
   },
   en: {
     subtitle: "Client Portal — Instant Maintenance Booking & Tracking",
-    whatsappSupport: "WhatsApp Support",
+    whatsappSupport: "WhatsApp: 01030567142",
     offlineNotice: "You are offline! Your request is saved locally and will sync automatically when online.",
     playNow: "Play Now",
     fastResponse: "Fast Response",
@@ -696,7 +739,7 @@ const I18N = {
   },
   de: {
     subtitle: "Kundenportal — Wartungsbuchung & Statusverfolgung",
-    whatsappSupport: "WhatsApp-Support",
+    whatsappSupport: "WhatsApp: 01030567142",
     offlineNotice: "Keine Internetverbindung! Anfrage wird lokal gespeichert und automatisch gesendet.",
     playNow: "Jetzt spielen",
     fastResponse: "Schnelle Reaktion",
@@ -719,7 +762,7 @@ const I18N = {
   },
   ru: {
     subtitle: "Портал клиента — Заказ и отслеживание ремонта",
-    whatsappSupport: "Поддержка WhatsApp",
+    whatsappSupport: "WhatsApp: 01030567142",
     offlineNotice: "Нет интернета! Заявка сохранена локально и отправится при восстановлении сети.",
     playNow: "Играть",
     fastResponse: "Быстрый отклик",
@@ -789,10 +832,21 @@ function normalizePhone(p) {
   return String(p || "").replace(/\D/g, "");
 }
 
+function coreMobileDigits(p) {
+  let d = normalizePhone(p);
+  if (d.startsWith("0020")) d = d.slice(4);
+  else if (d.startsWith("20") && d.length >= 12) d = d.slice(2);
+  if (d.startsWith("0") && d.length === 11) d = d.slice(1);
+  return d;
+}
+
 function phoneMatches(storedPhone, inputPhone) {
   const a = normalizePhone(storedPhone);
   const b = normalizePhone(inputPhone);
   if (!a || !b || b.length < 4) return false;
+  const ca = coreMobileDigits(a);
+  const cb = coreMobileDigits(b);
+  if (ca.length >= 9 && cb.length >= 9) return ca === cb;
   return a === b || a.endsWith(b) || b.endsWith(a);
 }
 
@@ -810,12 +864,29 @@ function toast(msg, type = "info") {
   el.className = `toast ${type}`;
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(() => { el.remove(); }, 4000);
+  setTimeout(() => { el.remove(); }, 4500);
+}
+
+function setDbStatusPill(connected, labelText) {
+  const pill = document.getElementById("db-status-pill");
+  if (!pill) return;
+  if (connected) {
+    pill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+    pill.textContent = labelText || "متصل بقاعدة البيانات";
+  } else {
+    pill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
+    pill.textContent = labelText || "خطأ اتصال";
+  }
 }
 
 async function ensureAnonAuth() {
-  if (!window.auth) throw Object.assign(new Error("Firebase Auth not ready"), { code: "auth/not-ready" });
+  if (!window.auth || !window.db) {
+    throw Object.assign(new Error("Firebase SDK not initialized"), { code: "db/not-ready" });
+  }
   if (window.auth.currentUser) return window.auth.currentUser;
+  if (typeof window.waitForAnonUser === "function") {
+    return await window.waitForAnonUser();
+  }
   const cred = await window.signInAnonymously(window.auth);
   return cred.user;
 }
@@ -899,6 +970,7 @@ function switchTab(tab) {
     trackBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
     bookBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
     renderMyRecentTickets();
+    runOnceGuard("syncPendingTrack", () => syncPendingOrders(false));
   } else {
     trackView.classList.add("hidden");
     bookView.classList.remove("hidden");
@@ -907,8 +979,15 @@ function switchTab(tab) {
   }
 }
 
+function formatWhatsappIntl(num) {
+  let d = normalizePhone(num || DEFAULT_WHATSAPP);
+  if (d.startsWith("0020")) d = d.slice(2);
+  else if (d.startsWith("0") && d.length === 11) d = "20" + d.slice(1);
+  return d || DEFAULT_WHATSAPP;
+}
+
 function buildWhatsappOrderUrl(order) {
-  const num = normalizePhone(publicWhatsapp || DEFAULT_WHATSAPP);
+  const num = formatWhatsappIntl(publicWhatsapp || DEFAULT_WHATSAPP);
   const lines = [
     "طلب صيانة جديد - Red Sea Center",
     `كود الطلب: ${order.code || "—"}`,
@@ -1034,14 +1113,11 @@ async function handleBookingSubmit(e) {
   };
 
   let savedOnlineOrOffline = false;
+  let savedToCloud = false;
 
   try {
     if (!navigator.onLine) {
       throw Object.assign(new Error("offline"), { code: "offline" });
-    }
-    if (!window.db || !window.auth) {
-      toast("جاري تجهيز الاتصال بقاعدة البيانات... حاول مرة أخرى بعد لحظة", "error");
-      return;
     }
 
     const user = await ensureAnonAuth();
@@ -1053,11 +1129,14 @@ async function handleBookingSubmit(e) {
     });
 
     savedOnlineOrOffline = true;
-    toast("تم إرسال طلب الصيانة بنجاح", "success");
+    savedToCloud = true;
+    setDbStatusPill(true);
+    toast("تم حفظ الطلب في قاعدة البيانات بنجاح!", "success");
   } catch (err) {
     console.error("Order submit error:", err);
+    const errCode = err?.code || "";
 
-    if (!navigator.onLine || err?.code === "offline" || err?.code === "unavailable") {
+    if (!navigator.onLine || errCode === "offline" || errCode === "unavailable" || errCode === "network-request-failed") {
       let pending = [];
       try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
       if (!Array.isArray(pending)) pending = [];
@@ -1065,15 +1144,18 @@ async function handleBookingSubmit(e) {
       storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(pending));
       updatePendingBadge();
       savedOnlineOrOffline = true;
-      toast("الإنترنت مفصول — تم حفظ طلبك وسيرفع تلقائياً عند عودة الشبكة!", "info");
-    } else if (err?.code === "auth/operation-not-allowed" || err?.code === "auth/admin-restricted-operation") {
-      toast("يرجى تفعيل Anonymous Sign-in من Firebase Authentication", "error");
+      toast("الإنترنت مفصول — تم حفظ طلبك وسيُرفع تلقائياً عند عودة الشبكة!", "info");
+    } else if (errCode === "auth/operation-not-allowed" || errCode === "auth/admin-restricted-operation") {
+      setDbStatusPill(false, "فعّل Anonymous Auth");
+      toast("خطأ مصادقة: فعّل Anonymous Sign-in من Firebase Authentication", "error");
       return;
-    } else if (err?.code === "permission-denied") {
-      toast("خطأ صلاحيات Firestore: تأكد من نشر Rules الصحيحة", "error");
+    } else if (errCode === "permission-denied") {
+      setDbStatusPill(false, "راجع Firestore Rules");
+      toast("خطأ صلاحيات قاعدة البيانات (permission-denied): راجع قواعد Firestore", "error");
       return;
     } else {
-      toast("تعذر إرسال الطلب: " + (err?.code || err?.message || "خطأ غير معروف"), "error");
+      setDbStatusPill(false, "خطأ قاعدة البيانات");
+      toast("تعذر إرسال الطلب لقاعدة البيانات: " + (errCode || err?.message || "خطأ غير معروف"), "error");
       return;
     }
   } finally {
@@ -1087,6 +1169,12 @@ async function handleBookingSubmit(e) {
   saveMyTicket(code, phone, device);
   lastCreatedOrder = payload;
 
+  const bannerEl = document.getElementById("success-banner-text");
+  if (bannerEl) {
+    bannerEl.textContent = savedToCloud
+      ? "تم تسجيل طلبك وحفظه في قاعدة البيانات بنجاح!"
+      : "تم حفظ طلبك محلياً وسيُرفع لقاعدة البيانات فور عودة الإنترنت!";
+  }
   document.getElementById("success-order-code").textContent = code;
   document.getElementById("whatsapp-order-btn").href = buildWhatsappOrderUrl(payload);
   document.getElementById("booking-success-box").classList.remove("hidden");
@@ -1110,7 +1198,7 @@ async function syncPendingOrders(notifyIfEmpty = false) {
     if (notifyIfEmpty) toast("لا توجد طلبات معلّقة للمزامنة", "info");
     return;
   }
-  if (!navigator.onLine || !window.db || !window.auth) {
+  if (!navigator.onLine) {
     if (notifyIfEmpty) toast("لا يوجد اتصال بالإنترنت حالياً", "error");
     return;
   }
@@ -1137,7 +1225,7 @@ async function syncPendingOrders(notifyIfEmpty = false) {
     storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(stillPending));
     updatePendingBadge();
     if (stillPending.length < pending.length) {
-      toast("تمت مزامنة الطلبات المحفوظة مع السحابة بنجاح", "success");
+      toast("تمت مزامنة الطلبات المعلّقة مع قاعدة البيانات بنجاح", "success");
     }
   } catch (_) {}
 }
@@ -1160,18 +1248,15 @@ async function trackOrder(code, inputPhone) {
   confirmCancelPending = false;
   const card = document.getElementById("track-result-card");
   card.classList.remove("hidden");
-  card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث والتحقق...</div>`;
+  card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث في قاعدة البيانات والتحقق...</div>`;
   clearActiveListeners();
-
-  if (!window.db) {
-    card.innerHTML = `<div class="text-center py-5 text-sm text-amber-400 font-bold">قاعدة البيانات غير متاحة حالياً. تأكد من الاتصال بالإنترنت.</div>`;
-    return;
-  }
 
   try {
     await ensureAnonAuth();
+    setDbStatusPill(true);
   } catch (err) {
-    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">تعذر التحقق من الجلسة (${escapeHtml(err?.code || "auth_error")})</div>`;
+    setDbStatusPill(false, "خطأ اتصال");
+    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">تعذر الاتصال بقاعدة البيانات (${escapeHtml(err?.code || "auth_error")})</div>`;
     return;
   }
 
@@ -1180,13 +1265,15 @@ async function trackOrder(code, inputPhone) {
     const snaps = await Promise.all(
       cols.map((col) =>
         window.getDocs(window.query(window.collection(window.db, col), window.where("code", "==", cleanCode), window.limit(1)))
-          .then((s) => ({ col, snap: s }))
-          .catch(() => ({ col, snap: null }))
+          .then((s) => ({ col, snap: s, err: null }))
+          .catch((e) => ({ col, snap: null, err: e }))
       )
     );
 
     let found = null;
+    let firstErr = null;
     for (const item of snaps) {
+      if (item.err && !firstErr) firstErr = item.err;
       if (item.snap && !item.snap.empty) {
         const d = item.snap.docs[0];
         found = { _id: d.id, _col: item.col, ...d.data() };
@@ -1194,8 +1281,20 @@ async function trackOrder(code, inputPhone) {
       }
     }
 
+    if (!found && firstErr?.code === "permission-denied") {
+      card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">تعذر قراءة الطلب بسبب صلاحيات Firestore (permission-denied). راجع قواعد القراءة في Firestore.</div>`;
+      return;
+    }
+
     if (!found) {
-      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-400 font-bold">لم يتم العثور على طلب بهذا الكود. تأكد من الكود وحاول مرة أخرى.</div>`;
+      let pending = [];
+      try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
+      const localMatch = Array.isArray(pending) ? pending.find((p) => String(p.code || "").toUpperCase() === cleanCode) : null;
+      if (localMatch && phoneMatches(localMatch.phone, cleanPhone)) {
+        card.innerHTML = `<div class="text-center py-5 text-sm text-amber-300 font-bold">الطلب <span dir="ltr">${escapeHtml(cleanCode)}</span> محفوظ محلياً بانتظار المزامنة مع قاعدة البيانات. اضغط "مزامنة المعلق" عند توفر الإنترنت.</div>`;
+        return;
+      }
+      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-400 font-bold">لم يتم العثور على طلب بالكود <span dir="ltr">${escapeHtml(cleanCode)}</span> في قاعدة البيانات.</div>`;
       return;
     }
 
@@ -1282,7 +1381,7 @@ function renderOrderDetails(o) {
     <div class="flex flex-wrap gap-2 pt-2">
       <a href="${escapeHtml(buildWhatsappOrderUrl(o))}" target="_blank" rel="noopener noreferrer"
         class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
-        <i class="fa-brands fa-whatsapp"></i> تواصل واتساب
+        <i class="fa-brands fa-whatsapp"></i> تواصل واتساب (01030567142)
       </a>
       <button type="button" onclick="printCurrentOrder()"
         class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
@@ -1358,7 +1457,7 @@ function printCurrentOrder() {
   area.innerHTML = `
     <div style="font-family: Cairo, sans-serif; direction: rtl; max-width: 520px; margin: 0 auto;">
       <h2 style="margin-bottom: 4px;">Red Sea Center — إيصال طلب صيانة</h2>
-      <p style="font-size: 13px; color: #444;">كود الطلب: <strong>${escapeHtml(o.code)}</strong></p>
+      <p style="font-size: 13px; color: #444;">كود الطلب: <strong>${escapeHtml(o.code)}</strong> | واتساب: <strong>01030567142</strong></p>
       <hr/>
       <p><strong>العميل:</strong> ${escapeHtml(o.name)}</p>
       <p><strong>الهاتف:</strong> ${escapeHtml(o.phone)}</p>
@@ -1408,13 +1507,40 @@ function closeQrScanner() {
   }
 }
 
-/* ===== Offline Game: تحدي التبريد 3D Turbo ===== */
+/* ===== Offline Game: تحدي التبريد 3D Turbo (مراحل وميزات وحركات مطورة) ===== */
 const ICE_NAMES = ["هاني", "بسام", "جلال"];
 const CAPTAIN_STAR_LABEL = "القبطان";
 
+const STAGES_3D = [
+  {
+    name: "المرحلة 1: غرف التبريد السماوية",
+    top: "#020617",
+    mid: "#0b152b",
+    bot: "#0f2942",
+    grid: "rgba(56, 189, 248, 0.16)",
+    speedMult: 1.0
+  },
+  {
+    name: "المرحلة 2: عاصفة الفريون الفائقة",
+    top: "#04081a",
+    mid: "#0e1d42",
+    bot: "#162d5e",
+    grid: "rgba(129, 140, 248, 0.20)",
+    speedMult: 1.14
+  },
+  {
+    name: "المرحلة 3+: موجة الحر والاختبار القاسي",
+    top: "#140707",
+    mid: "#2b1114",
+    bot: "#3d1814",
+    grid: "rgba(251, 146, 60, 0.22)",
+    speedMult: 1.26
+  }
+];
+
 let gameAnimId = null;
 let gameCtx = null;
-let gameBgCanvas = null;
+let gameBgCacheByStage = [];
 let gamePaused = false;
 let gameMuted = storageGet(localStorage, GAME_MUTE_KEY) === "1";
 let gameMoveDir = 0;
@@ -1422,7 +1548,7 @@ let gameState = null;
 let sharedAudioCtx = null;
 let lastFrameTime = 0;
 const hudCache = {};
-const stars3D = Array.from({ length: 34 }, (_, i) => ({
+const stars3D = Array.from({ length: 38 }, (_, i) => ({
   x: (i * 53) % 340,
   y: (i * 97) % 360,
   z: 0.4 + (i % 4) * 0.35
@@ -1461,7 +1587,8 @@ function playBeep(freq, dur, type = "sine", vol = 0.07) {
 function playCaptainSaluteSound() {
   if (gameMuted) return;
   playBeep(587.33, 0.09, "triangle", 0.085);
-  setTimeout(() => playBeep(783.99, 0.14, "triangle", 0.085), 85);
+  setTimeout(() => playBeep(783.99, 0.11, "triangle", 0.085), 80);
+  setTimeout(() => playBeep(987.77, 0.16, "triangle", 0.09), 165);
 }
 
 function toggleGameMute() {
@@ -1490,7 +1617,14 @@ function setGameMove(dir) {
   gameMoveDir = dir;
 }
 
-function buildStatic3DBackground(dpr) {
+function getStageIndexForLevel(level) {
+  if (level <= 1) return 0;
+  if (level === 2) return 1;
+  return 2;
+}
+
+function buildStatic3DBackgroundForStage(stageIdx, dpr) {
+  const stg = STAGES_3D[stageIdx] || STAGES_3D[0];
   const bg = document.createElement("canvas");
   bg.width = 340 * dpr;
   bg.height = 360 * dpr;
@@ -1498,13 +1632,13 @@ function buildStatic3DBackground(dpr) {
   bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const grad = bctx.createLinearGradient(0, 0, 0, 360);
-  grad.addColorStop(0, "#020617");
-  grad.addColorStop(0.65, "#0b152b");
-  grad.addColorStop(1, "#0f1e3a");
+  grad.addColorStop(0, stg.top);
+  grad.addColorStop(0.62, stg.mid);
+  grad.addColorStop(1, stg.bot);
   bctx.fillStyle = grad;
   bctx.fillRect(0, 0, 340, 360);
 
-  bctx.strokeStyle = "rgba(56, 189, 248, 0.15)";
+  bctx.strokeStyle = stg.grid;
   bctx.lineWidth = 1;
   const horizonY = 230;
   for (let i = 0; i <= 5; i++) {
@@ -1533,7 +1667,7 @@ function initGameCanvas() {
   const ctx = canvas.getContext("2d", { alpha: false });
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   gameCtx = ctx;
-  gameBgCanvas = buildStatic3DBackground(dpr);
+  gameBgCacheByStage = STAGES_3D.map((_, idx) => buildStatic3DBackgroundForStage(idx, dpr));
   return ctx;
 }
 
@@ -1642,59 +1776,53 @@ function draw3DPowerStar(ctx, x, y, r, angle, label, pulse) {
 }
 
 /**
- * شخصية ظل 3D مكبّرة مع حركة متسلسلة للقبّعة والذراع والتحية
- * progress: من 0 (دخول الظل) إلى 1 (انصراف الظل)
+ * شخصية ظل 3D مكبّرة مع حركة متتابعة للقبّعة والذراع والجذع وهالة التحية
  */
-function draw3DCaptainShadowSalute(ctx, progress) {
+function draw3DCaptainShadowSalute(ctx, progress, clock) {
   if (!gameState || progress <= 0 || progress >= 1) return;
 
-  const enter = Math.min(1, progress / 0.18);
-  const leave = progress > 0.82 ? Math.max(0, 1 - (progress - 0.82) / 0.18) : 1;
+  const enter = Math.min(1, progress / 0.16);
+  const leave = progress > 0.84 ? Math.max(0, 1 - (progress - 0.84) / 0.16) : 1;
   const alpha = enter * leave;
 
-  // منحنى حركة القبّعة والذراع: رفع -> تثبيت التحية -> إنزال ناعم
   let saluteAmount = 0;
-  if (progress >= 0.15 && progress <= 0.85) {
-    const t = (progress - 0.15) / 0.7;
-    saluteAmount = Math.sin(t * Math.PI);
-    saluteAmount = Math.min(1, saluteAmount * 1.15);
+  if (progress >= 0.14 && progress <= 0.86) {
+    const t = (progress - 0.14) / 0.72;
+    saluteAmount = Math.min(1, Math.sin(t * Math.PI) * 1.18);
   }
 
-  // انحناء بسيط للرأس والجذع إجلالاً واحتراماً أثناء التحية
-  const bodyLean = saluteAmount * 0.09;
-  const baseX = 258;
-  const baseY = 248 + (1 - enter) * 34;
-  const shadowScale = 1.38;
+  const bodyLean = saluteAmount * 0.11;
+  const swayX = Math.sin(clock * 2.1) * 3.2 * saluteAmount;
+  const baseX = 254 + swayX;
+  const baseY = 246 + (1 - enter) * 36;
+  const shadowScale = 1.42;
 
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // ظل إسقاطي واسع على أرضية 3D يتمدد مع حركة التحية
-  const gShadowW = (34 + saluteAmount * 6) * shadowScale;
-  const gShadowH = (9 + saluteAmount * 2) * shadowScale;
-  ctx.fillStyle = "rgba(2, 6, 23, 0.65)";
+  const gShadowW = (36 + saluteAmount * 7) * shadowScale;
+  const gShadowH = (9.5 + saluteAmount * 2.2) * shadowScale;
+  ctx.fillStyle = "rgba(2, 6, 23, 0.68)";
   ctx.beginPath();
   ctx.ellipse(baseX + 11, baseY + 46, gShadowW, gShadowH, 0.12, 0, Math.PI * 2);
   ctx.fill();
 
-  // هالة إضاءة 3D خلف شخصية الظل
-  const rimGlow = ctx.createRadialGradient(baseX, baseY - 10, 6, baseX, baseY - 10, 64);
-  rimGlow.addColorStop(0, "rgba(251, 191, 36, 0.34)");
-  rimGlow.addColorStop(0.55, "rgba(56, 189, 248, 0.16)");
+  const rimGlow = ctx.createRadialGradient(baseX, baseY - 12, 6, baseX, baseY - 12, 70);
+  rimGlow.addColorStop(0, `rgba(251, 191, 36, ${0.24 + saluteAmount * 0.18})`);
+  rimGlow.addColorStop(0.55, "rgba(56, 189, 248, 0.18)");
   rimGlow.addColorStop(1, "rgba(2, 6, 23, 0)");
   ctx.fillStyle = rimGlow;
   ctx.beginPath();
-  ctx.arc(baseX, baseY - 10, 64, 0, Math.PI * 2);
+  ctx.arc(baseX, baseY - 12, 70, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.translate(baseX, baseY);
   ctx.scale(shadowScale, shadowScale);
   ctx.rotate(bodyLean);
 
-  // طبقة عمق الظل الخلفية 3D
   ctx.save();
-  ctx.translate(5.5, 4.5);
-  ctx.fillStyle = "rgba(3, 7, 18, 0.82)";
+  ctx.translate(6, 5);
+  ctx.fillStyle = "rgba(3, 7, 18, 0.84)";
   drawRoundedRect(ctx, -14, -2, 28, 42, 10);
   ctx.fill();
   ctx.beginPath();
@@ -1702,41 +1830,36 @@ function draw3DCaptainShadowSalute(ctx, progress) {
   ctx.fill();
   ctx.restore();
 
-  // جسم الشخص الظلي 3D المكبّر
   const bodyGrad = ctx.createLinearGradient(-16, -28, 18, 42);
   bodyGrad.addColorStop(0, "#1e293b");
   bodyGrad.addColorStop(0.55, "#0f172a");
   bodyGrad.addColorStop(1, "#050811");
   ctx.fillStyle = bodyGrad;
-  ctx.strokeStyle = "rgba(251, 191, 36, 0.72)";
-  ctx.lineWidth = 1.3;
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.78)";
+  ctx.lineWidth = 1.35;
 
   drawRoundedRect(ctx, -14, -2, 28, 42, 10);
   ctx.fill();
   ctx.stroke();
 
-  // ياقة / وشاح 3D خفيف حول العنق
-  ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
+  ctx.fillStyle = "rgba(251, 191, 36, 0.38)";
   drawRoundedRect(ctx, -10, -4, 20, 5, 2.5);
   ctx.fill();
 
-  // رأس الشخص الظلي 3D
   ctx.fillStyle = "#0b1120";
   ctx.beginPath();
   ctx.arc(0, -16, 11.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // الذراع اليسرى الثابتة بجانب الجسم
   ctx.fillStyle = "#162032";
   drawRoundedRect(ctx, -18, 2, 6, 22, 3);
   ctx.fill();
   ctx.stroke();
 
-  // الذراع اليمنى المتحركة لأداء التحية ورفع القبعة
   ctx.save();
   ctx.translate(13, 3);
-  const armAngle = -0.25 - saluteAmount * 1.35;
+  const armAngle = -0.22 - saluteAmount * 1.42;
   ctx.rotate(armAngle);
   ctx.fillStyle = "#1e293b";
   drawRoundedRect(ctx, -3.5, -2, 7, 22, 3.5);
@@ -1744,58 +1867,55 @@ function draw3DCaptainShadowSalute(ctx, progress) {
   ctx.stroke();
   ctx.restore();
 
-  // حركة القبّعة: ترتفع للأعلى وتتحرك للجانب وتميل بأناقة
-  const hatLiftY = -26 - saluteAmount * 13;
-  const hatShiftX = saluteAmount * 4.5;
-  const hatTilt = -saluteAmount * 0.36;
+  const hatLiftY = -26 - saluteAmount * 14.5;
+  const hatShiftX = saluteAmount * 5.2;
+  const hatTilt = -saluteAmount * 0.42;
 
   ctx.save();
   ctx.translate(hatShiftX, hatLiftY);
   ctx.rotate(hatTilt);
 
-  // ظل القبعة 3D
+  if (saluteAmount > 0.25) {
+    ctx.strokeStyle = `rgba(253, 224, 71, ${saluteAmount * 0.45})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, -6, 18 + saluteAmount * 4, -Math.PI * 0.85, -Math.PI * 0.15);
+    ctx.stroke();
+  }
+
   ctx.fillStyle = "rgba(2, 6, 23, 0.65)";
   drawRoundedRect(ctx, -10, -10, 20, 11, 3.5);
   ctx.fill();
 
-  // تاج القبعة الرئيسي
   const hatGrad = ctx.createLinearGradient(-11, -12, 12, 2);
   hatGrad.addColorStop(0, "#1e293b");
   hatGrad.addColorStop(1, "#090d16");
   ctx.fillStyle = hatGrad;
-  ctx.strokeStyle = "rgba(251, 191, 36, 0.85)";
-  ctx.lineWidth = 1.3;
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.9)";
+  ctx.lineWidth = 1.35;
   drawRoundedRect(ctx, -11, -11, 22, 11, 3.5);
   ctx.fill();
   ctx.stroke();
 
-  // شريط ذهبي رفيع حول القبّعة
-  ctx.fillStyle = "rgba(251, 191, 36, 0.65)";
-  fillRectSafe(ctx, -10, -3, 20, 2.2);
+  ctx.fillStyle = "rgba(251, 191, 36, 0.72)";
+  ctx.fillRect(-10, -3, 20, 2.2);
 
-  // حافة القبّعة العريضة 3D
   ctx.fillStyle = "#1e293b";
   drawRoundedRect(ctx, -18, -1, 36, 4.2, 2);
   ctx.fill();
   ctx.stroke();
 
   ctx.restore();
-
   ctx.restore();
 
-  // نص التحية والاحترام فوق شخصية الظل
-  const textY = baseY - 62 - saluteAmount * 10;
+  const textY = baseY - 64 - saluteAmount * 11;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = "#fef08a";
   ctx.font = "900 12px Cairo, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("تحية احترام — القبطان", baseX - 16, textY);
+  ctx.fillText("تحية احترام — القبطان", baseX - 18, textY);
   ctx.restore();
-}
-
-function fillRectSafe(ctx, x, y, w, h) {
-  ctx.fillRect(x, y, w, h);
 }
 
 function draw3DFlame(ctx, x, y, r, pulse) {
@@ -1844,9 +1964,9 @@ function draw3DOrb(ctx, x, y, r, letter, cTop, cBot) {
 function spawnParticles(x, y, color, count) {
   if (!gameState) return;
   for (let i = 0; i < count; i++) {
-    if (gameState.particles.length >= 80) break;
+    if (gameState.particles.length >= 85) break;
     const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-    const spd = 75 + Math.random() * 150;
+    const spd = 75 + Math.random() * 155;
     gameState.particles.push({
       x, y,
       vx: Math.cos(ang) * spd,
@@ -1864,6 +1984,14 @@ function addFloatingText(x, y, text, color) {
   gameState.popups.push({ x, y, text, color, life: 0.88 });
 }
 
+function syncStageSubtitle(level) {
+  const idx = getStageIndexForLevel(level);
+  const sub = document.getElementById("game-stage-subtitle");
+  if (sub && STAGES_3D[idx]) {
+    sub.textContent = `${STAGES_3D[idx].name} — التقط ثلج هاني وبسام وجلال ونجمة القبطان`;
+  }
+}
+
 function resetGameState() {
   const best = parseInt(storageGet(localStorage, GAME_BEST_KEY, "0"), 10) || 0;
   gameState = {
@@ -1879,10 +2007,11 @@ function resetGameState() {
     freezeUntil: 0,
     shieldUntil: 0,
     magnetUntil: 0,
+    turbo2xUntil: 0,
     heatwaveUntil: 0,
     lastHeatLevel: 0,
     saluteTimer: 0,
-    saluteDuration: 1.85,
+    saluteDuration: 2.0,
     shakeTime: 0,
     shockwave: null,
     items: [],
@@ -1892,6 +2021,7 @@ function resetGameState() {
     over: false
   };
   gamePaused = false;
+  syncStageSubtitle(1);
   document.getElementById("game-pause-overlay")?.classList.add("hidden");
   const pIcon = document.getElementById("game-pause-icon");
   if (pIcon) pIcon.className = "fa-solid fa-pause";
@@ -1905,10 +2035,11 @@ function updateGameHud(force = false) {
   const fOn = gameState.freezeUntil > now ? 1 : 0;
   const sOn = gameState.shieldUntil > now ? 1 : 0;
   const mOn = gameState.magnetUntil > now ? 1 : 0;
+  const tOn = gameState.turbo2xUntil > now ? 1 : 0;
   const hOn = gameState.heatwaveUntil > now ? 1 : 0;
   const cTier = gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1;
   const salOn = gameState.saluteTimer > 0 ? 1 : 0;
-  const sig = `${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${hOn}${salOn}|${cTier}`;
+  const sig = `${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${tOn}${hOn}${salOn}|${cTier}`;
   if (!force && sig === lastHudSig) return;
   lastHudSig = sig;
 
@@ -1929,6 +2060,7 @@ function updateGameHud(force = false) {
 
   const badges = [];
   if (salOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">تحية القبطان</span>');
+  if (tOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200">Turbo 2X</span>');
   if (cTier > 1) badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">Combo x${cTier}</span>`);
   if (fOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تجميد</span>');
   if (sOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">درع</span>');
@@ -1946,17 +2078,20 @@ function persistBestScore() {
 
 function spawnGameItem() {
   const now = performance.now();
+  const stageIdx = getStageIndexForLevel(gameState.level);
+  const stg = STAGES_3D[stageIdx] || STAGES_3D[0];
   const heat = gameState.heatwaveUntil > now;
   const r = Math.random();
   let kind = "snow";
   if (heat && r < 0.48) kind = "flame";
   else if (r < 0.22) kind = "flame";
-  else if (r < 0.48) kind = "cube";
-  else if (r < 0.57) kind = "captain";
-  else if (r < 0.60) kind = "freeze";
-  else if (r < 0.63) kind = "shield";
-  else if (r < 0.66) kind = "magnet";
-  else if (r < 0.68 && gameState.lives < 4) kind = "life";
+  else if (r < 0.46) kind = "cube";
+  else if (r < 0.55) kind = "captain";
+  else if (r < 0.59) kind = "turbo2x";
+  else if (r < 0.62) kind = "freeze";
+  else if (r < 0.65) kind = "shield";
+  else if (r < 0.68) kind = "magnet";
+  else if (r < 0.70 && gameState.lives < 4) kind = "life";
 
   const label = kind === "captain"
     ? CAPTAIN_STAR_LABEL
@@ -1965,7 +2100,7 @@ function spawnGameItem() {
   gameState.items.push({
     x: 26 + Math.random() * 288,
     y: -22,
-    vy: 115 + gameState.level * 17 + Math.random() * 42,
+    vy: (115 + gameState.level * 17 + Math.random() * 42) * stg.speedMult,
     r: kind === "captain" ? 18 : 14,
     kind,
     label,
@@ -1979,6 +2114,7 @@ function gameLoop(ts) {
   const dt = Math.min((ts - lastFrameTime) / 1000, 0.05);
   lastFrameTime = ts;
   const animClock = ts * 0.004;
+  const stageIdx = getStageIndexForLevel(gameState.level);
 
   ctx.save();
   if (gameState.shakeTime > 0) {
@@ -1987,8 +2123,9 @@ function gameLoop(ts) {
     ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
   }
 
-  if (gameBgCanvas) {
-    ctx.drawImage(gameBgCanvas, 0, 0, 340, 360);
+  const stageBg = gameBgCacheByStage[stageIdx];
+  if (stageBg) {
+    ctx.drawImage(stageBg, 0, 0, 340, 360);
   } else {
     ctx.fillStyle = "#020617";
     ctx.fillRect(0, 0, 340, 360);
@@ -2030,7 +2167,7 @@ function gameLoop(ts) {
 
   gameState.prevPx = gameState.px;
   if (gameMoveDir !== 0) {
-    gameState.vx = gameMoveDir * 335;
+    gameState.vx = gameMoveDir * 345;
     gameState.px += gameState.vx * dt;
   } else {
     gameState.vx *= Math.pow(0.001, dt);
@@ -2040,7 +2177,7 @@ function gameLoop(ts) {
 
   const slowFactor = gameState.freezeUntil > ts ? 0.45 : 1;
   gameState.spawnAcc += dt;
-  const interval = Math.max(0.27, 0.68 - gameState.level * 0.04);
+  const interval = Math.max(0.26, 0.68 - gameState.level * 0.04);
   if (gameState.spawnAcc >= interval) {
     gameState.spawnAcc = 0;
     spawnGameItem();
@@ -2058,12 +2195,13 @@ function gameLoop(ts) {
 
   const py = 324;
   const nextItems = [];
+  const turboMult = gameState.turbo2xUntil > ts ? 2 : 1;
 
   for (const it of gameState.items) {
     it.y += it.vy * slowFactor * dt;
     it.rot += 2.2 * dt;
     if (gameState.magnetUntil > ts && it.kind !== "flame") {
-      it.x += (gameState.px - it.x) * 4.0 * dt;
+      it.x += (gameState.px - it.x) * 4.2 * dt;
     }
 
     const hitX = Math.abs(it.x - gameState.px) < gameState.pw / 2 + it.r;
@@ -2089,7 +2227,7 @@ function gameLoop(ts) {
         }
       } else {
         gameState.combo += 1;
-        const mult = gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1;
+        const mult = (gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1) * turboMult;
         if (it.kind === "snow") {
           const pts = 10 * mult;
           gameState.score += pts;
@@ -2105,22 +2243,41 @@ function gameLoop(ts) {
           gameState.score += pts;
           gameState.saluteTimer = gameState.saluteDuration;
           gameState.shockwave = { x: it.x, y: it.y, r: 10, maxR: 340 };
-          spawnParticles(it.x, it.y, "#fbbf24", 18);
-          addFloatingText(it.x, it.y - 14, `القبطان +${pts}`, "#fde047");
+          let clearedFlames = 0;
+          gameState.items = gameState.items.filter((other) => {
+            if (other.kind === "flame" && Math.abs(other.y - it.y) < 165) {
+              clearedFlames++;
+              spawnParticles(other.x, other.y, "#fbbf24", 6);
+              return false;
+            }
+            return true;
+          });
+          spawnParticles(it.x, it.y, "#fbbf24", 20);
+          addFloatingText(
+            it.x,
+            it.y - 14,
+            clearedFlames > 0 ? `القبطان +${pts} (أبعد ${clearedFlames} لهب)` : `القبطان +${pts}`,
+            "#fde047"
+          );
           playCaptainSaluteSound();
+        } else if (it.kind === "turbo2x") {
+          gameState.turbo2xUntil = ts + 7000;
+          gameState.score += 20;
+          spawnParticles(it.x, it.y, "#e879f9", 10);
+          addFloatingText(it.x, it.y - 10, "Turbo 2X!", "#f0abfc");
         } else if (it.kind === "freeze") {
           gameState.freezeUntil = ts + 5000;
-          gameState.score += 15;
+          gameState.score += 15 * turboMult;
           spawnParticles(it.x, it.y, "#06b6d4", 8);
           addFloatingText(it.x, it.y - 10, "تجميد!", "#22d3ee");
         } else if (it.kind === "shield") {
           gameState.shieldUntil = ts + 6000;
-          gameState.score += 15;
+          gameState.score += 15 * turboMult;
           spawnParticles(it.x, it.y, "#10b981", 8);
           addFloatingText(it.x, it.y - 10, "درع!", "#34d399");
         } else if (it.kind === "magnet") {
           gameState.magnetUntil = ts + 6000;
-          gameState.score += 15;
+          gameState.score += 15 * turboMult;
           spawnParticles(it.x, it.y, "#6366f1", 8);
           addFloatingText(it.x, it.y - 10, "مغناطيس!", "#818cf8");
         } else if (it.kind === "life") {
@@ -2130,7 +2287,11 @@ function gameLoop(ts) {
         }
 
         if (gameState.score > gameState.best) gameState.best = gameState.score;
+        const prevLevel = gameState.level;
         gameState.level = 1 + Math.floor(gameState.score / 120);
+        if (gameState.level !== prevLevel) {
+          syncStageSubtitle(gameState.level);
+        }
         if (it.kind !== "captain") playBeep(540 + Math.min(gameState.combo * 22, 320), 0.06);
       }
       continue;
@@ -2156,6 +2317,7 @@ function gameLoop(ts) {
     if (it.kind === "snow") draw3DIceCube(ctx, it.x, it.y, 13, it.label, true);
     else if (it.kind === "cube") draw3DIceCube(ctx, it.x, it.y, 14, it.label, false);
     else if (it.kind === "captain") draw3DPowerStar(ctx, it.x, it.y, it.r, it.rot, it.label, animClock);
+    else if (it.kind === "turbo2x") draw3DOrb(ctx, it.x, it.y, 13, "2X", "#f0abfc", "#c026d3");
     else if (it.kind === "flame") draw3DFlame(ctx, it.x, it.y, 13, it.rot * 2);
     else if (it.kind === "freeze") draw3DOrb(ctx, it.x, it.y, 12, "F", "#67e8f9", "#0891b2");
     else if (it.kind === "shield") draw3DOrb(ctx, it.x, it.y, 12, "S", "#6ee7b7", "#059669");
@@ -2165,7 +2327,7 @@ function gameLoop(ts) {
 
   if (gameState.saluteTimer > 0) {
     const prog = 1 - gameState.saluteTimer / gameState.saluteDuration;
-    draw3DCaptainShadowSalute(ctx, prog);
+    draw3DCaptainShadowSalute(ctx, prog, animClock);
   }
 
   const tilt = Math.max(-0.14, Math.min(0.14, (gameState.px - gameState.prevPx) * 0.016));
@@ -2256,18 +2418,22 @@ function updateOnlineBanner() {
 
 window.ClientAppInit = {
   dbReady() {
+    setDbStatusPill(true);
     runOnceGuard("syncPending", () => syncPendingOrders(false));
     if (window.db && window.getDoc && window.doc) {
       window.getDoc(window.doc(window.db, "settings", "public"))
         .then((snap) => {
           if (snap.exists() && snap.data()?.whatsapp) {
-            publicWhatsapp = String(snap.data().whatsapp);
+            publicWhatsapp = formatWhatsappIntl(snap.data().whatsapp);
             const btn = document.getElementById("whatsapp-header-btn");
-            if (btn) btn.href = `https://wa.me/${normalizePhone(publicWhatsapp)}`;
+            if (btn) btn.href = `https://wa.me/${publicWhatsapp}`;
           }
         })
         .catch(() => {});
     }
+  },
+  dbError(err) {
+    setDbStatusPill(false, err?.code === "auth/operation-not-allowed" ? "فعّل Anonymous Auth" : "خطأ اتصال");
   }
 };
 
@@ -2314,7 +2480,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  if (window.db) window.ClientAppInit.dbReady();
+  if (window.__dbConnected) window.ClientAppInit.dbReady();
+  else if (window.__firebaseAuthError) window.ClientAppInit.dbError({ code: window.__firebaseAuthError });
 });
 
 document.addEventListener("pointerdown", unlockAudio, { once: true });

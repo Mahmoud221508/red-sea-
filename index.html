@@ -215,18 +215,24 @@ html:not(.dark) textarea {
 .toast.error   { background: #dc2626; }
 .toast.info    { background: #0891b2; }
 
+.game-stage-3d {
+  perspective: 900px;
+}
 #offline-game-canvas {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: #020617;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
   border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(6, 182, 212, 0.22), inset 0 0 24px rgba(56, 189, 248, 0.12);
   display: block;
   width: 100%;
   max-width: 340px;
   height: 360px;
   margin: 0 auto;
+  transform: rotateX(4deg);
+  will-change: transform;
 }
 
 @media print {
@@ -266,7 +272,7 @@ html:not(.dark) textarea {
     </div>
 
     <div class="flex items-center gap-2">
-      <button type="button" onclick="openOfflineGame()" title="لعبة التبريد السريع"
+      <button type="button" onclick="openOfflineGame()" title="لعبة التبريد 3D"
         class="w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-400 transition">
         <i class="fa-solid fa-gamepad"></i>
       </button>
@@ -522,16 +528,16 @@ html:not(.dark) textarea {
   </div>
 </div>
 
-<!-- نافذة اللعبة الأوفلاين: تحدي التبريد Turbo v4 -->
+<!-- نافذة اللعبة الأوفلاين: تحدي التبريد 3D Turbo -->
 <div id="offline-game-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
   <div class="glass-card rounded-3xl p-4 sm:p-5 w-full max-w-md space-y-3 border-cyan-500/40">
     <div class="flex items-center justify-between gap-2">
       <div>
         <h3 class="font-black text-white text-sm sm:text-base flex items-center gap-2">
-          <i class="fa-solid fa-snowflake text-cyan-400"></i>
-          <span>تحدي التبريد Turbo</span>
+          <i class="fa-solid fa-cubes text-cyan-400"></i>
+          <span>تحدي التبريد 3D Turbo</span>
         </h3>
-        <p class="text-[11px] text-slate-400">اجمع الثلج والنجوم وتجنب اللهب</p>
+        <p class="text-[11px] text-slate-400">التقط ثلج هاني وبسام وجلال ونجمة التدمير (محمود)</p>
       </div>
       <div class="flex items-center gap-1.5">
         <button id="game-mute-btn" type="button" onclick="toggleGameMute()" title="كتم / تشغيل الصوت"
@@ -569,7 +575,7 @@ html:not(.dark) textarea {
 
     <div id="game-buffs-bar" class="hidden flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold"></div>
 
-    <div class="relative">
+    <div class="relative game-stage-3d">
       <canvas id="offline-game-canvas" width="340" height="360"></canvas>
       <div id="game-pause-overlay" class="hidden absolute inset-0 rounded-[20px] bg-slate-950/75 flex flex-col items-center justify-center gap-3">
         <i class="fa-solid fa-circle-pause text-4xl text-cyan-400"></i>
@@ -1302,8 +1308,13 @@ function closeQrScanner() {
   }
 }
 
-/* ===== Offline Game: تحدي التبريد Turbo v4 ===== */
+/* ===== Offline Game: تحدي التبريد 3D Turbo ===== */
+const ICE_NAMES = ["هاني", "بسام", "جلال"];
+const STAR_NAME = "محمود";
+
 let gameAnimId = null;
+let gameCtx = null;
+let gameBgCanvas = null;
 let gamePaused = false;
 let gameMuted = storageGet(localStorage, GAME_MUTE_KEY) === "1";
 let gameMoveDir = 0;
@@ -1311,6 +1322,11 @@ let gameState = null;
 let sharedAudioCtx = null;
 let lastFrameTime = 0;
 const hudCache = {};
+const stars3D = Array.from({ length: 28 }, (_, i) => ({
+  x: (i * 53) % 340,
+  y: (i * 97) % 360,
+  z: 0.4 + (i % 4) * 0.35
+}));
 
 function unlockAudio() {
   try {
@@ -1324,7 +1340,7 @@ function unlockAudio() {
   } catch (_) {}
 }
 
-function playBeep(freq, dur, type = "sine", vol = 0.08) {
+function playBeep(freq, dur, type = "sine", vol = 0.07) {
   if (gameMuted) return;
   try {
     unlockAudio();
@@ -1368,14 +1384,51 @@ function setGameMove(dir) {
   gameMoveDir = dir;
 }
 
+function buildStatic3DBackground(dpr) {
+  const bg = document.createElement("canvas");
+  bg.width = 340 * dpr;
+  bg.height = 360 * dpr;
+  const bctx = bg.getContext("2d");
+  bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const grad = bctx.createLinearGradient(0, 0, 0, 360);
+  grad.addColorStop(0, "#020617");
+  grad.addColorStop(0.65, "#0b152b");
+  grad.addColorStop(1, "#0f1e3a");
+  bctx.fillStyle = grad;
+  bctx.fillRect(0, 0, 340, 360);
+
+  // شبكة أرضية 3D منظوريه
+  bctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+  bctx.lineWidth = 1;
+  const horizonY = 235;
+  for (let i = 0; i <= 5; i++) {
+    const t = i / 5;
+    const y = horizonY + t * t * (360 - horizonY);
+    bctx.beginPath();
+    bctx.moveTo(0, y);
+    bctx.lineTo(340, y);
+    bctx.stroke();
+  }
+  for (let gx = -4; gx <= 4; gx++) {
+    bctx.beginPath();
+    bctx.moveTo(170 + gx * 24, horizonY);
+    bctx.lineTo(170 + gx * 78, 360);
+    bctx.stroke();
+  }
+  return bg;
+}
+
 function initGameCanvas() {
   const canvas = document.getElementById("offline-game-canvas");
   if (!canvas) return null;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = 340 * dpr;
   canvas.height = 360 * dpr;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gameCtx = ctx;
+  gameBgCanvas = buildStatic3DBackground(dpr);
   return ctx;
 }
 
@@ -1393,84 +1446,174 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawSnowflakeVector(ctx, x, y, r) {
+function draw3DIceCube(ctx, x, y, s, label, isCrystal) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.strokeStyle = "#67e8f9";
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 3; i++) {
-    ctx.rotate(Math.PI / 3);
-    ctx.beginPath();
-    ctx.moveTo(-r, 0);
-    ctx.lineTo(r, 0);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
+  const depth = 5;
 
-function drawIceCubeVector(ctx, x, y, r) {
-  ctx.save();
-  ctx.fillStyle = "#38bdf8";
+  // وجه خلفي 3D
+  ctx.fillStyle = isCrystal ? "#0284c7" : "#0369a1";
+  drawRoundedRect(ctx, -s + depth, -s - depth, s * 2, s * 2, 5);
+  ctx.fill();
+
+  // وجه أمامي لامع
+  const g = ctx.createLinearGradient(-s, -s, s, s);
+  g.addColorStop(0, isCrystal ? "#bae6fd" : "#7dd3fc");
+  g.addColorStop(0.55, isCrystal ? "#38bdf8" : "#0ea5e9");
+  g.addColorStop(1, "#0284c7");
+  ctx.fillStyle = g;
   ctx.strokeStyle = "#e0f2fe";
-  ctx.lineWidth = 1.5;
-  drawRoundedRect(ctx, x - r, y - r, r * 2, r * 2, 4);
+  ctx.lineWidth = 1.4;
+  drawRoundedRect(ctx, -s, -s, s * 2, s * 2, 5);
   ctx.fill();
   ctx.stroke();
+
+  // لمعة علوية 3D
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  drawRoundedRect(ctx, -s + 3, -s + 2, s * 2 - 8, 4, 2);
+  ctx.fill();
+
+  // الاسم بخط صغير وواضح على الثلجة
+  ctx.fillStyle = "#082f49";
+  ctx.font = "900 9.5px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, 0, 1);
   ctx.restore();
 }
 
-function drawStarVector(ctx, x, y, r) {
+function draw3DPowerStar(ctx, x, y, r, angle, label) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.fillStyle = "#fbbf24";
+
+  // هالة سريعة بدون shadowBlur
+  const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.45);
+  aura.addColorStop(0, "rgba(251, 191, 36, 0.55)");
+  aura.addColorStop(1, "rgba(251, 191, 36, 0)");
+  ctx.fillStyle = aura;
   ctx.beginPath();
-  for (let i = 0; i < 5; i++) {
-    const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
-    const px = Math.cos(a) * r;
-    const py = Math.sin(a) * r;
+  ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.rotate(angle);
+  // طبقة ظل 3D خلفية
+  ctx.fillStyle = "#b45309";
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 === 0 ? r : r * 0.48;
+    const a = (i * Math.PI) / 5 - Math.PI / 2;
+    const px = Math.cos(a) * rad + 2;
+    const py = Math.sin(a) * rad + 2;
     if (i === 0) ctx.moveTo(px, py);
     else ctx.lineTo(px, py);
   }
   ctx.closePath();
   ctx.fill();
-  ctx.restore();
-}
 
-function drawFlameVector(ctx, x, y, r) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = "#f97316";
+  // وجه النجمة الذهبية 3D
+  const sg = ctx.createLinearGradient(-r, -r, r, r);
+  sg.addColorStop(0, "#fef08a");
+  sg.addColorStop(0.5, "#f59e0b");
+  sg.addColorStop(1, "#d97706");
+  ctx.fillStyle = sg;
+  ctx.strokeStyle = "#fffbeb";
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(0, -r);
-  ctx.quadraticCurveTo(r, 0, 0, r);
-  ctx.quadraticCurveTo(-r, 0, 0, -r);
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 === 0 ? r : r * 0.48;
+    const a = (i * Math.PI) / 5 - Math.PI / 2;
+    const px = Math.cos(a) * rad;
+    const py = Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#fde047";
-  ctx.beginPath();
-  ctx.arc(0, r * 0.25, r * 0.4, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.stroke();
   ctx.restore();
-}
 
-function drawOrbVector(ctx, x, y, r, letter, color) {
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 11px Cairo, sans-serif";
+  // اسم محمود بخط صغير في منتصف النجمة
+  ctx.fillStyle = "#451a03";
+  ctx.font = "900 8.5px Cairo, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(letter, x, y + 0.5);
+  ctx.fillText(label, 0, 1);
   ctx.restore();
+}
+
+function draw3DFlame(ctx, x, y, r, pulse) {
+  ctx.save();
+  ctx.translate(x, y);
+  const scale = 1 + Math.sin(pulse) * 0.08;
+  ctx.scale(scale, scale);
+
+  const fg = ctx.createRadialGradient(-2, 2, 2, 0, 0, r * 1.2);
+  fg.addColorStop(0, "#fef08a");
+  fg.addColorStop(0.5, "#f97316");
+  fg.addColorStop(1, "#dc2626");
+  ctx.fillStyle = fg;
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 1.15);
+  ctx.quadraticCurveTo(r * 1.05, 0, 0, r);
+  ctx.quadraticCurveTo(-r * 1.05, 0, 0, -r * 1.15);
+  ctx.fill();
+  ctx.restore();
+}
+
+function draw3DOrb(ctx, x, y, r, letter, cTop, cBot) {
+  ctx.save();
+  ctx.translate(x, y);
+  const og = ctx.createRadialGradient(-r * 0.35, -r * 0.35, 2, 0, 0, r);
+  og.addColorStop(0, cTop);
+  og.addColorStop(1, cBot);
+  ctx.fillStyle = og;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(255,255,255,0.5)";
+  ctx.beginPath();
+  ctx.arc(-r * 0.35, -r * 0.35, r * 0.25, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 10.5px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(letter, 0, 1);
+  ctx.restore();
+}
+
+function spawnParticles(x, y, color, count) {
+  if (!gameState) return;
+  for (let i = 0; i < count; i++) {
+    if (gameState.particles.length >= 65) break;
+    const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+    const spd = 65 + Math.random() * 140;
+    gameState.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 30,
+      life: 0.45 + Math.random() * 0.25,
+      maxLife: 0.65,
+      r: 2.2 + Math.random() * 2.5,
+      color
+    });
+  }
+}
+
+function addFloatingText(x, y, text, color) {
+  if (!gameState || gameState.popups.length >= 16) return;
+  gameState.popups.push({ x, y, text, color, life: 0.8 });
 }
 
 function resetGameState() {
   const best = parseInt(storageGet(localStorage, GAME_BEST_KEY, "0"), 10) || 0;
   gameState = {
     px: 170,
-    pw: 66,
+    prevPx: 170,
+    pw: 72,
     score: 0,
     best,
     lives: 3,
@@ -1481,17 +1624,31 @@ function resetGameState() {
     magnetUntil: 0,
     heatwaveUntil: 0,
     lastHeatLevel: 0,
+    shakeTime: 0,
+    shockwave: null,
     items: [],
+    particles: [],
+    popups: [],
     spawnAcc: 0,
     over: false
   };
   gamePaused = false;
   document.getElementById("game-pause-overlay")?.classList.add("hidden");
-  updateGameHud();
+  updateGameHud(true);
 }
 
-function updateGameHud() {
+let lastHudSig = "";
+function updateGameHud(force = false) {
   if (!gameState) return;
+  const now = performance.now();
+  const fOn = gameState.freezeUntil > now ? 1 : 0;
+  const sOn = gameState.shieldUntil > now ? 1 : 0;
+  const mOn = gameState.magnetUntil > now ? 1 : 0;
+  const hOn = gameState.heatwaveUntil > now ? 1 : 0;
+  const sig = `${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${hOn}`;
+  if (!force && sig === lastHudSig) return;
+  lastHudSig = sig;
+
   hudCache.score = hudCache.score || document.getElementById("game-score");
   hudCache.level = hudCache.level || document.getElementById("game-level");
   hudCache.lives = hudCache.lives || document.getElementById("game-lives");
@@ -1507,12 +1664,11 @@ function updateGameHud() {
     hudCache.lives.innerHTML = hearts || "0";
   }
 
-  const now = performance.now();
   const badges = [];
-  if (gameState.freezeUntil > now) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تجميد</span>');
-  if (gameState.shieldUntil > now) badges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">درع</span>');
-  if (gameState.magnetUntil > now) badges.push('<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">مغناطيس</span>');
-  if (gameState.heatwaveUntil > now) badges.push('<span class="px-2 py-0.5 rounded-full bg-orange-500/25 text-orange-300">موجة حر!</span>');
+  if (fOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تجميد</span>');
+  if (sOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">درع</span>');
+  if (mOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">مغناطيس</span>');
+  if (hOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-orange-500/25 text-orange-300">موجة حر!</span>');
   if (hudCache.buffs) {
     hudCache.buffs.classList.toggle("hidden", badges.length === 0);
     hudCache.buffs.innerHTML = badges.join("");
@@ -1528,51 +1684,80 @@ function spawnGameItem() {
   const heat = gameState.heatwaveUntil > now;
   const r = Math.random();
   let kind = "snow";
-  if (heat && r < 0.55) kind = "flame";
-  else if (r < 0.24) kind = "flame";
-  else if (r < 0.34) kind = "cube";
-  else if (r < 0.40) kind = "star";
-  else if (r < 0.43) kind = "freeze";
-  else if (r < 0.46) kind = "shield";
-  else if (r < 0.49) kind = "magnet";
-  else if (r < 0.51 && gameState.lives < 4) kind = "life";
+  if (heat && r < 0.50) kind = "flame";
+  else if (r < 0.23) kind = "flame";
+  else if (r < 0.48) kind = "cube";
+  else if (r < 0.56) kind = "star";
+  else if (r < 0.59) kind = "freeze";
+  else if (r < 0.62) kind = "shield";
+  else if (r < 0.65) kind = "magnet";
+  else if (r < 0.67 && gameState.lives < 4) kind = "life";
+
+  const label = kind === "star"
+    ? STAR_NAME
+    : ICE_NAMES[Math.floor(Math.random() * ICE_NAMES.length)];
 
   gameState.items.push({
-    x: 20 + Math.random() * 300,
-    y: -16,
-    vy: 110 + gameState.level * 18 + Math.random() * 45,
-    r: 12,
-    kind
+    x: 24 + Math.random() * 292,
+    y: -22,
+    vy: 112 + gameState.level * 17 + Math.random() * 42,
+    r: kind === "star" ? 17 : 14,
+    kind,
+    label,
+    rot: Math.random() * Math.PI
   });
 }
 
 function gameLoop(ts) {
-  if (gamePaused || !gameState) return;
-  const canvas = document.getElementById("offline-game-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
+  if (gamePaused || !gameState || !gameCtx) return;
+  const ctx = gameCtx;
   const dt = Math.min((ts - lastFrameTime) / 1000, 0.05);
   lastFrameTime = ts;
 
-  ctx.clearRect(0, 0, 340, 360);
+  ctx.save();
+  if (gameState.shakeTime > 0) {
+    gameState.shakeTime -= dt;
+    const mag = 4 * (gameState.shakeTime / 0.25);
+    ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+  }
+
+  // خلفية 3D سريعة من offscreen canvas
+  if (gameBgCanvas) {
+    ctx.drawImage(gameBgCanvas, 0, 0, 340, 360);
+  } else {
+    ctx.fillStyle = "#020617";
+    ctx.fillRect(0, 0, 340, 360);
+  }
+
+  // نجوم 3D متحركة بالعمق
+  ctx.fillStyle = "rgba(186, 230, 253, 0.55)";
+  for (const st of stars3D) {
+    st.y += 28 * st.z * dt;
+    if (st.y > 362) st.y = -2;
+    ctx.fillRect(st.x, st.y, 1.5 * st.z, 1.5 * st.z);
+  }
 
   if (gameState.over) {
+    ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
+    ctx.fillRect(0, 0, 340, 360);
     ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 20px Cairo, sans-serif";
+    ctx.font = "900 22px Cairo, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("انتهت الجولة!", 170, 155);
+    ctx.fillText("انتهت الجولة!", 170, 152);
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 15px Cairo, sans-serif";
-    ctx.fillText(`النتيجة: ${gameState.score} | الأعلى: ${gameState.best}`, 170, 190);
+    ctx.fillText(`النتيجة: ${gameState.score} | الأعلى: ${gameState.best}`, 170, 188);
+    ctx.restore();
     gameAnimId = null;
     return;
   }
 
-  gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, gameState.px + gameMoveDir * 280 * dt));
+  gameState.prevPx = gameState.px;
+  gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, gameState.px + gameMoveDir * 290 * dt));
 
   const slowFactor = gameState.freezeUntil > ts ? 0.45 : 1;
   gameState.spawnAcc += dt;
-  const interval = Math.max(0.28, 0.72 - gameState.level * 0.04);
+  const interval = Math.max(0.28, 0.70 - gameState.level * 0.04);
   if (gameState.spawnAcc >= interval) {
     gameState.spawnAcc = 0;
     spawnGameItem();
@@ -1585,26 +1770,34 @@ function gameLoop(ts) {
   if (gameState.heatwaveUntil > 0 && gameState.heatwaveUntil <= ts) {
     gameState.heatwaveUntil = 0;
     gameState.score += 40;
+    addFloatingText(170, 110, "نجاة من الموجة +40", "#fb923c");
   }
 
-  const py = 326;
+  const py = 324;
+  let triggerDestroy = false;
   const nextItems = [];
+
   for (const it of gameState.items) {
     it.y += it.vy * slowFactor * dt;
+    it.rot += 2.2 * dt;
     if (gameState.magnetUntil > ts && it.kind !== "flame") {
-      it.x += (gameState.px - it.x) * 3.2 * dt;
+      it.x += (gameState.px - it.x) * 3.5 * dt;
     }
 
     const hitX = Math.abs(it.x - gameState.px) < gameState.pw / 2 + it.r;
-    const hitY = it.y + it.r >= py - 8 && it.y - it.r <= py + 12;
+    const hitY = it.y + it.r >= py - 9 && it.y - it.r <= py + 14;
 
     if (hitX && hitY) {
       if (it.kind === "flame") {
         if (gameState.shieldUntil > ts) {
+          spawnParticles(it.x, it.y, "#10b981", 8);
           playBeep(320, 0.08);
         } else {
           gameState.lives -= 1;
           gameState.combo = 0;
+          gameState.shakeTime = 0.25;
+          spawnParticles(it.x, it.y, "#f97316", 12);
+          addFloatingText(it.x, it.y - 10, "-1 روح", "#f43f5e");
           navigator.vibrate?.(70);
           playBeep(140, 0.18, "sawtooth");
           if (gameState.lives <= 0) {
@@ -1615,41 +1808,156 @@ function gameLoop(ts) {
       } else {
         gameState.combo += 1;
         const mult = gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1;
-        if (it.kind === "snow") gameState.score += 10 * mult;
-        else if (it.kind === "cube") gameState.score += 20 * mult;
-        else if (it.kind === "star") gameState.score += 35 * mult;
-        else if (it.kind === "freeze") { gameState.freezeUntil = ts + 5000; gameState.score += 15; }
-        else if (it.kind === "shield") { gameState.shieldUntil = ts + 6000; gameState.score += 15; }
-        else if (it.kind === "magnet") { gameState.magnetUntil = ts + 6000; gameState.score += 15; }
-        else if (it.kind === "life") { gameState.lives = Math.min(4, gameState.lives + 1); }
+        if (it.kind === "snow") {
+          const pts = 10 * mult;
+          gameState.score += pts;
+          spawnParticles(it.x, it.y, "#67e8f9", 7);
+          addFloatingText(it.x, it.y - 10, `+${pts}`, "#67e8f9");
+        } else if (it.kind === "cube") {
+          const pts = 20 * mult;
+          gameState.score += pts;
+          spawnParticles(it.x, it.y, "#38bdf8", 9);
+          addFloatingText(it.x, it.y - 10, `+${pts}`, "#bae6fd");
+        } else if (it.kind === "star") {
+          // نجمة التدمير القوية (محمود)
+          const pts = 50 * mult;
+          gameState.score += pts;
+          triggerDestroy = true;
+          gameState.shakeTime = 0.22;
+          gameState.shockwave = { x: it.x, y: it.y, r: 10, maxR: 380 };
+          spawnParticles(it.x, it.y, "#fbbf24", 16);
+          addFloatingText(it.x, it.y - 14, `تدمير محمود! +${pts}`, "#fde047");
+          playBeep(880, 0.16, "triangle");
+        } else if (it.kind === "freeze") {
+          gameState.freezeUntil = ts + 5000;
+          gameState.score += 15;
+          spawnParticles(it.x, it.y, "#06b6d4", 8);
+          addFloatingText(it.x, it.y - 10, "تجميد!", "#22d3ee");
+        } else if (it.kind === "shield") {
+          gameState.shieldUntil = ts + 6000;
+          gameState.score += 15;
+          spawnParticles(it.x, it.y, "#10b981", 8);
+          addFloatingText(it.x, it.y - 10, "درع!", "#34d399");
+        } else if (it.kind === "magnet") {
+          gameState.magnetUntil = ts + 6000;
+          gameState.score += 15;
+          spawnParticles(it.x, it.y, "#6366f1", 8);
+          addFloatingText(it.x, it.y - 10, "مغناطيس!", "#818cf8");
+        } else if (it.kind === "life") {
+          gameState.lives = Math.min(4, gameState.lives + 1);
+          spawnParticles(it.x, it.y, "#ec4899", 8);
+          addFloatingText(it.x, it.y - 10, "+1 روح", "#f472b6");
+        }
 
         if (gameState.score > gameState.best) gameState.best = gameState.score;
         gameState.level = 1 + Math.floor(gameState.score / 120);
-        playBeep(560 + Math.min(gameState.combo * 20, 300), 0.07);
+        if (it.kind !== "star") playBeep(540 + Math.min(gameState.combo * 22, 320), 0.06);
       }
       continue;
     }
 
-    if (it.y < 380) nextItems.push(it);
+    if (it.y < 385) nextItems.push(it);
   }
-  gameState.items = nextItems;
 
+  // تأثير نجمة التدمير (محمود): تفجير كل اللهب على الشاشة
+  if (triggerDestroy) {
+    const survived = [];
+    for (const it of nextItems) {
+      if (it.kind === "flame") {
+        gameState.score += 15;
+        spawnParticles(it.x, it.y, "#fbbf24", 8);
+        addFloatingText(it.x, it.y, "+15", "#fde047");
+      } else {
+        survived.push(it);
+      }
+    }
+    if (gameState.score > gameState.best) gameState.best = gameState.score;
+    gameState.items = survived;
+  } else {
+    gameState.items = nextItems;
+  }
+
+  // رسم موجة التدمير 3D
+  if (gameState.shockwave) {
+    const sw = gameState.shockwave;
+    sw.r += 720 * dt;
+    const alpha = Math.max(0, 1 - sw.r / sw.maxR);
+    ctx.strokeStyle = `rgba(251, 191, 36, ${alpha})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.stroke();
+    if (sw.r >= sw.maxR) gameState.shockwave = null;
+  }
+
+  // رسم العناصر 3D بالعمق
   for (const it of gameState.items) {
-    if (it.kind === "snow") drawSnowflakeVector(ctx, it.x, it.y, it.r);
-    else if (it.kind === "cube") drawIceCubeVector(ctx, it.x, it.y, 10);
-    else if (it.kind === "star") drawStarVector(ctx, it.x, it.y, it.r);
-    else if (it.kind === "flame") drawFlameVector(ctx, it.x, it.y, it.r);
-    else if (it.kind === "freeze") drawOrbVector(ctx, it.x, it.y, 12, "F", "#06b6d4");
-    else if (it.kind === "shield") drawOrbVector(ctx, it.x, it.y, 12, "S", "#10b981");
-    else if (it.kind === "magnet") drawOrbVector(ctx, it.x, it.y, 12, "M", "#6366f1");
-    else if (it.kind === "life") drawOrbVector(ctx, it.x, it.y, 12, "+", "#ec4899");
+    if (it.kind === "snow") draw3DIceCube(ctx, it.x, it.y, 13, it.label, true);
+    else if (it.kind === "cube") draw3DIceCube(ctx, it.x, it.y, 14, it.label, false);
+    else if (it.kind === "star") draw3DPowerStar(ctx, it.x, it.y, it.r, it.rot, it.label);
+    else if (it.kind === "flame") draw3DFlame(ctx, it.x, it.y, 13, it.rot * 2);
+    else if (it.kind === "freeze") draw3DOrb(ctx, it.x, it.y, 12, "F", "#67e8f9", "#0891b2");
+    else if (it.kind === "shield") draw3DOrb(ctx, it.x, it.y, 12, "S", "#6ee7b7", "#059669");
+    else if (it.kind === "magnet") draw3DOrb(ctx, it.x, it.y, 12, "M", "#a5b4fc", "#4f46e5");
+    else if (it.kind === "life") draw3DOrb(ctx, it.x, it.y, 12, "+", "#f9a8d4", "#db2777");
   }
 
-  ctx.fillStyle = gameState.shieldUntil > ts ? "#10b981" : "#06b6d4";
-  drawRoundedRect(ctx, gameState.px - gameState.pw / 2, py - 8, gameState.pw, 16, 8);
+  // رسم منصة الالتقاط 3D بميلان ديناميكي
+  const tilt = Math.max(-0.12, Math.min(0.12, (gameState.px - gameState.prevPx) * 0.015));
+  ctx.save();
+  ctx.translate(gameState.px, py);
+  ctx.rotate(tilt);
+
+  // قاعدة 3D سفلية
+  ctx.fillStyle = gameState.shieldUntil > ts ? "#065f46" : "#0e7490";
+  drawRoundedRect(ctx, -gameState.pw / 2, -4, gameState.pw, 15, 7);
   ctx.fill();
 
-  updateGameHud();
+  // سطح علوي لامع 3D
+  const pg = ctx.createLinearGradient(0, -10, 0, 8);
+  pg.addColorStop(0, gameState.shieldUntil > ts ? "#6ee7b7" : "#67e8f9");
+  pg.addColorStop(1, gameState.shieldUntil > ts ? "#10b981" : "#06b6d4");
+  ctx.fillStyle = pg;
+  drawRoundedRect(ctx, -gameState.pw / 2, -10, gameState.pw, 14, 7);
+  ctx.fill();
+  ctx.restore();
+
+  // رسم الجزيئات 3D
+  const nextParticles = [];
+  for (const p of gameState.particles) {
+    p.life -= dt;
+    if (p.life <= 0) continue;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 220 * dt;
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    nextParticles.push(p);
+  }
+  ctx.globalAlpha = 1;
+  gameState.particles = nextParticles;
+
+  // النصوص الطائرة
+  const nextPopups = [];
+  ctx.font = "900 11px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  for (const pop of gameState.popups) {
+    pop.life -= dt;
+    if (pop.life <= 0) continue;
+    pop.y -= 36 * dt;
+    ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+    ctx.fillStyle = pop.color;
+    ctx.fillText(pop.text, pop.x, pop.y);
+    nextPopups.push(pop);
+  }
+  ctx.globalAlpha = 1;
+  gameState.popups = nextPopups;
+
+  ctx.restore();
+  updateGameHud(false);
   gameAnimId = requestAnimationFrame(gameLoop);
 }
 

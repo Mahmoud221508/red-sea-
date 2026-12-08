@@ -106,12 +106,17 @@ html:not(.dark) .cloud-sky-9d {
 .cloud-puff {
   position: absolute;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 70%);
   transform: translateZ(0);
+  animation: cloudDrift 14s ease-in-out infinite alternate;
+}
+@keyframes cloudDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-18px, 14px, 0) scale(1.05); }
 }
 
 .glass-card {
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
 }
 html.dark body { background-color: #030712; color: #f3f4f6; }
 html.dark .glass-card {
@@ -135,7 +140,7 @@ html:not(.dark) .glass-card {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.12), transparent 60%);
+  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.14), transparent 60%);
   opacity: 0;
   transition: opacity 0.2s ease;
 }
@@ -179,18 +184,21 @@ html:not(.dark) textarea {
 
 .glow-btn {
   box-shadow: 0 0 22px rgba(6, 182, 212, 0.35);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
 }
 .glow-btn:hover {
   box-shadow: 0 0 32px rgba(6, 182, 212, 0.55);
-  transform: translateY(-1px);
+  transform: translateY(-1.5px);
+}
+.glow-btn:active {
+  transform: translateY(0.5px) scale(0.99);
 }
 
 .view-animate {
-  animation: viewFadeSlide 0.24s ease-out;
+  animation: viewFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes viewFadeSlide {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -211,13 +219,18 @@ html:not(.dark) textarea {
   font-weight: 700;
   color: #fff;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+  animation: toastPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes toastPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 .toast.success { background: #059669; }
 .toast.error   { background: #dc2626; }
 .toast.info    { background: #0891b2; }
 
 .game-stage-3d {
-  perspective: 950px;
+  perspective: 980px;
 }
 #offline-game-canvas {
   touch-action: none;
@@ -226,13 +239,14 @@ html:not(.dark) textarea {
   background: #020617;
   border: 1.5px solid rgba(56, 189, 248, 0.45);
   border-radius: 20px;
-  box-shadow: 0 18px 40px rgba(6, 182, 212, 0.24), inset 0 0 26px rgba(56, 189, 248, 0.14);
+  box-shadow: 0 18px 42px rgba(6, 182, 212, 0.25), inset 0 0 26px rgba(56, 189, 248, 0.14);
   display: block;
   width: 100%;
   max-width: 340px;
   height: 360px;
   margin: 0 auto;
   transform: rotateX(4deg);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
   will-change: transform;
   cursor: pointer;
 }
@@ -353,12 +367,12 @@ html:not(.dark) textarea {
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblName">الاسم / المنشأة *</label>
           <input id="book-name" type="text" required maxlength="80" autocomplete="name" placeholder="مثال: مطعم أو اسم العميل"
-            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none">
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition">
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblPhone">رقم الهاتف (واتساب) *</label>
           <input id="book-phone" type="tel" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="010xxxxxxxx"
-            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" dir="ltr">
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition" dir="ltr">
         </div>
       </div>
 
@@ -366,12 +380,12 @@ html:not(.dark) textarea {
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblLocation">العنوان / المنطقة *</label>
           <input id="book-location" type="text" required maxlength="140" autocomplete="street-address" placeholder="مثال: الغردقة - الدهار - شارع النصر"
-            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none">
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition">
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblDevice">نوع الجهاز / الخدمة *</label>
           <select id="book-device" required
-            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none">
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition">
             <option value="تكييف سبليت / مركزي">تكييف سبليت / مركزي</option>
             <option value="غرفة تبريد / تجميد">غرفة تبريد / تجميد</option>
             <option value="ثلاجة عرض / مطبخ تجاري">ثلاجة عرض / مطبخ تجاري</option>
@@ -386,7 +400,7 @@ html:not(.dark) textarea {
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblUrgency">مستوى الأولوية</label>
           <select id="book-urgency"
-            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none">
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition">
             <option value="عادي">عادي (خلال 24 ساعة)</option>
             <option value="عاجل">عاجل (توقف تبريد / طوارئ)</option>
           </select>
@@ -394,7 +408,7 @@ html:not(.dark) textarea {
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblEquipCode">كود المعدة (اختياري — اتركه فارغاً إذا لم يوجد)</label>
           <input id="book-equip-code" type="text" maxlength="40" placeholder="مثال: EQ-104"
-            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none disabled:opacity-50" dir="ltr">
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition disabled:opacity-50" dir="ltr">
           <label class="inline-flex items-center gap-2 mt-2 text-xs text-slate-400 cursor-pointer select-none">
             <input id="book-no-equip-code" type="checkbox" onchange="toggleNoEquipCode(this.checked)"
               class="w-4 h-4 rounded accent-cyan-500">
@@ -406,7 +420,7 @@ html:not(.dark) textarea {
       <div>
         <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblIssue">وصف العطل أو المطلوب *</label>
         <textarea id="book-issue" rows="3" required maxlength="500" placeholder="اكتب تفاصيل العطل بوضوح..."
-          class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none"></textarea>
+          class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition"></textarea>
       </div>
 
       <button id="book-submit-btn" type="submit"
@@ -416,7 +430,7 @@ html:not(.dark) textarea {
       </button>
     </form>
 
-    <div id="booking-success-box" class="hidden rounded-2xl p-5 bg-emerald-500/10 border border-emerald-500/35 space-y-3">
+    <div id="booking-success-box" class="hidden view-animate rounded-2xl p-5 bg-emerald-500/10 border border-emerald-500/35 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-emerald-400 font-black">
           <i class="fa-solid fa-circle-check text-xl"></i>
@@ -425,7 +439,7 @@ html:not(.dark) textarea {
         <div class="flex items-center gap-2">
           <span id="success-order-code" class="px-3 py-1 rounded-xl bg-slate-900 text-cyan-300 font-black text-sm" dir="ltr"></span>
           <button type="button" onclick="copyText(document.getElementById('success-order-code').textContent)"
-            class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs text-white hover:bg-slate-700">
+            class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs text-white hover:bg-slate-700 transition">
             <i class="fa-regular fa-copy"></i> نسخ
           </button>
         </div>
@@ -433,15 +447,15 @@ html:not(.dark) textarea {
       <p class="text-xs text-slate-300">احتفظ بكود الطلب ورقم هاتفك لتتبع حالة الفني، أو أرسل التفاصيل مباشرة عبر واتساب:</p>
       <div class="flex flex-wrap gap-2">
         <a id="whatsapp-order-btn" href="#" target="_blank" rel="noopener noreferrer"
-          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
           <i class="fa-brands fa-whatsapp"></i> إرسال الطلب عبر واتساب
         </a>
         <button type="button" onclick="trackJustCreated()"
-          class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">
+          class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
           تتبع الطلب الآن
         </button>
         <button type="button" onclick="printCurrentOrder()"
-          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
           <i class="fa-solid fa-print ml-1"></i> طباعة الإيصال
         </button>
       </div>
@@ -472,11 +486,11 @@ html:not(.dark) textarea {
       <form onsubmit="handleSearchSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
         <div class="sm:col-span-5">
           <input id="track-code-input" type="text" required placeholder="كود الطلب (مثال: RSC-482910)"
-            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" dir="ltr">
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition" dir="ltr">
         </div>
         <div class="sm:col-span-4">
           <input id="track-phone-input" type="tel" required inputmode="tel" placeholder="رقم الهاتف المسجل بالطلب"
-            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" dir="ltr">
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition" dir="ltr">
         </div>
         <div class="sm:col-span-3 flex gap-2">
           <button type="submit"
@@ -492,7 +506,7 @@ html:not(.dark) textarea {
       </form>
     </div>
 
-    <div id="track-result-card" class="hidden glass-card card-9d rounded-3xl p-5 sm:p-7 space-y-5"></div>
+    <div id="track-result-card" class="hidden view-animate glass-card card-9d rounded-3xl p-5 sm:p-7 space-y-5"></div>
   </section>
 </main>
 
@@ -556,14 +570,14 @@ html:not(.dark) textarea {
       </div>
       <div class="flex items-center gap-1.5">
         <button id="game-mute-btn" type="button" onclick="toggleGameMute()" title="كتم / تشغيل الصوت"
-          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs">
+          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs transition">
           <i id="game-mute-icon" class="fa-solid fa-volume-high"></i>
         </button>
         <button id="game-pause-btn" type="button" onclick="toggleGamePause()" title="إيقاف مؤقت"
-          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs">
+          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs transition">
           <i id="game-pause-icon" class="fa-solid fa-pause"></i>
         </button>
-        <button type="button" onclick="closeOfflineGame()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white">
+        <button type="button" onclick="closeOfflineGame()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -603,14 +617,14 @@ html:not(.dark) textarea {
 
     <div class="flex items-center justify-center gap-3 pt-1">
       <button type="button" onpointerdown="setGameMove(-1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
-        class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm">
+        class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm transition">
         <i class="fa-solid fa-chevron-right ml-1"></i> يمين
       </button>
-      <button type="button" onclick="restartOfflineGame()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs" title="إعادة الجولة">
+      <button type="button" onclick="restartOfflineGame()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition" title="إعادة الجولة">
         <i class="fa-solid fa-rotate-right"></i>
       </button>
       <button type="button" onpointerdown="setGameMove(1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
-        class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm">
+        class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm transition">
         يسار <i class="fa-solid fa-chevron-left mr-1"></i>
       </button>
     </div>
@@ -745,6 +759,7 @@ let lastCreatedOrder = null;
 let activeOrderUnsub = null;
 let qrScanner = null;
 let runningGuards = new Set();
+let confirmCancelPending = false;
 
 function storageGet(store, key, fallback = null) {
   try {
@@ -1142,6 +1157,7 @@ async function trackOrder(code, inputPhone) {
     return;
   }
 
+  confirmCancelPending = false;
   const card = document.getElementById("track-result-card");
   card.classList.remove("hidden");
   card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث والتحقق...</div>`;
@@ -1200,6 +1216,7 @@ async function trackOrder(code, inputPhone) {
         const updated = { _id: docSnap.id, _col: found._col, ...docSnap.data() };
         if (phoneMatches(updated.phone, cleanPhone)) {
           currentOrder = updated;
+          confirmCancelPending = false;
           renderOrderDetails(updated);
         }
       },
@@ -1236,7 +1253,7 @@ function renderOrderDetails(o) {
       ${steps.map((label, idx) => {
         const active = st.step >= idx + 1;
         return `<div class="text-center space-y-1">
-          <div class="h-1.5 rounded-full ${active ? "bg-cyan-500" : "bg-slate-800"}"></div>
+          <div class="h-1.5 rounded-full transition-all duration-300 ${active ? "bg-cyan-500" : "bg-slate-800"}"></div>
           <div class="text-[10px] font-bold ${active ? "text-cyan-300" : "text-slate-500"}">${label}</div>
         </div>`;
       }).join("")}
@@ -1258,22 +1275,24 @@ function renderOrderDetails(o) {
     <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
       <span class="text-xs font-bold text-amber-200">قيّم جودة الخدمة المقدمة:</span>
       <div class="flex items-center gap-1.5">
-        ${[1,2,3,4,5].map((n) => `<button type="button" onclick="rateOrder(${n})" class="px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black">${n} ★</button>`).join("")}
+        ${[1,2,3,4,5].map((n) => `<button type="button" onclick="rateOrder(${n})" class="px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition">${n} ★</button>`).join("")}
       </div>
     </div>` : ""}
 
     <div class="flex flex-wrap gap-2 pt-2">
       <a href="${escapeHtml(buildWhatsappOrderUrl(o))}" target="_blank" rel="noopener noreferrer"
-        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
         <i class="fa-brands fa-whatsapp"></i> تواصل واتساب
       </a>
       <button type="button" onclick="printCurrentOrder()"
-        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
         <i class="fa-solid fa-print ml-1"></i> طباعة الإيصال
       </button>
       ${canModify ? `
-        <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">تعديل الطلب</button>
-        <button type="button" onclick="cancelCurrentOrder()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">إلغاء الطلب</button>
+        <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">تعديل الطلب</button>
+        <button type="button" onclick="cancelCurrentOrder()" class="px-4 py-2 rounded-xl ${confirmCancelPending ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"} text-white text-xs font-bold transition">
+          ${confirmCancelPending ? "تأكيد الإلغاء الآن" : "إلغاء الطلب"}
+        </button>
       ` : ""}
     </div>
   `;
@@ -1317,7 +1336,13 @@ async function submitOrderEdit(e) {
 
 async function cancelCurrentOrder() {
   if (!currentOrder || !window.db) return;
-  if (!confirm("هل أنت متأكد من إلغاء هذا الطلب؟")) return;
+  if (!confirmCancelPending) {
+    confirmCancelPending = true;
+    renderOrderDetails(currentOrder);
+    toast("اضغط (تأكيد الإلغاء الآن) لتأكيد إلغاء الطلب", "info");
+    return;
+  }
+  confirmCancelPending = false;
   try {
     await window.updateDoc(window.doc(window.db, currentOrder._col, currentOrder._id), { status: "cancelled" });
     toast("تم إلغاء الطلب", "info");
@@ -1397,7 +1422,7 @@ let gameState = null;
 let sharedAudioCtx = null;
 let lastFrameTime = 0;
 const hudCache = {};
-const stars3D = Array.from({ length: 32 }, (_, i) => ({
+const stars3D = Array.from({ length: 34 }, (_, i) => ({
   x: (i * 53) % 340,
   y: (i * 97) % 360,
   z: 0.4 + (i % 4) * 0.35
@@ -1435,8 +1460,8 @@ function playBeep(freq, dur, type = "sine", vol = 0.07) {
 
 function playCaptainSaluteSound() {
   if (gameMuted) return;
-  playBeep(587.33, 0.09, "triangle", 0.08);
-  setTimeout(() => playBeep(783.99, 0.14, "triangle", 0.08), 85);
+  playBeep(587.33, 0.09, "triangle", 0.085);
+  setTimeout(() => playBeep(783.99, 0.14, "triangle", 0.085), 85);
 }
 
 function toggleGameMute() {
@@ -1479,9 +1504,9 @@ function buildStatic3DBackground(dpr) {
   bctx.fillStyle = grad;
   bctx.fillRect(0, 0, 340, 360);
 
-  bctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+  bctx.strokeStyle = "rgba(56, 189, 248, 0.15)";
   bctx.lineWidth = 1;
-  const horizonY = 235;
+  const horizonY = 230;
   for (let i = 0; i <= 5; i++) {
     const t = i / 5;
     const y = horizonY + t * t * (360 - horizonY);
@@ -1493,7 +1518,7 @@ function buildStatic3DBackground(dpr) {
   for (let gx = -4; gx <= 4; gx++) {
     bctx.beginPath();
     bctx.moveTo(170 + gx * 24, horizonY);
-    bctx.lineTo(170 + gx * 78, 360);
+    bctx.lineTo(170 + gx * 80, 360);
     bctx.stroke();
   }
   return bg;
@@ -1558,16 +1583,18 @@ function draw3DIceCube(ctx, x, y, s, label, isCrystal) {
   ctx.restore();
 }
 
-function draw3DPowerStar(ctx, x, y, r, angle, label) {
+function draw3DPowerStar(ctx, x, y, r, angle, label, pulse) {
   ctx.save();
   ctx.translate(x, y);
+  const scale = 1 + Math.sin(pulse) * 0.08;
+  ctx.scale(scale, scale);
 
-  const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.55);
-  aura.addColorStop(0, "rgba(251, 191, 36, 0.65)");
+  const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.65);
+  aura.addColorStop(0, "rgba(251, 191, 36, 0.72)");
   aura.addColorStop(1, "rgba(251, 191, 36, 0)");
   ctx.fillStyle = aura;
   ctx.beginPath();
-  ctx.arc(0, 0, r * 1.55, 0, Math.PI * 2);
+  ctx.arc(0, 0, r * 1.65, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
@@ -1575,7 +1602,7 @@ function draw3DPowerStar(ctx, x, y, r, angle, label) {
   ctx.fillStyle = "#92400e";
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
-    const rad = i % 2 === 0 ? r * 1.12 : r * 0.52;
+    const rad = i % 2 === 0 ? r * 1.15 : r * 0.54;
     const a = (i * Math.PI) / 5 - Math.PI / 2;
     const px = Math.cos(a) * rad + 2.5;
     const py = Math.sin(a) * rad + 2.5;
@@ -1594,7 +1621,7 @@ function draw3DPowerStar(ctx, x, y, r, angle, label) {
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
-    const rad = i % 2 === 0 ? r * 1.12 : r * 0.52;
+    const rad = i % 2 === 0 ? r * 1.15 : r * 0.54;
     const a = (i * Math.PI) / 5 - Math.PI / 2;
     const px = Math.cos(a) * rad;
     const py = Math.sin(a) * rad;
@@ -1615,137 +1642,177 @@ function draw3DPowerStar(ctx, x, y, r, angle, label) {
 }
 
 /**
- * رسم شخصية ظل ثلاثية الأبعاد (3D Shadow) تؤدي تحية احترام بالقبعة
- * progress: من 0 (بداية الظهور) إلى 1 (نهاية التحية)
+ * شخصية ظل 3D مكبّرة مع حركة متسلسلة للقبّعة والذراع والتحية
+ * progress: من 0 (دخول الظل) إلى 1 (انصراف الظل)
  */
 function draw3DCaptainShadowSalute(ctx, progress) {
   if (!gameState || progress <= 0 || progress >= 1) return;
 
-  // دخول وانصراف ناعم
-  const enter = Math.min(1, progress / 0.22);
-  const leave = progress > 0.78 ? Math.max(0, 1 - (progress - 0.78) / 0.22) : 1;
+  const enter = Math.min(1, progress / 0.18);
+  const leave = progress > 0.82 ? Math.max(0, 1 - (progress - 0.82) / 0.18) : 1;
   const alpha = enter * leave;
 
-  // حركة رفع القبضة/القبعة للتحية (ذروة التحية بين 0.28 و 0.72)
-  let saluteLift = 0;
-  if (progress >= 0.2 && progress <= 0.8) {
-    const mid = (progress - 0.2) / 0.6;
-    saluteLift = Math.sin(mid * Math.PI);
+  // منحنى حركة القبّعة والذراع: رفع -> تثبيت التحية -> إنزال ناعم
+  let saluteAmount = 0;
+  if (progress >= 0.15 && progress <= 0.85) {
+    const t = (progress - 0.15) / 0.7;
+    saluteAmount = Math.sin(t * Math.PI);
+    saluteAmount = Math.min(1, saluteAmount * 1.15);
   }
 
-  const baseX = 278;
-  const baseY = 252 - (1 - enter) * 28;
+  // انحناء بسيط للرأس والجذع إجلالاً واحتراماً أثناء التحية
+  const bodyLean = saluteAmount * 0.09;
+  const baseX = 258;
+  const baseY = 248 + (1 - enter) * 34;
+  const shadowScale = 1.38;
 
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // ظل إسقاطي على أرضية 3D
-  ctx.fillStyle = "rgba(2, 6, 23, 0.55)";
+  // ظل إسقاطي واسع على أرضية 3D يتمدد مع حركة التحية
+  const gShadowW = (34 + saluteAmount * 6) * shadowScale;
+  const gShadowH = (9 + saluteAmount * 2) * shadowScale;
+  ctx.fillStyle = "rgba(2, 6, 23, 0.65)";
   ctx.beginPath();
-  ctx.ellipse(baseX + 8, baseY + 34, 24, 7, 0.1, 0, Math.PI * 2);
+  ctx.ellipse(baseX + 11, baseY + 46, gShadowW, gShadowH, 0.12, 0, Math.PI * 2);
   ctx.fill();
 
-  // هالة إضاءة خلفية خفيفة لإبراز الظل 3D
-  const rimGlow = ctx.createRadialGradient(baseX, baseY - 6, 4, baseX, baseY - 6, 42);
-  rimGlow.addColorStop(0, "rgba(251, 191, 36, 0.28)");
-  rimGlow.addColorStop(0.6, "rgba(56, 189, 248, 0.14)");
+  // هالة إضاءة 3D خلف شخصية الظل
+  const rimGlow = ctx.createRadialGradient(baseX, baseY - 10, 6, baseX, baseY - 10, 64);
+  rimGlow.addColorStop(0, "rgba(251, 191, 36, 0.34)");
+  rimGlow.addColorStop(0.55, "rgba(56, 189, 248, 0.16)");
   rimGlow.addColorStop(1, "rgba(2, 6, 23, 0)");
   ctx.fillStyle = rimGlow;
   ctx.beginPath();
-  ctx.arc(baseX, baseY - 6, 42, 0, Math.PI * 2);
+  ctx.arc(baseX, baseY - 10, 64, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.translate(baseX, baseY);
+  ctx.scale(shadowScale, shadowScale);
+  ctx.rotate(bodyLean);
 
-  // عمق ظل 3D خلفي
+  // طبقة عمق الظل الخلفية 3D
   ctx.save();
-  ctx.translate(4, 3);
-  ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
-  // جذع + رأس + قبعة ظلية
-  drawRoundedRect(ctx, -11, -2, 22, 32, 8);
+  ctx.translate(5.5, 4.5);
+  ctx.fillStyle = "rgba(3, 7, 18, 0.82)";
+  drawRoundedRect(ctx, -14, -2, 28, 42, 10);
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(0, -13, 9.5, 0, Math.PI * 2);
+  ctx.arc(0, -16, 11.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  // جسم الشخص الظلي 3D (أكتاف وجذع)
-  const bodyGrad = ctx.createLinearGradient(-14, -22, 16, 32);
+  // جسم الشخص الظلي 3D المكبّر
+  const bodyGrad = ctx.createLinearGradient(-16, -28, 18, 42);
   bodyGrad.addColorStop(0, "#1e293b");
-  bodyGrad.addColorStop(1, "#090d16");
+  bodyGrad.addColorStop(0.55, "#0f172a");
+  bodyGrad.addColorStop(1, "#050811");
   ctx.fillStyle = bodyGrad;
-  ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.72)";
+  ctx.lineWidth = 1.3;
 
-  drawRoundedRect(ctx, -12, -2, 24, 33, 9);
+  drawRoundedRect(ctx, -14, -2, 28, 42, 10);
   ctx.fill();
   ctx.stroke();
 
-  // الرأس الظلي 3D
-  ctx.fillStyle = "#0f172a";
+  // ياقة / وشاح 3D خفيف حول العنق
+  ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
+  drawRoundedRect(ctx, -10, -4, 20, 5, 2.5);
+  ctx.fill();
+
+  // رأس الشخص الظلي 3D
+  ctx.fillStyle = "#0b1120";
   ctx.beginPath();
-  ctx.arc(0, -13, 9.5, 0, Math.PI * 2);
+  ctx.arc(0, -16, 11.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // الذراع اليمنى تؤدي حركة تحية الاحترام نحو القبعة
+  // الذراع اليسرى الثابتة بجانب الجسم
+  ctx.fillStyle = "#162032";
+  drawRoundedRect(ctx, -18, 2, 6, 22, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  // الذراع اليمنى المتحركة لأداء التحية ورفع القبعة
   ctx.save();
-  ctx.translate(10, 4);
-  const armAngle = -0.35 - saluteLift * 1.15;
+  ctx.translate(13, 3);
+  const armAngle = -0.25 - saluteAmount * 1.35;
   ctx.rotate(armAngle);
   ctx.fillStyle = "#1e293b";
-  drawRoundedRect(ctx, -3, -2, 6, 18, 3);
+  drawRoundedRect(ctx, -3.5, -2, 7, 22, 3.5);
   ctx.fill();
   ctx.stroke();
   ctx.restore();
 
-  // القبعة (ترتفع قليلاً وتميل باحترام عند ذروة التحية)
-  const hatY = -21 - saluteLift * 9;
-  const hatTilt = -saluteLift * 0.24;
+  // حركة القبّعة: ترتفع للأعلى وتتحرك للجانب وتميل بأناقة
+  const hatLiftY = -26 - saluteAmount * 13;
+  const hatShiftX = saluteAmount * 4.5;
+  const hatTilt = -saluteAmount * 0.36;
+
   ctx.save();
-  ctx.translate(0, hatY);
+  ctx.translate(hatShiftX, hatLiftY);
   ctx.rotate(hatTilt);
 
-  // تاج القبعة 3D
-  ctx.fillStyle = "#0f172a";
-  ctx.strokeStyle = "rgba(251, 191, 36, 0.75)";
-  ctx.lineWidth = 1.2;
-  drawRoundedRect(ctx, -8, -8, 16, 9, 3);
+  // ظل القبعة 3D
+  ctx.fillStyle = "rgba(2, 6, 23, 0.65)";
+  drawRoundedRect(ctx, -10, -10, 20, 11, 3.5);
+  ctx.fill();
+
+  // تاج القبعة الرئيسي
+  const hatGrad = ctx.createLinearGradient(-11, -12, 12, 2);
+  hatGrad.addColorStop(0, "#1e293b");
+  hatGrad.addColorStop(1, "#090d16");
+  ctx.fillStyle = hatGrad;
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.85)";
+  ctx.lineWidth = 1.3;
+  drawRoundedRect(ctx, -11, -11, 22, 11, 3.5);
   ctx.fill();
   ctx.stroke();
 
-  // حافة القبعة
+  // شريط ذهبي رفيع حول القبّعة
+  ctx.fillStyle = "rgba(251, 191, 36, 0.65)";
+  fillRectSafe(ctx, -10, -3, 20, 2.2);
+
+  // حافة القبّعة العريضة 3D
   ctx.fillStyle = "#1e293b";
-  drawRoundedRect(ctx, -14, -1, 28, 3.5, 2);
+  drawRoundedRect(ctx, -18, -1, 36, 4.2, 2);
   ctx.fill();
   ctx.stroke();
 
   ctx.restore();
 
-  // شارة/نص تحية القبطان
-  ctx.fillStyle = "#fde68a";
-  ctx.font = "900 10px Cairo, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("تحية القبطان!", -18, -36 - saluteLift * 5);
-
   ctx.restore();
+
+  // نص التحية والاحترام فوق شخصية الظل
+  const textY = baseY - 62 - saluteAmount * 10;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = "#fef08a";
+  ctx.font = "900 12px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("تحية احترام — القبطان", baseX - 16, textY);
+  ctx.restore();
+}
+
+function fillRectSafe(ctx, x, y, w, h) {
+  ctx.fillRect(x, y, w, h);
 }
 
 function draw3DFlame(ctx, x, y, r, pulse) {
   ctx.save();
   ctx.translate(x, y);
-  const scale = 1 + Math.sin(pulse) * 0.08;
+  const scale = 1 + Math.sin(pulse) * 0.09;
   ctx.scale(scale, scale);
 
-  const fg = ctx.createRadialGradient(-2, 2, 2, 0, 0, r * 1.2);
+  const fg = ctx.createRadialGradient(-2, 2, 2, 0, 0, r * 1.25);
   fg.addColorStop(0, "#fef08a");
   fg.addColorStop(0.5, "#f97316");
   fg.addColorStop(1, "#dc2626");
   ctx.fillStyle = fg;
   ctx.beginPath();
-  ctx.moveTo(0, -r * 1.15);
-  ctx.quadraticCurveTo(r * 1.05, 0, 0, r);
-  ctx.quadraticCurveTo(-r * 1.05, 0, 0, -r * 1.15);
+  ctx.moveTo(0, -r * 1.18);
+  ctx.quadraticCurveTo(r * 1.08, 0, 0, r);
+  ctx.quadraticCurveTo(-r * 1.08, 0, 0, -r * 1.18);
   ctx.fill();
   ctx.restore();
 }
@@ -1777,9 +1844,9 @@ function draw3DOrb(ctx, x, y, r, letter, cTop, cBot) {
 function spawnParticles(x, y, color, count) {
   if (!gameState) return;
   for (let i = 0; i < count; i++) {
-    if (gameState.particles.length >= 75) break;
+    if (gameState.particles.length >= 80) break;
     const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-    const spd = 70 + Math.random() * 145;
+    const spd = 75 + Math.random() * 150;
     gameState.particles.push({
       x, y,
       vx: Math.cos(ang) * spd,
@@ -1794,7 +1861,7 @@ function spawnParticles(x, y, color, count) {
 
 function addFloatingText(x, y, text, color) {
   if (!gameState || gameState.popups.length >= 18) return;
-  gameState.popups.push({ x, y, text, color, life: 0.85 });
+  gameState.popups.push({ x, y, text, color, life: 0.88 });
 }
 
 function resetGameState() {
@@ -1815,7 +1882,7 @@ function resetGameState() {
     heatwaveUntil: 0,
     lastHeatLevel: 0,
     saluteTimer: 0,
-    saluteDuration: 1.5,
+    saluteDuration: 1.85,
     shakeTime: 0,
     shockwave: null,
     items: [],
@@ -1911,6 +1978,7 @@ function gameLoop(ts) {
   const ctx = gameCtx;
   const dt = Math.min((ts - lastFrameTime) / 1000, 0.05);
   lastFrameTime = ts;
+  const animClock = ts * 0.004;
 
   ctx.save();
   if (gameState.shakeTime > 0) {
@@ -1962,7 +2030,7 @@ function gameLoop(ts) {
 
   gameState.prevPx = gameState.px;
   if (gameMoveDir !== 0) {
-    gameState.vx = gameMoveDir * 330;
+    gameState.vx = gameMoveDir * 335;
     gameState.px += gameState.vx * dt;
   } else {
     gameState.vx *= Math.pow(0.001, dt);
@@ -2037,7 +2105,7 @@ function gameLoop(ts) {
           gameState.score += pts;
           gameState.saluteTimer = gameState.saluteDuration;
           gameState.shockwave = { x: it.x, y: it.y, r: 10, maxR: 340 };
-          spawnParticles(it.x, it.y, "#fbbf24", 16);
+          spawnParticles(it.x, it.y, "#fbbf24", 18);
           addFloatingText(it.x, it.y - 14, `القبطان +${pts}`, "#fde047");
           playCaptainSaluteSound();
         } else if (it.kind === "freeze") {
@@ -2087,7 +2155,7 @@ function gameLoop(ts) {
   for (const it of gameState.items) {
     if (it.kind === "snow") draw3DIceCube(ctx, it.x, it.y, 13, it.label, true);
     else if (it.kind === "cube") draw3DIceCube(ctx, it.x, it.y, 14, it.label, false);
-    else if (it.kind === "captain") draw3DPowerStar(ctx, it.x, it.y, it.r, it.rot, it.label);
+    else if (it.kind === "captain") draw3DPowerStar(ctx, it.x, it.y, it.r, it.rot, it.label, animClock);
     else if (it.kind === "flame") draw3DFlame(ctx, it.x, it.y, 13, it.rot * 2);
     else if (it.kind === "freeze") draw3DOrb(ctx, it.x, it.y, 12, "F", "#67e8f9", "#0891b2");
     else if (it.kind === "shield") draw3DOrb(ctx, it.x, it.y, 12, "S", "#6ee7b7", "#059669");
@@ -2095,15 +2163,15 @@ function gameLoop(ts) {
     else if (it.kind === "life") draw3DOrb(ctx, it.x, it.y, 12, "+", "#f9a8d4", "#db2777");
   }
 
-  // رسم شخصية الظل 3D وهي تؤدي تحية الاحترام بالقبعة عند التقاط نجمة القبطان
   if (gameState.saluteTimer > 0) {
     const prog = 1 - gameState.saluteTimer / gameState.saluteDuration;
     draw3DCaptainShadowSalute(ctx, prog);
   }
 
   const tilt = Math.max(-0.14, Math.min(0.14, (gameState.px - gameState.prevPx) * 0.016));
+  const breath = Math.sin(animClock * 1.4) * 1.2;
   ctx.save();
-  ctx.translate(gameState.px, py);
+  ctx.translate(gameState.px, py + breath);
   ctx.rotate(tilt);
 
   ctx.fillStyle = gameState.shieldUntil > ts ? "#065f46" : "#0e7490";
@@ -2216,6 +2284,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const icon = document.getElementById("game-mute-icon");
   if (icon && gameMuted) icon.className = "fa-solid fa-volume-xmark text-rose-400";
+
+  document.querySelectorAll(".card-9d").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
 
   const canvas = document.getElementById("offline-game-canvas");
   if (canvas) {

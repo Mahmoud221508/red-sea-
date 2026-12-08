@@ -46,7 +46,9 @@ const app = initializeApp({
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-signInAnonymously(auth).catch(() => {});
+signInAnonymously(auth).catch((e) => {
+  window.__firebaseAuthError = e?.code || e?.message || "auth_error";
+});
 
 Object.assign(window, {
   auth, db, signInAnonymously, onAuthStateChanged,
@@ -463,1581 +465,1287 @@ html:not(.dark) textarea {
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none" dir="ltr">
         </div>
         <div class="sm:col-span-3 flex gap-2">
-          <button id="track-search-btn" type="submit"
-            class="flex-1 py-3 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-sm glow-btn">
-            <i class="fa-solid fa-magnifying-glass ml-1"></i> بحث
+          <button type="submit"
+            class="flex-1 py-3 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-sm flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-search"></i>
+            <span data-i18n="btnSearch">بحث</span>
           </button>
-          <button type="button" onclick="toggleQrModal(true)" title="مسح QR"
-            class="px-3.5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700">
+          <button type="button" onclick="openQrScanner()" title="مسح QR"
+            class="px-3.5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
             <i class="fa-solid fa-qrcode"></i>
           </button>
         </div>
       </form>
     </div>
 
-    <div id="track-result-container" class="hidden"></div>
+    <div id="track-result-card" class="hidden glass-card card-9d rounded-3xl p-5 sm:p-7 space-y-5"></div>
   </section>
 </main>
 
-<!-- مودال لعبة الأوفلاين: تحدي التبريد السريع Turbo v4 -->
-<div id="offline-game-modal" class="hidden fixed inset-0 z-[105] bg-slate-950/92 flex items-center justify-center p-4">
-  <div class="glass-card rounded-3xl max-w-md w-full p-5 space-y-3 text-center">
-    <div class="flex items-center justify-between gap-2">
-      <h3 class="font-black text-cyan-400 text-base"><i class="fa-solid fa-snowflake ml-1"></i> تحدي التبريد Turbo</h3>
-      <span id="game-level-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">المستوى 1</span>
-      <div class="flex items-center gap-1.5">
-        <button id="game-mute-btn" type="button" onclick="toggleGameMute()" title="الصوت"
-          class="w-8 h-8 rounded-xl bg-slate-800 text-cyan-300 hover:text-white flex items-center justify-center">
-          <i class="fa-solid fa-volume-high text-xs"></i>
-        </button>
-        <button id="game-pause-btn" type="button" onclick="togglePauseGame()" title="إيقاف مؤقت"
-          class="w-8 h-8 rounded-xl bg-slate-800 text-cyan-300 hover:text-white flex items-center justify-center">
-          <i class="fa-solid fa-pause text-xs"></i>
-        </button>
-        <button type="button" onclick="closeOfflineGame()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white">✕</button>
-      </div>
-    </div>
-    <div class="flex items-center justify-between text-xs font-bold px-2">
-      <span>النقاط: <strong id="game-score" class="text-cyan-400">0</strong> <span id="game-combo" class="text-amber-300 text-[11px]"></span></span>
-      <span id="game-lives" class="text-rose-400 flex items-center gap-1"></span>
-      <span>الأعلى: <strong id="game-best" class="text-amber-400">0</strong></span>
-    </div>
-    <div id="game-power-status" class="text-[11px] font-bold text-cyan-300 min-h-[16px]"></div>
-    <canvas id="offline-game-canvas"></canvas>
-    <div class="flex items-center justify-center gap-3 pt-1">
-      <button type="button" onpointerdown="setPadDir(1)" onpointerup="setPadDir(0)" onpointerleave="setPadDir(0)" onpointercancel="setPadDir(0)" ontouchcancel="setPadDir(0)"
-        class="px-5 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white text-sm font-black select-none">يمين ▶</button>
-      <span class="text-[11px] text-slate-400">أو اسحب بإصبعك</span>
-      <button type="button" onpointerdown="setPadDir(-1)" onpointerup="setPadDir(0)" onpointerleave="setPadDir(0)" onpointercancel="setPadDir(0)" ontouchcancel="setPadDir(0)"
-        class="px-5 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white text-sm font-black select-none">◀ يسار</button>
-    </div>
-    <div id="game-over-bar" class="hidden flex items-center justify-center gap-2 pt-1">
-      <button type="button" onclick="startOfflineGame()" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black">
-        العب مرة أخرى
-      </button>
-      <button type="button" onclick="closeOfflineGame()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">
-        العودة للبوابة
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- مودال QR -->
+<!-- نافذة مسح QR -->
 <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-  <div class="glass-card rounded-3xl max-w-md w-full p-5 space-y-4">
+  <div class="glass-card rounded-3xl p-5 w-full max-w-sm space-y-4">
     <div class="flex items-center justify-between">
-      <h3 class="font-black text-white text-base"><i class="fa-solid fa-qrcode text-cyan-400 ml-1"></i> مسح كود الطلب / المعدة</h3>
-      <button type="button" onclick="toggleQrModal(false)" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      <h3 class="font-black text-white text-sm">مسح كود QR الخاص بالطلب</h3>
+      <button type="button" onclick="closeQrScanner()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
     </div>
     <div id="qr-reader" class="rounded-2xl overflow-hidden bg-slate-950 min-h-[220px]"></div>
-    <div class="flex items-center justify-between gap-2">
-      <label class="flex-1 cursor-pointer py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-center text-cyan-300">
-        <i class="fa-solid fa-image ml-1"></i> اختيار صورة QR من الجهاز
-        <input type="file" accept="image/*" class="hidden" onchange="scanQrFromFile(this.files[0])">
-      </label>
-      <button type="button" onclick="toggleQrModal(false)" class="py-2.5 px-4 rounded-xl bg-rose-600 text-white text-xs font-bold">إغلاق</button>
-    </div>
+    <p class="text-[11px] text-slate-400 text-center">وجّه الكاميرا نحو رمز QR الموجود على إيصال الصيانة</p>
   </div>
 </div>
 
-<!-- مودال تعديل الطلب -->
-<div id="edit-order-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-  <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-4">
+<!-- نافذة تعديل الطلب -->
+<div id="edit-order-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+  <div class="glass-card rounded-3xl p-6 w-full max-w-md space-y-4">
     <div class="flex items-center justify-between">
-      <h3 class="font-black text-white text-base">تعديل بيانات الطلب</h3>
-      <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300">✕</button>
-    </div>
-    <form onsubmit="handleEditOrderSubmit(event)" class="space-y-3">
-      <input id="edit-location" type="text" required maxlength="140" placeholder="العنوان"
-        class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none">
-      <textarea id="edit-issue" rows="3" required maxlength="500" placeholder="وصف العطل"
-        class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none"></textarea>
-      <button id="edit-save-btn" type="submit" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm">
-        حفظ التعديلات
+      <h3 class="font-black text-white">تعديل تفاصيل الطلب</h3>
+      <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300">
+        <i class="fa-solid fa-xmark"></i>
       </button>
+    </div>
+    <form onsubmit="submitOrderEdit(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">العنوان</label>
+        <input id="edit-location" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">وصف العطل</label>
+        <textarea id="edit-issue" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm">حفظ التعديلات</button>
+        <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">إلغاء</button>
+      </div>
     </form>
   </div>
 </div>
 
+<!-- نافذة اللعبة الأوفلاين: تحدي التبريد Turbo v4 -->
+<div id="offline-game-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+  <div class="glass-card rounded-3xl p-4 sm:p-5 w-full max-w-md space-y-3 border-cyan-500/40">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h3 class="font-black text-white text-sm sm:text-base flex items-center gap-2">
+          <i class="fa-solid fa-snowflake text-cyan-400"></i>
+          <span>تحدي التبريد Turbo</span>
+        </h3>
+        <p class="text-[11px] text-slate-400">اجمع الثلج والنجوم وتجنب اللهب</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="game-mute-btn" type="button" onclick="toggleGameMute()" title="كتم / تشغيل الصوت"
+          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs">
+          <i id="game-mute-icon" class="fa-solid fa-volume-high"></i>
+        </button>
+        <button id="game-pause-btn" type="button" onclick="toggleGamePause()" title="إيقاف مؤقت"
+          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs">
+          <i id="game-pause-icon" class="fa-solid fa-pause"></i>
+        </button>
+        <button type="button" onclick="closeOfflineGame()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-4 gap-1.5 text-center">
+      <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+        <div class="text-[10px] text-slate-400">النقاط</div>
+        <div id="game-score" class="font-black text-cyan-300 text-sm">0</div>
+      </div>
+      <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+        <div class="text-[10px] text-slate-400">المستوى</div>
+        <div id="game-level" class="font-black text-indigo-300 text-sm">1</div>
+      </div>
+      <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+        <div class="text-[10px] text-slate-400">الأرواح</div>
+        <div id="game-lives" class="font-black text-rose-400 text-xs leading-5"></div>
+      </div>
+      <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+        <div class="text-[10px] text-slate-400">أعلى</div>
+        <div id="game-best" class="font-black text-amber-300 text-sm">0</div>
+      </div>
+    </div>
+
+    <div id="game-buffs-bar" class="hidden flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold"></div>
+
+    <div class="relative">
+      <canvas id="offline-game-canvas" width="340" height="360"></canvas>
+      <div id="game-pause-overlay" class="hidden absolute inset-0 rounded-[20px] bg-slate-950/75 flex flex-col items-center justify-center gap-3">
+        <i class="fa-solid fa-circle-pause text-4xl text-cyan-400"></i>
+        <div class="text-white font-black text-base">اللعبة متوقفة مؤقتاً</div>
+        <button type="button" onclick="toggleGamePause()" class="px-5 py-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">
+          استكمال اللعب
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-center gap-3 pt-1">
+      <button type="button" onpointerdown="setGameMove(-1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
+        class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm">
+        <i class="fa-solid fa-chevron-right ml-1"></i> يمين
+      </button>
+      <button type="button" onclick="restartOfflineGame()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+      <button type="button" onpointerdown="setGameMove(1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
+        class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm">
+        يسار <i class="fa-solid fa-chevron-left mr-1"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- منطقة الطباعة المخفية -->
 <div id="print-receipt-area" class="hidden"></div>
-<div id="toasts"></div>
+
+<!-- إشعارات -->
+<div id="toasts" aria-live="polite"></div>
 
 <script>
-(() => {
-  "use strict";
+"use strict";
 
-  const MY_TICKETS_KEY = "rsc_client_my_tickets_v1";
-  const PROFILE_KEY = "rsc_client_profile_v1";
-  const PENDING_ORDERS_KEY = "rsc_client_pending_orders_v1";
-  const GAME_BEST_KEY = "rsc_offline_best_score_v1";
-  const GAME_MUTE_KEY = "rsc_game_muted_v1";
+const DEFAULT_WHATSAPP = "201000000000";
+const MY_TICKETS_KEY = "rsc_client_my_tickets_v1";
+const PROFILE_KEY = "rsc_client_profile_v1";
+const PENDING_ORDERS_KEY = "rsc_client_pending_orders_v1";
+const GAME_BEST_KEY = "rsc_offline_best_score_v1";
+const GAME_MUTE_KEY = "rsc_game_muted_v1";
 
-  let currentLang = "ar";
-  let supportWhatsapp = "201000000000";
-  let activeOrder = null;
-  let activeListeners = [];
-  let qrScannerInstance = null;
-  let lastCreatedTicket = null;
-  let sharedAudioCtx = null;
-  const inFlightLocks = new Set();
-
-  function storageGet(store, key, fallback = null) {
-    try { return store.getItem(key) ?? fallback; } catch (_) { return fallback; }
+const I18N = {
+  ar: {
+    subtitle: "بوابة العميل — حجز وتتبع الصيانة الفوري",
+    whatsappSupport: "دعم واتساب",
+    tabBook: "حجز صيانة جديد",
+    tabTrack: "تتبع طلبي",
+    bookTitle: "طلب زيارة فني / صيانة فورية",
+    bookSub: "الغردقة والبحر الأحمر — تكييف مركزي، غرف تبريد، هود مطابخ، صانعات ثلج",
+    lblName: "الاسم / المنشأة *",
+    lblPhone: "رقم الهاتف (واتساب) *",
+    lblLocation: "العنوان / المنطقة *",
+    lblDevice: "نوع الجهاز / الخدمة *",
+    lblUrgency: "مستوى الأولوية",
+    lblEquipCode: "كود المعدة (اختياري — اتركه فارغاً إذا لم يوجد)",
+    lblNoEquipCode: "لا يوجد كود معدة / طلب جديد",
+    lblIssue: "وصف العطل أو المطلوب *",
+    btnSubmit: "تأكيد وإرسال طلب الصيانة",
+    trackTitle: "تتبع حالة طلبك",
+    trackSub: "أدخل كود الطلب مع رقم الهاتف للتحقق من الهوية وعرض التفاصيل بأمان",
+    btnSearch: "بحث"
+  },
+  en: {
+    subtitle: "Client Portal — Instant Maintenance Booking & Tracking",
+    whatsappSupport: "WhatsApp Support",
+    tabBook: "Book Maintenance",
+    tabTrack: "Track My Order",
+    bookTitle: "Request Technician / Maintenance",
+    bookSub: "Hurghada & Red Sea — HVAC, Cold Rooms, Kitchen Hoods, Ice Makers",
+    lblName: "Name / Facility *",
+    lblPhone: "Phone Number (WhatsApp) *",
+    lblLocation: "Address / Area *",
+    lblDevice: "Equipment / Service Type *",
+    lblUrgency: "Priority Level",
+    lblEquipCode: "Equipment Code (Optional — leave blank if none)",
+    lblNoEquipCode: "No equipment code / New request",
+    lblIssue: "Issue Description *",
+    btnSubmit: "Submit Maintenance Request",
+    trackTitle: "Track Your Request",
+    trackSub: "Enter your order code and phone number to securely verify and view status",
+    btnSearch: "Search"
+  },
+  de: {
+    subtitle: "Kundenportal — Wartungsbuchung & Statusverfolgung",
+    whatsappSupport: "WhatsApp-Support",
+    tabBook: "Wartung buchen",
+    tabTrack: "Auftrag verfolgen",
+    bookTitle: "Techniker / Sofortwartung anfordern",
+    bookSub: "Hurghada & Rotes Meer — Klimaanlagen, Kühlräume, Dunstabzugshauben, Eisbereiter",
+    lblName: "Name / Einrichtung *",
+    lblPhone: "Telefonnummer (WhatsApp) *",
+    lblLocation: "Adresse / Gebiet *",
+    lblDevice: "Gerät / Dienstleistung *",
+    lblUrgency: "Priorität",
+    lblEquipCode: "Gerätecode (Optional — leer lassen falls nicht vorhanden)",
+    lblNoEquipCode: "Kein Gerätecode / Neue Anfrage",
+    lblIssue: "Fehlerbeschreibung *",
+    btnSubmit: "Wartungsanfrage absenden",
+    trackTitle: "Auftrag verfolgen",
+    trackSub: "Auftragscode und Telefonnummer zur sicheren Überprüfung eingeben",
+    btnSearch: "Suchen"
+  },
+  ru: {
+    subtitle: "Портал клиента — Заказ и отслеживание ремонта",
+    whatsappSupport: "Поддержка WhatsApp",
+    tabBook: "Заказать ремонт",
+    tabTrack: "Отследить заказ",
+    bookTitle: "Вызов мастера / Срочный ремонт",
+    bookSub: "Хургада и Красное море — Кондиционеры, холодильные камеры, вытяжки, льдогенераторы",
+    lblName: "Имя / Объект *",
+    lblPhone: "Телефон (WhatsApp) *",
+    lblLocation: "Адрес / Район *",
+    lblDevice: "Тип оборудования *",
+    lblUrgency: "Срочность",
+    lblEquipCode: "Код оборудования (необязательно)",
+    lblNoEquipCode: "Нет кода оборудования / Новая заявка",
+    lblIssue: "Описание неисправности *",
+    btnSubmit: "Отправить заявку",
+    trackTitle: "Отслеживание заявки",
+    trackSub: "Введите код заявки и номер телефона для безопасной проверки",
+    btnSearch: "Поиск"
   }
-  function storageSet(store, key, value) {
-    try { store.setItem(key, value); } catch (_) {}
+};
+
+const STATUS_MAP = {
+  new:          { label: "طلب جديد — بانتظار المراجعة", color: "bg-sky-500/15 text-sky-400 border-sky-500/30", step: 1 },
+  pending:      { label: "قيد الانتظار", color: "bg-amber-500/15 text-amber-400 border-amber-500/30", step: 1 },
+  assigned:     { label: "تم تعيين فني الصيانة", color: "bg-indigo-500/15 text-indigo-400 border-indigo-500/30", step: 2 },
+  in_progress:  { label: "جاري العمل في الموقع", color: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30", step: 3 },
+  completed:    { label: "تمت الصيانة بنجاح", color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30", step: 4 },
+  done:         { label: "تمت الصيانة بنجاح", color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30", step: 4 },
+  cancelled:    { label: "ملغي", color: "bg-rose-500/15 text-rose-400 border-rose-500/30", step: 0 }
+};
+
+let currentLang = "ar";
+let publicWhatsapp = DEFAULT_WHATSAPP;
+let currentOrder = null;
+let lastCreatedOrder = null;
+let activeOrderUnsub = null;
+let qrScanner = null;
+let runningGuards = new Set();
+
+function storageGet(store, key, fallback = null) {
+  try {
+    const val = store.getItem(key);
+    return val === null ? fallback : val;
+  } catch (_) {
+    return fallback;
   }
-  function storageRemove(store, key) {
-    try { store.removeItem(key); } catch (_) {}
+}
+function storageSet(store, key, value) {
+  try { store.setItem(key, value); } catch (_) {}
+}
+function storageRemove(store, key) {
+  try { store.removeItem(key); } catch (_) {}
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function normalizePhone(p) {
+  return String(p || "").replace(/\D/g, "");
+}
+
+function phoneMatches(storedPhone, inputPhone) {
+  const a = normalizePhone(storedPhone);
+  const b = normalizePhone(inputPhone);
+  if (!a || !b || b.length < 4) return false;
+  return a === b || a.endsWith(b) || b.endsWith(a);
+}
+
+function formatDate(ts) {
+  if (!ts) return "—";
+  const d = ts?.toDate ? ts.toDate() : new Date(ts);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function toast(msg, type = "info") {
+  const box = document.getElementById("toasts");
+  if (!box) return;
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.remove(); }, 4000);
+}
+
+async function ensureAnonAuth() {
+  if (!window.auth) throw Object.assign(new Error("Firebase Auth not ready"), { code: "auth/not-ready" });
+  if (window.auth.currentUser) return window.auth.currentUser;
+  const cred = await window.signInAnonymously(window.auth);
+  return cred.user;
+}
+
+function copyText(text) {
+  const clean = String(text || "").trim();
+  if (!clean) return;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(clean).then(() => toast("تم النسخ بنجاح", "success")).catch(() => fallbackCopy(clean));
+  } else {
+    fallbackCopy(clean);
   }
-
-  function getAudioCtx() {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return null;
-    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
-    if (sharedAudioCtx.state === "suspended") {
-      sharedAudioCtx.resume().catch(() => {});
-    }
-    return sharedAudioCtx;
+}
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px;";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, 999999);
+  try {
+    document.execCommand("copy");
+    toast("تم النسخ بنجاح", "success");
+  } catch (_) {
+    toast("تعذر النسخ التلقائي", "error");
   }
+  ta.remove();
+}
 
-  const I18N = {
-    ar: {
-      subtitle: "بوابة العميل — حجز وتتبع الصيانة الفوري",
-      whatsappSupport: "دعم واتساب",
-      tabBook: "حجز صيانة جديد",
-      tabTrack: "تتبع طلبي",
-      bookTitle: "طلب زيارة فني / صيانة فورية",
-      bookSub: "الغردقة والبحر الأحمر — تكييف مركزي، غرف تبريد، هود مطابخ، صانعات ثلج",
-      lblName: "الاسم / المنشأة *",
-      lblPhone: "رقم الهاتف (واتساب) *",
-      lblLocation: "العنوان / المنطقة *",
-      lblDevice: "نوع الجهاز / الخدمة *",
-      lblUrgency: "مستوى الأولوية",
-      lblEquipCode: "كود المعدة (اختياري — اتركه فارغاً إذا لم يوجد)",
-      lblNoEquipCode: "لا يوجد كود معدة / طلب جديد",
-      lblIssue: "وصف العطل أو المطلوب *",
-      btnSubmit: "تأكيد وإرسال طلب الصيانة",
-      trackTitle: "تتبع حالة طلبك",
-      trackSub: "أدخل كود الطلب مع رقم الهاتف للتحقق من الهوية وعرض التفاصيل بأمان"
-    },
-    en: {
-      subtitle: "Client Portal — Instant Booking & Tracking",
-      whatsappSupport: "WhatsApp Support",
-      tabBook: "New Maintenance Request",
-      tabTrack: "Track My Order",
-      bookTitle: "Request Technician Visit",
-      bookSub: "Hurghada & Red Sea — HVAC, Cold Rooms, Kitchen Hoods, Ice Makers",
-      lblName: "Name / Business *",
-      lblPhone: "Phone / WhatsApp *",
-      lblLocation: "Address / Area *",
-      lblDevice: "Equipment / Service *",
-      lblUrgency: "Priority Level",
-      lblEquipCode: "Equipment Code (Optional — leave blank if none)",
-      lblNoEquipCode: "No equipment code / New request",
-      lblIssue: "Issue Description *",
-      btnSubmit: "Confirm & Submit Request",
-      trackTitle: "Track Your Request",
-      trackSub: "Enter your Order Code and Phone Number to verify identity securely"
-    },
-    de: {
-      subtitle: "Kundenportal — Wartung buchen & verfolgen",
-      whatsappSupport: "WhatsApp-Support",
-      tabBook: "Neue Wartung buchen",
-      tabTrack: "Auftrag verfolgen",
-      bookTitle: "Technikerbesuch anfordern",
-      bookSub: "Hurghada & Rotes Meer — Klima, Kühlräume, Küchenabzugshauben, Eisbereiter",
-      lblName: "Name / Firma *",
-      lblPhone: "Telefon / WhatsApp *",
-      lblLocation: "Adresse / Gebiet *",
-      lblDevice: "Gerät / Service *",
-      lblUrgency: "Priorität",
-      lblEquipCode: "Gerätecode (Optional)",
-      lblNoEquipCode: "Kein Gerätecode vorhanden",
-      lblIssue: "Problembeschreibung *",
-      btnSubmit: "Anfrage absenden",
-      trackTitle: "Auftragsstatus prüfen",
-      trackSub: "Geben Sie Auftragscode und Telefonnummer zur sicheren Überprüfung ein"
-    },
-    ru: {
-      subtitle: "Клиентский портал — Заказ и отслеживание",
-      whatsappSupport: "Поддержка WhatsApp",
-      tabBook: "Новая заявка",
-      tabTrack: "Отследить заказ",
-      bookTitle: "Вызов мастера / Сервис",
-      bookSub: "Хургада и Красное море — Кондиционеры, холодильные камеры, вытяжки",
-      lblName: "Имя / Организация *",
-      lblPhone: "Телефон / WhatsApp *",
-      lblLocation: "Адрес / Район *",
-      lblDevice: "Тип оборудования *",
-      lblUrgency: "Приоритет",
-      lblEquipCode: "Код оборудования (опц.)",
-      lblNoEquipCode: "Нет кода оборудования",
-      lblIssue: "Описание неисправности *",
-      btnSubmit: "Отправить заявку",
-      trackTitle: "Отследить заявку",
-      trackSub: "Введите код заказа и номер телефона для безопасной проверки"
-    }
-  };
-
-  function esc(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+function clearActiveListeners() {
+  if (typeof activeOrderUnsub === "function") {
+    try { activeOrderUnsub(); } catch (_) {}
+    activeOrderUnsub = null;
   }
+}
 
-  function normalizeDigits(val) {
-    const map = {
-      "\u0660":"0","\u0661":"1","\u0662":"2","\u0663":"3","\u0664":"4",
-      "\u0665":"5","\u0666":"6","\u0667":"7","\u0668":"8","\u0669":"9",
-      "\u06F0":"0","\u06F1":"1","\u06F2":"2","\u06F3":"3","\u06F4":"4",
-      "\u06F5":"5","\u06F6":"6","\u06F7":"7","\u06F8":"8","\u06F9":"9"
-    };
-    return String(val || "").replace(/[\u0660-\u0669\u06F0-\u06F9]/g, d => map[d] || d);
-  }
+function runOnceGuard(key, fn) {
+  if (runningGuards.has(key)) return Promise.resolve();
+  runningGuards.add(key);
+  return Promise.resolve().then(fn).finally(() => runningGuards.delete(key));
+}
 
-  function normalizePhone(raw) {
-    return normalizeDigits(raw).replace(/[\s\-()+]/g, "");
-  }
+function toggleNoEquipCode(checked) {
+  const inp = document.getElementById("book-equip-code");
+  if (!inp) return;
+  inp.disabled = !!checked;
+  if (checked) inp.value = "";
+}
 
-  function phoneMatches(storedPhone, inputPhone) {
-    const a = normalizePhone(storedPhone);
-    const b = normalizePhone(inputPhone);
-    if (!a || !b || b.length < 4) return false;
-    return a === b || a.endsWith(b) || b.endsWith(a);
-  }
+function setLanguage(lang) {
+  currentLang = I18N[lang] ? lang : "ar";
+  const html = document.getElementById("html-root");
+  html.lang = currentLang;
+  html.dir = currentLang === "ar" ? "rtl" : "ltr";
+  storageSet(localStorage, "rsc_lang", currentLang);
+  document.getElementById("lang-select").value = currentLang;
+  const dict = I18N[currentLang];
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.textContent = dict[k];
+  });
+}
 
-  function toast(msg, type = "info") {
-    const container = document.getElementById("toasts");
-    if (!container) return;
-    const el = document.createElement("div");
-    el.className = `toast ${type}`;
-    el.textContent = msg;
-    container.appendChild(el);
-    setTimeout(() => el.remove(), 3500);
-  }
+function toggleTheme() {
+  const html = document.getElementById("html-root");
+  const isDark = html.classList.toggle("dark");
+  storageSet(localStorage, "rsc_theme", isDark ? "dark" : "light");
+  document.getElementById("theme-icon").className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+}
 
-  async function runOnceGuard(key, fn) {
-    if (inFlightLocks.has(key)) return;
-    inFlightLocks.add(key);
-    try { return await fn(); } finally { inFlightLocks.delete(key); }
-  }
-
-  function clearActiveListeners() {
-    while (activeListeners.length) {
-      const unsub = activeListeners.pop();
-      try { if (typeof unsub === "function") unsub(); } catch (_) {}
-    }
-  }
-
-  function saveClientProfile(name, phone, location) {
-    storageSet(localStorage, PROFILE_KEY, JSON.stringify({ name, phone, location }));
-    document.getElementById("clear-profile-btn")?.classList.remove("hidden");
-  }
-
-  function loadSavedProfile() {
-    try {
-      const p = JSON.parse(storageGet(localStorage, PROFILE_KEY, "null"));
-      if (!p) return;
-      if (p.name) document.getElementById("book-name").value = p.name;
-      if (p.phone) document.getElementById("book-phone").value = p.phone;
-      if (p.location) document.getElementById("book-location").value = p.location;
-      if (p.name || p.phone || p.location) {
-        document.getElementById("clear-profile-btn")?.classList.remove("hidden");
-      }
-    } catch (_) {}
-  }
-
-  window.clearSavedProfile = function() {
-    storageRemove(localStorage, PROFILE_KEY);
-    document.getElementById("book-name").value = "";
-    document.getElementById("book-phone").value = "";
-    document.getElementById("book-location").value = "";
-    document.getElementById("clear-profile-btn")?.classList.add("hidden");
-    toast("تم مسح البيانات المحفوظة", "info");
-  };
-
-  function buildWhatsappOrderUrl(o) {
-    const lines = [
-      "طلب صيانة جديد - Red Sea Center",
-      `كود الطلب: ${o.code}`,
-      `الاسم: ${o.customerName}`,
-      `الهاتف: ${o.phone}`,
-      `العنوان: ${o.location}`,
-      `الجهاز: ${o.device}`,
-      `الأولوية: ${o.urgency || "عادي"}`,
-      `كود المعدة: ${o.equipCode || "بدون كود"}`,
-      `الوصف: ${o.issue}`
-    ];
-    return `https://wa.me/${supportWhatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
-  }
-
-  function getMyTickets() {
-    try {
-      const arr = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]"));
-      return Array.isArray(arr) ? arr : [];
-    } catch (_) { return []; }
-  }
-
-  function saveMyTicket(ticket) {
-    const list = getMyTickets().filter(t => t.code !== ticket.code);
-    list.unshift({
-      code: ticket.code,
-      phone: normalizePhone(ticket.phone),
-      device: ticket.device || "",
-      lastStatus: ticket.status || "new",
-      createdAt: Date.now()
-    });
-    storageSet(localStorage, MY_TICKETS_KEY, JSON.stringify(list.slice(0, 8)));
+function switchTab(tab) {
+  const bookBtn = document.getElementById("tab-book");
+  const trackBtn = document.getElementById("tab-track");
+  const bookView = document.getElementById("view-book");
+  const trackView = document.getElementById("view-track");
+  if (tab === "track") {
+    bookView.classList.add("hidden");
+    trackView.classList.remove("hidden");
+    trackBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
+    bookBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
     renderMyRecentTickets();
+  } else {
+    trackView.classList.add("hidden");
+    bookView.classList.remove("hidden");
+    bookBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
+    trackBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
   }
+}
 
-  function renderMyRecentTickets() {
-    const wrap = document.getElementById("my-recent-tickets-wrap");
-    const box = document.getElementById("my-recent-tickets");
-    if (!wrap || !box) return;
-    const list = getMyTickets();
-    if (!list.length) { wrap.classList.add("hidden"); return; }
-    wrap.classList.remove("hidden");
-    box.innerHTML = list.map(t => `
-      <button type="button" onclick="quickTrack('${esc(t.code)}','${esc(t.phone)}')"
-        class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-cyan-600/25 border border-cyan-500/30 text-xs font-bold text-slate-200 flex items-center gap-2 transition">
-        <span class="text-cyan-400" dir="ltr">${esc(t.code)}</span>
-        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-300">${esc(statusLabel(t.lastStatus))}</span>
-      </button>
-    `).join("");
-  }
+function buildWhatsappOrderUrl(order) {
+  const num = normalizePhone(publicWhatsapp || DEFAULT_WHATSAPP);
+  const lines = [
+    "طلب صيانة جديد - Red Sea Center",
+    `كود الطلب: ${order.code || "—"}`,
+    `العميل: ${order.name || "—"}`,
+    `الهاتف: ${order.phone || "—"}`,
+    `العنوان: ${order.location || "—"}`,
+    `الجهاز: ${order.device || "—"}`,
+    `الأولوية: ${order.urgency || "عادي"}`,
+    `كود المعدة: ${order.equipmentCode || "بدون كود"}`,
+    `العطل: ${order.issue || "—"}`
+  ];
+  return `https://wa.me/${num}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
 
-  function statusLabel(st) {
-    const map = {
-      new: "جديد", assigned: "تم تعيين فني", in_progress: "قيد التنفيذ",
-      pending_parts: "بانتظار قطع غيار", done: "مكتمل", cancelled: "ملغي"
-    };
-    return map[st] || st || "قيد المراجعة";
-  }
-
-  function statusBadgeClass(st) {
-    const map = {
-      new: "bg-sky-500/20 text-sky-300 border-sky-500/35",
-      assigned: "bg-indigo-500/20 text-indigo-300 border-indigo-500/35",
-      in_progress: "bg-amber-500/20 text-amber-300 border-amber-500/35",
-      pending_parts: "bg-purple-500/20 text-purple-300 border-purple-500/35",
-      done: "bg-emerald-500/20 text-emerald-300 border-emerald-500/35",
-      cancelled: "bg-rose-500/20 text-rose-300 border-rose-500/35"
-    };
-    return map[st] || "bg-slate-700/40 text-slate-300 border-slate-600";
-  }
-
-  window.toggleNoEquipCode = function(checked) {
-    const input = document.getElementById("book-equip-code");
-    if (!input) return;
-    input.disabled = !!checked;
-    if (checked) input.value = "";
-  };
-
-  window.setLanguage = function(lang) {
-    currentLang = I18N[lang] ? lang : "ar";
-    const root = document.getElementById("html-root");
-    root.lang = currentLang;
-    root.dir = currentLang === "ar" ? "rtl" : "ltr";
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-      const k = el.getAttribute("data-i18n");
-      if (I18N[currentLang][k]) el.textContent = I18N[currentLang][k];
-    });
-  };
-
-  window.toggleTheme = function() {
-    const root = document.getElementById("html-root");
-    const icon = document.getElementById("theme-icon");
-    const isDark = root.classList.toggle("dark");
-    icon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
-  };
-
-  window.switchTab = function(tab) {
-    const bookView = document.getElementById("view-book");
-    const trackView = document.getElementById("view-track");
-    const bookBtn = document.getElementById("tab-book");
-    const trackBtn = document.getElementById("tab-track");
-
-    if (tab === "book") {
-      bookView.classList.remove("hidden");
-      trackView.classList.add("hidden");
-      bookBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
-      trackBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
-      clearActiveListeners();
-    } else {
-      trackView.classList.remove("hidden");
-      bookView.classList.add("hidden");
-      trackBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
-      bookBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
-      renderMyRecentTickets();
+function loadSavedProfile() {
+  try {
+    const raw = storageGet(localStorage, PROFILE_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p?.name) document.getElementById("book-name").value = p.name;
+    if (p?.phone) {
+      document.getElementById("book-phone").value = p.phone;
+      document.getElementById("track-phone-input").value = p.phone;
     }
-  };
+    if (p?.location) document.getElementById("book-location").value = p.location;
+    if (p?.name || p?.phone || p?.location) {
+      document.getElementById("clear-profile-btn")?.classList.remove("hidden");
+    }
+  } catch (_) {}
+}
 
-  async function loadPublicSettings() {
-    if (!window.db) return;
-    try {
-      const snap = await window.getDoc(window.doc(window.db, "settings", "public"));
-      if (snap.exists()) {
-        const data = snap.data() || {};
-        if (data.whatsapp) supportWhatsapp = normalizePhone(data.whatsapp);
-      }
-    } catch (_) {}
-    const waBtn = document.getElementById("whatsapp-header-btn");
-    if (waBtn) waBtn.href = `https://wa.me/${supportWhatsapp}`;
+function saveProfile(name, phone, location) {
+  storageSet(localStorage, PROFILE_KEY, JSON.stringify({ name, phone, location }));
+  document.getElementById("clear-profile-btn")?.classList.remove("hidden");
+}
+
+function clearSavedProfile() {
+  storageRemove(localStorage, PROFILE_KEY);
+  storageRemove(localStorage, MY_TICKETS_KEY);
+  document.getElementById("book-name").value = "";
+  document.getElementById("book-phone").value = "";
+  document.getElementById("book-location").value = "";
+  document.getElementById("clear-profile-btn")?.classList.add("hidden");
+  renderMyRecentTickets();
+  toast("تم مسح بياناتك المحفوظة من هذا الجهاز", "info");
+}
+
+function saveMyTicket(code, phone, device) {
+  let list = [];
+  try { list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
+  if (!Array.isArray(list)) list = [];
+  list = list.filter((t) => t.code !== code);
+  list.unshift({ code, phone, device, at: Date.now() });
+  storageSet(localStorage, MY_TICKETS_KEY, JSON.stringify(list.slice(0, 6)));
+}
+
+function renderMyRecentTickets() {
+  const wrap = document.getElementById("my-recent-tickets-wrap");
+  const container = document.getElementById("my-recent-tickets");
+  if (!wrap || !container) return;
+  let list = [];
+  try { list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
+  if (!Array.isArray(list) || !list.length) {
+    wrap.classList.add("hidden");
+    container.innerHTML = "";
+    return;
+  }
+  wrap.classList.remove("hidden");
+  container.innerHTML = list.map((t) => `
+    <button type="button" onclick="quickTrack('${escapeHtml(t.code)}','${escapeHtml(t.phone)}')"
+      class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-cyan-600/30 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center gap-1.5 transition">
+      <span dir="ltr">${escapeHtml(t.code)}</span>
+      <span class="text-[10px] text-slate-400">(${escapeHtml(t.device || "")})</span>
+    </button>
+  `).join("");
+}
+
+function quickTrack(code, phone) {
+  document.getElementById("track-code-input").value = code;
+  document.getElementById("track-phone-input").value = phone;
+  trackOrder(code, phone);
+}
+
+async function handleBookingSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById("book-submit-btn");
+  btn.disabled = true;
+  btn.classList.add("opacity-60");
+
+  const name = document.getElementById("book-name").value.trim();
+  const phone = document.getElementById("book-phone").value.trim();
+  const location = document.getElementById("book-location").value.trim();
+  const device = document.getElementById("book-device").value;
+  const urgency = document.getElementById("book-urgency").value;
+  const noEquip = document.getElementById("book-no-equip-code").checked;
+  const rawEquip = document.getElementById("book-equip-code").value.trim();
+  const equipmentCode = noEquip || !rawEquip ? "بدون كود" : rawEquip.toUpperCase();
+  const issue = document.getElementById("book-issue").value.trim();
+
+  if (normalizePhone(phone).length < 7) {
+    toast("يرجى إدخال رقم هاتف صحيح", "error");
+    btn.disabled = false;
+    btn.classList.remove("opacity-60");
+    return;
   }
 
-  async function syncPendingOrders() {
-    await runOnceGuard("syncPending", async () => {
-      if (!navigator.onLine || !window.db) return;
+  const code = "RSC-" + Math.floor(100000 + Math.random() * 900000);
+  const payload = {
+    code, name, phone, location, device, urgency, equipmentCode, issue,
+    status: "new",
+    source: "client_portal_9d",
+    createdAtClient: new Date().toISOString()
+  };
+
+  let savedOnlineOrOffline = false;
+
+  try {
+    if (!navigator.onLine) {
+      throw Object.assign(new Error("offline"), { code: "offline" });
+    }
+    if (!window.db || !window.auth) {
+      toast("جاري تجهيز الاتصال بقاعدة البيانات... حاول مرة أخرى بعد لحظة", "error");
+      return;
+    }
+
+    const user = await ensureAnonAuth();
+    payload.uid = user?.uid || null;
+
+    await window.addDoc(window.collection(window.db, "orders"), {
+      ...payload,
+      createdAt: window.serverTimestamp()
+    });
+
+    savedOnlineOrOffline = true;
+    toast("تم إرسال طلب الصيانة بنجاح", "success");
+  } catch (err) {
+    console.error("Order submit error:", err);
+
+    if (!navigator.onLine || err?.code === "offline" || err?.code === "unavailable") {
       let pending = [];
       try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
-      if (!Array.isArray(pending) || !pending.length) return;
-
-      const remaining = [];
-      for (const item of pending) {
-        try {
-          await window.addDoc(window.collection(window.db, "orders"), {
-            ...item,
-            createdAt: window.serverTimestamp()
-          });
-          toast(`تم إرسال طلبك المحفوظ (${item.code}) تلقائياً!`, "success");
-        } catch (_) { remaining.push(item); }
-      }
-      storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(remaining));
-    });
+      if (!Array.isArray(pending)) pending = [];
+      pending.push(payload);
+      storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(pending));
+      savedOnlineOrOffline = true;
+      toast("الإنترنت مفصول — تم حفظ طلبك وسيرفع تلقائياً عند عودة الشبكة!", "info");
+    } else if (err?.code === "auth/operation-not-allowed" || err?.code === "auth/admin-restricted-operation") {
+      toast("يرجى تفعيل Anonymous Sign-in من Firebase Authentication", "error");
+      return;
+    } else if (err?.code === "permission-denied") {
+      toast("خطأ صلاحيات Firestore: تأكد من نشر Rules الصحيحة", "error");
+      return;
+    } else {
+      toast("تعذر إرسال الطلب: " + (err?.code || err?.message || "خطأ غير معروف"), "error");
+      return;
+    }
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("opacity-60");
   }
 
-  window.handleBookingSubmit = async function(e) {
-    e.preventDefault();
-    await runOnceGuard("booking", async () => {
-      const btn = document.getElementById("book-submit-btn");
-      const name = document.getElementById("book-name").value.trim();
-      const phone = normalizePhone(document.getElementById("book-phone").value);
-      const location = document.getElementById("book-location").value.trim();
-      const device = document.getElementById("book-device").value;
-      const urgency = document.getElementById("book-urgency").value;
-      const noEquip = document.getElementById("book-no-equip-code")?.checked;
-      const rawEquip = normalizeDigits(document.getElementById("book-equip-code").value.trim().toUpperCase());
-      const equipCode = noEquip || !rawEquip ? "بدون كود" : rawEquip;
-      const issue = document.getElementById("book-issue").value.trim();
+  if (!savedOnlineOrOffline) return;
 
-      if (phone.length < 10) {
-        toast("يرجى إدخال رقم هاتف صحيح (10 أرقام على الأقل)", "error");
-        return;
-      }
+  saveProfile(name, phone, location);
+  saveMyTicket(code, phone, device);
+  lastCreatedOrder = payload;
 
-      btn.disabled = true;
-      btn.classList.add("opacity-60");
-      saveClientProfile(name, phone, location);
+  document.getElementById("success-order-code").textContent = code;
+  document.getElementById("whatsapp-order-btn").href = buildWhatsappOrderUrl(payload);
+  document.getElementById("booking-success-box").classList.remove("hidden");
+  document.getElementById("booking-form").reset();
+  toggleNoEquipCode(false);
+  loadSavedProfile();
+}
 
-      if (window.auth && !window.auth.currentUser && window.signInAnonymously && navigator.onLine) {
-        try { await window.signInAnonymously(window.auth); } catch (_) {}
-      }
+function trackJustCreated() {
+  if (!lastCreatedOrder) return;
+  switchTab("track");
+  quickTrack(lastCreatedOrder.code, lastCreatedOrder.phone);
+}
 
-      const code = "RSC-" + Math.floor(100000 + Math.random() * 900000);
-      const payload = {
-        code, customerName: name, phone, location, device, urgency, equipCode, issue,
-        status: "new", source: "client_portal_9d", uid: window.auth?.currentUser?.uid || null
-      };
+async function syncPendingOrders() {
+  if (!navigator.onLine || !window.db || !window.auth) return;
+  let pending = [];
+  try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
+  if (!Array.isArray(pending) || !pending.length) return;
 
+  try {
+    const user = await ensureAnonAuth();
+    const stillPending = [];
+    for (let i = 0; i < pending.length; i++) {
+      const item = pending[i];
       try {
-        if (!navigator.onLine || !window.db) throw new Error("offline");
         await window.addDoc(window.collection(window.db, "orders"), {
-          ...payload, createdAt: window.serverTimestamp()
+          ...item,
+          uid: item.uid || user?.uid || null,
+          createdAt: window.serverTimestamp()
         });
-        toast("تم إرسال طلب الصيانة بنجاح", "success");
       } catch (err) {
         if (err?.code === "permission-denied" || err?.code === "auth/operation-not-allowed") {
-          toast("خطأ صلاحيات Firebase: تأكد من تفعيل Anonymous Auth في لوحة Firebase", "error");
-          btn.disabled = false;
-          btn.classList.remove("opacity-60");
-          return;
-        }
-        let pending = [];
-        try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
-        if (!Array.isArray(pending)) pending = [];
-        pending.push(payload);
-        storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(pending));
-        toast("الإنترنت مفصول — تم حفظ طلبك وسيُرفع تلقائياً عند عودة الشبكة!", "info");
-      } finally {
-        btn.disabled = false;
-        btn.classList.remove("opacity-60");
-      }
-
-      lastCreatedTicket = { ...payload };
-      saveMyTicket(payload);
-      document.getElementById("success-order-code").textContent = code;
-      const waOrderBtn = document.getElementById("whatsapp-order-btn");
-      if (waOrderBtn) waOrderBtn.href = buildWhatsappOrderUrl(payload);
-
-      const successBox = document.getElementById("booking-success-box");
-      successBox.classList.remove("hidden");
-      successBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-      document.getElementById("book-equip-code").value = "";
-      document.getElementById("book-issue").value = "";
-      document.getElementById("book-no-equip-code").checked = false;
-      toggleNoEquipCode(false);
-    });
-  };
-
-  window.trackJustCreated = function() {
-    if (!lastCreatedTicket) return;
-    switchTab("track");
-    quickTrack(lastCreatedTicket.code, lastCreatedTicket.phone);
-  };
-
-  window.quickTrack = function(code, phone) {
-    document.getElementById("track-code-input").value = code;
-    document.getElementById("track-phone-input").value = phone;
-    fetchVerifiedOrder(code, phone);
-  };
-
-  window.handleSearchSubmit = function(e) {
-    e.preventDefault();
-    const code = normalizeDigits(document.getElementById("track-code-input").value.trim().toUpperCase());
-    const phone = normalizePhone(document.getElementById("track-phone-input").value);
-    fetchVerifiedOrder(code, phone);
-  };
-
-  async function fetchVerifiedOrder(code, phone) {
-    if (!code || phone.length < 4) {
-      toast("أدخل كود الطلب ورقم الهاتف (أو آخر 4 أرقام)", "error");
-      return;
-    }
-    if (!window.db) {
-      toast("جاري الاتصال بقاعدة البيانات...", "info");
-      return;
-    }
-
-    clearActiveListeners();
-    const container = document.getElementById("track-result-container");
-    container.classList.remove("hidden");
-    container.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-sm text-cyan-400 font-bold">جاري التحقق وجلب بيانات طلبك...</div>`;
-
-    const cols = ["orders", "active_tickets", "archiveOrders", "admin_archive"];
-    try {
-      const snaps = await Promise.all(
-        cols.map(col =>
-          window.getDocs(
-            window.query(window.collection(window.db, col), window.where("code", "==", code), window.limit(1))
-          )
-        )
-      );
-
-      let matched = null;
-      let matchedCol = null;
-      for (let i = 0; i < snaps.length; i++) {
-        if (!snaps[i].empty) {
-          const d = snaps[i].docs[0];
-          matched = { id: d.id, ...d.data() };
-          matchedCol = cols[i];
+          stillPending.push(...pending.slice(i));
           break;
         }
+        stillPending.push(item);
       }
+    }
+    storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(stillPending));
+    if (stillPending.length < pending.length) {
+      toast("تمت مزامنة الطلبات المحفوظة مع السحابة بنجاح", "success");
+    }
+  } catch (_) {}
+}
 
-      if (!matched || !phoneMatches(matched.phone, phone)) {
-        activeOrder = null;
-        container.innerHTML = `
-          <div class="glass-card rounded-3xl p-6 text-center space-y-2 border-rose-500/35">
-            <i class="fa-solid fa-lock text-2xl text-rose-400"></i>
-            <p class="font-bold text-rose-300 text-sm">لم يتم العثور على طلب مطابق لكود الطلب ورقم الهاتف المدخل.</p>
-          </div>`;
-        return;
+function handleSearchSubmit(e) {
+  e.preventDefault();
+  const code = document.getElementById("track-code-input").value.trim().toUpperCase();
+  const phone = document.getElementById("track-phone-input").value.trim();
+  trackOrder(code, phone);
+}
+
+async function trackOrder(code, inputPhone) {
+  const cleanCode = String(code || "").trim().toUpperCase();
+  const cleanPhone = String(inputPhone || "").trim();
+  if (!cleanCode || normalizePhone(cleanPhone).length < 4) {
+    toast("أدخل كود الطلب ورقم الهاتف للتحقق", "error");
+    return;
+  }
+
+  const card = document.getElementById("track-result-card");
+  card.classList.remove("hidden");
+  card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث والتحقق...</div>`;
+  clearActiveListeners();
+
+  if (!window.db) {
+    card.innerHTML = `<div class="text-center py-5 text-sm text-amber-400 font-bold">قاعدة البيانات غير متاحة حالياً. تأكد من الاتصال بالإنترنت.</div>`;
+    return;
+  }
+
+  try {
+    await ensureAnonAuth();
+  } catch (err) {
+    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">تعذر التحقق من الجلسة (${escapeHtml(err?.code || "auth_error")})</div>`;
+    return;
+  }
+
+  const cols = ["orders", "active_tickets", "archiveOrders", "admin_archive"];
+  try {
+    const snaps = await Promise.all(
+      cols.map((col) =>
+        window.getDocs(window.query(window.collection(window.db, col), window.where("code", "==", cleanCode), window.limit(1)))
+          .then((s) => ({ col, snap: s }))
+          .catch(() => ({ col, snap: null }))
+      )
+    );
+
+    let found = null;
+    for (const item of snaps) {
+      if (item.snap && !item.snap.empty) {
+        const d = item.snap.docs[0];
+        found = { _id: d.id, _col: item.col, ...d.data() };
+        break;
       }
+    }
 
-      activeOrder = { ...matched, _col: matchedCol };
-      saveMyTicket(activeOrder);
-      renderOrderDetails(activeOrder);
+    if (!found) {
+      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-400 font-bold">لم يتم العثور على طلب بهذا الكود. تأكد من الكود وحاول مرة أخرى.</div>`;
+      return;
+    }
 
-      const unsub = window.onSnapshot(
-        window.doc(window.db, matchedCol, matched.id),
-        docSnap => {
-          if (!docSnap.exists()) return;
-          const updated = { id: docSnap.id, ...docSnap.data(), _col: matchedCol };
-          if (activeOrder && updated.status !== activeOrder.status) {
-            toast(`تم تحديث حالة طلبك ${updated.code} إلى: ${statusLabel(updated.status)}`, "info");
-          }
-          activeOrder = updated;
-          saveMyTicket(updated);
+    if (!phoneMatches(found.phone, cleanPhone)) {
+      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-400 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> رقم الهاتف غير مطابق لهذا الطلب!</div>`;
+      return;
+    }
+
+    currentOrder = found;
+    saveMyTicket(found.code, found.phone, found.device);
+    renderOrderDetails(found);
+
+    activeOrderUnsub = window.onSnapshot(
+      window.doc(window.db, found._col, found._id),
+      (docSnap) => {
+        if (!docSnap.exists()) return;
+        const updated = { _id: docSnap.id, _col: found._col, ...docSnap.data() };
+        if (phoneMatches(updated.phone, cleanPhone)) {
+          currentOrder = updated;
           renderOrderDetails(updated);
-        },
-        () => {}
-      );
-      activeListeners.push(unsub);
-    } catch (_) {
-      container.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-sm text-rose-400 font-bold">تعذر التحقق من الطلب حالياً، تأكد من الاتصال بالإنترنت.</div>`;
-    }
+        }
+      },
+      () => {}
+    );
+  } catch (err) {
+    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">حدث خطأ أثناء البحث (${escapeHtml(err?.code || "error")})</div>`;
   }
+}
 
-  function renderOrderDetails(o) {
-    const container = document.getElementById("track-result-container");
-    const isOwner = !o.uid || o.uid === window.auth?.currentUser?.uid;
-    const canModify = o.status === "new" && o._col === "orders" && isOwner;
-    const canRate = o.status === "done" && !o.clientRating;
+function renderOrderDetails(o) {
+  const card = document.getElementById("track-result-card");
+  if (!card) return;
+  const st = STATUS_MAP[o.status] || STATUS_MAP.new;
+  const canModify = o.status === "new" && o._col === "orders" && (!o.uid || o.uid === window.auth?.currentUser?.uid);
+  const steps = ["تم الاستلام", "تعيين الفني", "قيد التنفيذ", "تمت الصيانة"];
 
-    container.classList.remove("hidden");
-    container.innerHTML = `
-      <div class="glass-card card-9d rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
-          <div>
-            <span class="text-xs text-slate-400">كود الطلب</span>
-            <div class="text-lg font-black text-cyan-400" dir="ltr">${esc(o.code)}</div>
-          </div>
-          <span class="px-3 py-1 rounded-xl text-xs font-extrabold border ${statusBadgeClass(o.status)}">${esc(statusLabel(o.status))}</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="p-3 rounded-2xl bg-slate-900/60">
-            <span class="text-slate-400 block">العميل</span>
-            <strong class="text-white text-sm">${esc(o.customerName)}</strong>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-900/60">
-            <span class="text-slate-400 block">الجهاز / الخدمة</span>
-            <strong class="text-white text-sm">${esc(o.device)}</strong>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-900/60">
-            <span class="text-slate-400 block">العنوان</span>
-            <strong class="text-white">${esc(o.location)}</strong>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-900/60">
-            <span class="text-slate-400 block">الفني المسؤول</span>
-            <strong class="text-cyan-300">${esc(o.technician || "قيد التوجيه")}</strong>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-2xl bg-slate-900/60 text-xs">
-          <span class="text-slate-400 block mb-1">وصف العطل</span>
-          <p class="text-slate-200 leading-relaxed">${esc(o.issue)}</p>
-        </div>
-
-        ${canRate ? `
-          <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
-            <div class="text-xs font-black text-amber-300">قيّم جودة الخدمة بعد الانتهاء:</div>
-            <div class="flex items-center gap-2">
-              ${[1,2,3,4,5].map(n => `
-                <button type="button" onclick="submitRating(${n})"
-                  class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-black text-xs transition">
-                  ${n} \u2605
-                </button>`).join("")}
-            </div>
-          </div>` : ""}
-
-        <div class="flex flex-wrap gap-2 pt-2">
-          <a href="${esc(buildWhatsappOrderUrl(o))}" target="_blank" rel="noopener noreferrer"
-            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
-            <i class="fa-brands fa-whatsapp"></i> متابعة عبر واتساب
-          </a>
-          <button type="button" onclick="printCurrentOrder()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
-            <i class="fa-solid fa-print ml-1"></i> طباعة الإيصال
-          </button>
-          ${canModify ? `
-            <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">
-              <i class="fa-solid fa-pen ml-1"></i> تعديل الطلب
-            </button>
-            <button type="button" onclick="cancelActiveOrder()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
-              <i class="fa-solid fa-ban ml-1"></i> إلغاء الطلب
-            </button>` : ""}
-        </div>
+  card.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-4">
+      <div>
+        <div class="text-xs text-slate-400">كود الطلب</div>
+        <div class="text-xl font-black text-cyan-400" dir="ltr">${escapeHtml(o.code)}</div>
       </div>
-    `;
+      <span class="px-3 py-1.5 rounded-full text-xs font-extrabold border ${st.color}">${escapeHtml(st.label)}</span>
+    </div>
+
+    ${st.step > 0 ? `
+    <div class="grid grid-cols-4 gap-2 pt-1">
+      ${steps.map((label, idx) => {
+        const active = st.step >= idx + 1;
+        return `<div class="text-center space-y-1">
+          <div class="h-1.5 rounded-full ${active ? "bg-cyan-500" : "bg-slate-800"}"></div>
+          <div class="text-[10px] font-bold ${active ? "text-cyan-300" : "text-slate-500"}">${label}</div>
+        </div>`;
+      }).join("")}
+    </div>` : ""}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">العميل:</span> <strong class="text-white">${escapeHtml(o.name)}</strong></div>
+      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">الهاتف:</span> <strong class="text-white" dir="ltr">${escapeHtml(o.phone)}</strong></div>
+      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">العنوان:</span> <strong class="text-white">${escapeHtml(o.location)}</strong></div>
+      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">الجهاز:</span> <strong class="text-white">${escapeHtml(o.device)}</strong></div>
+      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">كود المعدة:</span> <strong class="text-cyan-300" dir="ltr">${escapeHtml(o.equipmentCode || "بدون كود")}</strong></div>
+      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">تاريخ الطلب:</span> <strong class="text-white">${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</strong></div>
+      ${o.assignedTech ? `<div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 sm:col-span-2"><span class="text-indigo-300">الفني المسؤول:</span> <strong class="text-white">${escapeHtml(o.assignedTech)}</strong></div>` : ""}
+      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800 sm:col-span-2"><span class="text-slate-400">وصف العطل:</span> <p class="text-white mt-1">${escapeHtml(o.issue)}</p></div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 pt-2">
+      <a href="${escapeHtml(buildWhatsappOrderUrl(o))}" target="_blank" rel="noopener noreferrer"
+        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+        <i class="fa-brands fa-whatsapp"></i> تواصل واتساب
+      </a>
+      <button type="button" onclick="printCurrentOrder()"
+        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+        <i class="fa-solid fa-print ml-1"></i> طباعة الإيصال
+      </button>
+      ${canModify ? `
+        <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">تعديل الطلب</button>
+        <button type="button" onclick="cancelCurrentOrder()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">إلغاء الطلب</button>
+      ` : ""}
+    </div>
+  `;
+}
+
+function openEditModal() {
+  if (!currentOrder) return;
+  document.getElementById("edit-location").value = currentOrder.location || "";
+  document.getElementById("edit-issue").value = currentOrder.issue || "";
+  document.getElementById("edit-order-modal").classList.remove("hidden");
+}
+function closeEditModal() {
+  document.getElementById("edit-order-modal").classList.add("hidden");
+}
+
+async function submitOrderEdit(e) {
+  e.preventDefault();
+  if (!currentOrder || !window.db) return;
+  const location = document.getElementById("edit-location").value.trim();
+  const issue = document.getElementById("edit-issue").value.trim();
+  try {
+    await window.updateDoc(window.doc(window.db, currentOrder._col, currentOrder._id), { location, issue });
+    closeEditModal();
+    toast("تم تحديث بيانات الطلب", "success");
+  } catch (_) {
+    toast("تعذر تعديل الطلب الآن", "error");
   }
+}
 
-  window.openEditModal = function() {
-    if (!activeOrder) return;
-    document.getElementById("edit-location").value = activeOrder.location || "";
-    document.getElementById("edit-issue").value = activeOrder.issue || "";
-    document.getElementById("edit-order-modal").classList.remove("hidden");
-  };
+async function cancelCurrentOrder() {
+  if (!currentOrder || !window.db) return;
+  if (!confirm("هل أنت متأكد من إلغاء هذا الطلب؟")) return;
+  try {
+    await window.updateDoc(window.doc(window.db, currentOrder._col, currentOrder._id), { status: "cancelled" });
+    toast("تم إلغاء الطلب", "info");
+  } catch (_) {
+    toast("تعذر إلغاء الطلب الآن", "error");
+  }
+}
 
-  window.closeEditModal = function() {
-    document.getElementById("edit-order-modal").classList.add("hidden");
-  };
+function printCurrentOrder() {
+  const o = currentOrder || lastCreatedOrder;
+  if (!o) return;
+  const area = document.getElementById("print-receipt-area");
+  area.innerHTML = `
+    <div style="font-family: Cairo, sans-serif; direction: rtl; max-width: 520px; margin: 0 auto;">
+      <h2 style="margin-bottom: 4px;">Red Sea Center — إيصال طلب صيانة</h2>
+      <p style="font-size: 13px; color: #444;">كود الطلب: <strong>${escapeHtml(o.code)}</strong></p>
+      <hr/>
+      <p><strong>العميل:</strong> ${escapeHtml(o.name)}</p>
+      <p><strong>الهاتف:</strong> ${escapeHtml(o.phone)}</p>
+      <p><strong>العنوان:</strong> ${escapeHtml(o.location)}</p>
+      <p><strong>الجهاز:</strong> ${escapeHtml(o.device)}</p>
+      <p><strong>كود المعدة:</strong> ${escapeHtml(o.equipmentCode || "بدون كود")}</p>
+      <p><strong>العطل:</strong> ${escapeHtml(o.issue)}</p>
+      <p><strong>التاريخ:</strong> ${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</p>
+    </div>
+  `;
+  area.classList.remove("hidden");
+  window.print();
+  area.classList.add("hidden");
+}
 
-  window.handleEditOrderSubmit = async function(e) {
-    e.preventDefault();
-    if (!activeOrder || activeOrder.status !== "new") return;
-    await runOnceGuard("editOrder", async () => {
-      try {
-        const location = document.getElementById("edit-location").value.trim();
-        const issue = document.getElementById("edit-issue").value.trim();
-        await window.updateDoc(window.doc(window.db, activeOrder._col, activeOrder.id), { location, issue });
-        toast("تم تحديث بيانات الطلب", "success");
-        closeEditModal();
-      } catch (_) {
-        toast("تعذر تعديل الطلب — يرجى التواصل عبر الواتساب", "error");
-      }
-    });
-  };
-
-  window.cancelActiveOrder = async function() {
-    if (!activeOrder || activeOrder.status !== "new") return;
-    await runOnceGuard("cancelOrder", async () => {
-      try {
-        await window.updateDoc(window.doc(window.db, activeOrder._col, activeOrder.id), { status: "cancelled" });
-        toast("تم إلغاء الطلب", "info");
-      } catch (_) {
-        toast("تعذر إلغاء الطلب — يرجى التواصل عبر الواتساب", "error");
-      }
-    });
-  };
-
-  window.submitRating = async function(stars) {
-    if (!activeOrder) return;
-    await runOnceGuard("rateOrder", async () => {
-      try {
-        await window.addDoc(window.collection(window.db, "publicRatingOrders"), {
-          code: activeOrder.code, rating: stars, createdAt: window.serverTimestamp()
-        });
-        if (activeOrder._col === "orders") {
-          await window.updateDoc(window.doc(window.db, "orders", activeOrder.id), { clientRating: stars }).catch(() => {});
-        }
-        activeOrder.clientRating = stars;
-        renderOrderDetails(activeOrder);
-        toast("شكراً لتقييمك!", "success");
-      } catch (_) {
-        toast("تعذر إرسال التقييم حالياً", "error");
-      }
-    });
-  };
-
-  window.copyText = async function(text) {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast("تم النسخ بنجاح", "success");
-    } catch (_) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.readOnly = true;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      try { ta.setSelectionRange(0, 999999); } catch (_) {}
-      document.execCommand("copy");
-      ta.remove();
-      toast("تم النسخ", "success");
-    }
-  };
-
-  window.printCurrentOrder = function() {
-    const o = activeOrder || lastCreatedTicket;
-    if (!o) return;
-    const area = document.getElementById("print-receipt-area");
-    area.innerHTML = `
-      <div dir="rtl" style="font-family:Cairo,sans-serif;max-width:480px;margin:auto;border:2px solid #0891b2;padding:24px;border-radius:16px">
-        <h2 style="margin:0 0 8px;color:#0891b2">Red Sea Center — إيصال طلب صيانة</h2>
-        <p><strong>كود الطلب:</strong> ${esc(o.code)}</p>
-        <p><strong>العميل:</strong> ${esc(o.customerName)}</p>
-        <p><strong>الهاتف:</strong> ${esc(o.phone)}</p>
-        <p><strong>العنوان:</strong> ${esc(o.location)}</p>
-        <p><strong>الخدمة:</strong> ${esc(o.device)}</p>
-        <p><strong>كود المعدة:</strong> ${esc(o.equipCode || "بدون كود")}</p>
-        <p><strong>الوصف:</strong> ${esc(o.issue)}</p>
-        <p><strong>الحالة:</strong> ${esc(statusLabel(o.status))}</p>
-      </div>`;
-    area.classList.remove("hidden");
-    const done = () => { area.classList.add("hidden"); window.removeEventListener("afterprint", done); };
-    window.addEventListener("afterprint", done);
-    setTimeout(() => area.classList.add("hidden"), 5000);
-    window.print();
-  };
-
-  window.stopQrScanner = async function() {
-    if (qrScannerInstance) {
-      try { await qrScannerInstance.stop(); } catch (_) {}
-      try { qrScannerInstance.clear(); } catch (_) {}
-      qrScannerInstance = null;
-    }
-  };
-
-  window.toggleQrModal = async function(open) {
-    const modal = document.getElementById("qr-modal");
-    if (!open) {
-      await stopQrScanner();
-      modal.classList.add("hidden");
-      return;
-    }
-    modal.classList.remove("hidden");
-    if (typeof Html5Qrcode === "undefined") return;
-    try {
-      qrScannerInstance = new Html5Qrcode("qr-reader");
-      await qrScannerInstance.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: 200 },
-        decoded => {
-          document.getElementById("track-code-input").value = decoded.trim().toUpperCase();
-          toggleQrModal(false);
-          toast("تم مسح الكود، أدخل رقم الهاتف للتحقق", "success");
-        }
-      );
-    } catch (_) {
-      toast("تعذر فتح الكاميرا — يمكنك رفع صورة QR", "info");
-    }
-  };
-
-  window.scanQrFromFile = async function(file) {
-    if (!file || typeof Html5Qrcode === "undefined") return;
-    await stopQrScanner();
-    const tempId = "qr-temp-" + Date.now();
-    const div = document.createElement("div");
-    div.id = tempId;
-    div.style.display = "none";
-    document.body.appendChild(div);
-    try {
-      const scanner = new Html5Qrcode(tempId);
-      const decoded = await scanner.scanFile(file, true);
+function openQrScanner() {
+  const modal = document.getElementById("qr-modal");
+  modal.classList.remove("hidden");
+  if (typeof Html5Qrcode === "undefined") {
+    toast("مكتبة المسح غير محملة", "error");
+    return;
+  }
+  qrScanner = new Html5Qrcode("qr-reader");
+  qrScanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: 220 },
+    (decoded) => {
       document.getElementById("track-code-input").value = decoded.trim().toUpperCase();
-      toggleQrModal(false);
-      toast("تمت قراءة الكود من الصورة", "success");
-    } catch (_) {
-      toast("لم يتم العثور على QR واضح في الصورة", "error");
-    } finally {
-      div.remove();
+      closeQrScanner();
+      toast("تم مسح الكود بنجاح", "success");
+    },
+    () => {}
+  ).catch(() => {
+    toast("تعذر تشغيل الكاميرا", "error");
+    closeQrScanner();
+  });
+}
+
+function closeQrScanner() {
+  document.getElementById("qr-modal").classList.add("hidden");
+  if (qrScanner) {
+    qrScanner.stop().catch(() => {}).finally(() => {
+      try { qrScanner.clear(); } catch (_) {}
+      qrScanner = null;
+    });
+  }
+}
+
+/* ===== Offline Game: تحدي التبريد Turbo v4 ===== */
+let gameAnimId = null;
+let gamePaused = false;
+let gameMuted = storageGet(localStorage, GAME_MUTE_KEY) === "1";
+let gameMoveDir = 0;
+let gameState = null;
+let sharedAudioCtx = null;
+let lastFrameTime = 0;
+const hudCache = {};
+
+function unlockAudio() {
+  try {
+    if (!sharedAudioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) sharedAudioCtx = new AC();
     }
+    if (sharedAudioCtx && sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+  } catch (_) {}
+}
+
+function playBeep(freq, dur, type = "sine", vol = 0.08) {
+  if (gameMuted) return;
+  try {
+    unlockAudio();
+    if (!sharedAudioCtx) return;
+    const osc = sharedAudioCtx.createOscillator();
+    const gain = sharedAudioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, sharedAudioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, sharedAudioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, sharedAudioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(sharedAudioCtx.destination);
+    osc.start();
+    osc.stop(sharedAudioCtx.currentTime + dur);
+  } catch (_) {}
+}
+
+function toggleGameMute() {
+  gameMuted = !gameMuted;
+  storageSet(localStorage, GAME_MUTE_KEY, gameMuted ? "1" : "0");
+  const icon = document.getElementById("game-mute-icon");
+  if (icon) icon.className = gameMuted ? "fa-solid fa-volume-xmark text-rose-400" : "fa-solid fa-volume-high";
+}
+
+function toggleGamePause() {
+  if (!gameState || gameState.over) return;
+  gamePaused = !gamePaused;
+  document.getElementById("game-pause-overlay")?.classList.toggle("hidden", !gamePaused);
+  const icon = document.getElementById("game-pause-icon");
+  if (icon) icon.className = gamePaused ? "fa-solid fa-play" : "fa-solid fa-pause";
+  if (!gamePaused) {
+    lastFrameTime = performance.now();
+    gameAnimId = requestAnimationFrame(gameLoop);
+  } else if (gameAnimId) {
+    cancelAnimationFrame(gameAnimId);
+    gameAnimId = null;
+  }
+}
+
+function setGameMove(dir) {
+  gameMoveDir = dir;
+}
+
+function initGameCanvas() {
+  const canvas = document.getElementById("offline-game-canvas");
+  if (!canvas) return null;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = 340 * dpr;
+  canvas.height = 360 * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawSnowflakeVector(ctx, x, y, r) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = "#67e8f9";
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.beginPath();
+    ctx.moveTo(-r, 0);
+    ctx.lineTo(r, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawIceCubeVector(ctx, x, y, r) {
+  ctx.save();
+  ctx.fillStyle = "#38bdf8";
+  ctx.strokeStyle = "#e0f2fe";
+  ctx.lineWidth = 1.5;
+  drawRoundedRect(ctx, x - r, y - r, r * 2, r * 2, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawStarVector(ctx, x, y, r) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = "#fbbf24";
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+    const px = Math.cos(a) * r;
+    const py = Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFlameVector(ctx, x, y, r) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = "#f97316";
+  ctx.beginPath();
+  ctx.moveTo(0, -r);
+  ctx.quadraticCurveTo(r, 0, 0, r);
+  ctx.quadraticCurveTo(-r, 0, 0, -r);
+  ctx.fill();
+  ctx.fillStyle = "#fde047";
+  ctx.beginPath();
+  ctx.arc(0, r * 0.25, r * 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawOrbVector(ctx, x, y, r, letter, color) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 11px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(letter, x, y + 0.5);
+  ctx.restore();
+}
+
+function resetGameState() {
+  const best = parseInt(storageGet(localStorage, GAME_BEST_KEY, "0"), 10) || 0;
+  gameState = {
+    px: 170,
+    pw: 66,
+    score: 0,
+    best,
+    lives: 3,
+    level: 1,
+    combo: 0,
+    freezeUntil: 0,
+    shieldUntil: 0,
+    magnetUntil: 0,
+    heatwaveUntil: 0,
+    lastHeatLevel: 0,
+    items: [],
+    spawnAcc: 0,
+    over: false
   };
+  gamePaused = false;
+  document.getElementById("game-pause-overlay")?.classList.add("hidden");
+  updateGameHud();
+}
 
-  function init9DCloudEffects() {
-    if (window.matchMedia("(pointer: fine)").matches) {
-      document.addEventListener("pointermove", e => {
-        const card = e.target.closest(".card-9d");
-        if (!card) return;
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        card.style.setProperty("--my", `${e.clientY - r.top}px`);
-      }, { passive: true });
-    }
+function updateGameHud() {
+  if (!gameState) return;
+  hudCache.score = hudCache.score || document.getElementById("game-score");
+  hudCache.level = hudCache.level || document.getElementById("game-level");
+  hudCache.lives = hudCache.lives || document.getElementById("game-lives");
+  hudCache.best  = hudCache.best  || document.getElementById("game-best");
+  hudCache.buffs = hudCache.buffs || document.getElementById("game-buffs-bar");
+
+  if (hudCache.score) hudCache.score.textContent = String(gameState.score);
+  if (hudCache.level) hudCache.level.textContent = String(gameState.level);
+  if (hudCache.best)  hudCache.best.textContent  = String(gameState.best);
+  if (hudCache.lives) {
+    let hearts = "";
+    for (let i = 0; i < gameState.lives; i++) hearts += '<i class="fa-solid fa-heart mx-0.5"></i>';
+    hudCache.lives.innerHTML = hearts || "0";
   }
 
-  // ===== محرك لعبة الأوفلاين: Turbo v4 (أداء عالٍ + موجة الحر) =====
-  const GAME_W = 340;
-  const GAME_H = 360;
-  const PADDLE_W = 74;
-  const PADDLE_H = 18;
-  let gameRaf = null;
-  let gameCtx = null;
-  let gameRunning = false;
-  let gamePaused = false;
-  let gameMuted = storageGet(localStorage, GAME_MUTE_KEY, "0") === "1";
-  let gameScore = 0;
-  let gameLives = 3;
-  let gameCombo = 0;
-  let gameLevel = 1;
-  let bestScoreCache = 0;
-  let initialBest = 0;
-  let recordBroken = false;
-  let shieldUntil = 0;
-  let magnetUntil = 0;
-  let heatwaveUntil = 0;
-  let heatwaveActive = false;
-  let shakeUntil = 0;
-  let bannerText = "";
-  let bannerUntil = 0;
-  let lastPowerHudText = "";
-  let lastPowerCheck = 0;
-  let playerX = GAME_W / 2;
-  let prevPlayerX = GAME_W / 2;
-  let fallingItems = [];
-  let floatingTexts = [];
-  let gameSparks = [];
-  let bgSnow = [];
-  let lastSpawnTime = 0;
-  let lastFrameTime = 0;
-  let padDir = 0;
-  const keyState = { left: false, right: false };
-  const hudCache = {};
-
-  function cacheGameHud() {
-    hudCache.score = document.getElementById("game-score");
-    hudCache.combo = document.getElementById("game-combo");
-    hudCache.level = document.getElementById("game-level-badge");
-    hudCache.lives = document.getElementById("game-lives");
-    hudCache.power = document.getElementById("game-power-status");
-    hudCache.best = document.getElementById("game-best");
-    hudCache.pause = document.getElementById("game-pause-btn");
-    hudCache.mute = document.getElementById("game-mute-btn");
-    hudCache.over = document.getElementById("game-over-bar");
-    hudCache.canvas = document.getElementById("offline-game-canvas");
+  const now = performance.now();
+  const badges = [];
+  if (gameState.freezeUntil > now) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تجميد</span>');
+  if (gameState.shieldUntil > now) badges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">درع</span>');
+  if (gameState.magnetUntil > now) badges.push('<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">مغناطيس</span>');
+  if (gameState.heatwaveUntil > now) badges.push('<span class="px-2 py-0.5 rounded-full bg-orange-500/25 text-orange-300">موجة حر!</span>');
+  if (hudCache.buffs) {
+    hudCache.buffs.classList.toggle("hidden", badges.length === 0);
+    hudCache.buffs.innerHTML = badges.join("");
   }
+}
 
-  function vibrate(ms) {
-    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
-  }
+function persistBestScore() {
+  if (gameState) storageSet(localStorage, GAME_BEST_KEY, String(gameState.best));
+}
 
-  function drawRoundedRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  }
+function spawnGameItem() {
+  const now = performance.now();
+  const heat = gameState.heatwaveUntil > now;
+  const r = Math.random();
+  let kind = "snow";
+  if (heat && r < 0.55) kind = "flame";
+  else if (r < 0.24) kind = "flame";
+  else if (r < 0.34) kind = "cube";
+  else if (r < 0.40) kind = "star";
+  else if (r < 0.43) kind = "freeze";
+  else if (r < 0.46) kind = "shield";
+  else if (r < 0.49) kind = "magnet";
+  else if (r < 0.51 && gameState.lives < 4) kind = "life";
 
-  function drawSnowflakeVector(ctx, x, y, rot = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.strokeStyle = "#7dd3fc";
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = "round";
-    for (let i = 0; i < 3; i++) {
-      ctx.rotate(Math.PI / 3);
-      ctx.beginPath();
-      ctx.moveTo(-10, 0);
-      ctx.lineTo(10, 0);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#e0f2fe";
-    ctx.beginPath();
-    ctx.arc(0, 0, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
+  gameState.items.push({
+    x: 20 + Math.random() * 300,
+    y: -16,
+    vy: 110 + gameState.level * 18 + Math.random() * 45,
+    r: 12,
+    kind
+  });
+}
 
-  function drawIceCubeVector(ctx, x, y) {
-    ctx.save();
-    ctx.translate(x, y);
+function gameLoop(ts) {
+  if (gamePaused || !gameState) return;
+  const canvas = document.getElementById("offline-game-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const dt = Math.min((ts - lastFrameTime) / 1000, 0.05);
+  lastFrameTime = ts;
+
+  ctx.clearRect(0, 0, 340, 360);
+
+  if (gameState.over) {
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 20px Cairo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("انتهت الجولة!", 170, 155);
     ctx.fillStyle = "#38bdf8";
-    drawRoundedRect(ctx, -10, -10, 20, 20, 5);
-    ctx.fill();
-    ctx.strokeStyle = "#bae6fd";
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.45)";
-    ctx.fillRect(-6, -6, 6, 4);
-    ctx.restore();
+    ctx.font = "bold 15px Cairo, sans-serif";
+    ctx.fillText(`النتيجة: ${gameState.score} | الأعلى: ${gameState.best}`, 170, 190);
+    gameAnimId = null;
+    return;
   }
 
-  function drawStarVector(ctx, x, y, rot = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.fillStyle = "#facc15";
-    ctx.strokeStyle = "#fef08a";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let i = 0; i < 5; i++) {
-      const a1 = (i * 2 * Math.PI) / 5 - Math.PI / 2;
-      const a2 = a1 + Math.PI / 5;
-      if (i === 0) ctx.moveTo(Math.cos(a1) * 11, Math.sin(a1) * 11);
-      else ctx.lineTo(Math.cos(a1) * 11, Math.sin(a1) * 11);
-      ctx.lineTo(Math.cos(a2) * 5, Math.sin(a2) * 5);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+  gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, gameState.px + gameMoveDir * 280 * dt));
+
+  const slowFactor = gameState.freezeUntil > ts ? 0.45 : 1;
+  gameState.spawnAcc += dt;
+  const interval = Math.max(0.28, 0.72 - gameState.level * 0.04);
+  if (gameState.spawnAcc >= interval) {
+    gameState.spawnAcc = 0;
+    spawnGameItem();
   }
 
-  function drawFlameVector(ctx, x, y) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.fillStyle = "#f97316";
-    ctx.beginPath();
-    ctx.moveTo(0, -12);
-    ctx.quadraticCurveTo(11, 0, 8, 9);
-    ctx.quadraticCurveTo(0, 14, -8, 9);
-    ctx.quadraticCurveTo(-11, 0, 0, -12);
-    ctx.fill();
-    ctx.fillStyle = "#fde047";
-    ctx.beginPath();
-    ctx.moveTo(0, -5);
-    ctx.quadraticCurveTo(5, 3, 3, 8);
-    ctx.quadraticCurveTo(0, 10, -3, 8);
-    ctx.quadraticCurveTo(-5, 3, 0, -5);
-    ctx.fill();
-    ctx.restore();
+  if (gameState.level >= 3 && gameState.level % 3 === 0 && gameState.lastHeatLevel !== gameState.level) {
+    gameState.lastHeatLevel = gameState.level;
+    gameState.heatwaveUntil = ts + 6500;
+  }
+  if (gameState.heatwaveUntil > 0 && gameState.heatwaveUntil <= ts) {
+    gameState.heatwaveUntil = 0;
+    gameState.score += 40;
   }
 
-  function drawOrbVector(ctx, x, y, fill, stroke, letter) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.arc(0, 0, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "900 10px Cairo, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.direction = "ltr";
-    ctx.fillText(letter, 0, 1);
-    ctx.restore();
-  }
-
-  function spawnGameSparks(x, y, color) {
-    for (let i = 0; i < 8; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const s = 1.4 + Math.random() * 2.8;
-      gameSparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 18, color });
-    }
-  }
-
-  function playGameSfx(type) {
-    if (gameMuted) return;
-    try {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type === "hit" ? "sawtooth" : "sine";
-      const freq = type === "star" ? 1174 : type === "freeze" ? 1046 : type === "level" ? 987 : type === "power" ? 784 : type === "bonus" ? 880 : type === "hit" ? 170 : 620;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.025, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.17);
-    } catch (_) {}
-  }
-
-  function getGameRank(score) {
-    if (score >= 600) return "أسطورة التكييف في البحر الأحمر";
-    if (score >= 300) return "مهندس تبريد محترف";
-    if (score >= 120) return "فني تبريد متميز";
-    return "فني تبريد مبتدئ";
-  }
-
-  function updateMuteIcon() {
-    if (!hudCache.mute) return;
-    hudCache.mute.innerHTML = gameMuted
-      ? '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>'
-      : '<i class="fa-solid fa-volume-high text-xs"></i>';
-  }
-
-  function persistBestScore() {
-    if (bestScoreCache > initialBest) {
-      storageSet(localStorage, GAME_BEST_KEY, String(bestScoreCache));
-      initialBest = bestScoreCache;
-    }
-  }
-
-  function updatePowerHud(now) {
-    const active = [];
-    if (heatwaveActive && heatwaveUntil > now) active.push(`موجة حر (${Math.ceil((heatwaveUntil - now) / 1000)}ث)`);
-    if (shieldUntil > now) active.push(`درع حماية (${Math.ceil((shieldUntil - now) / 1000)}ث)`);
-    if (magnetUntil > now) active.push(`مغناطيس (${Math.ceil((magnetUntil - now) / 1000)}ث)`);
-    const nextText = active.join(" | ");
-    if (nextText !== lastPowerHudText) {
-      lastPowerHudText = nextText;
-      if (hudCache.power) hudCache.power.textContent = nextText;
-    }
-  }
-
-  function updateGameHud(now = performance.now()) {
-    if (hudCache.score) hudCache.score.textContent = String(gameScore);
-    const mult = gameCombo >= 12 ? 3 : gameCombo >= 5 ? 2 : 1;
-    if (hudCache.combo) hudCache.combo.textContent = mult > 1 ? ` (x${mult})` : "";
-    if (hudCache.level) hudCache.level.textContent = `المستوى ${gameLevel}`;
-
-    if (hudCache.lives) {
-      hudCache.lives.innerHTML = gameLives > 0
-        ? Array.from({ length: gameLives }, () => '<i class="fa-solid fa-heart"></i>').join("")
-        : '<i class="fa-solid fa-heart-crack"></i>';
+  const py = 326;
+  const nextItems = [];
+  for (const it of gameState.items) {
+    it.y += it.vy * slowFactor * dt;
+    if (gameState.magnetUntil > ts && it.kind !== "flame") {
+      it.x += (gameState.px - it.x) * 3.2 * dt;
     }
 
-    if (gameScore > bestScoreCache) {
-      bestScoreCache = gameScore;
-      if (initialBest > 0 && !recordBroken) {
-        recordBroken = true;
-        bannerText = "رقم قياسي جديد!";
-        bannerUntil = now + 1500;
-        playGameSfx("level");
-      }
-    }
-    if (hudCache.best) hudCache.best.textContent = String(bestScoreCache);
-    updatePowerHud(now);
-  }
+    const hitX = Math.abs(it.x - gameState.px) < gameState.pw / 2 + it.r;
+    const hitY = it.y + it.r >= py - 8 && it.y - it.r <= py + 12;
 
-  function initGameCanvas() {
-    const canvas = hudCache.canvas || document.getElementById("offline-game-canvas");
-    if (!canvas) return null;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (canvas.width !== GAME_W * dpr || canvas.height !== GAME_H * dpr) {
-      canvas.width = GAME_W * dpr;
-      canvas.height = GAME_H * dpr;
-    }
-    gameCtx = canvas.getContext("2d");
-    gameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return gameCtx;
-  }
-
-  function drawPausedScreen(ctx) {
-    ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
-    ctx.fillRect(0, 0, GAME_W, GAME_H);
-    ctx.direction = "rtl";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "900 22px Cairo, sans-serif";
-    ctx.fillText("اللعبة متوقفة مؤقتاً", GAME_W / 2, GAME_H / 2);
-  }
-
-  function stepOfflineGame(ts) {
-    if (!gameRunning || gamePaused || document.hidden || !gameCtx) {
-      gameRaf = null;
-      return;
-    }
-    const ctx = gameCtx;
-
-    if (!lastFrameTime) lastFrameTime = ts;
-    if (!lastSpawnTime) lastSpawnTime = ts;
-    const dt = Math.min((ts - lastFrameTime) / 16.67, 2.5);
-    lastFrameTime = ts;
-
-    if (heatwaveActive && ts >= heatwaveUntil) {
-      heatwaveActive = false;
-      gameScore += 40;
-      bannerText = "نجوت من موجة الحر +40";
-      bannerUntil = ts + 1300;
-      playGameSfx("level");
-      updateGameHud(ts);
-    }
-
-    prevPlayerX = playerX;
-    const moveStep = 6 * dt;
-    if (keyState.left || padDir === -1) playerX -= moveStep;
-    if (keyState.right || padDir === 1) playerX += moveStep;
-    playerX = Math.max(PADDLE_W / 2 + 4, Math.min(GAME_W - PADDLE_W / 2 - 4, playerX));
-
-    ctx.save();
-    if (shakeUntil > ts) {
-      ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
-    }
-    ctx.clearRect(0, 0, GAME_W, GAME_H);
-
-    if (heatwaveActive) {
-      ctx.fillStyle = "rgba(249, 115, 22, 0.10)";
-      ctx.fillRect(0, 0, GAME_W, GAME_H);
-    }
-
-    ctx.fillStyle = "rgba(186, 230, 253, 0.25)";
-    for (const s of bgSnow) {
-      s.y += s.vy * dt;
-      if (s.y > GAME_H) { s.y = -4; s.x = Math.random() * GAME_W; }
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const spawnInterval = heatwaveActive
-      ? Math.max(240, 520 - gameLevel * 30)
-      : Math.max(320, 860 - gameLevel * 55);
-
-    if (ts - lastSpawnTime >= spawnInterval) {
-      lastSpawnTime = ts;
-      const r = Math.random();
-      let type = "snow";
-      if (r < 0.03) type = "freeze";
-      else if (r < 0.06) type = "star";
-      else if (r < 0.10) type = "shield";
-      else if (r < 0.14) type = "magnet";
-      else if (r < 0.17 && gameLives < 3) type = "heart";
-      else if (r < (heatwaveActive ? 0.56 : 0.42)) type = "fire";
-      else if (r < 0.72) type = "ice";
-
-      fallingItems.push({
-        x: 24 + Math.random() * (GAME_W - 48),
-        y: -16,
-        vy: (type === "star" ? 3.5 : 2.2) + Math.min(4.5, gameLevel * 0.45) + (heatwaveActive ? 0.7 : 0) + Math.random(),
-        rot: Math.random() * 6.28,
-        vRot: (Math.random() - 0.5) * 0.06,
-        type
-      });
-    }
-
-    const py = GAME_H - 34;
-
-    if (Math.abs(playerX - prevPlayerX) > 1.5) {
-      ctx.fillStyle = "rgba(6, 182, 212, 0.22)";
-      drawRoundedRect(ctx, prevPlayerX - PADDLE_W / 2, py, PADDLE_W, PADDLE_H, 9);
-      ctx.fill();
-    }
-
-    if (shieldUntil > ts) {
-      ctx.strokeStyle = "rgba(34, 211, 238, 0.75)";
-      ctx.lineWidth = 3;
-      drawRoundedRect(ctx, playerX - PADDLE_W / 2 - 5, py - 5, PADDLE_W + 10, PADDLE_H + 10, 12);
-      ctx.stroke();
-    }
-
-    const grad = ctx.createLinearGradient(playerX - PADDLE_W / 2, py, playerX + PADDLE_W / 2, py);
-    if (magnetUntil > ts) {
-      grad.addColorStop(0, "#7c3aed");
-      grad.addColorStop(1, "#a855f7");
-    } else {
-      grad.addColorStop(0, "#0891b2");
-      grad.addColorStop(1, "#38bdf8");
-    }
-    ctx.fillStyle = grad;
-    drawRoundedRect(ctx, playerX - PADDLE_W / 2, py, PADDLE_W, PADDLE_H, 9);
-    ctx.fill();
-
-    ctx.fillStyle = "#ecfeff";
-    ctx.font = "bold 11px Cairo, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.direction = "ltr";
-    ctx.fillText("RSC COOL", playerX, py + PADDLE_H / 2 + 1);
-
-    const nextItems = [];
-    for (const item of fallingItems) {
-      if (magnetUntil > ts && (item.type === "snow" || item.type === "ice" || item.type === "star")) {
-        item.x += (playerX - item.x) * 0.085 * dt;
-      }
-      item.y += item.vy * dt;
-      item.rot += item.vRot * dt;
-
-      if (item.type === "fire") drawFlameVector(ctx, item.x, item.y);
-      else if (item.type === "ice") drawIceCubeVector(ctx, item.x, item.y);
-      else if (item.type === "star") drawStarVector(ctx, item.x, item.y, item.rot);
-      else if (item.type === "freeze") drawOrbVector(ctx, item.x, item.y, "#0284c7", "#fde047", "F");
-      else if (item.type === "shield") drawOrbVector(ctx, item.x, item.y, "#0891b2", "#67e8f9", "S");
-      else if (item.type === "magnet") drawOrbVector(ctx, item.x, item.y, "#7c3aed", "#c4b5fd", "M");
-      else if (item.type === "heart") drawOrbVector(ctx, item.x, item.y, "#059669", "#6ee7b7", "+");
-      else drawSnowflakeVector(ctx, item.x, item.y, item.rot);
-
-      const hitY = item.y + 10 >= py && item.y - 10 <= py + PADDLE_H;
-      const hitX = Math.abs(item.x - playerX) <= PADDLE_W / 2 + 11;
-
-      if (hitY && hitX) {
-        if (item.type === "fire") {
-          if (shieldUntil > ts) {
-            shieldUntil = 0;
-            playGameSfx("power");
-            vibrate(15);
-            spawnGameSparks(item.x, py, "#67e8f9");
-            floatingTexts.push({ x: item.x, y: py - 12, text: "SHIELD!", color: "#67e8f9", life: 30 });
-          } else {
-            gameLives--;
-            gameCombo = 0;
-            shakeUntil = ts + 140;
-            playGameSfx("hit");
-            vibrate(35);
-            spawnGameSparks(item.x, py, "#fb7185");
-            floatingTexts.push({ x: item.x, y: py - 12, text: "-1", color: "#fb7185", life: 32 });
-            if (gameLives <= 0) {
-              persistBestScore();
-              updateGameHud(ts);
-              gameRunning = false;
-              hudCache.over?.classList.remove("hidden");
-              ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
-              ctx.fillRect(0, 0, GAME_W, GAME_H);
-              ctx.direction = "rtl";
-              ctx.fillStyle = "#38bdf8";
-              ctx.font = "900 22px Cairo, sans-serif";
-              ctx.fillText("انتهت الجولة!", GAME_W / 2, GAME_H / 2 - 24);
-              ctx.fillStyle = "#f8fafc";
-              ctx.font = "700 15px Cairo, sans-serif";
-              ctx.fillText(`نتيجتك: ${gameScore}`, GAME_W / 2, GAME_H / 2 + 6);
-              ctx.fillStyle = "#fbbf24";
-              ctx.font = "700 13px Cairo, sans-serif";
-              ctx.fillText(getGameRank(gameScore), GAME_W / 2, GAME_H / 2 + 32);
-              ctx.restore();
-              gameRaf = null;
-              return;
-            }
-          }
-        } else if (item.type === "freeze") {
-          let cleared = 0;
-          for (const other of fallingItems) {
-            if (other.type === "fire") {
-              other.type = "snow";
-              cleared++;
-              spawnGameSparks(other.x, other.y, "#fde047");
-            }
-          }
-          gameScore += 15 + cleared * 10;
-          playGameSfx("freeze");
-          vibrate(15);
-          bannerText = "تجميد شامل!";
-          bannerUntil = ts + 1100;
-          floatingTexts.push({ x: item.x, y: py - 12, text: "FREEZE!", color: "#fde047", life: 32 });
-        } else if (item.type === "shield") {
-          shieldUntil = ts + 7000;
-          playGameSfx("power");
-          vibrate(12);
-          spawnGameSparks(item.x, py, "#67e8f9");
-          floatingTexts.push({ x: item.x, y: py - 12, text: "SHIELD", color: "#67e8f9", life: 30 });
-        } else if (item.type === "magnet") {
-          magnetUntil = ts + 6000;
-          playGameSfx("power");
-          vibrate(12);
-          spawnGameSparks(item.x, py, "#c4b5fd");
-          floatingTexts.push({ x: item.x, y: py - 12, text: "MAGNET", color: "#c4b5fd", life: 30 });
-        } else if (item.type === "heart") {
-          gameLives = Math.min(3, gameLives + 1);
-          playGameSfx("power");
-          vibrate(12);
-          spawnGameSparks(item.x, py, "#6ee7b7");
-          floatingTexts.push({ x: item.x, y: py - 12, text: "+1 LIFE", color: "#6ee7b7", life: 30 });
+    if (hitX && hitY) {
+      if (it.kind === "flame") {
+        if (gameState.shieldUntil > ts) {
+          playBeep(320, 0.08);
         } else {
-          gameCombo++;
-          const mult = gameCombo >= 12 ? 3 : gameCombo >= 5 ? 2 : 1;
-          const base = item.type === "star" ? 50 : item.type === "ice" ? 25 : 10;
-          const pts = base * mult;
-          gameScore += pts;
-          const newLvl = Math.floor(gameScore / 150) + 1;
-          if (newLvl > gameLevel) {
-            gameLevel = newLvl;
-            if (gameLevel % 3 === 0) {
-              heatwaveActive = true;
-              heatwaveUntil = ts + 5000;
-              bannerText = "موجة حر قادمة!";
-            } else {
-              bannerText = `المستوى ${gameLevel}!`;
-            }
-            bannerUntil = ts + 1400;
-            playGameSfx("level");
-          } else {
-            playGameSfx(item.type === "star" ? "star" : item.type === "ice" ? "bonus" : "catch");
+          gameState.lives -= 1;
+          gameState.combo = 0;
+          navigator.vibrate?.(70);
+          playBeep(140, 0.18, "sawtooth");
+          if (gameState.lives <= 0) {
+            gameState.over = true;
+            persistBestScore();
           }
-          spawnGameSparks(item.x, py, item.type === "star" ? "#facc15" : "#38bdf8");
-          floatingTexts.push({ x: item.x, y: py - 12, text: `+${pts}`, color: item.type === "star" || mult > 1 ? "#fbbf24" : "#38bdf8", life: 28 });
         }
-        updateGameHud(ts);
-        continue;
+      } else {
+        gameState.combo += 1;
+        const mult = gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1;
+        if (it.kind === "snow") gameState.score += 10 * mult;
+        else if (it.kind === "cube") gameState.score += 20 * mult;
+        else if (it.kind === "star") gameState.score += 35 * mult;
+        else if (it.kind === "freeze") { gameState.freezeUntil = ts + 5000; gameState.score += 15; }
+        else if (it.kind === "shield") { gameState.shieldUntil = ts + 6000; gameState.score += 15; }
+        else if (it.kind === "magnet") { gameState.magnetUntil = ts + 6000; gameState.score += 15; }
+        else if (it.kind === "life") { gameState.lives = Math.min(4, gameState.lives + 1); }
+
+        if (gameState.score > gameState.best) gameState.best = gameState.score;
+        gameState.level = 1 + Math.floor(gameState.score / 120);
+        playBeep(560 + Math.min(gameState.combo * 20, 300), 0.07);
       }
-      if (item.y < GAME_H + 22) nextItems.push(item);
-    }
-    fallingItems = nextItems;
-
-    if (gameSparks.length) {
-      gameSparks = gameSparks.filter(sp => sp.life > 0);
-      for (const sp of gameSparks) {
-        ctx.globalAlpha = sp.life / 18;
-        ctx.fillStyle = sp.color;
-        ctx.fillRect(sp.x, sp.y, 3, 3);
-        sp.x += sp.vx * dt;
-        sp.y += sp.vy * dt;
-        sp.life -= dt;
-      }
-      ctx.globalAlpha = 1;
+      continue;
     }
 
-    if (floatingTexts.length) {
-      ctx.font = "bold 13px Cairo, sans-serif";
-      ctx.direction = "ltr";
-      floatingTexts = floatingTexts.filter(ft => ft.life > 0);
-      for (const ft of floatingTexts) {
-        ctx.globalAlpha = ft.life / 32;
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x, ft.y);
-        ft.y -= 0.9 * dt;
-        ft.life -= dt;
-      }
-      ctx.globalAlpha = 1;
-    }
+    if (it.y < 380) nextItems.push(it);
+  }
+  gameState.items = nextItems;
 
-    if (bannerUntil > ts && bannerText) {
-      ctx.direction = "rtl";
-      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-      drawRoundedRect(ctx, GAME_W / 2 - 90, 42, 180, 34, 12);
-      ctx.fill();
-      ctx.fillStyle = "#fde047";
-      ctx.font = "900 15px Cairo, sans-serif";
-      ctx.fillText(bannerText, GAME_W / 2, 60);
-    }
-
-    if (ts - lastPowerCheck >= 300) {
-      lastPowerCheck = ts;
-      updatePowerHud(ts);
-    }
-    ctx.restore();
-    gameRaf = requestAnimationFrame(stepOfflineGame);
+  for (const it of gameState.items) {
+    if (it.kind === "snow") drawSnowflakeVector(ctx, it.x, it.y, it.r);
+    else if (it.kind === "cube") drawIceCubeVector(ctx, it.x, it.y, 10);
+    else if (it.kind === "star") drawStarVector(ctx, it.x, it.y, it.r);
+    else if (it.kind === "flame") drawFlameVector(ctx, it.x, it.y, it.r);
+    else if (it.kind === "freeze") drawOrbVector(ctx, it.x, it.y, 12, "F", "#06b6d4");
+    else if (it.kind === "shield") drawOrbVector(ctx, it.x, it.y, 12, "S", "#10b981");
+    else if (it.kind === "magnet") drawOrbVector(ctx, it.x, it.y, 12, "M", "#6366f1");
+    else if (it.kind === "life") drawOrbVector(ctx, it.x, it.y, 12, "+", "#ec4899");
   }
 
-  window.setPadDir = function(dir) {
-    padDir = dir;
-  };
+  ctx.fillStyle = gameState.shieldUntil > ts ? "#10b981" : "#06b6d4";
+  drawRoundedRect(ctx, gameState.px - gameState.pw / 2, py - 8, gameState.pw, 16, 8);
+  ctx.fill();
 
-  window.toggleGameMute = function() {
-    gameMuted = !gameMuted;
-    storageSet(localStorage, GAME_MUTE_KEY, gameMuted ? "1" : "0");
-    updateMuteIcon();
-  };
+  updateGameHud();
+  gameAnimId = requestAnimationFrame(gameLoop);
+}
 
-  window.togglePauseGame = function() {
-    if (!gameRunning) return;
-    gamePaused = !gamePaused;
-    if (hudCache.pause) {
-      hudCache.pause.innerHTML = gamePaused
-        ? '<i class="fa-solid fa-play text-xs"></i>'
-        : '<i class="fa-solid fa-pause text-xs"></i>';
+function openOfflineGame() {
+  document.getElementById("offline-game-modal").classList.remove("hidden");
+  initGameCanvas();
+  resetGameState();
+  lastFrameTime = performance.now();
+  if (gameAnimId) cancelAnimationFrame(gameAnimId);
+  gameAnimId = requestAnimationFrame(gameLoop);
+}
+
+function closeOfflineGame() {
+  document.getElementById("offline-game-modal").classList.add("hidden");
+  if (gameAnimId) {
+    cancelAnimationFrame(gameAnimId);
+    gameAnimId = null;
+  }
+  persistBestScore();
+}
+
+function restartOfflineGame() {
+  resetGameState();
+  lastFrameTime = performance.now();
+  if (gameAnimId) cancelAnimationFrame(gameAnimId);
+  gameAnimId = requestAnimationFrame(gameLoop);
+}
+
+function updateOnlineBanner() {
+  const banner = document.getElementById("offline-banner");
+  if (!banner) return;
+  banner.classList.toggle("hidden", navigator.onLine);
+}
+
+window.ClientAppInit = {
+  dbReady() {
+    runOnceGuard("syncPending", syncPendingOrders);
+    if (window.db && window.getDoc && window.doc) {
+      window.getDoc(window.doc(window.db, "settings", "public"))
+        .then((snap) => {
+          if (snap.exists() && snap.data()?.whatsapp) {
+            publicWhatsapp = String(snap.data().whatsapp);
+            const btn = document.getElementById("whatsapp-header-btn");
+            if (btn) btn.href = `https://wa.me/${normalizePhone(publicWhatsapp)}`;
+          }
+        })
+        .catch(() => {});
     }
-    if (gamePaused) {
-      persistBestScore();
-      if (gameCtx) drawPausedScreen(gameCtx);
-    } else if (!gameRaf) {
-      lastFrameTime = 0;
-      gameRaf = requestAnimationFrame(stepOfflineGame);
-    }
-  };
+  }
+};
 
-  window.startOfflineGame = function() {
-    cacheGameHud();
-    initGameCanvas();
-    updateMuteIcon();
-    gameScore = 0;
-    gameLives = 3;
-    gameCombo = 0;
-    gameLevel = 1;
-    gamePaused = false;
-    recordBroken = false;
-    heatwaveActive = false;
-    heatwaveUntil = 0;
-    bestScoreCache = Number(storageGet(localStorage, GAME_BEST_KEY, "0"));
-    initialBest = bestScoreCache;
-    shieldUntil = 0;
-    magnetUntil = 0;
-    shakeUntil = 0;
-    bannerUntil = 0;
-    lastPowerHudText = "";
-    lastPowerCheck = 0;
-    fallingItems = [];
-    floatingTexts = [];
-    gameSparks = [];
-    bgSnow = Array.from({ length: 24 }, () => ({
-      x: Math.random() * GAME_W,
-      y: Math.random() * GAME_H,
-      r: 1 + Math.random() * 1.6,
-      vy: 0.4 + Math.random() * 0.9
-    }));
-    lastSpawnTime = 0;
-    lastFrameTime = 0;
-    padDir = 0;
-    playerX = GAME_W / 2;
-    prevPlayerX = playerX;
-    if (hudCache.pause) hudCache.pause.innerHTML = '<i class="fa-solid fa-pause text-xs"></i>';
-    hudCache.over?.classList.add("hidden");
-    updateGameHud();
-    gameRunning = true;
-    if (gameRaf) cancelAnimationFrame(gameRaf);
-    gameRaf = requestAnimationFrame(stepOfflineGame);
-  };
+document.addEventListener("DOMContentLoaded", () => {
+  const savedTheme = storageGet(localStorage, "rsc_theme");
+  if (savedTheme === "light") {
+    document.getElementById("html-root").classList.remove("dark");
+    document.getElementById("theme-icon").className = "fa-solid fa-moon";
+  }
+  setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
+  loadSavedProfile();
+  updateOnlineBanner();
 
-  window.openOfflineGame = function() {
-    document.getElementById("offline-game-modal").classList.remove("hidden");
-    startOfflineGame();
-  };
+  const icon = document.getElementById("game-mute-icon");
+  if (icon && gameMuted) icon.className = "fa-solid fa-volume-xmark text-rose-400";
 
-  window.closeOfflineGame = function() {
-    persistBestScore();
-    gameRunning = false;
-    gamePaused = false;
-    padDir = 0;
-    if (gameRaf) { cancelAnimationFrame(gameRaf); gameRaf = null; }
-    document.getElementById("offline-game-modal").classList.add("hidden");
-  };
-
-  function bindOfflineGameControls() {
-    const canvas = document.getElementById("offline-game-canvas");
-    if (!canvas) return;
-    const moveToClientX = clientX => {
+  const canvas = document.getElementById("offline-game-canvas");
+  if (canvas) {
+    canvas.addEventListener("pointermove", (e) => {
+      if (!gameState || gamePaused || gameState.over) return;
       const rect = canvas.getBoundingClientRect();
-      if (!rect.width) return;
-      const relX = ((clientX - rect.left) / rect.width) * GAME_W;
-      playerX = Math.max(PADDLE_W / 2 + 4, Math.min(GAME_W - PADDLE_W / 2 - 4, relX));
-    };
-    canvas.addEventListener("pointerdown", e => { if (gameRunning && !gamePaused) moveToClientX(e.clientX); });
-    canvas.addEventListener("pointermove", e => { if (gameRunning && !gamePaused && (e.buttons || e.pointerType === "touch")) moveToClientX(e.clientX); }, { passive: true });
-    canvas.addEventListener("touchstart", e => {
-      if (gameRunning && !gamePaused && e.touches[0]) moveToClientX(e.touches[0].clientX);
-    }, { passive: true });
-    canvas.addEventListener("touchmove", e => {
-      if (gameRunning && !gamePaused && e.touches[0]) {
-        e.preventDefault();
-        moveToClientX(e.touches[0].clientX);
-      }
-    }, { passive: false });
-    document.addEventListener("keydown", e => {
-      if (e.key === "ArrowLeft") keyState.left = true;
-      if (e.key === "ArrowRight") keyState.right = true;
-      if (e.code === "Space" && gameRunning) {
-        e.preventDefault();
-        window.togglePauseGame();
-      }
-    });
-    document.addEventListener("keyup", e => {
-      if (e.key === "ArrowLeft") keyState.left = false;
-      if (e.key === "ArrowRight") keyState.right = false;
+      const x = ((e.clientX - rect.left) / rect.width) * 340;
+      gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
     });
   }
 
-  function handleNetworkState(autoOpenGame = false) {
-    const banner = document.getElementById("offline-banner");
-    if (!navigator.onLine) {
-      banner?.classList.remove("hidden");
-      if (autoOpenGame) openOfflineGame();
-    } else {
-      banner?.classList.add("hidden");
-      syncPendingOrders();
-    }
-  }
+  if (window.db) window.ClientAppInit.dbReady();
+});
 
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && gameRunning && !gamePaused && !gameRaf) {
-      lastFrameTime = 0;
-      gameRaf = requestAnimationFrame(stepOfflineGame);
-    }
-  });
+document.addEventListener("pointerdown", unlockAudio, { once: true });
+document.addEventListener("keydown", (e) => {
+  if (document.getElementById("offline-game-modal")?.classList.contains("hidden")) return;
+  if (e.key === "ArrowLeft") setGameMove(1);
+  else if (e.key === "ArrowRight") setGameMove(-1);
+  else if (e.key === " ") { e.preventDefault(); toggleGamePause(); }
+});
+document.addEventListener("keyup", (e) => {
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") setGameMove(0);
+});
 
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-      closeOfflineGame();
-      toggleQrModal(false);
-      closeEditModal();
-    }
-  });
-
-  document.addEventListener("touchstart", () => { getAudioCtx(); }, { once: true, passive: true });
-  document.addEventListener("pointerdown", () => { getAudioCtx(); }, { once: true, passive: true });
-
-  window.addEventListener("online", () => {
-    toast("عاد الاتصال بالإنترنت!", "success");
-    handleNetworkState(false);
-  });
-  window.addEventListener("offline", () => {
-    toast("انقطع الاتصال بالإنترنت — استمتع باللعب حتى يعود", "info");
-    handleNetworkState(true);
-  });
-
-  window.ClientAppInit = {
-    dbReady() {
-      loadPublicSettings();
-      syncPendingOrders();
-    }
-  };
-
-  document.addEventListener("DOMContentLoaded", () => {
-    init9DCloudEffects();
-    bindOfflineGameControls();
-    loadSavedProfile();
-    renderMyRecentTickets();
-    handleNetworkState(!navigator.onLine);
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !location.hostname.includes("blogspot")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-    if (window.db) {
-      loadPublicSettings();
-      syncPendingOrders();
-    }
-  });
-})();
+window.addEventListener("online", () => {
+  updateOnlineBanner();
+  runOnceGuard("syncPending", syncPendingOrders);
+});
+window.addEventListener("offline", () => {
+  updateOnlineBanner();
+  openOfflineGame();
+});
 </script>
 </body>
 </html>

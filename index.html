@@ -479,7 +479,7 @@ html:not(.dark) textarea {
   </section>
 </main>
 
-<!-- مودال لعبة الأوفلاين: تحدي التبريد السريع Turbo v3 -->
+<!-- مودال لعبة الأوفلاين: تحدي التبريد السريع Turbo v4 -->
 <div id="offline-game-modal" class="hidden fixed inset-0 z-[105] bg-slate-950/92 flex items-center justify-center p-4">
   <div class="glass-card rounded-3xl max-w-md w-full p-5 space-y-3 text-center">
     <div class="flex items-center justify-between gap-2">
@@ -950,7 +950,13 @@ html:not(.dark) textarea {
           ...payload, createdAt: window.serverTimestamp()
         });
         toast("تم إرسال طلب الصيانة بنجاح", "success");
-      } catch (_) {
+      } catch (err) {
+        if (err?.code === "permission-denied" || err?.code === "auth/operation-not-allowed") {
+          toast("خطأ صلاحيات Firebase: تأكد من تفعيل Anonymous Auth في لوحة Firebase", "error");
+          btn.disabled = false;
+          btn.classList.remove("opacity-60");
+          return;
+        }
         let pending = [];
         try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
         if (!Array.isArray(pending)) pending = [];
@@ -1308,12 +1314,13 @@ html:not(.dark) textarea {
     }
   }
 
-  // ===== محرك لعبة الأوفلاين: Turbo v3 =====
+  // ===== محرك لعبة الأوفلاين: Turbo v4 (أداء عالٍ + موجة الحر) =====
   const GAME_W = 340;
   const GAME_H = 360;
   const PADDLE_W = 74;
   const PADDLE_H = 18;
   let gameRaf = null;
+  let gameCtx = null;
   let gameRunning = false;
   let gamePaused = false;
   let gameMuted = storageGet(localStorage, GAME_MUTE_KEY, "0") === "1";
@@ -1326,6 +1333,8 @@ html:not(.dark) textarea {
   let recordBroken = false;
   let shieldUntil = 0;
   let magnetUntil = 0;
+  let heatwaveUntil = 0;
+  let heatwaveActive = false;
   let shakeUntil = 0;
   let bannerText = "";
   let bannerUntil = 0;
@@ -1354,6 +1363,10 @@ html:not(.dark) textarea {
     hudCache.mute = document.getElementById("game-mute-btn");
     hudCache.over = document.getElementById("game-over-bar");
     hudCache.canvas = document.getElementById("offline-game-canvas");
+  }
+
+  function vibrate(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
   }
 
   function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -1506,8 +1519,16 @@ html:not(.dark) textarea {
       : '<i class="fa-solid fa-volume-high text-xs"></i>';
   }
 
+  function persistBestScore() {
+    if (bestScoreCache > initialBest) {
+      storageSet(localStorage, GAME_BEST_KEY, String(bestScoreCache));
+      initialBest = bestScoreCache;
+    }
+  }
+
   function updatePowerHud(now) {
     const active = [];
+    if (heatwaveActive && heatwaveUntil > now) active.push(`موجة حر (${Math.ceil((heatwaveUntil - now) / 1000)}ث)`);
     if (shieldUntil > now) active.push(`درع حماية (${Math.ceil((shieldUntil - now) / 1000)}ث)`);
     if (magnetUntil > now) active.push(`مغناطيس (${Math.ceil((magnetUntil - now) / 1000)}ث)`);
     const nextText = active.join(" | ");
@@ -1531,7 +1552,6 @@ html:not(.dark) textarea {
 
     if (gameScore > bestScoreCache) {
       bestScoreCache = gameScore;
-      storageSet(localStorage, GAME_BEST_KEY, String(bestScoreCache));
       if (initialBest > 0 && !recordBroken) {
         recordBroken = true;
         bannerText = "رقم قياسي جديد!";
@@ -1543,7 +1563,7 @@ html:not(.dark) textarea {
     updatePowerHud(now);
   }
 
-  function setupGameCanvas() {
+  function initGameCanvas() {
     const canvas = hudCache.canvas || document.getElementById("offline-game-canvas");
     if (!canvas) return null;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1551,9 +1571,9 @@ html:not(.dark) textarea {
       canvas.width = GAME_W * dpr;
       canvas.height = GAME_H * dpr;
     }
-    const ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return ctx;
+    gameCtx = canvas.getContext("2d");
+    gameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return gameCtx;
   }
 
   function drawPausedScreen(ctx) {
@@ -1568,17 +1588,25 @@ html:not(.dark) textarea {
   }
 
   function stepOfflineGame(ts) {
-    if (!gameRunning || gamePaused || document.hidden) {
+    if (!gameRunning || gamePaused || document.hidden || !gameCtx) {
       gameRaf = null;
       return;
     }
-    const ctx = setupGameCanvas();
-    if (!ctx) return;
+    const ctx = gameCtx;
 
     if (!lastFrameTime) lastFrameTime = ts;
     if (!lastSpawnTime) lastSpawnTime = ts;
     const dt = Math.min((ts - lastFrameTime) / 16.67, 2.5);
     lastFrameTime = ts;
+
+    if (heatwaveActive && ts >= heatwaveUntil) {
+      heatwaveActive = false;
+      gameScore += 40;
+      bannerText = "نجوت من موجة الحر +40";
+      bannerUntil = ts + 1300;
+      playGameSfx("level");
+      updateGameHud(ts);
+    }
 
     prevPlayerX = playerX;
     const moveStep = 6 * dt;
@@ -1592,6 +1620,11 @@ html:not(.dark) textarea {
     }
     ctx.clearRect(0, 0, GAME_W, GAME_H);
 
+    if (heatwaveActive) {
+      ctx.fillStyle = "rgba(249, 115, 22, 0.10)";
+      ctx.fillRect(0, 0, GAME_W, GAME_H);
+    }
+
     ctx.fillStyle = "rgba(186, 230, 253, 0.25)";
     for (const s of bgSnow) {
       s.y += s.vy * dt;
@@ -1601,7 +1634,10 @@ html:not(.dark) textarea {
       ctx.fill();
     }
 
-    const spawnInterval = Math.max(320, 860 - gameLevel * 55);
+    const spawnInterval = heatwaveActive
+      ? Math.max(240, 520 - gameLevel * 30)
+      : Math.max(320, 860 - gameLevel * 55);
+
     if (ts - lastSpawnTime >= spawnInterval) {
       lastSpawnTime = ts;
       const r = Math.random();
@@ -1611,13 +1647,13 @@ html:not(.dark) textarea {
       else if (r < 0.10) type = "shield";
       else if (r < 0.14) type = "magnet";
       else if (r < 0.17 && gameLives < 3) type = "heart";
-      else if (r < 0.42) type = "fire";
-      else if (r < 0.67) type = "ice";
+      else if (r < (heatwaveActive ? 0.56 : 0.42)) type = "fire";
+      else if (r < 0.72) type = "ice";
 
       fallingItems.push({
         x: 24 + Math.random() * (GAME_W - 48),
         y: -16,
-        vy: (type === "star" ? 3.5 : 2.2) + Math.min(4.5, gameLevel * 0.45) + Math.random() * 1.1,
+        vy: (type === "star" ? 3.5 : 2.2) + Math.min(4.5, gameLevel * 0.45) + (heatwaveActive ? 0.7 : 0) + Math.random(),
         rot: Math.random() * 6.28,
         vRot: (Math.random() - 0.5) * 0.06,
         type
@@ -1683,6 +1719,7 @@ html:not(.dark) textarea {
           if (shieldUntil > ts) {
             shieldUntil = 0;
             playGameSfx("power");
+            vibrate(15);
             spawnGameSparks(item.x, py, "#67e8f9");
             floatingTexts.push({ x: item.x, y: py - 12, text: "SHIELD!", color: "#67e8f9", life: 30 });
           } else {
@@ -1690,9 +1727,11 @@ html:not(.dark) textarea {
             gameCombo = 0;
             shakeUntil = ts + 140;
             playGameSfx("hit");
+            vibrate(35);
             spawnGameSparks(item.x, py, "#fb7185");
             floatingTexts.push({ x: item.x, y: py - 12, text: "-1", color: "#fb7185", life: 32 });
             if (gameLives <= 0) {
+              persistBestScore();
               updateGameHud(ts);
               gameRunning = false;
               hudCache.over?.classList.remove("hidden");
@@ -1724,22 +1763,26 @@ html:not(.dark) textarea {
           }
           gameScore += 15 + cleared * 10;
           playGameSfx("freeze");
+          vibrate(15);
           bannerText = "تجميد شامل!";
           bannerUntil = ts + 1100;
           floatingTexts.push({ x: item.x, y: py - 12, text: "FREEZE!", color: "#fde047", life: 32 });
         } else if (item.type === "shield") {
           shieldUntil = ts + 7000;
           playGameSfx("power");
+          vibrate(12);
           spawnGameSparks(item.x, py, "#67e8f9");
           floatingTexts.push({ x: item.x, y: py - 12, text: "SHIELD", color: "#67e8f9", life: 30 });
         } else if (item.type === "magnet") {
           magnetUntil = ts + 6000;
           playGameSfx("power");
+          vibrate(12);
           spawnGameSparks(item.x, py, "#c4b5fd");
           floatingTexts.push({ x: item.x, y: py - 12, text: "MAGNET", color: "#c4b5fd", life: 30 });
         } else if (item.type === "heart") {
           gameLives = Math.min(3, gameLives + 1);
           playGameSfx("power");
+          vibrate(12);
           spawnGameSparks(item.x, py, "#6ee7b7");
           floatingTexts.push({ x: item.x, y: py - 12, text: "+1 LIFE", color: "#6ee7b7", life: 30 });
         } else {
@@ -1751,7 +1794,13 @@ html:not(.dark) textarea {
           const newLvl = Math.floor(gameScore / 150) + 1;
           if (newLvl > gameLevel) {
             gameLevel = newLvl;
-            bannerText = `المستوى ${gameLevel}!`;
+            if (gameLevel % 3 === 0) {
+              heatwaveActive = true;
+              heatwaveUntil = ts + 5000;
+              bannerText = "موجة حر قادمة!";
+            } else {
+              bannerText = `المستوى ${gameLevel}!`;
+            }
             bannerUntil = ts + 1400;
             playGameSfx("level");
           } else {
@@ -1767,33 +1816,37 @@ html:not(.dark) textarea {
     }
     fallingItems = nextItems;
 
-    gameSparks = gameSparks.filter(sp => sp.life > 0);
-    for (const sp of gameSparks) {
-      ctx.globalAlpha = sp.life / 18;
-      ctx.fillStyle = sp.color;
-      ctx.fillRect(sp.x, sp.y, 3, 3);
-      sp.x += sp.vx * dt;
-      sp.y += sp.vy * dt;
-      sp.life -= dt;
+    if (gameSparks.length) {
+      gameSparks = gameSparks.filter(sp => sp.life > 0);
+      for (const sp of gameSparks) {
+        ctx.globalAlpha = sp.life / 18;
+        ctx.fillStyle = sp.color;
+        ctx.fillRect(sp.x, sp.y, 3, 3);
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.life -= dt;
+      }
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
 
-    ctx.font = "bold 13px Cairo, sans-serif";
-    ctx.direction = "ltr";
-    floatingTexts = floatingTexts.filter(ft => ft.life > 0);
-    for (const ft of floatingTexts) {
-      ctx.globalAlpha = ft.life / 32;
-      ctx.fillStyle = ft.color;
-      ctx.fillText(ft.text, ft.x, ft.y);
-      ft.y -= 0.9 * dt;
-      ft.life -= dt;
+    if (floatingTexts.length) {
+      ctx.font = "bold 13px Cairo, sans-serif";
+      ctx.direction = "ltr";
+      floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+      for (const ft of floatingTexts) {
+        ctx.globalAlpha = ft.life / 32;
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ft.y -= 0.9 * dt;
+        ft.life -= dt;
+      }
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
 
     if (bannerUntil > ts && bannerText) {
       ctx.direction = "rtl";
       ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-      drawRoundedRect(ctx, GAME_W / 2 - 80, 42, 160, 34, 12);
+      drawRoundedRect(ctx, GAME_W / 2 - 90, 42, 180, 34, 12);
       ctx.fill();
       ctx.fillStyle = "#fde047";
       ctx.font = "900 15px Cairo, sans-serif";
@@ -1827,8 +1880,8 @@ html:not(.dark) textarea {
         : '<i class="fa-solid fa-pause text-xs"></i>';
     }
     if (gamePaused) {
-      const ctx = setupGameCanvas();
-      if (ctx) drawPausedScreen(ctx);
+      persistBestScore();
+      if (gameCtx) drawPausedScreen(gameCtx);
     } else if (!gameRaf) {
       lastFrameTime = 0;
       gameRaf = requestAnimationFrame(stepOfflineGame);
@@ -1837,6 +1890,7 @@ html:not(.dark) textarea {
 
   window.startOfflineGame = function() {
     cacheGameHud();
+    initGameCanvas();
     updateMuteIcon();
     gameScore = 0;
     gameLives = 3;
@@ -1844,6 +1898,8 @@ html:not(.dark) textarea {
     gameLevel = 1;
     gamePaused = false;
     recordBroken = false;
+    heatwaveActive = false;
+    heatwaveUntil = 0;
     bestScoreCache = Number(storageGet(localStorage, GAME_BEST_KEY, "0"));
     initialBest = bestScoreCache;
     shieldUntil = 0;
@@ -1880,6 +1936,7 @@ html:not(.dark) textarea {
   };
 
   window.closeOfflineGame = function() {
+    persistBestScore();
     gameRunning = false;
     gamePaused = false;
     padDir = 0;
@@ -1910,6 +1967,10 @@ html:not(.dark) textarea {
     document.addEventListener("keydown", e => {
       if (e.key === "ArrowLeft") keyState.left = true;
       if (e.key === "ArrowRight") keyState.right = true;
+      if (e.code === "Space" && gameRunning) {
+        e.preventDefault();
+        window.togglePauseGame();
+      }
     });
     document.addEventListener("keyup", e => {
       if (e.key === "ArrowLeft") keyState.left = false;

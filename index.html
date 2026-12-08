@@ -213,69 +213,6 @@ html:not(.dark) textarea {
 .toast.error   { background: #dc2626; }
 .toast.info    { background: #0891b2; }
 
-#baby-surprise-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(3, 7, 18, 0.86);
-  cursor: pointer;
-}
-#baby-surprise-overlay.is-open {
-  display: flex;
-}
-#baby-physics-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 96;
-}
-.baby-surprise-card {
-  position: relative;
-  z-index: 98;
-  max-width: 500px;
-  width: 100%;
-  padding: 28px 22px;
-  border-radius: 26px;
-  background: #0f172a;
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
-  text-align: center;
-  color: #f8fafc;
-  cursor: default;
-}
-.baby-congrats-text {
-  font-size: clamp(22px, 4.5vw, 32px);
-  font-weight: 900;
-  line-height: 1.4;
-  background: linear-gradient(135deg, #fde68a 0%, #38bdf8 48%, #f472b6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.baby-progress-track {
-  width: 100%;
-  height: 4px;
-  background: rgba(148, 163, 184, 0.22);
-  border-radius: 9999px;
-  overflow: hidden;
-  margin-top: 16px;
-}
-.baby-progress-fill {
-  height: 100%;
-  width: 100%;
-  background: linear-gradient(90deg, #38bdf8, #818cf8);
-  transform-origin: right center;
-}
-@keyframes babyShrink {
-  from { transform: scaleX(1); }
-  to   { transform: scaleX(0); }
-}
-
 #offline-game-canvas {
   touch-action: none;
   user-select: none;
@@ -327,14 +264,9 @@ html:not(.dark) textarea {
     </div>
 
     <div class="flex items-center gap-2">
-      <button type="button" onclick="openOfflineGame()" title="لعبة التبريد السريع (Offline)"
+      <button type="button" onclick="openOfflineGame()" title="لعبة التبريد السريع"
         class="w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-400 transition">
         <i class="fa-solid fa-gamepad"></i>
-      </button>
-
-      <button id="replay-celebration-btn" type="button" onclick="openBabySurprise(true)" title="احتفال المولود الجديد"
-        class="w-9 h-9 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 flex items-center justify-center text-amber-400 transition">
-        <i class="fa-solid fa-gift"></i>
       </button>
 
       <select id="lang-select" onchange="setLanguage(this.value)" aria-label="Language"
@@ -547,13 +479,17 @@ html:not(.dark) textarea {
   </section>
 </main>
 
-<!-- مودال لعبة الأوفلاين: تحدي التبريد السريع Turbo v2 -->
+<!-- مودال لعبة الأوفلاين: تحدي التبريد السريع Turbo v3 -->
 <div id="offline-game-modal" class="hidden fixed inset-0 z-[105] bg-slate-950/92 flex items-center justify-center p-4">
   <div class="glass-card rounded-3xl max-w-md w-full p-5 space-y-3 text-center">
     <div class="flex items-center justify-between gap-2">
       <h3 class="font-black text-cyan-400 text-base"><i class="fa-solid fa-snowflake ml-1"></i> تحدي التبريد Turbo</h3>
       <span id="game-level-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">المستوى 1</span>
       <div class="flex items-center gap-1.5">
+        <button id="game-mute-btn" type="button" onclick="toggleGameMute()" title="الصوت"
+          class="w-8 h-8 rounded-xl bg-slate-800 text-cyan-300 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-volume-high text-xs"></i>
+        </button>
         <button id="game-pause-btn" type="button" onclick="togglePauseGame()" title="إيقاف مؤقت"
           class="w-8 h-8 rounded-xl bg-slate-800 text-cyan-300 hover:text-white flex items-center justify-center">
           <i class="fa-solid fa-pause text-xs"></i>
@@ -623,25 +559,6 @@ html:not(.dark) textarea {
   </div>
 </div>
 
-<!-- مفاجأة المولود الجديد يس -->
-<div id="baby-surprise-overlay" onclick="handleCelebrationTap(event)">
-  <canvas id="baby-physics-canvas"></canvas>
-  <div class="baby-surprise-card" onclick="event.stopPropagation()">
-    <div class="text-4xl mb-3 text-cyan-400"><i class="fa-solid fa-baby-carriage"></i></div>
-    <h2 class="baby-congrats-text mb-3">مليون مبروك على المولود الجديد يا أبو يس</h2>
-    <p class="text-sm text-slate-300 leading-relaxed mb-5">
-      بارك الله لكم في الموهوب وشكرتم الواهب، وجعله الله قرة عينٍ لكم ومن الذرية الصالحة.
-    </p>
-    <button id="baby-close-btn" type="button" onclick="closeBabySurprise()"
-      class="px-7 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-black text-sm glow-btn cursor-pointer">
-      شكراً جزيلاً — دخول للبوابة
-    </button>
-    <div class="baby-progress-track">
-      <div id="baby-progress-fill" class="baby-progress-fill"></div>
-    </div>
-  </div>
-</div>
-
 <div id="print-receipt-area" class="hidden"></div>
 <div id="toasts"></div>
 
@@ -652,9 +569,8 @@ html:not(.dark) textarea {
   const MY_TICKETS_KEY = "rsc_client_my_tickets_v1";
   const PROFILE_KEY = "rsc_client_profile_v1";
   const PENDING_ORDERS_KEY = "rsc_client_pending_orders_v1";
-  const BABY_SHOWN_KEY = "rsc_baby_yassin_shown_session_v3";
   const GAME_BEST_KEY = "rsc_offline_best_score_v1";
-  const BABY_AUTO_CLOSE_MS = 5000;
+  const GAME_MUTE_KEY = "rsc_game_muted_v1";
 
   let currentLang = "ar";
   let supportWhatsapp = "201000000000";
@@ -662,7 +578,6 @@ html:not(.dark) textarea {
   let activeListeners = [];
   let qrScannerInstance = null;
   let lastCreatedTicket = null;
-  let babyAutoCloseTimer = null;
   let sharedAudioCtx = null;
   const inFlightLocks = new Set();
 
@@ -976,22 +891,24 @@ html:not(.dark) textarea {
   }
 
   async function syncPendingOrders() {
-    if (!navigator.onLine || !window.db) return;
-    let pending = [];
-    try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
-    if (!Array.isArray(pending) || !pending.length) return;
+    await runOnceGuard("syncPending", async () => {
+      if (!navigator.onLine || !window.db) return;
+      let pending = [];
+      try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
+      if (!Array.isArray(pending) || !pending.length) return;
 
-    const remaining = [];
-    for (const item of pending) {
-      try {
-        await window.addDoc(window.collection(window.db, "orders"), {
-          ...item,
-          createdAt: window.serverTimestamp()
-        });
-        toast(`تم إرسال طلبك المحفوظ (${item.code}) تلقائياً!`, "success");
-      } catch (_) { remaining.push(item); }
-    }
-    storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(remaining));
+      const remaining = [];
+      for (const item of pending) {
+        try {
+          await window.addDoc(window.collection(window.db, "orders"), {
+            ...item,
+            createdAt: window.serverTimestamp()
+          });
+          toast(`تم إرسال طلبك المحفوظ (${item.code}) تلقائياً!`, "success");
+        } catch (_) { remaining.push(item); }
+      }
+      storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(remaining));
+    });
   }
 
   window.handleBookingSubmit = async function(e) {
@@ -1391,7 +1308,7 @@ html:not(.dark) textarea {
     }
   }
 
-  // ===== محرك لعبة الأوفلاين: Turbo v2 (محسّن للبطارية) =====
+  // ===== محرك لعبة الأوفلاين: Turbo v3 =====
   const GAME_W = 340;
   const GAME_H = 360;
   const PADDLE_W = 74;
@@ -1399,6 +1316,7 @@ html:not(.dark) textarea {
   let gameRaf = null;
   let gameRunning = false;
   let gamePaused = false;
+  let gameMuted = storageGet(localStorage, GAME_MUTE_KEY, "0") === "1";
   let gameScore = 0;
   let gameLives = 3;
   let gameCombo = 0;
@@ -1423,6 +1341,20 @@ html:not(.dark) textarea {
   let lastFrameTime = 0;
   let padDir = 0;
   const keyState = { left: false, right: false };
+  const hudCache = {};
+
+  function cacheGameHud() {
+    hudCache.score = document.getElementById("game-score");
+    hudCache.combo = document.getElementById("game-combo");
+    hudCache.level = document.getElementById("game-level-badge");
+    hudCache.lives = document.getElementById("game-lives");
+    hudCache.power = document.getElementById("game-power-status");
+    hudCache.best = document.getElementById("game-best");
+    hudCache.pause = document.getElementById("game-pause-btn");
+    hudCache.mute = document.getElementById("game-mute-btn");
+    hudCache.over = document.getElementById("game-over-bar");
+    hudCache.canvas = document.getElementById("offline-game-canvas");
+  }
 
   function drawRoundedRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -1438,9 +1370,10 @@ html:not(.dark) textarea {
     ctx.closePath();
   }
 
-  function drawSnowflakeVector(ctx, x, y) {
+  function drawSnowflakeVector(ctx, x, y, rot = 0) {
     ctx.save();
     ctx.translate(x, y);
+    ctx.rotate(rot);
     ctx.strokeStyle = "#7dd3fc";
     ctx.lineWidth = 2.2;
     ctx.lineCap = "round";
@@ -1469,6 +1402,27 @@ html:not(.dark) textarea {
     ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,0.45)";
     ctx.fillRect(-6, -6, 6, 4);
+    ctx.restore();
+  }
+
+  function drawStarVector(ctx, x, y, rot = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.fillStyle = "#facc15";
+    ctx.strokeStyle = "#fef08a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a1 = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+      const a2 = a1 + Math.PI / 5;
+      if (i === 0) ctx.moveTo(Math.cos(a1) * 11, Math.sin(a1) * 11);
+      else ctx.lineTo(Math.cos(a1) * 11, Math.sin(a1) * 11);
+      ctx.lineTo(Math.cos(a2) * 5, Math.sin(a2) * 5);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -1520,13 +1474,14 @@ html:not(.dark) textarea {
   }
 
   function playGameSfx(type) {
+    if (gameMuted) return;
     try {
       const ctx = getAudioCtx();
       if (!ctx) return;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type === "hit" ? "sawtooth" : "sine";
-      const freq = type === "freeze" ? 1046 : type === "level" ? 987 : type === "power" ? 784 : type === "bonus" ? 880 : type === "hit" ? 170 : 620;
+      const freq = type === "star" ? 1174 : type === "freeze" ? 1046 : type === "level" ? 987 : type === "power" ? 784 : type === "bonus" ? 880 : type === "hit" ? 170 : 620;
       osc.frequency.setValueAtTime(freq, ctx.currentTime);
       gain.gain.setValueAtTime(0.025, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16);
@@ -1538,10 +1493,17 @@ html:not(.dark) textarea {
   }
 
   function getGameRank(score) {
-    if (score >= 500) return "أسطورة التكييف في البحر الأحمر";
-    if (score >= 250) return "مهندس تبريد محترف";
-    if (score >= 100) return "فني تبريد متميز";
+    if (score >= 600) return "أسطورة التكييف في البحر الأحمر";
+    if (score >= 300) return "مهندس تبريد محترف";
+    if (score >= 120) return "فني تبريد متميز";
     return "فني تبريد مبتدئ";
+  }
+
+  function updateMuteIcon() {
+    if (!hudCache.mute) return;
+    hudCache.mute.innerHTML = gameMuted
+      ? '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>'
+      : '<i class="fa-solid fa-volume-high text-xs"></i>';
   }
 
   function updatePowerHud(now) {
@@ -1551,22 +1513,18 @@ html:not(.dark) textarea {
     const nextText = active.join(" | ");
     if (nextText !== lastPowerHudText) {
       lastPowerHudText = nextText;
-      const pwrEl = document.getElementById("game-power-status");
-      if (pwrEl) pwrEl.textContent = nextText;
+      if (hudCache.power) hudCache.power.textContent = nextText;
     }
   }
 
   function updateGameHud(now = performance.now()) {
-    document.getElementById("game-score").textContent = String(gameScore);
+    if (hudCache.score) hudCache.score.textContent = String(gameScore);
     const mult = gameCombo >= 12 ? 3 : gameCombo >= 5 ? 2 : 1;
-    const comboEl = document.getElementById("game-combo");
-    if (comboEl) comboEl.textContent = mult > 1 ? ` (x${mult})` : "";
-    const lvlEl = document.getElementById("game-level-badge");
-    if (lvlEl) lvlEl.textContent = `المستوى ${gameLevel}`;
+    if (hudCache.combo) hudCache.combo.textContent = mult > 1 ? ` (x${mult})` : "";
+    if (hudCache.level) hudCache.level.textContent = `المستوى ${gameLevel}`;
 
-    const livesEl = document.getElementById("game-lives");
-    if (livesEl) {
-      livesEl.innerHTML = gameLives > 0
+    if (hudCache.lives) {
+      hudCache.lives.innerHTML = gameLives > 0
         ? Array.from({ length: gameLives }, () => '<i class="fa-solid fa-heart"></i>').join("")
         : '<i class="fa-solid fa-heart-crack"></i>';
     }
@@ -1581,12 +1539,12 @@ html:not(.dark) textarea {
         playGameSfx("level");
       }
     }
-    document.getElementById("game-best").textContent = String(bestScoreCache);
+    if (hudCache.best) hudCache.best.textContent = String(bestScoreCache);
     updatePowerHud(now);
   }
 
   function setupGameCanvas() {
-    const canvas = document.getElementById("offline-game-canvas");
+    const canvas = hudCache.canvas || document.getElementById("offline-game-canvas");
     if (!canvas) return null;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== GAME_W * dpr || canvas.height !== GAME_H * dpr) {
@@ -1596,6 +1554,17 @@ html:not(.dark) textarea {
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return ctx;
+  }
+
+  function drawPausedScreen(ctx) {
+    ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
+    ctx.fillRect(0, 0, GAME_W, GAME_H);
+    ctx.direction = "rtl";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "900 22px Cairo, sans-serif";
+    ctx.fillText("اللعبة متوقفة مؤقتاً", GAME_W / 2, GAME_H / 2);
   }
 
   function stepOfflineGame(ts) {
@@ -1638,16 +1607,19 @@ html:not(.dark) textarea {
       const r = Math.random();
       let type = "snow";
       if (r < 0.03) type = "freeze";
-      else if (r < 0.07) type = "shield";
-      else if (r < 0.11) type = "magnet";
-      else if (r < 0.14 && gameLives < 3) type = "heart";
-      else if (r < 0.39) type = "fire";
-      else if (r < 0.64) type = "ice";
+      else if (r < 0.06) type = "star";
+      else if (r < 0.10) type = "shield";
+      else if (r < 0.14) type = "magnet";
+      else if (r < 0.17 && gameLives < 3) type = "heart";
+      else if (r < 0.42) type = "fire";
+      else if (r < 0.67) type = "ice";
 
       fallingItems.push({
         x: 24 + Math.random() * (GAME_W - 48),
         y: -16,
-        vy: 2.2 + Math.min(4.5, gameLevel * 0.45) + Math.random() * 1.1,
+        vy: (type === "star" ? 3.5 : 2.2) + Math.min(4.5, gameLevel * 0.45) + Math.random() * 1.1,
+        rot: Math.random() * 6.28,
+        vRot: (Math.random() - 0.5) * 0.06,
         type
       });
     }
@@ -1667,9 +1639,18 @@ html:not(.dark) textarea {
       ctx.stroke();
     }
 
-    ctx.fillStyle = magnetUntil > ts ? "#8b5cf6" : "#06b6d4";
+    const grad = ctx.createLinearGradient(playerX - PADDLE_W / 2, py, playerX + PADDLE_W / 2, py);
+    if (magnetUntil > ts) {
+      grad.addColorStop(0, "#7c3aed");
+      grad.addColorStop(1, "#a855f7");
+    } else {
+      grad.addColorStop(0, "#0891b2");
+      grad.addColorStop(1, "#38bdf8");
+    }
+    ctx.fillStyle = grad;
     drawRoundedRect(ctx, playerX - PADDLE_W / 2, py, PADDLE_W, PADDLE_H, 9);
     ctx.fill();
+
     ctx.fillStyle = "#ecfeff";
     ctx.font = "bold 11px Cairo, sans-serif";
     ctx.textAlign = "center";
@@ -1679,18 +1660,20 @@ html:not(.dark) textarea {
 
     const nextItems = [];
     for (const item of fallingItems) {
-      if (magnetUntil > ts && (item.type === "snow" || item.type === "ice")) {
-        item.x += (playerX - item.x) * 0.08 * dt;
+      if (magnetUntil > ts && (item.type === "snow" || item.type === "ice" || item.type === "star")) {
+        item.x += (playerX - item.x) * 0.085 * dt;
       }
       item.y += item.vy * dt;
+      item.rot += item.vRot * dt;
 
       if (item.type === "fire") drawFlameVector(ctx, item.x, item.y);
       else if (item.type === "ice") drawIceCubeVector(ctx, item.x, item.y);
+      else if (item.type === "star") drawStarVector(ctx, item.x, item.y, item.rot);
       else if (item.type === "freeze") drawOrbVector(ctx, item.x, item.y, "#0284c7", "#fde047", "F");
       else if (item.type === "shield") drawOrbVector(ctx, item.x, item.y, "#0891b2", "#67e8f9", "S");
       else if (item.type === "magnet") drawOrbVector(ctx, item.x, item.y, "#7c3aed", "#c4b5fd", "M");
       else if (item.type === "heart") drawOrbVector(ctx, item.x, item.y, "#059669", "#6ee7b7", "+");
-      else drawSnowflakeVector(ctx, item.x, item.y);
+      else drawSnowflakeVector(ctx, item.x, item.y, item.rot);
 
       const hitY = item.y + 10 >= py && item.y - 10 <= py + PADDLE_H;
       const hitX = Math.abs(item.x - playerX) <= PADDLE_W / 2 + 11;
@@ -1712,7 +1695,7 @@ html:not(.dark) textarea {
             if (gameLives <= 0) {
               updateGameHud(ts);
               gameRunning = false;
-              document.getElementById("game-over-bar").classList.remove("hidden");
+              hudCache.over?.classList.remove("hidden");
               ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
               ctx.fillRect(0, 0, GAME_W, GAME_H);
               ctx.direction = "rtl";
@@ -1762,7 +1745,8 @@ html:not(.dark) textarea {
         } else {
           gameCombo++;
           const mult = gameCombo >= 12 ? 3 : gameCombo >= 5 ? 2 : 1;
-          const pts = (item.type === "ice" ? 25 : 10) * mult;
+          const base = item.type === "star" ? 50 : item.type === "ice" ? 25 : 10;
+          const pts = base * mult;
           gameScore += pts;
           const newLvl = Math.floor(gameScore / 150) + 1;
           if (newLvl > gameLevel) {
@@ -1771,10 +1755,10 @@ html:not(.dark) textarea {
             bannerUntil = ts + 1400;
             playGameSfx("level");
           } else {
-            playGameSfx(item.type === "ice" ? "bonus" : "catch");
+            playGameSfx(item.type === "star" ? "star" : item.type === "ice" ? "bonus" : "catch");
           }
-          spawnGameSparks(item.x, py, "#38bdf8");
-          floatingTexts.push({ x: item.x, y: py - 12, text: `+${pts}`, color: mult > 1 ? "#fbbf24" : "#38bdf8", life: 28 });
+          spawnGameSparks(item.x, py, item.type === "star" ? "#facc15" : "#38bdf8");
+          floatingTexts.push({ x: item.x, y: py - 12, text: `+${pts}`, color: item.type === "star" || mult > 1 ? "#fbbf24" : "#38bdf8", life: 28 });
         }
         updateGameHud(ts);
         continue;
@@ -1828,22 +1812,32 @@ html:not(.dark) textarea {
     padDir = dir;
   };
 
+  window.toggleGameMute = function() {
+    gameMuted = !gameMuted;
+    storageSet(localStorage, GAME_MUTE_KEY, gameMuted ? "1" : "0");
+    updateMuteIcon();
+  };
+
   window.togglePauseGame = function() {
     if (!gameRunning) return;
     gamePaused = !gamePaused;
-    const btn = document.getElementById("game-pause-btn");
-    if (btn) {
-      btn.innerHTML = gamePaused
+    if (hudCache.pause) {
+      hudCache.pause.innerHTML = gamePaused
         ? '<i class="fa-solid fa-play text-xs"></i>'
         : '<i class="fa-solid fa-pause text-xs"></i>';
     }
-    if (!gamePaused && !gameRaf) {
+    if (gamePaused) {
+      const ctx = setupGameCanvas();
+      if (ctx) drawPausedScreen(ctx);
+    } else if (!gameRaf) {
       lastFrameTime = 0;
       gameRaf = requestAnimationFrame(stepOfflineGame);
     }
   };
 
   window.startOfflineGame = function() {
+    cacheGameHud();
+    updateMuteIcon();
     gameScore = 0;
     gameLives = 3;
     gameCombo = 0;
@@ -1872,9 +1866,8 @@ html:not(.dark) textarea {
     padDir = 0;
     playerX = GAME_W / 2;
     prevPlayerX = playerX;
-    const btn = document.getElementById("game-pause-btn");
-    if (btn) btn.innerHTML = '<i class="fa-solid fa-pause text-xs"></i>';
-    document.getElementById("game-over-bar").classList.add("hidden");
+    if (hudCache.pause) hudCache.pause.innerHTML = '<i class="fa-solid fa-pause text-xs"></i>';
+    hudCache.over?.classList.add("hidden");
     updateGameHud();
     gameRunning = true;
     if (gameRaf) cancelAnimationFrame(gameRaf);
@@ -1924,136 +1917,6 @@ html:not(.dark) textarea {
     });
   }
 
-  // ===== محرك الاحتفال =====
-  let rafId = null;
-  let particles = [];
-  let celebrationRunning = false;
-
-  function playCelebrationChime() {
-    try {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1046.50];
-      notes.forEach((freq, i) => {
-        const t = ctx.currentTime + i * 0.14;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(0.032, t + 0.035);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.68);
-      });
-    } catch (_) {}
-  }
-
-  function spawnBurst(x, y, count = 36) {
-    const colors = ["#38bdf8", "#fde047", "#f472b6", "#34d399", "#a78bfa", "#fb7185"];
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 2.5 + Math.random() * 6;
-      particles.push({
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 2,
-        size: 4 + Math.random() * 5,
-        color: colors[i % colors.length],
-        alpha: 1,
-        rot: Math.random() * 6.28,
-        vRot: (Math.random() - 0.5) * 0.25
-      });
-    }
-    if (celebrationRunning && !rafId && !document.hidden) {
-      rafId = requestAnimationFrame(stepCelebration);
-    }
-  }
-
-  function stepCelebration() {
-    const canvas = document.getElementById("baby-physics-canvas");
-    const ctx = canvas?.getContext("2d");
-    if (!celebrationRunning || document.hidden || !ctx || !particles.length) {
-      if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
-      rafId = null;
-      return;
-    }
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    particles = particles.filter(p => p.alpha > 0.04 && p.y < canvas.height + 24);
-
-    for (const p of particles) {
-      p.vy += 0.16;
-      p.vx *= 0.99;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.vRot;
-      p.alpha *= 0.982;
-
-      ctx.save();
-      ctx.globalAlpha = p.alpha;
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
-      ctx.restore();
-    }
-
-    if (particles.length) {
-      rafId = requestAnimationFrame(stepCelebration);
-    } else {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      rafId = null;
-    }
-  }
-
-  window.handleCelebrationTap = function(e) {
-    spawnBurst(e.clientX, e.clientY, 40);
-  };
-
-  window.openBabySurprise = function(withSound = false) {
-    if (babyAutoCloseTimer) clearTimeout(babyAutoCloseTimer);
-    const overlay = document.getElementById("baby-surprise-overlay");
-    const canvas = document.getElementById("baby-physics-canvas");
-    const fill = document.getElementById("baby-progress-fill");
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    overlay.style.display = "flex";
-    overlay.classList.add("is-open");
-
-    if (fill) {
-      fill.style.animation = "none";
-      void fill.offsetWidth;
-      fill.style.animation = `babyShrink ${BABY_AUTO_CLOSE_MS}ms linear forwards`;
-    }
-
-    celebrationRunning = true;
-    particles = [];
-    spawnBurst(canvas.width * 0.18, canvas.height * 0.85, 50);
-    spawnBurst(canvas.width * 0.82, canvas.height * 0.85, 50);
-    if (withSound) playCelebrationChime();
-
-    babyAutoCloseTimer = setTimeout(() => {
-      window.closeBabySurprise();
-    }, BABY_AUTO_CLOSE_MS);
-  };
-
-  window.closeBabySurprise = function() {
-    if (babyAutoCloseTimer) {
-      clearTimeout(babyAutoCloseTimer);
-      babyAutoCloseTimer = null;
-    }
-    const overlay = document.getElementById("baby-surprise-overlay");
-    celebrationRunning = false;
-    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    particles = [];
-    overlay.classList.remove("is-open");
-    overlay.style.display = "none";
-  };
-
   function handleNetworkState(autoOpenGame = false) {
     const banner = document.getElementById("offline-banner");
     if (!navigator.onLine) {
@@ -2066,9 +1929,6 @@ html:not(.dark) textarea {
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && celebrationRunning && particles.length && !rafId) {
-      rafId = requestAnimationFrame(stepCelebration);
-    }
     if (!document.hidden && gameRunning && !gamePaused && !gameRaf) {
       lastFrameTime = 0;
       gameRaf = requestAnimationFrame(stepOfflineGame);
@@ -2077,7 +1937,6 @@ html:not(.dark) textarea {
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
-      closeBabySurprise();
       closeOfflineGame();
       toggleQrModal(false);
       closeEditModal();
@@ -2109,17 +1968,12 @@ html:not(.dark) textarea {
     loadSavedProfile();
     renderMyRecentTickets();
     handleNetworkState(!navigator.onLine);
-    document.getElementById("baby-close-btn")?.addEventListener("click", window.closeBabySurprise);
-    if ("serviceWorker" in navigator && !location.hostname.includes("blogspot")) {
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !location.hostname.includes("blogspot")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
     if (window.db) {
       loadPublicSettings();
       syncPendingOrders();
-    }
-    if (navigator.onLine && !storageGet(sessionStorage, BABY_SHOWN_KEY)) {
-      storageSet(sessionStorage, BABY_SHOWN_KEY, "1");
-      setTimeout(() => openBabySurprise(false), 350);
     }
   });
 })();

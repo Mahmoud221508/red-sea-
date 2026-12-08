@@ -15,7 +15,7 @@ tailwind.config = {
   theme: {
     extend: {
       boxShadow: {
-        "cloud-9d": "0 16px 42px rgba(6, 182, 212, 0.2)"
+        "cloud-9d": "0 16px 42px rgba(6, 182, 212, 0.22)"
       }
     }
   }
@@ -167,6 +167,7 @@ html:not(.dark) .bg-slate-800\/90 { background-color: #e2e8f0 !important; border
 html:not(.dark) button.bg-cyan-600.text-white,
 html:not(.dark) button.bg-emerald-600.text-white,
 html:not(.dark) button.bg-rose-600.text-white,
+html:not(.dark) button.bg-amber-600.text-white,
 html:not(.dark) a.bg-emerald-600.text-white { color: #ffffff !important; }
 html:not(.dark) select,
 html:not(.dark) input,
@@ -216,7 +217,7 @@ html:not(.dark) textarea {
 .toast.info    { background: #0891b2; }
 
 .game-stage-3d {
-  perspective: 900px;
+  perspective: 950px;
 }
 #offline-game-canvas {
   touch-action: none;
@@ -225,7 +226,7 @@ html:not(.dark) textarea {
   background: #020617;
   border: 1.5px solid rgba(56, 189, 248, 0.45);
   border-radius: 20px;
-  box-shadow: 0 18px 40px rgba(6, 182, 212, 0.22), inset 0 0 24px rgba(56, 189, 248, 0.12);
+  box-shadow: 0 18px 40px rgba(6, 182, 212, 0.24), inset 0 0 26px rgba(56, 189, 248, 0.14);
   display: block;
   width: 100%;
   max-width: 340px;
@@ -233,6 +234,7 @@ html:not(.dark) textarea {
   margin: 0 auto;
   transform: rotateX(4deg);
   will-change: transform;
+  cursor: pointer;
 }
 
 @media print {
@@ -273,8 +275,9 @@ html:not(.dark) textarea {
 
     <div class="flex items-center gap-2">
       <button type="button" onclick="openOfflineGame()" title="لعبة التبريد 3D"
-        class="w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-400 transition">
+        class="relative w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-400 transition">
         <i class="fa-solid fa-gamepad"></i>
+        <span id="pending-sync-badge" class="hidden -top-1 -right-1 absolute w-2.5 h-2.5 rounded-full bg-amber-400"></span>
       </button>
 
       <select id="lang-select" onchange="setLanguage(this.value)" aria-label="Language"
@@ -305,11 +308,11 @@ html:not(.dark) textarea {
   <div id="offline-banner" class="hidden glass-card rounded-2xl p-3.5 border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2 text-xs font-bold text-amber-300">
       <i class="fa-solid fa-wifi text-amber-400"></i>
-      <span>انقطع الإنترنت! يمكنك تسجيل طلبك محلياً وسيُرسل تلقائياً فور عودة الاتصال.</span>
+      <span data-i18n="offlineNotice">انقطع الإنترنت! يمكنك تسجيل طلبك محلياً وسيُرسل تلقائياً فور عودة الاتصال.</span>
     </div>
     <button type="button" onclick="openOfflineGame()"
       class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black">
-      العب الآن <i class="fa-solid fa-gamepad mr-1"></i>
+      <span data-i18n="playNow">العب الآن</span> <i class="fa-solid fa-gamepad mr-1"></i>
     </button>
   </div>
 
@@ -340,7 +343,7 @@ html:not(.dark) textarea {
           مسح بياناتي المحفوظة
         </button>
         <span class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
-          <i class="fa-solid fa-bolt ml-1"></i> استجابة سريعة
+          <i class="fa-solid fa-bolt ml-1"></i> <span data-i18n="fastResponse">استجابة سريعة</span>
         </span>
       </div>
     </div>
@@ -454,9 +457,14 @@ html:not(.dark) textarea {
       </div>
 
       <div id="my-recent-tickets-wrap" class="hidden space-y-2">
-        <div class="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
-          <i class="fa-solid fa-clock-rotate-left"></i>
-          <span>طلباتي المسجلة من هذا الجهاز:</span>
+        <div class="text-xs font-bold text-cyan-400 flex items-center justify-between">
+          <span class="flex items-center gap-1.5">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>طلباتي المسجلة من هذا الجهاز:</span>
+          </span>
+          <button type="button" onclick="syncPendingOrders(true)" class="text-[11px] text-amber-300 hover:underline">
+            مزامنة المعلق
+          </button>
         </div>
         <div id="my-recent-tickets" class="flex flex-wrap gap-2"></div>
       </div>
@@ -514,11 +522,18 @@ html:not(.dark) textarea {
     <form onsubmit="submitOrderEdit(event)" class="space-y-3">
       <div>
         <label class="block text-xs font-bold text-slate-400 mb-1">العنوان</label>
-        <input id="edit-location" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+        <input id="edit-location" type="text" required maxlength="140" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">الأولوية</label>
+        <select id="edit-urgency" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+          <option value="عادي">عادي (خلال 24 ساعة)</option>
+          <option value="عاجل">عاجل (توقف تبريد / طوارئ)</option>
+        </select>
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-400 mb-1">وصف العطل</label>
-        <textarea id="edit-issue" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
+        <textarea id="edit-issue" rows="3" required maxlength="500" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
       </div>
       <div class="flex gap-2 pt-2">
         <button type="submit" class="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm">حفظ التعديلات</button>
@@ -591,7 +606,7 @@ html:not(.dark) textarea {
         class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm">
         <i class="fa-solid fa-chevron-right ml-1"></i> يمين
       </button>
-      <button type="button" onclick="restartOfflineGame()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs">
+      <button type="button" onclick="restartOfflineGame()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs" title="إعادة الجولة">
         <i class="fa-solid fa-rotate-right"></i>
       </button>
       <button type="button" onpointerdown="setGameMove(1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
@@ -622,6 +637,9 @@ const I18N = {
   ar: {
     subtitle: "بوابة العميل — حجز وتتبع الصيانة الفوري",
     whatsappSupport: "دعم واتساب",
+    offlineNotice: "انقطع الإنترنت! يمكنك تسجيل طلبك محلياً وسيُرسل تلقائياً فور عودة الاتصال.",
+    playNow: "العب الآن",
+    fastResponse: "استجابة سريعة",
     tabBook: "حجز صيانة جديد",
     tabTrack: "تتبع طلبي",
     bookTitle: "طلب زيارة فني / صيانة فورية",
@@ -642,6 +660,9 @@ const I18N = {
   en: {
     subtitle: "Client Portal — Instant Maintenance Booking & Tracking",
     whatsappSupport: "WhatsApp Support",
+    offlineNotice: "You are offline! Your request is saved locally and will sync automatically when online.",
+    playNow: "Play Now",
+    fastResponse: "Fast Response",
     tabBook: "Book Maintenance",
     tabTrack: "Track My Order",
     bookTitle: "Request Technician / Maintenance",
@@ -662,6 +683,9 @@ const I18N = {
   de: {
     subtitle: "Kundenportal — Wartungsbuchung & Statusverfolgung",
     whatsappSupport: "WhatsApp-Support",
+    offlineNotice: "Keine Internetverbindung! Anfrage wird lokal gespeichert und automatisch gesendet.",
+    playNow: "Jetzt spielen",
+    fastResponse: "Schnelle Reaktion",
     tabBook: "Wartung buchen",
     tabTrack: "Auftrag verfolgen",
     bookTitle: "Techniker / Sofortwartung anfordern",
@@ -682,6 +706,9 @@ const I18N = {
   ru: {
     subtitle: "Портал клиента — Заказ и отслеживание ремонта",
     whatsappSupport: "Поддержка WhatsApp",
+    offlineNotice: "Нет интернета! Заявка сохранена локально и отправится при восстановлении сети.",
+    playNow: "Играть",
+    fastResponse: "Быстрый отклик",
     tabBook: "Заказать ремонт",
     tabTrack: "Отследить заказ",
     bookTitle: "Вызов мастера / Срочный ремонт",
@@ -889,7 +916,9 @@ function loadSavedProfile() {
     if (p?.name) document.getElementById("book-name").value = p.name;
     if (p?.phone) {
       document.getElementById("book-phone").value = p.phone;
-      document.getElementById("track-phone-input").value = p.phone;
+      if (!document.getElementById("track-phone-input").value) {
+        document.getElementById("track-phone-input").value = p.phone;
+      }
     }
     if (p?.location) document.getElementById("book-location").value = p.location;
     if (p?.name || p?.phone || p?.location) {
@@ -921,6 +950,14 @@ function saveMyTicket(code, phone, device) {
   list = list.filter((t) => t.code !== code);
   list.unshift({ code, phone, device, at: Date.now() });
   storageSet(localStorage, MY_TICKETS_KEY, JSON.stringify(list.slice(0, 6)));
+}
+
+function updatePendingBadge() {
+  const badge = document.getElementById("pending-sync-badge");
+  if (!badge) return;
+  let pending = [];
+  try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
+  badge.classList.toggle("hidden", !Array.isArray(pending) || pending.length === 0);
 }
 
 function renderMyRecentTickets() {
@@ -1011,6 +1048,7 @@ async function handleBookingSubmit(e) {
       if (!Array.isArray(pending)) pending = [];
       pending.push(payload);
       storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(pending));
+      updatePendingBadge();
       savedOnlineOrOffline = true;
       toast("الإنترنت مفصول — تم حفظ طلبك وسيرفع تلقائياً عند عودة الشبكة!", "info");
     } else if (err?.code === "auth/operation-not-allowed" || err?.code === "auth/admin-restricted-operation") {
@@ -1040,6 +1078,7 @@ async function handleBookingSubmit(e) {
   document.getElementById("booking-form").reset();
   toggleNoEquipCode(false);
   loadSavedProfile();
+  renderMyRecentTickets();
 }
 
 function trackJustCreated() {
@@ -1048,11 +1087,18 @@ function trackJustCreated() {
   quickTrack(lastCreatedOrder.code, lastCreatedOrder.phone);
 }
 
-async function syncPendingOrders() {
-  if (!navigator.onLine || !window.db || !window.auth) return;
+async function syncPendingOrders(notifyIfEmpty = false) {
   let pending = [];
   try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
-  if (!Array.isArray(pending) || !pending.length) return;
+  if (!Array.isArray(pending) || !pending.length) {
+    updatePendingBadge();
+    if (notifyIfEmpty) toast("لا توجد طلبات معلّقة للمزامنة", "info");
+    return;
+  }
+  if (!navigator.onLine || !window.db || !window.auth) {
+    if (notifyIfEmpty) toast("لا يوجد اتصال بالإنترنت حالياً", "error");
+    return;
+  }
 
   try {
     const user = await ensureAnonAuth();
@@ -1074,6 +1120,7 @@ async function syncPendingOrders() {
       }
     }
     storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(stillPending));
+    updatePendingBadge();
     if (stillPending.length < pending.length) {
       toast("تمت مزامنة الطلبات المحفوظة مع السحابة بنجاح", "success");
     }
@@ -1143,6 +1190,7 @@ async function trackOrder(code, inputPhone) {
 
     currentOrder = found;
     saveMyTicket(found.code, found.phone, found.device);
+    renderMyRecentTickets();
     renderOrderDetails(found);
 
     activeOrderUnsub = window.onSnapshot(
@@ -1166,7 +1214,9 @@ function renderOrderDetails(o) {
   const card = document.getElementById("track-result-card");
   if (!card) return;
   const st = STATUS_MAP[o.status] || STATUS_MAP.new;
-  const canModify = o.status === "new" && o._col === "orders" && (!o.uid || o.uid === window.auth?.currentUser?.uid);
+  const isEditableState = o.status === "new" || o.status === "pending";
+  const canModify = isEditableState && o._col === "orders" && (!o.uid || o.uid === window.auth?.currentUser?.uid);
+  const canRate = (o.status === "completed" || o.status === "done") && !o.clientRating && o._col === "orders";
   const steps = ["تم الاستلام", "تعيين الفني", "قيد التنفيذ", "تمت الصيانة"];
 
   card.innerHTML = `
@@ -1175,7 +1225,10 @@ function renderOrderDetails(o) {
         <div class="text-xs text-slate-400">كود الطلب</div>
         <div class="text-xl font-black text-cyan-400" dir="ltr">${escapeHtml(o.code)}</div>
       </div>
-      <span class="px-3 py-1.5 rounded-full text-xs font-extrabold border ${st.color}">${escapeHtml(st.label)}</span>
+      <div class="flex items-center gap-2">
+        ${o.urgency ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${o.urgency === "عاجل" ? "bg-rose-500/15 text-rose-300 border-rose-500/30" : "bg-slate-800 text-slate-300 border-slate-700"}">${escapeHtml(o.urgency)}</span>` : ""}
+        <span class="px-3 py-1.5 rounded-full text-xs font-extrabold border ${st.color}">${escapeHtml(st.label)}</span>
+      </div>
     </div>
 
     ${st.step > 0 ? `
@@ -1198,7 +1251,16 @@ function renderOrderDetails(o) {
       <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">تاريخ الطلب:</span> <strong class="text-white">${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</strong></div>
       ${o.assignedTech ? `<div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 sm:col-span-2"><span class="text-indigo-300">الفني المسؤول:</span> <strong class="text-white">${escapeHtml(o.assignedTech)}</strong></div>` : ""}
       <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800 sm:col-span-2"><span class="text-slate-400">وصف العطل:</span> <p class="text-white mt-1">${escapeHtml(o.issue)}</p></div>
+      ${o.clientRating ? `<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 sm:col-span-2"><span class="text-amber-300">تقييمك للخدمة:</span> <strong class="text-white">${escapeHtml(String(o.clientRating))} / 5</strong></div>` : ""}
     </div>
+
+    ${canRate ? `
+    <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-bold text-amber-200">قيّم جودة الخدمة المقدمة:</span>
+      <div class="flex items-center gap-1.5">
+        ${[1,2,3,4,5].map((n) => `<button type="button" onclick="rateOrder(${n})" class="px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black">${n} ★</button>`).join("")}
+      </div>
+    </div>` : ""}
 
     <div class="flex flex-wrap gap-2 pt-2">
       <a href="${escapeHtml(buildWhatsappOrderUrl(o))}" target="_blank" rel="noopener noreferrer"
@@ -1217,9 +1279,20 @@ function renderOrderDetails(o) {
   `;
 }
 
+async function rateOrder(stars) {
+  if (!currentOrder || !window.db) return;
+  try {
+    await window.updateDoc(window.doc(window.db, currentOrder._col, currentOrder._id), { clientRating: stars });
+    toast("شكراً لتقييمك! تم حفظ التقييم بنجاح", "success");
+  } catch (_) {
+    toast("تعذر حفظ التقييم حالياً", "error");
+  }
+}
+
 function openEditModal() {
   if (!currentOrder) return;
   document.getElementById("edit-location").value = currentOrder.location || "";
+  document.getElementById("edit-urgency").value = currentOrder.urgency || "عادي";
   document.getElementById("edit-issue").value = currentOrder.issue || "";
   document.getElementById("edit-order-modal").classList.remove("hidden");
 }
@@ -1231,9 +1304,10 @@ async function submitOrderEdit(e) {
   e.preventDefault();
   if (!currentOrder || !window.db) return;
   const location = document.getElementById("edit-location").value.trim();
+  const urgency = document.getElementById("edit-urgency").value;
   const issue = document.getElementById("edit-issue").value.trim();
   try {
-    await window.updateDoc(window.doc(window.db, currentOrder._col, currentOrder._id), { location, issue });
+    await window.updateDoc(window.doc(window.db, currentOrder._col, currentOrder._id), { location, urgency, issue });
     closeEditModal();
     toast("تم تحديث بيانات الطلب", "success");
   } catch (_) {
@@ -1265,6 +1339,7 @@ function printCurrentOrder() {
       <p><strong>الهاتف:</strong> ${escapeHtml(o.phone)}</p>
       <p><strong>العنوان:</strong> ${escapeHtml(o.location)}</p>
       <p><strong>الجهاز:</strong> ${escapeHtml(o.device)}</p>
+      <p><strong>الأولوية:</strong> ${escapeHtml(o.urgency || "عادي")}</p>
       <p><strong>كود المعدة:</strong> ${escapeHtml(o.equipmentCode || "بدون كود")}</p>
       <p><strong>العطل:</strong> ${escapeHtml(o.issue)}</p>
       <p><strong>التاريخ:</strong> ${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</p>
@@ -1322,7 +1397,7 @@ let gameState = null;
 let sharedAudioCtx = null;
 let lastFrameTime = 0;
 const hudCache = {};
-const stars3D = Array.from({ length: 28 }, (_, i) => ({
+const stars3D = Array.from({ length: 32 }, (_, i) => ({
   x: (i * 53) % 340,
   y: (i * 97) % 360,
   z: 0.4 + (i % 4) * 0.35
@@ -1398,7 +1473,6 @@ function buildStatic3DBackground(dpr) {
   bctx.fillStyle = grad;
   bctx.fillRect(0, 0, 340, 360);
 
-  // شبكة أرضية 3D منظوريه
   bctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
   bctx.lineWidth = 1;
   const horizonY = 235;
@@ -1451,12 +1525,10 @@ function draw3DIceCube(ctx, x, y, s, label, isCrystal) {
   ctx.translate(x, y);
   const depth = 5;
 
-  // وجه خلفي 3D
   ctx.fillStyle = isCrystal ? "#0284c7" : "#0369a1";
   drawRoundedRect(ctx, -s + depth, -s - depth, s * 2, s * 2, 5);
   ctx.fill();
 
-  // وجه أمامي لامع
   const g = ctx.createLinearGradient(-s, -s, s, s);
   g.addColorStop(0, isCrystal ? "#bae6fd" : "#7dd3fc");
   g.addColorStop(0.55, isCrystal ? "#38bdf8" : "#0ea5e9");
@@ -1468,12 +1540,10 @@ function draw3DIceCube(ctx, x, y, s, label, isCrystal) {
   ctx.fill();
   ctx.stroke();
 
-  // لمعة علوية 3D
   ctx.fillStyle = "rgba(255,255,255,0.45)";
   drawRoundedRect(ctx, -s + 3, -s + 2, s * 2 - 8, 4, 2);
   ctx.fill();
 
-  // الاسم بخط صغير وواضح على الثلجة
   ctx.fillStyle = "#082f49";
   ctx.font = "900 9.5px Cairo, sans-serif";
   ctx.textAlign = "center";
@@ -1486,7 +1556,6 @@ function draw3DPowerStar(ctx, x, y, r, angle, label) {
   ctx.save();
   ctx.translate(x, y);
 
-  // هالة سريعة بدون shadowBlur
   const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.45);
   aura.addColorStop(0, "rgba(251, 191, 36, 0.55)");
   aura.addColorStop(1, "rgba(251, 191, 36, 0)");
@@ -1497,7 +1566,6 @@ function draw3DPowerStar(ctx, x, y, r, angle, label) {
 
   ctx.save();
   ctx.rotate(angle);
-  // طبقة ظل 3D خلفية
   ctx.fillStyle = "#b45309";
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
@@ -1511,7 +1579,6 @@ function draw3DPowerStar(ctx, x, y, r, angle, label) {
   ctx.closePath();
   ctx.fill();
 
-  // وجه النجمة الذهبية 3D
   const sg = ctx.createLinearGradient(-r, -r, r, r);
   sg.addColorStop(0, "#fef08a");
   sg.addColorStop(0.5, "#f59e0b");
@@ -1533,7 +1600,6 @@ function draw3DPowerStar(ctx, x, y, r, angle, label) {
   ctx.stroke();
   ctx.restore();
 
-  // اسم محمود بخط صغير في منتصف النجمة
   ctx.fillStyle = "#451a03";
   ctx.font = "900 8.5px Cairo, sans-serif";
   ctx.textAlign = "center";
@@ -1588,13 +1654,13 @@ function draw3DOrb(ctx, x, y, r, letter, cTop, cBot) {
 function spawnParticles(x, y, color, count) {
   if (!gameState) return;
   for (let i = 0; i < count; i++) {
-    if (gameState.particles.length >= 65) break;
+    if (gameState.particles.length >= 75) break;
     const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-    const spd = 65 + Math.random() * 140;
+    const spd = 70 + Math.random() * 145;
     gameState.particles.push({
       x, y,
       vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd - 30,
+      vy: Math.sin(ang) * spd - 35,
       life: 0.45 + Math.random() * 0.25,
       maxLife: 0.65,
       r: 2.2 + Math.random() * 2.5,
@@ -1604,7 +1670,7 @@ function spawnParticles(x, y, color, count) {
 }
 
 function addFloatingText(x, y, text, color) {
-  if (!gameState || gameState.popups.length >= 16) return;
+  if (!gameState || gameState.popups.length >= 18) return;
   gameState.popups.push({ x, y, text, color, life: 0.8 });
 }
 
@@ -1613,7 +1679,8 @@ function resetGameState() {
   gameState = {
     px: 170,
     prevPx: 170,
-    pw: 72,
+    vx: 0,
+    pw: 74,
     score: 0,
     best,
     lives: 3,
@@ -1634,6 +1701,8 @@ function resetGameState() {
   };
   gamePaused = false;
   document.getElementById("game-pause-overlay")?.classList.add("hidden");
+  const pIcon = document.getElementById("game-pause-icon");
+  if (pIcon) pIcon.className = "fa-solid fa-pause";
   updateGameHud(true);
 }
 
@@ -1645,7 +1714,8 @@ function updateGameHud(force = false) {
   const sOn = gameState.shieldUntil > now ? 1 : 0;
   const mOn = gameState.magnetUntil > now ? 1 : 0;
   const hOn = gameState.heatwaveUntil > now ? 1 : 0;
-  const sig = `${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${hOn}`;
+  const cTier = gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1;
+  const sig = `${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${hOn}|${cTier}`;
   if (!force && sig === lastHudSig) return;
   lastHudSig = sig;
 
@@ -1665,6 +1735,7 @@ function updateGameHud(force = false) {
   }
 
   const badges = [];
+  if (cTier > 1) badges.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Combo x${cTier}</span>`);
   if (fOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تجميد</span>');
   if (sOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">درع</span>');
   if (mOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">مغناطيس</span>');
@@ -1684,8 +1755,8 @@ function spawnGameItem() {
   const heat = gameState.heatwaveUntil > now;
   const r = Math.random();
   let kind = "snow";
-  if (heat && r < 0.50) kind = "flame";
-  else if (r < 0.23) kind = "flame";
+  if (heat && r < 0.48) kind = "flame";
+  else if (r < 0.22) kind = "flame";
   else if (r < 0.48) kind = "cube";
   else if (r < 0.56) kind = "star";
   else if (r < 0.59) kind = "freeze";
@@ -1700,7 +1771,7 @@ function spawnGameItem() {
   gameState.items.push({
     x: 24 + Math.random() * 292,
     y: -22,
-    vy: 112 + gameState.level * 17 + Math.random() * 42,
+    vy: 115 + gameState.level * 17 + Math.random() * 42,
     r: kind === "star" ? 17 : 14,
     kind,
     label,
@@ -1721,7 +1792,6 @@ function gameLoop(ts) {
     ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
   }
 
-  // خلفية 3D سريعة من offscreen canvas
   if (gameBgCanvas) {
     ctx.drawImage(gameBgCanvas, 0, 0, 340, 360);
   } else {
@@ -1729,7 +1799,6 @@ function gameLoop(ts) {
     ctx.fillRect(0, 0, 340, 360);
   }
 
-  // نجوم 3D متحركة بالعمق
   ctx.fillStyle = "rgba(186, 230, 253, 0.55)";
   for (const st of stars3D) {
     st.y += 28 * st.z * dt;
@@ -1738,26 +1807,41 @@ function gameLoop(ts) {
   }
 
   if (gameState.over) {
-    ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
+    ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
     ctx.fillRect(0, 0, 340, 360);
     ctx.fillStyle = "#f8fafc";
     ctx.font = "900 22px Cairo, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("انتهت الجولة!", 170, 152);
+    ctx.fillText("انتهت الجولة!", 170, 138);
     ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 15px Cairo, sans-serif";
-    ctx.fillText(`النتيجة: ${gameState.score} | الأعلى: ${gameState.best}`, 170, 188);
+    ctx.font = "bold 14px Cairo, sans-serif";
+    ctx.fillText(`النتيجة: ${gameState.score} | الأعلى: ${gameState.best}`, 170, 170);
+
+    drawRoundedRect(ctx, 102, 196, 136, 38, 12);
+    ctx.fillStyle = "#0891b2";
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 13px Cairo, sans-serif";
+    ctx.fillText("العب مرة أخرى", 170, 215);
+
     ctx.restore();
     gameAnimId = null;
     return;
   }
 
   gameState.prevPx = gameState.px;
-  gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, gameState.px + gameMoveDir * 290 * dt));
+  if (gameMoveDir !== 0) {
+    gameState.vx = gameMoveDir * 330;
+    gameState.px += gameState.vx * dt;
+  } else {
+    gameState.vx *= Math.pow(0.001, dt);
+    gameState.px += gameState.vx * dt;
+  }
+  gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, gameState.px));
 
   const slowFactor = gameState.freezeUntil > ts ? 0.45 : 1;
   gameState.spawnAcc += dt;
-  const interval = Math.max(0.28, 0.70 - gameState.level * 0.04);
+  const interval = Math.max(0.27, 0.68 - gameState.level * 0.04);
   if (gameState.spawnAcc >= interval) {
     gameState.spawnAcc = 0;
     spawnGameItem();
@@ -1781,7 +1865,7 @@ function gameLoop(ts) {
     it.y += it.vy * slowFactor * dt;
     it.rot += 2.2 * dt;
     if (gameState.magnetUntil > ts && it.kind !== "flame") {
-      it.x += (gameState.px - it.x) * 3.5 * dt;
+      it.x += (gameState.px - it.x) * 4.0 * dt;
     }
 
     const hitX = Math.abs(it.x - gameState.px) < gameState.pw / 2 + it.r;
@@ -1819,7 +1903,6 @@ function gameLoop(ts) {
           spawnParticles(it.x, it.y, "#38bdf8", 9);
           addFloatingText(it.x, it.y - 10, `+${pts}`, "#bae6fd");
         } else if (it.kind === "star") {
-          // نجمة التدمير القوية (محمود)
           const pts = 50 * mult;
           gameState.score += pts;
           triggerDestroy = true;
@@ -1859,7 +1942,6 @@ function gameLoop(ts) {
     if (it.y < 385) nextItems.push(it);
   }
 
-  // تأثير نجمة التدمير (محمود): تفجير كل اللهب على الشاشة
   if (triggerDestroy) {
     const survived = [];
     for (const it of nextItems) {
@@ -1877,7 +1959,6 @@ function gameLoop(ts) {
     gameState.items = nextItems;
   }
 
-  // رسم موجة التدمير 3D
   if (gameState.shockwave) {
     const sw = gameState.shockwave;
     sw.r += 720 * dt;
@@ -1890,7 +1971,6 @@ function gameLoop(ts) {
     if (sw.r >= sw.maxR) gameState.shockwave = null;
   }
 
-  // رسم العناصر 3D بالعمق
   for (const it of gameState.items) {
     if (it.kind === "snow") draw3DIceCube(ctx, it.x, it.y, 13, it.label, true);
     else if (it.kind === "cube") draw3DIceCube(ctx, it.x, it.y, 14, it.label, false);
@@ -1902,18 +1982,15 @@ function gameLoop(ts) {
     else if (it.kind === "life") draw3DOrb(ctx, it.x, it.y, 12, "+", "#f9a8d4", "#db2777");
   }
 
-  // رسم منصة الالتقاط 3D بميلان ديناميكي
-  const tilt = Math.max(-0.12, Math.min(0.12, (gameState.px - gameState.prevPx) * 0.015));
+  const tilt = Math.max(-0.14, Math.min(0.14, (gameState.px - gameState.prevPx) * 0.016));
   ctx.save();
   ctx.translate(gameState.px, py);
   ctx.rotate(tilt);
 
-  // قاعدة 3D سفلية
   ctx.fillStyle = gameState.shieldUntil > ts ? "#065f46" : "#0e7490";
   drawRoundedRect(ctx, -gameState.pw / 2, -4, gameState.pw, 15, 7);
   ctx.fill();
 
-  // سطح علوي لامع 3D
   const pg = ctx.createLinearGradient(0, -10, 0, 8);
   pg.addColorStop(0, gameState.shieldUntil > ts ? "#6ee7b7" : "#67e8f9");
   pg.addColorStop(1, gameState.shieldUntil > ts ? "#10b981" : "#06b6d4");
@@ -1922,7 +1999,6 @@ function gameLoop(ts) {
   ctx.fill();
   ctx.restore();
 
-  // رسم الجزيئات 3D
   const nextParticles = [];
   for (const p of gameState.particles) {
     p.life -= dt;
@@ -1940,7 +2016,6 @@ function gameLoop(ts) {
   ctx.globalAlpha = 1;
   gameState.particles = nextParticles;
 
-  // النصوص الطائرة
   const nextPopups = [];
   ctx.font = "900 11px Cairo, sans-serif";
   ctx.textAlign = "center";
@@ -1994,7 +2069,7 @@ function updateOnlineBanner() {
 
 window.ClientAppInit = {
   dbReady() {
-    runOnceGuard("syncPending", syncPendingOrders);
+    runOnceGuard("syncPending", () => syncPendingOrders(false));
     if (window.db && window.getDoc && window.doc) {
       window.getDoc(window.doc(window.db, "settings", "public"))
         .then((snap) => {
@@ -2018,6 +2093,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
   loadSavedProfile();
   updateOnlineBanner();
+  updatePendingBadge();
 
   const icon = document.getElementById("game-mute-icon");
   if (icon && gameMuted) icon.className = "fa-solid fa-volume-xmark text-rose-400";
@@ -2030,6 +2106,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const x = ((e.clientX - rect.left) / rect.width) * 340;
       gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
     });
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!gameState) return;
+      if (gameState.over) {
+        restartOfflineGame();
+        return;
+      }
+      if (gamePaused) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 340;
+      gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
+    });
   }
 
   if (window.db) window.ClientAppInit.dbReady();
@@ -2038,17 +2125,20 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("pointerdown", unlockAudio, { once: true });
 document.addEventListener("keydown", (e) => {
   if (document.getElementById("offline-game-modal")?.classList.contains("hidden")) return;
-  if (e.key === "ArrowLeft") setGameMove(1);
-  else if (e.key === "ArrowRight") setGameMove(-1);
-  else if (e.key === " ") { e.preventDefault(); toggleGamePause(); }
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") setGameMove(1);
+  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") setGameMove(-1);
+  else if (e.key === " " || e.key === "p" || e.key === "P") { e.preventDefault(); toggleGamePause(); }
+  else if (e.key === "r" || e.key === "R") { restartOfflineGame(); }
 });
 document.addEventListener("keyup", (e) => {
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight") setGameMove(0);
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "a" || e.key === "A" || e.key === "d" || e.key === "D") {
+    setGameMove(0);
+  }
 });
 
 window.addEventListener("online", () => {
   updateOnlineBanner();
-  runOnceGuard("syncPending", syncPendingOrders);
+  runOnceGuard("syncPending", () => syncPendingOrders(false));
 });
 window.addEventListener("offline", () => {
   updateOnlineBanner();

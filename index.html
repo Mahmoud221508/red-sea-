@@ -706,11 +706,11 @@ html:not(.dark) .glass-card textarea {
         class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-amber-950/70 border border-amber-500/30 text-right flex items-center justify-between gap-2.5 transition">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-sm shrink-0">
-            <i class="fa-solid fa-feather-pointed"></i>
+            <i class="fa-solid fa-globe"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-black text-white truncate">5. مطاردة الفراخ 3D</div>
-            <div class="text-[10px] text-slate-400 truncate">موجات فراخ وقادة، تفادَ البيض، والتقط الهدايا والترقيات</div>
+            <div class="text-xs sm:text-sm font-black text-white truncate">5. غزو وحدات التبريد (عالمية)</div>
+            <div class="text-[10px] text-slate-400 truncate">أدوار عالمية متعددة، قادة بأطوار هجوم، هدف مكافأة وترقيات</div>
           </div>
         </div>
         <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 shrink-0">
@@ -727,7 +727,7 @@ html:not(.dark) .glass-card textarea {
           <div id="game-score" class="font-black text-cyan-300 text-sm">0</div>
         </div>
         <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-          <div class="text-[10px] text-slate-400">المرحلة</div>
+          <div class="text-[10px] text-slate-400">الدور</div>
           <div id="game-level" class="font-black text-indigo-300 text-sm">1</div>
         </div>
         <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
@@ -796,12 +796,12 @@ const GAME_BEST_KEYS = {
 const GAME_META = {
   turbo: {
     title: "تحدي التبريد 3D Turbo",
-    sub: "المرحلة 1: غرف التبريد السماوية — التقط ثلج هاني وبسام وجلال ونجمة القبطان",
+    sub: "الدور 1: غرف التبريد السماوية — التقط ثلج هاني وبسام وجلال ونجمة القبطان",
     usesPaddle: true
   },
   rescue: {
     title: "منقذ غرفة التبريد 3D",
-    sub: "اضغط على الوحدات المشتعلة أو المسربة لتبريدها قبل ارتفاع الحرارة",
+    sub: "اضغط على الأعطال والتسريبات لتبريد 3 وحدات قبل ارتفاع الحرارة",
     usesPaddle: false
   },
   pipes: {
@@ -815,9 +815,92 @@ const GAME_META = {
     usesPaddle: true
   },
   chickens: {
-    title: "مطاردة الفراخ 3D",
-    sub: "اقضِ على موجات الفراخ، تفادَ البيض، والتقط الهدايا والترقيات",
+    title: "غزو وحدات التبريد (عالمية)",
+    sub: "أدوار عالمية متعددة، قادة بأطوار هجوم، هدف مكافأة وترقيات",
     usesPaddle: true
+  }
+};
+
+const GLOBAL_CHICKEN_TEXT = {
+  ar: {
+    title: "غزو وحدات التبريد — عالمي",
+    wavePrefix: "الدور",
+    rows: "صفوف التبريد",
+    pyramid: "تشكيل هرمي",
+    diamond: "تشكيل ماسي",
+    boss: "قائد التبريد",
+    coolReady: "تبريد مكتمل!",
+    overheat: "سخونة — يبرد...",
+    bossKilled: "إسقاط القائد",
+    bonusHit: "هدف المكافأة",
+    waveClear: "عبرت الدور",
+    iceDrum: "فخذ ثلج",
+    weaponUp: "ترقية سلاح",
+    shieldUp: "درع تبريد",
+    weaponTag: "سلاح",
+    coolTag: "يبرد",
+    heatTag: "حرارة",
+    shieldTag: "درع"
+  },
+  en: {
+    title: "Global Cooling Invasion",
+    wavePrefix: "Wave",
+    rows: "Cooling Grid",
+    pyramid: "Pyramid Formation",
+    diamond: "Diamond Wing",
+    boss: "Cryo Boss",
+    coolReady: "Cooled!",
+    overheat: "Overheat — Cooling",
+    bossKilled: "Boss Down",
+    bonusHit: "Bonus Target",
+    waveClear: "Wave Cleared",
+    iceDrum: "Ice Drum",
+    weaponUp: "Weapon Up",
+    shieldUp: "Cryo Shield",
+    weaponTag: "Gun",
+    coolTag: "Cool",
+    heatTag: "Heat",
+    shieldTag: "Shield"
+  },
+  de: {
+    title: "Globale Kühl-Invasion",
+    wavePrefix: "Welle",
+    rows: "Kühl-Reihen",
+    pyramid: "Pyramide",
+    diamond: "Rauten-Staffel",
+    boss: "Kryo-Boss",
+    coolReady: "Abgekühlt!",
+    overheat: "Überhitzt — Kühlt",
+    bossKilled: "Boss besiegt",
+    bonusHit: "Bonus-Ziel",
+    waveClear: "Welle geschafft",
+    iceDrum: "Eis-Keule",
+    weaponUp: "Waffen-Upgrade",
+    shieldUp: "Kälteschild",
+    weaponTag: "Waffe",
+    coolTag: "Kühlt",
+    heatTag: "Hitze",
+    shieldTag: "Schild"
+  },
+  ru: {
+    title: "Глобальное вторжение холода",
+    wavePrefix: "Волна",
+    rows: "Ряды охлаждения",
+    pyramid: "Пирамида",
+    diamond: "Ромб",
+    boss: "Крио-Босс",
+    coolReady: "Остыло!",
+    overheat: "Перегрев — Охлаждение",
+    bossKilled: "Босс повержен",
+    bonusHit: "Бонус-цель",
+    waveClear: "Волна пройдена",
+    iceDrum: "Ледяной окорок",
+    weaponUp: "Улучшение",
+    shieldUp: "Крио-щит",
+    weaponTag: "Оружие",
+    coolTag: "Остыв",
+    heatTag: "Нагрев",
+    shieldTag: "Щит"
   }
 };
 
@@ -936,6 +1019,7 @@ let publicWhatsapp = DEFAULT_WHATSAPP;
 let currentOrder = null;
 let lastCreatedOrder = null;
 let activeOrderUnsub = null;
+let trackSessionId = 0;
 let qrScanner = null;
 let runningGuards = new Set();
 let confirmCancelPending = false;
@@ -1056,6 +1140,7 @@ function fallbackCopy(text) {
 }
 
 function clearActiveListeners() {
+  trackSessionId += 1;
   if (typeof activeOrderUnsub === "function") {
     try { activeOrderUnsub(); } catch (_) {}
     activeOrderUnsub = null;
@@ -1081,12 +1166,24 @@ function setLanguage(lang) {
   html.lang = currentLang;
   html.dir = currentLang === "ar" ? "rtl" : "ltr";
   storageSet(localStorage, "rsc_lang", currentLang);
-  document.getElementById("lang-select").value = currentLang;
+  const sel = document.getElementById("lang-select");
+  if (sel) sel.value = currentLang;
   const dict = I18N[currentLang];
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const k = el.getAttribute("data-i18n");
     if (dict[k]) el.textContent = dict[k];
   });
+  if (activeGameId) {
+    if (activeGameId === "chickens" && gameState) {
+      const titleEl = document.getElementById("game-modal-title");
+      if (titleEl) {
+        const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
+        titleEl.innerHTML = `<i class="fa-solid fa-globe text-cyan-400"></i> <span>${escapeHtml(gtxt.title)}</span>`;
+      }
+      syncStageSubtitle(gameState.level);
+      updateGameHud(true, performance.now());
+    }
+  }
 }
 
 function toggleTheme() {
@@ -1109,6 +1206,7 @@ function switchTab(tab) {
     renderMyRecentTickets();
     runOnceGuard("syncPendingTrack", () => syncPendingOrders(false));
   } else {
+    clearActiveListeners();
     trackView.classList.add("hidden");
     bookView.classList.remove("hidden");
     bookBtn.className = TAB_ACTIVE_CLS;
@@ -1383,15 +1481,19 @@ async function trackOrder(code, inputPhone) {
   }
 
   confirmCancelPending = false;
+  clearActiveListeners();
+  const mySession = trackSessionId;
+
   const card = document.getElementById("track-result-card");
   card.classList.remove("hidden");
   card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث في قاعدة البيانات والتحقق...</div>`;
-  clearActiveListeners();
 
   try {
     await ensureAnonAuth();
+    if (mySession !== trackSessionId) return;
     setDbStatusPill(true);
   } catch (err) {
+    if (mySession !== trackSessionId) return;
     setDbStatusPill(false, "خطأ اتصال");
     card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">تعذر الاتصال بقاعدة البيانات (${escapeHtml(err?.code || "auth_error")})</div>`;
     return;
@@ -1406,6 +1508,7 @@ async function trackOrder(code, inputPhone) {
           .catch((e) => ({ col, snap: null, err: e }))
       )
     );
+    if (mySession !== trackSessionId) return;
 
     let found = null;
     let firstErr = null;
@@ -1448,7 +1551,7 @@ async function trackOrder(code, inputPhone) {
     activeOrderUnsub = window.onSnapshot(
       window.doc(window.db, found._col, found._id),
       (docSnap) => {
-        if (!docSnap.exists()) return;
+        if (mySession !== trackSessionId || !docSnap.exists()) return;
         const updated = { _id: docSnap.id, _col: found._col, ...docSnap.data() };
         if (phoneMatches(updated.phone, cleanPhone)) {
           currentOrder = updated;
@@ -1459,6 +1562,7 @@ async function trackOrder(code, inputPhone) {
       () => {}
     );
   } catch (err) {
+    if (mySession !== trackSessionId) return;
     card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">حدث خطأ أثناء البحث (${escapeHtml(err?.code || "error")})</div>`;
   }
 }
@@ -1644,13 +1748,13 @@ function closeQrScanner() {
   }
 }
 
-/* ===== Arcade Hub (5 ألعاب + مؤثرات صوتية مخصصة لكل لعبة وموجة وقوة) ===== */
+/* ===== Arcade Hub ===== */
 const ICE_NAMES = ["هاني", "بسام", "جلال"];
 const CAPTAIN_STAR_LABEL = "القبطان";
 
 const STAGES_3D = [
   {
-    name: "المرحلة 1: غرف التبريد السماوية",
+    name: "الدور 1: غرف التبريد السماوية",
     top: "#020617",
     mid: "#0b152b",
     bot: "#0f2942",
@@ -1658,20 +1762,20 @@ const STAGES_3D = [
     speedMult: 1.0
   },
   {
-    name: "المرحلة 2: عاصفة الفريون الفائقة",
+    name: "الدور 2: عاصفة الفريون الفائقة",
     top: "#04081a",
     mid: "#0e1d42",
     bot: "#162d5e",
     grid: "rgba(129, 140, 248, 0.20)",
-    speedMult: 1.14
+    speedMult: 1.15
   },
   {
-    name: "المرحلة 3+: موجة الحر والاختبار القاسي",
+    name: "الدور 3+: موجة الحر والاختبار القاسي",
     top: "#140707",
     mid: "#2b1114",
     bot: "#3d1814",
     grid: "rgba(251, 146, 60, 0.22)",
-    speedMult: 1.26
+    speedMult: 1.28
   }
 ];
 
@@ -1682,12 +1786,13 @@ let gameBgCacheByStage = [];
 let gamePaused = false;
 let gameMuted = storageGet(localStorage, GAME_MUTE_KEY) === "1";
 let gameMoveDir = 0;
+let pointerDraggingPaddle = false;
 let gameState = null;
 let sharedAudioCtx = null;
 let lastFrameTime = 0;
 let lastHudSig = "";
 const hudCache = {};
-const stars3D = Array.from({ length: 34 }, (_, i) => ({
+const stars3D = Array.from({ length: 36 }, (_, i) => ({
   x: (i * 53) % 340,
   y: (i * 97) % 360,
   z: 0.4 + (i % 4) * 0.35
@@ -1759,11 +1864,12 @@ function playGameScoreSound(gameId, combo = 1, isCrystal = false) {
   }
 }
 
-function playShotSound(gameId, triple = false) {
+function playShotSound(gameId, weaponTier = 1) {
   if (gameId === "blaster") {
-    playBeep(triple ? 960 : 760, 0.045, "sawtooth", 0.035, 0, 420);
+    playBeep(weaponTier >= 2 ? 960 : 760, 0.04, "sawtooth", 0.03, 0, 420);
   } else if (gameId === "chickens") {
-    playBeep(triple ? 860 : 690, 0.045, "sine", 0.04, 0, 510);
+    const baseFreq = weaponTier === 3 ? 920 : (weaponTier === 2 ? 800 : 680);
+    playBeep(baseFreq, 0.04, "sine", 0.035, 0, 490);
   }
 }
 
@@ -1777,7 +1883,7 @@ function playPowerupSound(kind) {
   } else if (kind === "magnet") {
     playBeep(360, 0.14, "sine", 0.075, 0, 740);
     playBeep(540, 0.14, "sine", 0.06, 0.08, 960);
-  } else if (kind === "turbo2x" || kind === "triple") {
+  } else if (kind === "turbo2x" || kind === "triple" || kind === "upgrade") {
     playBeep(587.33, 0.08, "square", 0.05, 0, 880);
     playBeep(880, 0.12, "square", 0.05, 0.07, 1174.66);
   } else if (kind === "drum") {
@@ -1814,12 +1920,13 @@ function toggleGamePause() {
   if (!activeGameId || !gameState || gameState.over) return;
   gamePaused = !gamePaused;
   gameMoveDir = 0;
+  pointerDraggingPaddle = false;
   document.getElementById("game-pause-overlay")?.classList.toggle("hidden", !gamePaused);
   const icon = document.getElementById("game-pause-icon");
   if (icon) icon.className = gamePaused ? "fa-solid fa-play" : "fa-solid fa-pause";
   if (!gamePaused) {
     lastFrameTime = performance.now();
-    gameAnimId = requestAnimationFrame(gameLoop);
+    if (!gameAnimId) gameAnimId = requestAnimationFrame(gameLoop);
   } else if (gameAnimId) {
     cancelAnimationFrame(gameAnimId);
     gameAnimId = null;
@@ -1828,10 +1935,11 @@ function toggleGamePause() {
 
 function setGameMove(dir) {
   gameMoveDir = dir;
+  if (dir !== 0) pointerDraggingPaddle = false;
 }
 
 function commitScoreAndLevel(pointsToAdd, explicitLevel = null, playWaveFanfare = false) {
-  if (!gameState) return;
+  if (!gameState || gameState.over) return;
   if (pointsToAdd) {
     gameState.score += pointsToAdd;
     if (gameState.score > gameState.best) {
@@ -2192,81 +2300,128 @@ function draw3DOrb(ctx, x, y, r, letter, cTop, cBot) {
   ctx.restore();
 }
 
-function draw3DChicken(ctx, x, y, r, hp, wingPhase, isBoss = false) {
+/* رسم وحدة تبريد / قائد تبريد عالمي ثلاثي الأبعاد */
+function draw3DCoolingInvader(ctx, x, y, r, hp, phase, isBoss = false) {
+  const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
   ctx.save();
   ctx.translate(x, y);
-  const flap = Math.sin(wingPhase) * 0.38;
+  const fanRot = phase * 1.6;
+  const finBob = Math.sin(phase) * 2.2;
 
-  ctx.save();
-  ctx.translate(-r * 0.9, 0);
-  ctx.rotate(-0.4 + flap);
-  ctx.fillStyle = isBoss ? "#fde68a" : "#e2e8f0";
-  drawRoundedRect(ctx, -6, -4, 10, 8, 4);
+  ctx.fillStyle = isBoss ? "#f59e0b" : "#0284c7";
+  drawRoundedRect(ctx, -r * 1.02, -4 + finBob * 0.5, 8, 12, 3);
   ctx.fill();
-  ctx.restore();
-
-  ctx.save();
-  ctx.translate(r * 0.9, 0);
-  ctx.rotate(0.4 - flap);
-  ctx.fillStyle = isBoss ? "#fde68a" : "#e2e8f0";
-  drawRoundedRect(ctx, -4, -4, 10, 8, 4);
+  drawRoundedRect(ctx, r * 1.02 - 8, -4 - finBob * 0.5, 8, 12, 3);
   ctx.fill();
-  ctx.restore();
 
-  const cg = ctx.createRadialGradient(-3, -4, 2, 0, 0, r);
+  const bodyGrad = ctx.createLinearGradient(-r, -r, r, r);
   if (isBoss) {
-    cg.addColorStop(0, "#fef08a");
-    cg.addColorStop(0.65, "#f59e0b");
-    cg.addColorStop(1, "#b45309");
+    bodyGrad.addColorStop(0, "#fef08a");
+    bodyGrad.addColorStop(0.5, "#f97316");
+    bodyGrad.addColorStop(1, "#9a3412");
   } else {
-    cg.addColorStop(0, "#ffffff");
-    cg.addColorStop(0.7, "#f1f5f9");
-    cg.addColorStop(1, "#cbd5e1");
+    bodyGrad.addColorStop(0, "#e0f2fe");
+    bodyGrad.addColorStop(0.55, "#38bdf8");
+    bodyGrad.addColorStop(1, "#0369a1");
   }
-  ctx.fillStyle = cg;
-  ctx.beginPath();
-  ctx.arc(0, 1, r * 0.85, 0, Math.PI * 2);
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = isBoss ? "#fde047" : "#bae6fd";
+  ctx.lineWidth = isBoss ? 1.8 : 1.2;
+  drawRoundedRect(ctx, -r * 0.85, -r * 0.8, r * 1.7, r * 1.6, 7);
   ctx.fill();
+  ctx.stroke();
 
-  ctx.fillStyle = "#ef4444";
-  ctx.beginPath();
-  ctx.arc(-2, -r * 0.78, isBoss ? 6 : 4.5, 0, Math.PI * 2);
-  ctx.arc(3, -r * 0.72, isBoss ? 5.5 : 4, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#f59e0b";
-  ctx.beginPath();
-  ctx.moveTo(-4, 2);
-  ctx.lineTo(4, 2);
-  ctx.lineTo(0, 8);
-  ctx.closePath();
-  ctx.fill();
-
+  const fanR = isBoss ? r * 0.45 : r * 0.36;
   ctx.fillStyle = "#0f172a";
   ctx.beginPath();
-  ctx.arc(-4.5, -2, 2, 0, Math.PI * 2);
-  ctx.arc(4.5, -2, 2, 0, Math.PI * 2);
+  ctx.arc(0, 1, fanR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(0, 1);
+  ctx.rotate(fanRot);
+  ctx.strokeStyle = isBoss ? "#fbbf24" : "#67e8f9";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-fanR * 0.78, 0);
+  ctx.lineTo(fanR * 0.78, 0);
+  ctx.moveTo(0, -fanR * 0.78);
+  ctx.lineTo(0, fanR * 0.78);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = hp > 1 ? "#ef4444" : "#34d399";
+  ctx.beginPath();
+  ctx.arc(0, -r * 0.85, isBoss ? 4.5 : 3.2, 0, Math.PI * 2);
   ctx.fill();
 
   if (hp > 1) {
-    ctx.fillStyle = isBoss ? "#fef08a" : "#dc2626";
-    ctx.font = "900 10.5px Cairo, sans-serif";
+    ctx.fillStyle = isBoss ? "#fef08a" : "#ffffff";
+    ctx.font = "900 9.5px Cairo, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(isBoss ? `قائد ${hp}` : String(hp), 0, -r - 4);
+    ctx.fillText(isBoss ? `${gtxt.boss} ${hp}` : `HP ${hp}`, 0, -r - 5);
   }
   ctx.restore();
 }
 
-function draw3DEgg(ctx, x, y, r) {
+function draw3DHeatSpark(ctx, x, y, r) {
   ctx.save();
   ctx.translate(x, y);
-  const eg = ctx.createRadialGradient(-2, -3, 1, 0, 0, r);
-  eg.addColorStop(0, "#fef9c3");
-  eg.addColorStop(1, "#facc15");
-  ctx.fillStyle = eg;
+  const sg = ctx.createRadialGradient(-1.5, -2, 1, 0, 0, r * 1.15);
+  sg.addColorStop(0, "#fef08a");
+  sg.addColorStop(0.6, "#fb923c");
+  sg.addColorStop(1, "#dc2626");
+  ctx.fillStyle = sg;
   ctx.beginPath();
-  ctx.ellipse(0, 0, r * 0.78, r * 1.05, 0, 0, Math.PI * 2);
+  ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
+}
+
+function drawIceDrumGift(ctx, x, y, r, labelText = "ICE") {
+  ctx.save();
+  ctx.translate(x, y);
+  const dg = ctx.createLinearGradient(-r, -r, r, r);
+  dg.addColorStop(0, "#e0f2fe");
+  dg.addColorStop(0.5, "#38bdf8");
+  dg.addColorStop(1, "#0284c7");
+  ctx.fillStyle = dg;
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.2;
+  drawRoundedRect(ctx, -r * 0.8, -r * 0.95, r * 1.6, r * 1.9, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#082f49";
+  ctx.font = "900 8px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(labelText, 0, 1);
+  ctx.restore();
+}
+
+function drawBonusTargetOrb(ctx, x, y, r, pulse) {
+  ctx.save();
+  ctx.translate(x, y);
+  const s = 1 + Math.sin(pulse) * 0.1;
+  ctx.scale(s, s);
+  const g = ctx.createRadialGradient(-3, -3, 2, 0, 0, r);
+  g.addColorStop(0, "#fef08a");
+  g.addColorStop(0.55, "#f59e0b");
+  g.addColorStop(1, "#b45309");
+  ctx.fillStyle = g;
+  ctx.strokeStyle = "#fffbeb";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#451a03";
+  ctx.font = "900 8px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("+50", 0, 1);
   ctx.restore();
 }
 
@@ -2301,11 +2456,13 @@ function syncStageSubtitle(level) {
       sub.textContent = `${STAGES_3D[idx].name} — التقط ثلج هاني وبسام وجلال ونجمة القبطان`;
     }
   } else if (activeGameId === "chickens") {
+    const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
+    const pat = level % 3 === 0 ? gtxt.boss : (level % 2 === 0 ? gtxt.pyramid : gtxt.rows);
     const sub = document.getElementById("game-stage-subtitle");
-    if (sub) sub.textContent = `الموجة ${level} — اقضِ على الفراخ، تفادَ البيض، والتقط الهدايا والترقيات`;
+    if (sub) sub.textContent = `${gtxt.wavePrefix} ${level} (${pat}) — ${gtxt.title}`;
   } else if (activeGameId && GAME_META[activeGameId]) {
     const sub = document.getElementById("game-stage-subtitle");
-    if (sub) sub.textContent = GAME_META[activeGameId].sub;
+    if (sub) sub.textContent = `${GAME_META[activeGameId].sub} — الدور ${level}`;
   }
 }
 
@@ -2378,7 +2535,7 @@ function generatePipeBoard(level) {
     }
   }
 
-  return { rows, cols, grid, start, goal, flowTimer: Math.max(14, 24 - level * 1.5) };
+  return { rows, cols, grid, start, goal, flowTimer: Math.max(15, 25 - (level - 1) * 1.4) };
 }
 
 function computeConnectedPipes(board) {
@@ -2411,42 +2568,66 @@ function computeConnectedPipes(board) {
   return { visited, reachedGoal };
 }
 
-/* ---- موجات لعبة الفراخ (لعبة 5: مطاردة الفراخ 3D) ---- */
+/* ---- موجات وأدوار لعبة وحدات التبريد العالمية ---- */
 function spawnChickenWave(waveNum) {
-  const cols = 5;
-  const rows = Math.min(4, 2 + Math.floor((waveNum - 1) / 2));
   const chickens = [];
-  const gapX = 52;
-  const startX = (340 - (cols - 1) * gapX) / 2;
   const isBossWave = waveNum % 3 === 0;
+  const isPyramid = waveNum % 2 === 0 && !isBossWave;
 
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const hp = waveNum >= 3 && r === 0 ? 2 : 1;
-      chickens.push({
-        x: startX + c * gapX,
-        y: 44 + r * 36,
-        r: 14,
-        hp,
-        isBoss: false
-      });
+  if (isPyramid) {
+    const rows = 4;
+    for (let r = 0; r < rows; r++) {
+      const countInRow = 5 - r;
+      const gapX = 54;
+      const startX = (340 - (countInRow - 1) * gapX) / 2;
+      for (let c = 0; c < countInRow; c++) {
+        chickens.push({
+          x: startX + c * gapX,
+          y: 42 + r * 34,
+          r: 14,
+          hp: r === 0 && waveNum >= 4 ? 2 : 1,
+          isBoss: false
+        });
+      }
+    }
+  } else {
+    const cols = 5;
+    const rows = Math.min(4, 2 + Math.floor((waveNum - 1) / 2));
+    const gapX = 52;
+    const startX = (340 - (cols - 1) * gapX) / 2;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const hp = waveNum >= 3 && r === 0 ? 2 : 1;
+        chickens.push({
+          x: startX + c * gapX,
+          y: 46 + r * 36,
+          r: 14,
+          hp,
+          isBoss: false
+        });
+      }
     }
   }
 
   if (isBossWave) {
     chickens.push({
       x: 170,
-      y: 34,
+      y: 38,
       r: 22,
-      hp: 6 + waveNum,
+      hp: 8 + waveNum * 2,
       isBoss: true
     });
   }
 
+  const bonusTarget = waveNum % 2 === 0 || isBossWave
+    ? { x: 40, y: 24, vx: 62 + waveNum * 6, r: 12, active: true }
+    : null;
+
   return {
     chickens,
+    bonusTarget,
     dir: 1,
-    speedX: 36 + waveNum * 7,
+    speedX: 35 + waveNum * 6.5,
     dropY: 8
   };
 }
@@ -2464,6 +2645,9 @@ function resetGameState(id = activeGameId) {
     lives: 3,
     level: 1,
     combo: 0,
+    weaponTier: 1,
+    gunHeat: 0,
+    overheated: false,
     freezeUntil: 0,
     shieldUntil: 0,
     magnetUntil: 0,
@@ -2481,9 +2665,9 @@ function resetGameState(id = activeGameId) {
     fireAcc: 0,
     over: false,
     units: [
-      { name: "تكييف مركزي", temp: 22, heatRate: 5.5, fault: 0 },
-      { name: "غرفة تبريد", temp: 20, heatRate: 6.2, fault: 0 },
-      { name: "صانعة ثلج", temp: 21, heatRate: 5.8, fault: 0 }
+      { name: "تكييف مركزي", temp: 22, heatRate: 5.2, fault: 0 },
+      { name: "غرفة تبريد", temp: 20, heatRate: 5.8, fault: 0 },
+      { name: "صانعة ثلج", temp: 21, heatRate: 5.5, fault: 0 }
     ],
     pipeBoard: id === "pipes" ? generatePipeBoard(1) : null,
     blasterEnemies: [],
@@ -2495,15 +2679,16 @@ function resetGameState(id = activeGameId) {
 
   if (id === "blaster") {
     base.blasterEnemies = [
-      { x: 75, y: 55, r: 20, hp: 2, maxHp: 2, vy: 28 },
-      { x: 170, y: 40, r: 22, hp: 3, maxHp: 3, vy: 24 },
-      { x: 265, y: 65, r: 19, hp: 2, maxHp: 2, vy: 30 }
+      { x: 75, y: 55, r: 20, hp: 2, maxHp: 2, vy: 26 },
+      { x: 170, y: 40, r: 22, hp: 3, maxHp: 3, vy: 23 },
+      { x: 265, y: 65, r: 19, hp: 2, maxHp: 2, vy: 28 }
     ];
   }
 
   gameState = base;
   gamePaused = false;
   gameMoveDir = 0;
+  pointerDraggingPaddle = false;
   syncStageSubtitle(1);
   document.getElementById("game-pause-overlay")?.classList.add("hidden");
   const pIcon = document.getElementById("game-pause-icon");
@@ -2521,7 +2706,8 @@ function updateGameHud(force = false, now = performance.now()) {
   const cTier = gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1;
   const salOn = gameState.saluteTimer > 0 ? 1 : 0;
   const pTime = gameState.pipeBoard ? Math.ceil(gameState.pipeBoard.flowTimer) : 0;
-  const sig = `${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${tOn}${hOn}${salOn}|${cTier}|${pTime}`;
+  const heatBucket = Math.round(gameState.gunHeat / 20);
+  const sig = `${currentLang}|${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${tOn}${hOn}${salOn}|${cTier}|${pTime}|${gameState.weaponTier}|${gameState.overheated ? 1 : 0}|${heatBucket}`;
   if (!force && sig === lastHudSig) return;
   lastHudSig = sig;
 
@@ -2544,8 +2730,17 @@ function updateGameHud(force = false, now = performance.now()) {
   if (activeGameId === "pipes" && gameState.pipeBoard) {
     badges.push(`<span class="px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200">الوقت: ${pTime}ث</span>`);
   }
+  if (activeGameId === "chickens") {
+    const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
+    badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">${escapeHtml(gtxt.weaponTag)} ${gameState.weaponTier}X</span>`);
+    if (gameState.overheated) {
+      badges.push(`<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300">${escapeHtml(gtxt.coolTag)}!</span>`);
+    } else if (gameState.gunHeat > 15) {
+      badges.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">${escapeHtml(gtxt.heatTag)}: ${Math.round(gameState.gunHeat)}%</span>`);
+    }
+  }
   if (salOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">تحية القبطان</span>');
-  if (tOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200">سلاح ثلاثي / 2X</span>');
+  if (tOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200">Turbo 2X</span>');
   if (cTier > 1) badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">Combo x${cTier}</span>`);
   if (fOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تجميد</span>');
   if (sOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">درع</span>');
@@ -2623,7 +2818,7 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
   if (gameMoveDir !== 0) {
     gameState.vx = gameMoveDir * 355;
     gameState.px += gameState.vx * dt;
-  } else {
+  } else if (!pointerDraggingPaddle) {
     gameState.vx *= Math.pow(0.001, dt);
     gameState.px += gameState.vx * dt;
   }
@@ -2965,7 +3160,7 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
   if (gameMoveDir !== 0) {
     gameState.vx = gameMoveDir * 355;
     gameState.px += gameState.vx * dt;
-  } else {
+  } else if (!pointerDraggingPaddle) {
     gameState.vx *= Math.pow(0.001, dt);
     gameState.px += gameState.vx * dt;
   }
@@ -2973,7 +3168,7 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
 
   const triple = gameState.turbo2xUntil > ts;
   gameState.fireAcc += dt;
-  const fireInterval = triple ? 0.16 : 0.26;
+  const fireInterval = triple ? 0.16 : 0.25;
   if (gameState.fireAcc >= fireInterval) {
     gameState.fireAcc = 0;
     gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -390, r: 5 });
@@ -2981,7 +3176,7 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
       gameState.blasterBullets.push({ x: gameState.px - 14, y: 308, vy: -390, r: 4.5 });
       gameState.blasterBullets.push({ x: gameState.px + 14, y: 308, vy: -390, r: 4.5 });
     }
-    playShotSound("blaster", triple);
+    playShotSound("blaster", triple ? 2 : 1);
   }
 
   gameState.spawnAcc += dt;
@@ -3084,37 +3279,77 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
   ctx.restore();
 }
 
+function fireChickenVolley(tier) {
+  const py = 304;
+  if (tier >= 3) {
+    gameState.blasterBullets.push({ x: gameState.px, y: py - 4, vy: -420, vx: 0, r: 5 });
+    gameState.blasterBullets.push({ x: gameState.px - 12, y: py, vy: -415, vx: -36, r: 4.5 });
+    gameState.blasterBullets.push({ x: gameState.px + 12, y: py, vy: -415, vx: 36, r: 4.5 });
+  } else if (tier === 2) {
+    gameState.blasterBullets.push({ x: gameState.px - 8, y: py, vy: -415, vx: 0, r: 4.5 });
+    gameState.blasterBullets.push({ x: gameState.px + 8, y: py, vy: -415, vx: 0, r: 4.5 });
+  } else {
+    gameState.blasterBullets.push({ x: gameState.px, y: py, vy: -410, vx: 0, r: 5 });
+  }
+}
+
+/* لعبة غزو وحدات التبريد العالمية */
 function stepAndDrawChickens(ctx, dt, ts, animClock) {
   const wave = gameState.chickenWave;
   if (!wave) return;
+  const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
 
   gameState.prevPx = gameState.px;
   if (gameMoveDir !== 0) {
     gameState.vx = gameMoveDir * 355;
     gameState.px += gameState.vx * dt;
-  } else {
+  } else if (!pointerDraggingPaddle) {
     gameState.vx *= Math.pow(0.001, dt);
     gameState.px += gameState.vx * dt;
   }
   gameState.px = Math.max(24, Math.min(316, gameState.px));
 
-  const triple = gameState.turbo2xUntil > ts;
-  gameState.fireAcc += dt;
-  const fireEvery = triple ? 0.18 : 0.25;
-  if (gameState.fireAcc >= fireEvery) {
-    gameState.fireAcc = 0;
-    gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -410, r: 5 });
-    if (triple) {
-      gameState.blasterBullets.push({ x: gameState.px - 14, y: 308, vy: -410, r: 4.5 });
-      gameState.blasterBullets.push({ x: gameState.px + 14, y: 308, vy: -410, r: 4.5 });
+  if (gameState.overheated) {
+    gameState.gunHeat = Math.max(0, gameState.gunHeat - 44 * dt);
+    if (gameState.gunHeat <= 0) {
+      gameState.overheated = false;
+      addFloatingText(gameState.px, 286, gtxt.coolReady, "#38bdf8");
+      playPowerupSound("freeze");
     }
-    playShotSound("chickens", triple);
+  } else {
+    gameState.gunHeat = Math.max(0, gameState.gunHeat - 24 * dt);
+  }
+
+  const effectiveTier = Math.min(3, gameState.weaponTier + (gameState.turbo2xUntil > ts ? 1 : 0));
+  gameState.fireAcc += dt;
+  const fireEvery = effectiveTier === 3 ? 0.165 : (effectiveTier === 2 ? 0.195 : 0.235);
+  if (!gameState.overheated && gameState.fireAcc >= fireEvery) {
+    gameState.fireAcc = 0;
+    fireChickenVolley(effectiveTier);
+    playShotSound("chickens", effectiveTier);
+    gameState.gunHeat += effectiveTier === 3 ? 10.5 : (effectiveTier === 2 ? 8.5 : 7);
+    if (gameState.gunHeat >= 100) {
+      gameState.gunHeat = 100;
+      gameState.overheated = true;
+      addFloatingText(gameState.px, 286, gtxt.overheat, "#fb923c");
+      playBeep(210, 0.2, "sawtooth", 0.07, 0, 120);
+    }
+  }
+
+  // حركة هدف المكافأة العلوي
+  if (wave.bonusTarget && wave.bonusTarget.active) {
+    const bt = wave.bonusTarget;
+    bt.x += bt.vx * dt;
+    if (bt.x < 26) { bt.x = 26; bt.vx = Math.abs(bt.vx); }
+    else if (bt.x > 314) { bt.x = 314; bt.vx = -Math.abs(bt.vx); }
   }
 
   let hitEdge = false;
+  let breachedBottom = false;
   for (const ch of wave.chickens) {
     ch.x += wave.dir * wave.speedX * dt;
     if (ch.x < 22 || ch.x > 318) hitEdge = true;
+    if (ch.y + ch.r >= 292) breachedBottom = true;
   }
   if (hitEdge) {
     wave.dir *= -1;
@@ -3123,24 +3358,61 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
       ch.y += wave.dropY;
     }
   }
+  if (breachedBottom) {
+    gameState.lives -= 1;
+    gameState.weaponTier = Math.max(1, gameState.weaponTier - 1);
+    gameState.shakeTime = 0.25;
+    playBeep(140, 0.2, "sawtooth", 0.08, 0, 80);
+    if (gameState.lives <= 0) {
+      gameState.over = true;
+      persistBestScore();
+      return;
+    }
+    gameState.chickenWave = spawnChickenWave(gameState.level);
+    return;
+  }
 
   gameState.spawnAcc += dt;
-  const eggInterval = Math.max(0.65, 1.45 - gameState.level * 0.1);
-  if (gameState.spawnAcc >= eggInterval && wave.chickens.length > 0 && gameState.chickenEggs.length < 10) {
+  const hasBoss = wave.chickens.some((c) => c.isBoss);
+  const eggInterval = Math.max(0.55, (hasBoss ? 1.05 : 1.35) - gameState.level * 0.09);
+  if (gameState.spawnAcc >= eggInterval && wave.chickens.length > 0 && gameState.chickenEggs.length < 11) {
     gameState.spawnAcc = 0;
-    const shooter = wave.chickens[Math.floor(Math.random() * wave.chickens.length)];
-    gameState.chickenEggs.push({
-      x: shooter.x,
-      y: shooter.y + 14,
-      vy: 135 + gameState.level * 14,
-      r: 7
-    });
+    const shooters = wave.chickens.filter((c) => c.isBoss);
+    const shooter = shooters.length > 0 && Math.random() < 0.6
+      ? shooters[0]
+      : wave.chickens[Math.floor(Math.random() * wave.chickens.length)];
+    if (shooter.isBoss && Math.random() < 0.45) {
+      gameState.chickenEggs.push({ x: shooter.x - 12, y: shooter.y + 14, vy: 145 + gameState.level * 14, r: 8 });
+      gameState.chickenEggs.push({ x: shooter.x + 12, y: shooter.y + 14, vy: 145 + gameState.level * 14, r: 8 });
+    } else {
+      gameState.chickenEggs.push({
+        x: shooter.x,
+        y: shooter.y + 14,
+        vy: 140 + gameState.level * 14,
+        r: shooter.isBoss ? 8.5 : 7
+      });
+    }
   }
 
   const nextBullets = [];
   for (const b of gameState.blasterBullets) {
     b.y += b.vy * dt;
-    if (b.y < -10) continue;
+    b.x += (b.vx || 0) * dt;
+    if (b.y < -10 || b.x < -10 || b.x > 350) continue;
+
+    if (wave.bonusTarget && wave.bonusTarget.active) {
+      const bt = wave.bonusTarget;
+      if (Math.hypot(b.x - bt.x, b.y - bt.y) <= b.r + bt.r) {
+        bt.active = false;
+        commitScoreAndLevel(50, gameState.level);
+        playPowerupSound("upgrade");
+        spawnParticles(bt.x, bt.y, "#fde047", 14);
+        addFloatingText(bt.x, bt.y + 14, `${gtxt.bonusHit} +50`, "#fde047");
+        gameState.chickenDrops.push({ x: bt.x, y: bt.y, vy: 95, r: 12, kind: "upgrade" });
+        continue;
+      }
+    }
+
     let hit = false;
     for (const ch of wave.chickens) {
       if (ch.hp <= 0) continue;
@@ -3149,17 +3421,18 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
         hit = true;
         spawnParticles(b.x, b.y, "#bae6fd", 5);
         if (ch.hp <= 0) {
-          const pts = ch.isBoss ? 120 : 15;
+          const pts = ch.isBoss ? 150 : 15;
           commitScoreAndLevel(pts, gameState.level);
           playGameScoreSound("chickens", ch.isBoss ? 4 : 1, false);
-          spawnParticles(ch.x, ch.y, ch.isBoss ? "#f59e0b" : "#fef08a", ch.isBoss ? 18 : 10);
-          addFloatingText(ch.x, ch.y, ch.isBoss ? `قائد +${pts}` : `+${pts}`, "#fde047");
-          if ((ch.isBoss || Math.random() < 0.24) && gameState.chickenDrops.length < 6) {
-            const dropKind = ch.isBoss ? "triple" : (Math.random() < 0.35 ? "triple" : "drum");
+          spawnParticles(ch.x, ch.y, ch.isBoss ? "#f59e0b" : "#67e8f9", ch.isBoss ? 18 : 10);
+          addFloatingText(ch.x, ch.y, ch.isBoss ? `${gtxt.bossKilled} +${pts}` : `+${pts}`, "#fde047");
+          if ((ch.isBoss || Math.random() < 0.26) && gameState.chickenDrops.length < 6) {
+            const roll = Math.random();
+            const dropKind = ch.isBoss ? "upgrade" : (roll < 0.34 ? "upgrade" : (roll < 0.52 ? "shield" : "drum"));
             gameState.chickenDrops.push({
               x: ch.x,
               y: ch.y,
-              vy: 95,
+              vy: 96,
               r: 12,
               kind: dropKind
             });
@@ -3175,8 +3448,8 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
 
   if (wave.chickens.length === 0) {
     const nextWave = gameState.level + 1;
-    commitScoreAndLevel(60, nextWave, true);
-    addFloatingText(170, 140, `الموجة ${nextWave}! +60`, "#38bdf8");
+    commitScoreAndLevel(75, nextWave, true);
+    addFloatingText(170, 140, `${gtxt.waveClear} ${gameState.level}! +75`, "#38bdf8");
     gameState.chickenWave = spawnChickenWave(nextWave);
   }
 
@@ -3186,14 +3459,25 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     d.y += d.vy * dt;
     const hitPlayer = Math.abs(d.x - gameState.px) < gameState.pw / 2 + d.r && Math.abs(d.y - py) < 22;
     if (hitPlayer) {
-      if (d.kind === "triple") {
-        gameState.turbo2xUntil = ts + 7000;
-        commitScoreAndLevel(20, gameState.level);
-        addFloatingText(d.x, d.y - 10, "إطلاق ثلاثي!", "#f0abfc");
-        playPowerupSound("triple");
-      } else {
+      if (d.kind === "upgrade") {
+        if (gameState.weaponTier < 3) {
+          gameState.weaponTier += 1;
+          addFloatingText(d.x, d.y - 10, `${gtxt.weaponUp} ${gameState.weaponTier}X!`, "#f0abfc");
+        } else {
+          gameState.turbo2xUntil = ts + 7000;
+          addFloatingText(d.x, d.y - 10, "Turbo 2X!", "#f0abfc");
+        }
         commitScoreAndLevel(25, gameState.level);
-        addFloatingText(d.x, d.y - 10, "فخذ ثلج +25", "#67e8f9");
+        playPowerupSound("upgrade");
+      } else if (d.kind === "shield") {
+        gameState.shieldUntil = ts + 6500;
+        commitScoreAndLevel(25, gameState.level);
+        addFloatingText(d.x, d.y - 10, `${gtxt.shieldUp}!`, "#34d399");
+        playPowerupSound("shield");
+      } else {
+        gameState.gunHeat = Math.max(0, gameState.gunHeat - 35);
+        commitScoreAndLevel(25, gameState.level);
+        addFloatingText(d.x, d.y - 10, `${gtxt.iceDrum} +25`, "#67e8f9");
         playPowerupSound("drum");
       }
       continue;
@@ -3211,9 +3495,10 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
         spawnParticles(eg.x, eg.y, "#10b981", 6);
       } else {
         gameState.lives -= 1;
+        gameState.weaponTier = Math.max(1, gameState.weaponTier - 1);
         gameState.shakeTime = 0.25;
-        spawnParticles(eg.x, eg.y, "#facc15", 10);
-        addFloatingText(eg.x, eg.y - 10, "-1 روح", "#f43f5e");
+        spawnParticles(eg.x, eg.y, "#fb923c", 10);
+        addFloatingText(eg.x, eg.y - 10, "-1", "#f43f5e");
         navigator.vibrate?.(70);
         playBeep(150, 0.18, "sawtooth", 0.08, 0, 85);
         if (gameState.lives <= 0) {
@@ -3228,15 +3513,20 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
   }
   gameState.chickenEggs = nextEggs;
 
+  if (gameState.chickenWave.bonusTarget && gameState.chickenWave.bonusTarget.active) {
+    const bt = gameState.chickenWave.bonusTarget;
+    drawBonusTargetOrb(ctx, bt.x, bt.y, bt.r, animClock * 2.4);
+  }
   for (const ch of gameState.chickenWave.chickens) {
-    draw3DChicken(ctx, ch.x, ch.y, ch.r, ch.hp, animClock * 3 + ch.x * 0.05, ch.isBoss);
+    draw3DCoolingInvader(ctx, ch.x, ch.y, ch.r, ch.hp, animClock * 3 + ch.x * 0.05, ch.isBoss);
   }
   for (const eg of gameState.chickenEggs) {
-    draw3DEgg(ctx, eg.x, eg.y, eg.r);
+    draw3DHeatSpark(ctx, eg.x, eg.y, eg.r);
   }
   for (const d of gameState.chickenDrops) {
-    if (d.kind === "triple") draw3DOrb(ctx, d.x, d.y, d.r, "3X", "#f0abfc", "#c026d3");
-    else draw3DOrb(ctx, d.x, d.y, d.r, "+25", "#7dd3fc", "#0284c7");
+    if (d.kind === "upgrade") draw3DOrb(ctx, d.x, d.y, d.r, "3X", "#f0abfc", "#c026d3");
+    else if (d.kind === "shield") draw3DOrb(ctx, d.x, d.y, d.r, "S", "#6ee7b7", "#059669");
+    else drawIceDrumGift(ctx, d.x, d.y, d.r, "ICE");
   }
   for (const b of gameState.blasterBullets) {
     draw3DOrb(ctx, b.x, b.y, b.r, "", "#e0f2fe", "#0284c7");
@@ -3244,17 +3534,35 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
 
   ctx.save();
   ctx.translate(gameState.px, py);
-  ctx.fillStyle = "#38bdf8";
+  if (gameState.shieldUntil > ts) {
+    ctx.strokeStyle = "rgba(52, 211, 153, 0.75)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -4, 25, Math.PI, 0);
+    ctx.stroke();
+  }
+  ctx.fillStyle = gameState.overheated ? "#f97316" : "#38bdf8";
   drawRoundedRect(ctx, -18, -10, 36, 18, 8);
   ctx.fill();
-  ctx.fillStyle = "#bae6fd";
+  ctx.fillStyle = gameState.overheated ? "#fed7aa" : "#bae6fd";
   drawRoundedRect(ctx, -5, -20, 10, 12, 4);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+  drawRoundedRect(ctx, -18, 11, 36, 4, 2);
+  ctx.fill();
+  const heatW = Math.max(0, Math.min(36, (gameState.gunHeat / 100) * 36));
+  ctx.fillStyle = gameState.overheated ? "#ef4444" : (gameState.gunHeat > 65 ? "#f59e0b" : "#22d3ee");
+  drawRoundedRect(ctx, -18, 11, heatW, 4, 2);
   ctx.fill();
   ctx.restore();
 }
 
 function gameLoop(ts) {
-  if (gamePaused || !gameState || !gameCtx || !activeGameId) return;
+  if (gamePaused || !gameState || !gameCtx || !activeGameId) {
+    gameAnimId = null;
+    return;
+  }
   const ctx = gameCtx;
   const dt = Math.min((ts - lastFrameTime) / 1000, 0.05);
   lastFrameTime = ts;
@@ -3263,7 +3571,7 @@ function gameLoop(ts) {
 
   ctx.save();
   if (gameState.shakeTime > 0) {
-    gameState.shakeTime -= dt;
+    gameState.shakeTime = Math.max(0, gameState.shakeTime - dt);
     const mag = 4 * (gameState.shakeTime / 0.25);
     ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
   }
@@ -3287,6 +3595,7 @@ function gameLoop(ts) {
     renderGameOverOverlay(ctx);
     ctx.restore();
     gameAnimId = null;
+    updateGameHud(true, ts);
     return;
   }
 
@@ -3342,6 +3651,7 @@ function showGameLobby() {
   activeGameId = null;
   gamePaused = false;
   gameMoveDir = 0;
+  pointerDraggingPaddle = false;
   refreshLobbyBests();
 
   document.getElementById("game-modal-title").innerHTML =
@@ -3357,6 +3667,10 @@ function showGameLobby() {
 
 function launchGame(id) {
   if (!GAME_META[id]) return;
+  if (gameAnimId) {
+    cancelAnimationFrame(gameAnimId);
+    gameAnimId = null;
+  }
   activeGameId = id;
   const meta = GAME_META[id];
 
@@ -3365,14 +3679,19 @@ function launchGame(id) {
   document.getElementById("game-hub-btn")?.classList.remove("hidden");
   document.getElementById("game-pause-btn")?.classList.remove("hidden");
   document.getElementById("game-move-controls")?.classList.toggle("hidden", !meta.usesPaddle);
-  document.getElementById("game-modal-title").innerHTML =
-    `<i class="fa-solid fa-gamepad text-cyan-400"></i> <span>${escapeHtml(meta.title)}</span>`;
+  if (id === "chickens") {
+    const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
+    document.getElementById("game-modal-title").innerHTML =
+      `<i class="fa-solid fa-globe text-cyan-400"></i> <span>${escapeHtml(gtxt.title)}</span>`;
+  } else {
+    document.getElementById("game-modal-title").innerHTML =
+      `<i class="fa-solid fa-gamepad text-cyan-400"></i> <span>${escapeHtml(meta.title)}</span>`;
+  }
 
   initGameCanvas();
   resetGameState(id);
   playGameScoreSound(id, 1, false);
   lastFrameTime = performance.now();
-  if (gameAnimId) cancelAnimationFrame(gameAnimId);
   gameAnimId = requestAnimationFrame(gameLoop);
 }
 
@@ -3391,14 +3710,18 @@ function closeOfflineGame() {
   activeGameId = null;
   gamePaused = false;
   gameMoveDir = 0;
+  pointerDraggingPaddle = false;
 }
 
 function restartOfflineGame() {
   if (!activeGameId) return;
+  if (gameAnimId) {
+    cancelAnimationFrame(gameAnimId);
+    gameAnimId = null;
+  }
   persistBestScore();
   resetGameState(activeGameId);
   lastFrameTime = performance.now();
-  if (gameAnimId) cancelAnimationFrame(gameAnimId);
   gameAnimId = requestAnimationFrame(gameLoop);
 }
 
@@ -3443,9 +3766,10 @@ function handleCanvasTap(x, y) {
     }
   } else if (GAME_META[activeGameId]?.usesPaddle) {
     gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
-    if ((activeGameId === "blaster" || activeGameId === "chickens") && gameState.blasterBullets.length < 18) {
-      gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -410, r: 5 });
-      playShotSound(activeGameId, false);
+    if ((activeGameId === "blaster" || activeGameId === "chickens") && !gameState.overheated && gameState.blasterBullets.length < 22) {
+      gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -410, vx: 0, r: 5 });
+      gameState.gunHeat = Math.min(100, gameState.gunHeat + 3);
+      playShotSound(activeGameId, gameState.weaponTier);
     }
   }
 }
@@ -3518,13 +3842,19 @@ document.addEventListener("DOMContentLoaded", () => {
     canvas.addEventListener("pointermove", (e) => {
       if (!gameState || gamePaused || gameState.over || !GAME_META[activeGameId]?.usesPaddle) return;
       if (e.pointerType === "touch") e.preventDefault();
+      pointerDraggingPaddle = true;
+      gameMoveDir = 0;
       const rect = canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 340;
       gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
     }, { passive: false });
+    canvas.addEventListener("pointerup", () => { pointerDraggingPaddle = false; });
+    canvas.addEventListener("pointercancel", () => { pointerDraggingPaddle = false; });
     canvas.addEventListener("pointerdown", (e) => {
       if (!gameState) return;
       if (e.pointerType === "touch") e.preventDefault();
+      pointerDraggingPaddle = true;
+      gameMoveDir = 0;
       const rect = canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 340;
       const y = ((e.clientY - rect.top) / rect.height) * 360;
@@ -3537,7 +3867,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("pointerdown", unlockAudio, { once: true });
-window.addEventListener("blur", () => { gameMoveDir = 0; });
+window.addEventListener("blur", () => { gameMoveDir = 0; pointerDraggingPaddle = false; });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     handleEscapeKey();

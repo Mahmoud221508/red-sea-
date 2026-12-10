@@ -103,6 +103,9 @@ waitForAnonUser()
   --mx: 50%;
   --my: 50%;
 }
+*, *::before, *::after {
+  box-sizing: border-box;
+}
 html, body {
   -webkit-tap-highlight-color: transparent;
 }
@@ -112,7 +115,7 @@ body {
   overflow-x: hidden;
   min-height: 100vh;
   min-height: 100dvh;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 button, a, select {
   touch-action: manipulation;
@@ -160,14 +163,14 @@ html:not(.dark) .cloud-sky-9d {
 }
 html.dark body { background-color: #030712; color: #f3f4f6; }
 html.dark .glass-card {
-  background: rgba(15, 23, 42, 0.94);
+  background: rgba(15, 23, 42, 0.95);
   border: 1px solid rgba(56, 189, 248, 0.18);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
 }
 html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
 html:not(.dark) .glass-card {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(148, 163, 184, 0.42);
   box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.12);
 }
 
@@ -194,32 +197,25 @@ html:not(.dark) .glass-card {
   -webkit-text-fill-color: transparent;
 }
 
-html:not(.dark) .text-white { color: #0f172a !important; }
-html:not(.dark) .text-slate-100,
-html:not(.dark) .text-slate-200,
-html:not(.dark) .text-slate-300 { color: #1e293b !important; }
-html:not(.dark) .text-slate-400,
-html:not(.dark) .text-slate-500 { color: #475569 !important; }
-html:not(.dark) .bg-slate-950 { background-color: #f1f5f9 !important; }
-html:not(.dark) .bg-slate-900,
-html:not(.dark) .bg-slate-900\/90,
-html:not(.dark) .bg-slate-900\/80,
-html:not(.dark) .bg-slate-900\/70,
-html:not(.dark) .bg-slate-900\/60 { background-color: #f8fafc !important; border-color: #cbd5e1 !important; }
-html:not(.dark) .bg-slate-800,
-html:not(.dark) .bg-slate-800\/80,
-html:not(.dark) .bg-slate-800\/90 { background-color: #e2e8f0 !important; border-color: #cbd5e1 !important; }
-html:not(.dark) button.bg-cyan-600.text-white,
-html:not(.dark) button.bg-emerald-600.text-white,
-html:not(.dark) button.bg-rose-600.text-white,
-html:not(.dark) button.bg-amber-600.text-white,
-html:not(.dark) a.bg-emerald-600.text-white { color: #ffffff !important; }
-html:not(.dark) select,
-html:not(.dark) input,
-html:not(.dark) textarea {
-  color: #0f172a !important;
-  background-color: #ffffff !important;
-  border-color: #94a3b8 !important;
+html:not(.dark) .glass-card h2,
+html:not(.dark) .glass-card h3,
+html:not(.dark) .glass-card strong {
+  color: #0f172a;
+}
+html:not(.dark) .glass-card p,
+html:not(.dark) .glass-card label {
+  color: #334155;
+}
+html:not(.dark) .glass-card .text-slate-400,
+html:not(.dark) .glass-card .text-slate-500 {
+  color: #475569;
+}
+html:not(.dark) .glass-card input:not([type="checkbox"]),
+html:not(.dark) .glass-card select,
+html:not(.dark) .glass-card textarea {
+  color: #0f172a;
+  background-color: #ffffff;
+  border-color: #94a3b8;
 }
 
 .glow-btn {
@@ -235,10 +231,10 @@ html:not(.dark) textarea {
 }
 
 .view-animate {
-  animation: viewFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: viewFadeSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes viewFadeSlide {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -246,13 +242,18 @@ html:not(.dark) textarea {
   position: fixed;
   bottom: calc(16px + env(safe-area-inset-bottom));
   left: 16px;
-  z-index: 120;
+  right: 16px;
+  z-index: 140;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
-  max-width: 360px;
+  pointer-events: none;
 }
 .toast {
+  pointer-events: auto;
+  max-width: 360px;
+  width: fit-content;
   padding: 11px 16px;
   border-radius: 14px;
   font-size: 12px;
@@ -271,11 +272,15 @@ html:not(.dark) textarea {
 
 .game-stage-3d {
   perspective: 980px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 #offline-game-canvas {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   background: #020617;
   border: 1.5px solid rgba(56, 189, 248, 0.45);
   border-radius: 20px;
@@ -285,7 +290,7 @@ html:not(.dark) textarea {
   max-width: 340px;
   height: 360px;
   margin: 0 auto;
-  transform: rotateX(3deg);
+  transform: rotateX(2.5deg);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   will-change: transform;
   cursor: pointer;
@@ -313,24 +318,24 @@ html:not(.dark) textarea {
 
 <!-- الهيدر -->
 <header class="sticky top-0 z-40 glass-card border-b border-cyan-500/20">
-  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/30">
-        <i class="fa-solid fa-snowflake text-xl"></i>
+  <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/30 shrink-0">
+        <i class="fa-solid fa-snowflake text-lg sm:text-xl"></i>
       </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-lg sm:text-xl font-black cloud-title-9d">Red Sea Center</h1>
-          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">9D CLOUD</span>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <h1 class="text-base sm:text-xl font-black cloud-title-9d truncate">Red Sea Center</h1>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">9D</span>
           <span id="db-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
             جاري الربط...
           </span>
         </div>
-        <p class="text-xs text-slate-400" data-i18n="subtitle">بوابة العميل — حجز وتتبع الصيانة الفوري</p>
+        <p class="text-[11px] sm:text-xs text-slate-400 truncate" data-i18n="subtitle">بوابة العميل — حجز وتتبع الصيانة الفوري</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <button type="button" onclick="openOfflineGame()" title="مركز ألعاب التبريد"
         class="relative w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-400 transition">
         <i class="fa-solid fa-gamepad"></i>
@@ -338,7 +343,7 @@ html:not(.dark) textarea {
       </button>
 
       <select id="lang-select" onchange="setLanguage(this.value)" aria-label="Language"
-        class="text-xs font-bold rounded-xl px-2.5 py-2 bg-slate-900/80 border border-slate-700 text-slate-200 outline-none">
+        class="text-xs font-bold rounded-xl px-2 py-2 bg-slate-900/80 border border-slate-700 text-slate-200 outline-none">
         <option value="ar">عربي</option>
         <option value="en">EN</option>
         <option value="de">DE</option>
@@ -351,50 +356,50 @@ html:not(.dark) textarea {
       </button>
 
       <a id="whatsapp-header-btn" href="https://wa.me/201030567142" target="_blank" rel="noopener noreferrer"
-        class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/25 transition">
+        class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/25 transition">
         <i class="fa-brands fa-whatsapp text-sm"></i>
-        <span class="hidden sm:inline" data-i18n="whatsappSupport">واتساب: 01030567142</span>
+        <span class="hidden md:inline" data-i18n="whatsappSupport">واتساب: 01030567142</span>
       </a>
     </div>
   </div>
 </header>
 
-<main class="relative z-10 max-w-5xl mx-auto px-4 py-6 space-y-6">
+<main class="relative z-10 max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-6 space-y-5 sm:space-y-6">
 
   <!-- شريط انقطاع الإنترنت -->
   <div id="offline-banner" class="hidden glass-card rounded-2xl p-3.5 border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2 text-xs font-bold text-amber-300">
-      <i class="fa-solid fa-wifi text-amber-400"></i>
+      <i class="fa-solid fa-wifi text-amber-400 shrink-0"></i>
       <span data-i18n="offlineNotice">انقطع الإنترنت! يمكنك تسجيل طلبك محلياً وسيُرسل تلقائياً فور عودة الاتصال.</span>
     </div>
     <button type="button" onclick="openOfflineGame()"
-      class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black">
+      class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black shrink-0">
       <span data-i18n="playNow">العب الآن</span> <i class="fa-solid fa-gamepad mr-1"></i>
     </button>
   </div>
 
   <!-- التبويبات -->
-  <div class="grid grid-cols-2 gap-3 p-1.5 glass-card rounded-2xl">
+  <nav aria-label="أقسام البوابة" class="grid grid-cols-2 gap-2.5 p-1.5 glass-card rounded-2xl">
     <button id="tab-book" type="button" onclick="switchTab('book')"
-      class="py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition">
+      class="py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition">
       <i class="fa-solid fa-calendar-plus"></i>
       <span data-i18n="tabBook">حجز صيانة جديد</span>
     </button>
     <button id="tab-track" type="button" onclick="switchTab('track')"
-      class="py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition">
+      class="py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition">
       <i class="fa-solid fa-magnifying-glass-location"></i>
       <span data-i18n="tabTrack">تتبع طلبي</span>
     </button>
-  </div>
+  </nav>
 
   <!-- تبويب 1: حجز صيانة جديد -->
-  <section id="view-book" class="view-animate glass-card card-9d rounded-3xl p-5 sm:p-7 space-y-5">
-    <div class="flex flex-wrap items-center justify-between gap-2">
+  <section id="view-book" class="view-animate glass-card card-9d rounded-3xl p-4 sm:p-7 space-y-5">
+    <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h2 class="text-lg sm:text-xl font-black text-white" data-i18n="bookTitle">طلب زيارة فني / صيانة فورية</h2>
-        <p class="text-xs text-slate-400" data-i18n="bookSub">الغردقة والبحر الأحمر — تكييف مركزي، غرف تبريد، هود مطابخ، صانعات ثلج</p>
+        <h2 class="text-base sm:text-xl font-black text-white" data-i18n="bookTitle">طلب زيارة فني / صيانة فورية</h2>
+        <p class="text-xs text-slate-400 mt-0.5" data-i18n="bookSub">الغردقة والبحر الأحمر — تكييف مركزي، غرف تبريد، هود مطابخ، صانعات ثلج</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button id="clear-profile-btn" type="button" onclick="clearSavedProfile()"
           class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 hover:bg-rose-600/30 text-slate-300 border border-slate-700 transition">
           مسح بياناتي المحفوظة
@@ -473,10 +478,10 @@ html:not(.dark) textarea {
       </button>
     </form>
 
-    <div id="booking-success-box" class="hidden view-animate rounded-2xl p-5 bg-emerald-500/10 border border-emerald-500/35 space-y-3">
+    <div id="booking-success-box" class="hidden view-animate rounded-2xl p-4 sm:p-5 bg-emerald-500/10 border border-emerald-500/35 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-emerald-400 font-black">
-          <i class="fa-solid fa-circle-check text-xl"></i>
+        <div class="flex items-center gap-2 text-emerald-400 font-black text-sm">
+          <i class="fa-solid fa-circle-check text-xl shrink-0"></i>
           <span id="success-banner-text">تم تسجيل طلبك وحفظه في قاعدة البيانات بنجاح!</span>
         </div>
         <div class="flex items-center gap-2">
@@ -507,14 +512,14 @@ html:not(.dark) textarea {
 
   <!-- تبويب 2: تتبع طلبي -->
   <section id="view-track" class="hidden view-animate space-y-5">
-    <div class="glass-card card-9d rounded-3xl p-5 sm:p-7 space-y-4">
+    <div class="glass-card card-9d rounded-3xl p-4 sm:p-7 space-y-4">
       <div>
-        <h2 class="text-lg sm:text-xl font-black text-white" data-i18n="trackTitle">تتبع حالة طلبك</h2>
-        <p class="text-xs text-slate-400" data-i18n="trackSub">أدخل كود الطلب مع رقم الهاتف للتحقق من الهوية وعرض التفاصيل بأمان</p>
+        <h2 class="text-base sm:text-xl font-black text-white" data-i18n="trackTitle">تتبع حالة طلبك</h2>
+        <p class="text-xs text-slate-400 mt-0.5" data-i18n="trackSub">أدخل كود الطلب مع رقم الهاتف للتحقق من الهوية وعرض التفاصيل بأمان</p>
       </div>
 
       <div id="my-recent-tickets-wrap" class="hidden space-y-2">
-        <div class="text-xs font-bold text-cyan-400 flex items-center justify-between">
+        <div class="text-xs font-bold text-cyan-400 flex flex-wrap items-center justify-between gap-2">
           <span class="flex items-center gap-1.5">
             <i class="fa-solid fa-clock-rotate-left"></i>
             <span>طلباتي المسجلة من هذا الجهاز:</span>
@@ -549,7 +554,7 @@ html:not(.dark) textarea {
       </form>
     </div>
 
-    <div id="track-result-card" class="hidden view-animate glass-card card-9d rounded-3xl p-5 sm:p-7 space-y-5"></div>
+    <div id="track-result-card" class="hidden view-animate glass-card card-9d rounded-3xl p-4 sm:p-7 space-y-5"></div>
   </section>
 </main>
 
@@ -569,7 +574,7 @@ html:not(.dark) textarea {
 
 <!-- نافذة تعديل الطلب -->
 <div id="edit-order-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-  <div class="glass-card rounded-3xl p-6 w-full max-w-md space-y-4">
+  <div class="glass-card rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4">
     <div class="flex items-center justify-between">
       <h3 class="font-black text-white">تعديل تفاصيل الطلب</h3>
       <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300">
@@ -600,18 +605,18 @@ html:not(.dark) textarea {
   </div>
 </div>
 
-<!-- نافذة مركز الألعاب الأوفلاين: اختيار اللعبة + اللعب -->
-<div id="offline-game-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-  <div class="glass-card rounded-3xl p-4 sm:p-5 w-full max-w-md space-y-3 border-cyan-500/40">
-    <div class="flex items-center justify-between gap-2">
-      <div>
-        <h3 id="game-modal-title" class="font-black text-white text-sm sm:text-base flex items-center gap-2">
-          <i class="fa-solid fa-cubes text-cyan-400"></i>
+<!-- نافذة مركز الألعاب الأوفلاين -->
+<div id="offline-game-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-4">
+  <div class="glass-card rounded-3xl p-4 sm:p-5 w-full max-w-md space-y-3 border-cyan-500/40 max-h-[92dvh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <h3 id="game-modal-title" class="font-black text-white text-sm sm:text-base flex items-center gap-2 truncate">
+          <i class="fa-solid fa-cubes text-cyan-400 shrink-0"></i>
           <span>مركز ألعاب التبريد 9D</span>
         </h3>
-        <p id="game-stage-subtitle" class="text-[11px] text-slate-400">اختر اللعبة المفضلة لديك لبدء التحدي فوراً</p>
+        <p id="game-stage-subtitle" class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">اختر اللعبة المفضلة لديك لبدء التحدي فوراً</p>
       </div>
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 shrink-0">
         <button id="game-hub-btn" type="button" onclick="showGameLobby()" title="قائمة الألعاب"
           class="hidden w-8 h-8 rounded-xl bg-slate-800 hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs transition">
           <i class="fa-solid fa-grid-2"></i>
@@ -624,88 +629,105 @@ html:not(.dark) textarea {
           class="hidden w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs transition">
           <i id="game-pause-icon" class="fa-solid fa-pause"></i>
         </button>
-        <button type="button" onclick="closeOfflineGame()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition">
+        <button type="button" onclick="closeOfflineGame()" title="إغلاق"
+          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
     </div>
 
     <!-- قائمة اختيار الألعاب -->
-    <div id="game-lobby" class="space-y-2.5 py-1">
+    <div id="game-lobby" class="space-y-2 py-1">
       <button type="button" onclick="launchGame('turbo')"
-        class="w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-cyan-950/70 border border-cyan-500/30 text-right flex items-center justify-between gap-3 transition">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-base shrink-0">
+        class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-cyan-950/70 border border-cyan-500/30 text-right flex items-center justify-between gap-2.5 transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-sm shrink-0">
             <i class="fa-solid fa-snowflake"></i>
           </div>
-          <div>
-            <div class="text-xs sm:text-sm font-black text-white">1. تحدي التبريد 3D Turbo</div>
-            <div class="text-[11px] text-slate-400">التقط ثلج هاني وبسام وجلال ونجمة القبطان وتجنب اللهب</div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-black text-white truncate">1. تحدي التبريد 3D Turbo</div>
+            <div class="text-[10px] text-slate-400 truncate">التقط ثلج هاني وبسام وجلال ونجمة القبطان وتجنب اللهب</div>
           </div>
         </div>
-        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 shrink-0">
+        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 shrink-0">
           أعلى: <span id="lobby-best-turbo">0</span>
         </span>
       </button>
 
       <button type="button" onclick="launchGame('rescue')"
-        class="w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-sky-950/70 border border-sky-500/30 text-right flex items-center justify-between gap-3 transition">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-base shrink-0">
+        class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-sky-950/70 border border-sky-500/30 text-right flex items-center justify-between gap-2.5 transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-sm shrink-0">
             <i class="fa-solid fa-temperature-arrow-down"></i>
           </div>
-          <div>
-            <div class="text-xs sm:text-sm font-black text-white">2. منقذ غرفة التبريد 3D</div>
-            <div class="text-[11px] text-slate-400">اضغط على الأعطال والتسريبات لتبريد 3 وحدات قبل الخطر</div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-black text-white truncate">2. منقذ غرفة التبريد 3D</div>
+            <div class="text-[10px] text-slate-400 truncate">اضغط على الأعطال والتسريبات لتبريد 3 وحدات قبل الخطر</div>
           </div>
         </div>
-        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 shrink-0">
+        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 shrink-0">
           أعلى: <span id="lobby-best-rescue">0</span>
         </span>
       </button>
 
       <button type="button" onclick="launchGame('pipes')"
-        class="w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-indigo-950/70 border border-indigo-500/30 text-right flex items-center justify-between gap-3 transition">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-base shrink-0">
+        class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-indigo-950/70 border border-indigo-500/30 text-right flex items-center justify-between gap-2.5 transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-sm shrink-0">
             <i class="fa-solid fa-grip"></i>
           </div>
-          <div>
-            <div class="text-xs sm:text-sm font-black text-white">3. توصيل مواسير الفريون</div>
-            <div class="text-[11px] text-slate-400">لفّ المواسير النحاسية لتوصيل الفريون من الكمبروسر للمبخّر</div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-black text-white truncate">3. توصيل مواسير الفريون</div>
+            <div class="text-[10px] text-slate-400 truncate">لفّ المواسير النحاسية لتوصيل الفريون من الكمبروسر للمبخّر</div>
           </div>
         </div>
-        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 shrink-0">
+        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 shrink-0">
           أعلى: <span id="lobby-best-pipes">0</span>
         </span>
       </button>
 
       <button type="button" onclick="launchGame('blaster')"
-        class="w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-fuchsia-950/70 border border-fuchsia-500/30 text-right flex items-center justify-between gap-3 transition">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 flex items-center justify-center text-base shrink-0">
+        class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-fuchsia-950/70 border border-fuchsia-500/30 text-right flex items-center justify-between gap-2.5 transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 flex items-center justify-center text-sm shrink-0">
             <i class="fa-solid fa-crosshairs"></i>
           </div>
-          <div>
-            <div class="text-xs sm:text-sm font-black text-white">4. قناص الفريون 3D</div>
-            <div class="text-[11px] text-slate-400">حرّك مدفع الثلج لتفجير كتل الحرارة المرقّمة قبل هبوطها</div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-black text-white truncate">4. قناص الفريون 3D</div>
+            <div class="text-[10px] text-slate-400 truncate">حرّك مدفع الثلج لتفجير كتل الحرارة المرقّمة قبل هبوطها</div>
           </div>
         </div>
-        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-fuchsia-500/15 text-fuchsia-300 shrink-0">
+        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-fuchsia-500/15 text-fuchsia-300 shrink-0">
           أعلى: <span id="lobby-best-blaster">0</span>
+        </span>
+      </button>
+
+      <button type="button" onclick="launchGame('chickens')"
+        class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-amber-950/70 border border-amber-500/30 text-right flex items-center justify-between gap-2.5 transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-feather-pointed"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-black text-white truncate">5. مطاردة الفراخ 3D</div>
+            <div class="text-[10px] text-slate-400 truncate">موجات فراخ وقادة، تفادَ البيض، والتقط الهدايا والترقيات</div>
+          </div>
+        </div>
+        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 shrink-0">
+          أعلى: <span id="lobby-best-chickens">0</span>
         </span>
       </button>
     </div>
 
     <!-- واجهة اللعب النشطة -->
-    <div id="game-play-area" class="hidden space-y-3">
+    <div id="game-play-area" class="hidden space-y-2.5">
       <div class="grid grid-cols-4 gap-1.5 text-center">
         <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
           <div class="text-[10px] text-slate-400">النقاط</div>
           <div id="game-score" class="font-black text-cyan-300 text-sm">0</div>
         </div>
         <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-          <div class="text-[10px] text-slate-400">المستوى</div>
+          <div class="text-[10px] text-slate-400">المرحلة</div>
           <div id="game-level" class="font-black text-indigo-300 text-sm">1</div>
         </div>
         <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
@@ -718,11 +740,11 @@ html:not(.dark) textarea {
         </div>
       </div>
 
-      <div id="game-buffs-bar" class="hidden flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold"></div>
+      <div id="game-buffs-bar" class="hidden min-h-[22px] flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold"></div>
 
       <div class="relative game-stage-3d">
         <canvas id="offline-game-canvas" width="340" height="360"></canvas>
-        <div id="game-pause-overlay" class="hidden absolute inset-0 rounded-[20px] bg-slate-950/75 flex flex-col items-center justify-center gap-3">
+        <div id="game-pause-overlay" class="hidden absolute inset-0 rounded-[20px] bg-slate-950/75 flex flex-col items-center justify-center gap-3 z-10">
           <i class="fa-solid fa-circle-pause text-4xl text-cyan-400"></i>
           <div class="text-white font-black text-base">اللعبة متوقفة مؤقتاً</div>
           <button type="button" onclick="toggleGamePause()" class="px-5 py-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">
@@ -731,16 +753,16 @@ html:not(.dark) textarea {
         </div>
       </div>
 
-      <div id="game-move-controls" class="flex items-center justify-center gap-3 pt-1">
+      <div id="game-move-controls" class="flex items-center justify-center gap-2.5 pt-0.5 select-none">
         <button type="button" onpointerdown="setGameMove(-1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
-          class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm transition">
+          class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-xs sm:text-sm transition">
           <i class="fa-solid fa-chevron-right ml-1"></i> يمين
         </button>
         <button type="button" onclick="restartOfflineGame()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition" title="إعادة الجولة">
           <i class="fa-solid fa-rotate-right"></i>
         </button>
         <button type="button" onpointerdown="setGameMove(1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
-          class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm transition">
+          class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-xs sm:text-sm transition">
           يسار <i class="fa-solid fa-chevron-left mr-1"></i>
         </button>
       </div>
@@ -767,7 +789,8 @@ const GAME_BEST_KEYS = {
   turbo: "rsc_offline_best_score_v1",
   rescue: "rsc_best_rescue_v1",
   pipes: "rsc_best_pipes_v1",
-  blaster: "rsc_best_blaster_v1"
+  blaster: "rsc_best_blaster_v1",
+  chickens: "rsc_best_chickens_v1"
 };
 
 const GAME_META = {
@@ -789,6 +812,11 @@ const GAME_META = {
   blaster: {
     title: "قناص الفريون 3D",
     sub: "حرّك مدفع الثلج لتفجير كتل الحرارة المرقّمة قبل هبوطها",
+    usesPaddle: true
+  },
+  chickens: {
+    title: "مطاردة الفراخ 3D",
+    sub: "اقضِ على موجات الفراخ، تفادَ البيض، والتقط الهدايا والترقيات",
     usesPaddle: true
   }
 };
@@ -900,8 +928,8 @@ const STATUS_MAP = {
   cancelled:    { label: "ملغي", color: "bg-rose-500/15 text-rose-400 border-rose-500/30", step: 0 }
 };
 
-const TAB_ACTIVE_CLS = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
-const TAB_IDLE_CLS = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
+const TAB_ACTIVE_CLS = "py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
+const TAB_IDLE_CLS = "py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
 
 let currentLang = "ar";
 let publicWhatsapp = DEFAULT_WHATSAPP;
@@ -1450,7 +1478,7 @@ function renderOrderDetails(o) {
         <div class="text-xs text-slate-400">كود الطلب</div>
         <div class="text-xl font-black text-cyan-400" dir="ltr">${escapeHtml(o.code)}</div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         ${o.urgency ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${o.urgency === "عاجل" ? "bg-rose-500/15 text-rose-300 border-rose-500/30" : "bg-slate-800 text-slate-300 border-slate-700"}">${escapeHtml(o.urgency)}</span>` : ""}
         <span class="px-3 py-1.5 rounded-full text-xs font-extrabold border ${st.color}">${escapeHtml(st.label)}</span>
       </div>
@@ -1616,7 +1644,7 @@ function closeQrScanner() {
   }
 }
 
-/* ===== Arcade Hub (4 ألعاب مدمجة ومحسّنة) ===== */
+/* ===== Arcade Hub (5 ألعاب + مؤثرات صوتية مخصصة لكل لعبة وموجة وقوة) ===== */
 const ICE_NAMES = ["هاني", "بسام", "جلال"];
 const CAPTAIN_STAR_LABEL = "القبطان";
 
@@ -1675,7 +1703,7 @@ function saveBestForGame(id, val) {
 }
 
 function refreshLobbyBests() {
-  ["turbo", "rescue", "pipes", "blaster"].forEach((id) => {
+  ["turbo", "rescue", "pipes", "blaster", "chickens"].forEach((id) => {
     const el = document.getElementById(`lobby-best-${id}`);
     if (el) el.textContent = String(getBestForGame(id));
   });
@@ -1693,29 +1721,86 @@ function unlockAudio() {
   } catch (_) {}
 }
 
-function playBeep(freq, dur, type = "sine", vol = 0.07) {
+function playBeep(freq, dur, type = "sine", vol = 0.07, delay = 0, endFreq = null) {
   if (gameMuted) return;
   try {
     unlockAudio();
     if (!sharedAudioCtx) return;
+    const t0 = sharedAudioCtx.currentTime + Math.max(0, delay);
     const osc = sharedAudioCtx.createOscillator();
     const gain = sharedAudioCtx.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(freq, sharedAudioCtx.currentTime);
-    gain.gain.setValueAtTime(vol, sharedAudioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, sharedAudioCtx.currentTime + dur);
+    osc.frequency.setValueAtTime(freq, t0);
+    if (endFreq && endFreq > 0) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+    }
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
     osc.connect(gain);
     gain.connect(sharedAudioCtx.destination);
-    osc.start();
-    osc.stop(sharedAudioCtx.currentTime + dur);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.015);
   } catch (_) {}
+}
+
+function playGameScoreSound(gameId, combo = 1, isCrystal = false) {
+  const boost = Math.min(combo * 18, 260);
+  if (gameId === "turbo") {
+    playBeep(isCrystal ? 740 + boost : 560 + boost, 0.08, "sine", 0.075, 0, isCrystal ? 1080 + boost : 820 + boost);
+  } else if (gameId === "rescue") {
+    playBeep(520 + boost * 0.5, 0.09, "triangle", 0.075, 0, 760);
+  } else if (gameId === "pipes") {
+    playBeep(440, 0.05, "triangle", 0.06, 0, 590);
+  } else if (gameId === "blaster") {
+    playBeep(880 + boost * 0.4, 0.07, "square", 0.045, 0, 340);
+  } else if (gameId === "chickens") {
+    playBeep(640 + boost * 0.4, 0.07, "triangle", 0.065, 0, 920);
+  }
+}
+
+function playShotSound(gameId, triple = false) {
+  if (gameId === "blaster") {
+    playBeep(triple ? 960 : 760, 0.045, "sawtooth", 0.035, 0, 420);
+  } else if (gameId === "chickens") {
+    playBeep(triple ? 860 : 690, 0.045, "sine", 0.04, 0, 510);
+  }
+}
+
+function playPowerupSound(kind) {
+  if (kind === "freeze") {
+    playBeep(1120, 0.14, "sine", 0.08, 0, 520);
+    playBeep(1320, 0.14, "triangle", 0.06, 0.07, 660);
+  } else if (kind === "shield") {
+    playBeep(440, 0.09, "triangle", 0.075, 0, 660);
+    playBeep(660, 0.12, "triangle", 0.075, 0.08, 880);
+  } else if (kind === "magnet") {
+    playBeep(360, 0.14, "sine", 0.075, 0, 740);
+    playBeep(540, 0.14, "sine", 0.06, 0.08, 960);
+  } else if (kind === "turbo2x" || kind === "triple") {
+    playBeep(587.33, 0.08, "square", 0.05, 0, 880);
+    playBeep(880, 0.12, "square", 0.05, 0.07, 1174.66);
+  } else if (kind === "drum") {
+    playBeep(523.25, 0.08, "triangle", 0.075, 0, 783.99);
+  } else if (kind === "life") {
+    playBeep(523.25, 0.09, "sine", 0.08, 0);
+    playBeep(659.25, 0.09, "sine", 0.08, 0.08);
+    playBeep(783.99, 0.14, "sine", 0.08, 0.16);
+  }
+}
+
+function playWaveClearSound() {
+  playBeep(523.25, 0.1, "triangle", 0.08, 0);
+  playBeep(659.25, 0.1, "triangle", 0.08, 0.09);
+  playBeep(783.99, 0.1, "triangle", 0.08, 0.18);
+  playBeep(1046.5, 0.22, "triangle", 0.09, 0.27);
 }
 
 function playCaptainSaluteSound() {
   if (gameMuted) return;
-  playBeep(587.33, 0.09, "triangle", 0.085);
-  setTimeout(() => playBeep(783.99, 0.11, "triangle", 0.085), 80);
-  setTimeout(() => playBeep(987.77, 0.16, "triangle", 0.09), 165);
+  playBeep(587.33, 0.09, "triangle", 0.085, 0);
+  playBeep(783.99, 0.11, "triangle", 0.085, 0.08);
+  playBeep(987.77, 0.16, "triangle", 0.09, 0.165);
 }
 
 function toggleGameMute() {
@@ -1745,16 +1830,23 @@ function setGameMove(dir) {
   gameMoveDir = dir;
 }
 
-function commitScoreAndLevel(pointsToAdd) {
-  if (!gameState || !pointsToAdd) return;
-  gameState.score += pointsToAdd;
-  if (gameState.score > gameState.best) {
-    gameState.best = gameState.score;
-    persistBestScore();
+function commitScoreAndLevel(pointsToAdd, explicitLevel = null, playWaveFanfare = false) {
+  if (!gameState) return;
+  if (pointsToAdd) {
+    gameState.score += pointsToAdd;
+    if (gameState.score > gameState.best) {
+      gameState.best = gameState.score;
+      persistBestScore();
+    }
   }
   const prevLevel = gameState.level;
-  gameState.level = 1 + Math.floor(gameState.score / 120);
-  if (gameState.level !== prevLevel) syncStageSubtitle(gameState.level);
+  gameState.level = explicitLevel !== null ? explicitLevel : (1 + Math.floor(gameState.score / 120));
+  if (gameState.level !== prevLevel) {
+    syncStageSubtitle(gameState.level);
+    if (playWaveFanfare || gameState.level > prevLevel) {
+      playWaveClearSound();
+    }
+  }
 }
 
 function getStageIndexForLevel(level) {
@@ -2100,6 +2192,84 @@ function draw3DOrb(ctx, x, y, r, letter, cTop, cBot) {
   ctx.restore();
 }
 
+function draw3DChicken(ctx, x, y, r, hp, wingPhase, isBoss = false) {
+  ctx.save();
+  ctx.translate(x, y);
+  const flap = Math.sin(wingPhase) * 0.38;
+
+  ctx.save();
+  ctx.translate(-r * 0.9, 0);
+  ctx.rotate(-0.4 + flap);
+  ctx.fillStyle = isBoss ? "#fde68a" : "#e2e8f0";
+  drawRoundedRect(ctx, -6, -4, 10, 8, 4);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(r * 0.9, 0);
+  ctx.rotate(0.4 - flap);
+  ctx.fillStyle = isBoss ? "#fde68a" : "#e2e8f0";
+  drawRoundedRect(ctx, -4, -4, 10, 8, 4);
+  ctx.fill();
+  ctx.restore();
+
+  const cg = ctx.createRadialGradient(-3, -4, 2, 0, 0, r);
+  if (isBoss) {
+    cg.addColorStop(0, "#fef08a");
+    cg.addColorStop(0.65, "#f59e0b");
+    cg.addColorStop(1, "#b45309");
+  } else {
+    cg.addColorStop(0, "#ffffff");
+    cg.addColorStop(0.7, "#f1f5f9");
+    cg.addColorStop(1, "#cbd5e1");
+  }
+  ctx.fillStyle = cg;
+  ctx.beginPath();
+  ctx.arc(0, 1, r * 0.85, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath();
+  ctx.arc(-2, -r * 0.78, isBoss ? 6 : 4.5, 0, Math.PI * 2);
+  ctx.arc(3, -r * 0.72, isBoss ? 5.5 : 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#f59e0b";
+  ctx.beginPath();
+  ctx.moveTo(-4, 2);
+  ctx.lineTo(4, 2);
+  ctx.lineTo(0, 8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(-4.5, -2, 2, 0, Math.PI * 2);
+  ctx.arc(4.5, -2, 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (hp > 1) {
+    ctx.fillStyle = isBoss ? "#fef08a" : "#dc2626";
+    ctx.font = "900 10.5px Cairo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(isBoss ? `قائد ${hp}` : String(hp), 0, -r - 4);
+  }
+  ctx.restore();
+}
+
+function draw3DEgg(ctx, x, y, r) {
+  ctx.save();
+  ctx.translate(x, y);
+  const eg = ctx.createRadialGradient(-2, -3, 1, 0, 0, r);
+  eg.addColorStop(0, "#fef9c3");
+  eg.addColorStop(1, "#facc15");
+  ctx.fillStyle = eg;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r * 0.78, r * 1.05, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function spawnParticles(x, y, color, count) {
   if (!gameState) return;
   for (let i = 0; i < count; i++) {
@@ -2130,6 +2300,9 @@ function syncStageSubtitle(level) {
     if (sub && STAGES_3D[idx]) {
       sub.textContent = `${STAGES_3D[idx].name} — التقط ثلج هاني وبسام وجلال ونجمة القبطان`;
     }
+  } else if (activeGameId === "chickens") {
+    const sub = document.getElementById("game-stage-subtitle");
+    if (sub) sub.textContent = `الموجة ${level} — اقضِ على الفراخ، تفادَ البيض، والتقط الهدايا والترقيات`;
   } else if (activeGameId && GAME_META[activeGameId]) {
     const sub = document.getElementById("game-stage-subtitle");
     if (sub) sub.textContent = GAME_META[activeGameId].sub;
@@ -2238,6 +2411,46 @@ function computeConnectedPipes(board) {
   return { visited, reachedGoal };
 }
 
+/* ---- موجات لعبة الفراخ (لعبة 5: مطاردة الفراخ 3D) ---- */
+function spawnChickenWave(waveNum) {
+  const cols = 5;
+  const rows = Math.min(4, 2 + Math.floor((waveNum - 1) / 2));
+  const chickens = [];
+  const gapX = 52;
+  const startX = (340 - (cols - 1) * gapX) / 2;
+  const isBossWave = waveNum % 3 === 0;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const hp = waveNum >= 3 && r === 0 ? 2 : 1;
+      chickens.push({
+        x: startX + c * gapX,
+        y: 44 + r * 36,
+        r: 14,
+        hp,
+        isBoss: false
+      });
+    }
+  }
+
+  if (isBossWave) {
+    chickens.push({
+      x: 170,
+      y: 34,
+      r: 22,
+      hp: 6 + waveNum,
+      isBoss: true
+    });
+  }
+
+  return {
+    chickens,
+    dir: 1,
+    speedX: 36 + waveNum * 7,
+    dropY: 8
+  };
+}
+
 function resetGameState(id = activeGameId) {
   const best = getBestForGame(id);
   const base = {
@@ -2274,7 +2487,10 @@ function resetGameState(id = activeGameId) {
     ],
     pipeBoard: id === "pipes" ? generatePipeBoard(1) : null,
     blasterEnemies: [],
-    blasterBullets: []
+    blasterBullets: [],
+    chickenWave: id === "chickens" ? spawnChickenWave(1) : null,
+    chickenEggs: [],
+    chickenDrops: []
   };
 
   if (id === "blaster") {
@@ -2329,7 +2545,7 @@ function updateGameHud(force = false, now = performance.now()) {
     badges.push(`<span class="px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200">الوقت: ${pTime}ث</span>`);
   }
   if (salOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">تحية القبطان</span>');
-  if (tOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200">Turbo 2X</span>');
+  if (tOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200">سلاح ثلاثي / 2X</span>');
   if (cTier > 1) badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">Combo x${cTier}</span>`);
   if (fOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تجميد</span>');
   if (sOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">درع</span>');
@@ -2428,6 +2644,7 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
   if (gameState.heatwaveUntil > 0 && gameState.heatwaveUntil <= ts) {
     gameState.heatwaveUntil = 0;
     commitScoreAndLevel(40);
+    playWaveClearSound();
     addFloatingText(170, 110, "نجاة من الموجة +40", "#fb923c");
   }
 
@@ -2457,7 +2674,7 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
           spawnParticles(it.x, it.y, "#f97316", 12);
           addFloatingText(it.x, it.y - 10, "-1 روح", "#f43f5e");
           navigator.vibrate?.(70);
-          playBeep(140, 0.18, "sawtooth");
+          playBeep(140, 0.18, "sawtooth", 0.08, 0, 85);
           if (gameState.lives <= 0) {
             gameState.over = true;
             persistBestScore();
@@ -2471,11 +2688,13 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
           commitScoreAndLevel(pts);
           spawnParticles(it.x, it.y, "#67e8f9", 7);
           addFloatingText(it.x, it.y - 10, `+${pts}`, "#67e8f9");
+          playGameScoreSound("turbo", gameState.combo, true);
         } else if (it.kind === "cube") {
           const pts = 20 * mult;
           commitScoreAndLevel(pts);
           spawnParticles(it.x, it.y, "#38bdf8", 9);
           addFloatingText(it.x, it.y - 10, `+${pts}`, "#bae6fd");
+          playGameScoreSound("turbo", gameState.combo, false);
         } else if (it.kind === "captain") {
           const pts = 50 * mult;
           commitScoreAndLevel(pts);
@@ -2503,27 +2722,31 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
           commitScoreAndLevel(20);
           spawnParticles(it.x, it.y, "#e879f9", 10);
           addFloatingText(it.x, it.y - 10, "Turbo 2X!", "#f0abfc");
+          playPowerupSound("turbo2x");
         } else if (it.kind === "freeze") {
           gameState.freezeUntil = ts + 5000;
           commitScoreAndLevel(15 * turboMult);
           spawnParticles(it.x, it.y, "#06b6d4", 8);
           addFloatingText(it.x, it.y - 10, "تجميد!", "#22d3ee");
+          playPowerupSound("freeze");
         } else if (it.kind === "shield") {
           gameState.shieldUntil = ts + 6000;
           commitScoreAndLevel(15 * turboMult);
           spawnParticles(it.x, it.y, "#10b981", 8);
           addFloatingText(it.x, it.y - 10, "درع!", "#34d399");
+          playPowerupSound("shield");
         } else if (it.kind === "magnet") {
           gameState.magnetUntil = ts + 6000;
           commitScoreAndLevel(15 * turboMult);
           spawnParticles(it.x, it.y, "#6366f1", 8);
           addFloatingText(it.x, it.y - 10, "مغناطيس!", "#818cf8");
+          playPowerupSound("magnet");
         } else if (it.kind === "life") {
           gameState.lives = Math.min(4, gameState.lives + 1);
           spawnParticles(it.x, it.y, "#ec4899", 8);
           addFloatingText(it.x, it.y - 10, "+1 روح", "#f472b6");
+          playPowerupSound("life");
         }
-        if (it.kind !== "captain") playBeep(540 + Math.min(gameState.combo * 22, 320), 0.06);
       }
       continue;
     }
@@ -2596,7 +2819,7 @@ function stepAndDrawRescue(ctx, dt, ts, animClock) {
       u.fault = 0;
       gameState.lives -= 1;
       gameState.shakeTime = 0.25;
-      playBeep(140, 0.18, "sawtooth");
+      playBeep(140, 0.18, "sawtooth", 0.08, 0, 80);
       addFloatingText(58 + i * 112, 130, "ارتفاع حرارة!", "#f43f5e");
       if (gameState.lives <= 0) {
         gameState.over = true;
@@ -2656,7 +2879,7 @@ function stepAndDrawRescue(ctx, dt, ts, animClock) {
   if (gameState.level >= 2 && Math.random() < 0.14 * dt) {
     gameState.freezeUntil = ts + 3500;
     addFloatingText(170, 42, "دعم القبطان: تجميد!", "#fde047");
-    playCaptainSaluteSound();
+    playPowerupSound("freeze");
   }
 }
 
@@ -2668,8 +2891,7 @@ function stepAndDrawPipes(ctx, dt, animClock) {
   const res = computeConnectedPipes(b);
   if (res.reachedGoal) {
     const bonus = Math.round(b.flowTimer * 8) + 50 * gameState.level;
-    commitScoreAndLevel(bonus);
-    playCaptainSaluteSound();
+    commitScoreAndLevel(bonus, null, true);
     spawnParticles(285, 295, "#38bdf8", 16);
     addFloatingText(170, 175, `اكتمل التوصيل +${bonus}`, "#67e8f9");
     gameState.pipeBoard = generatePipeBoard(gameState.level);
@@ -2679,7 +2901,7 @@ function stepAndDrawPipes(ctx, dt, animClock) {
   if (b.flowTimer <= 0) {
     gameState.lives -= 1;
     gameState.shakeTime = 0.25;
-    playBeep(150, 0.2, "sawtooth");
+    playBeep(150, 0.2, "sawtooth", 0.08, 0, 85);
     addFloatingText(170, 175, "انتهى وقت التدفق!", "#f43f5e");
     if (gameState.lives <= 0) {
       gameState.over = true;
@@ -2749,16 +2971,17 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
   }
   gameState.px = Math.max(24, Math.min(316, gameState.px));
 
+  const triple = gameState.turbo2xUntil > ts;
   gameState.fireAcc += dt;
-  const fireInterval = gameState.turbo2xUntil > ts ? 0.16 : 0.26;
+  const fireInterval = triple ? 0.16 : 0.26;
   if (gameState.fireAcc >= fireInterval) {
     gameState.fireAcc = 0;
     gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -390, r: 5 });
-    if (gameState.turbo2xUntil > ts) {
+    if (triple) {
       gameState.blasterBullets.push({ x: gameState.px - 14, y: 308, vy: -390, r: 4.5 });
       gameState.blasterBullets.push({ x: gameState.px + 14, y: 308, vy: -390, r: 4.5 });
     }
-    playBeep(680, 0.04, "sine", 0.04);
+    playShotSound("blaster", triple);
   }
 
   gameState.spawnAcc += dt;
@@ -2799,11 +3022,13 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
     if (e.hp <= 0) {
       const pts = e.maxHp * 15;
       commitScoreAndLevel(pts);
+      playGameScoreSound("blaster", e.maxHp, false);
       spawnParticles(e.x, e.y, "#fbbf24", 12);
       addFloatingText(e.x, e.y, `+${pts}`, "#fde047");
       if (Math.random() < 0.18) {
         gameState.turbo2xUntil = ts + 5000;
         addFloatingText(e.x, e.y - 14, "Turbo 2X!", "#f0abfc");
+        playPowerupSound("turbo2x");
       }
       continue;
     }
@@ -2812,7 +3037,7 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
     if (e.y + e.r >= 312) {
       gameState.lives -= 1;
       gameState.shakeTime = 0.25;
-      playBeep(140, 0.18, "sawtooth");
+      playBeep(140, 0.18, "sawtooth", 0.08, 0, 80);
       addFloatingText(e.x, 290, "-1 روح", "#f43f5e");
       if (gameState.lives <= 0) {
         gameState.over = true;
@@ -2848,6 +3073,175 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
   }
 
   const py = 326;
+  ctx.save();
+  ctx.translate(gameState.px, py);
+  ctx.fillStyle = "#38bdf8";
+  drawRoundedRect(ctx, -18, -10, 36, 18, 8);
+  ctx.fill();
+  ctx.fillStyle = "#bae6fd";
+  drawRoundedRect(ctx, -5, -20, 10, 12, 4);
+  ctx.fill();
+  ctx.restore();
+}
+
+function stepAndDrawChickens(ctx, dt, ts, animClock) {
+  const wave = gameState.chickenWave;
+  if (!wave) return;
+
+  gameState.prevPx = gameState.px;
+  if (gameMoveDir !== 0) {
+    gameState.vx = gameMoveDir * 355;
+    gameState.px += gameState.vx * dt;
+  } else {
+    gameState.vx *= Math.pow(0.001, dt);
+    gameState.px += gameState.vx * dt;
+  }
+  gameState.px = Math.max(24, Math.min(316, gameState.px));
+
+  const triple = gameState.turbo2xUntil > ts;
+  gameState.fireAcc += dt;
+  const fireEvery = triple ? 0.18 : 0.25;
+  if (gameState.fireAcc >= fireEvery) {
+    gameState.fireAcc = 0;
+    gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -410, r: 5 });
+    if (triple) {
+      gameState.blasterBullets.push({ x: gameState.px - 14, y: 308, vy: -410, r: 4.5 });
+      gameState.blasterBullets.push({ x: gameState.px + 14, y: 308, vy: -410, r: 4.5 });
+    }
+    playShotSound("chickens", triple);
+  }
+
+  let hitEdge = false;
+  for (const ch of wave.chickens) {
+    ch.x += wave.dir * wave.speedX * dt;
+    if (ch.x < 22 || ch.x > 318) hitEdge = true;
+  }
+  if (hitEdge) {
+    wave.dir *= -1;
+    for (const ch of wave.chickens) {
+      ch.x = Math.max(22, Math.min(318, ch.x));
+      ch.y += wave.dropY;
+    }
+  }
+
+  gameState.spawnAcc += dt;
+  const eggInterval = Math.max(0.65, 1.45 - gameState.level * 0.1);
+  if (gameState.spawnAcc >= eggInterval && wave.chickens.length > 0 && gameState.chickenEggs.length < 10) {
+    gameState.spawnAcc = 0;
+    const shooter = wave.chickens[Math.floor(Math.random() * wave.chickens.length)];
+    gameState.chickenEggs.push({
+      x: shooter.x,
+      y: shooter.y + 14,
+      vy: 135 + gameState.level * 14,
+      r: 7
+    });
+  }
+
+  const nextBullets = [];
+  for (const b of gameState.blasterBullets) {
+    b.y += b.vy * dt;
+    if (b.y < -10) continue;
+    let hit = false;
+    for (const ch of wave.chickens) {
+      if (ch.hp <= 0) continue;
+      if (Math.hypot(b.x - ch.x, b.y - ch.y) <= b.r + ch.r) {
+        ch.hp -= 1;
+        hit = true;
+        spawnParticles(b.x, b.y, "#bae6fd", 5);
+        if (ch.hp <= 0) {
+          const pts = ch.isBoss ? 120 : 15;
+          commitScoreAndLevel(pts, gameState.level);
+          playGameScoreSound("chickens", ch.isBoss ? 4 : 1, false);
+          spawnParticles(ch.x, ch.y, ch.isBoss ? "#f59e0b" : "#fef08a", ch.isBoss ? 18 : 10);
+          addFloatingText(ch.x, ch.y, ch.isBoss ? `قائد +${pts}` : `+${pts}`, "#fde047");
+          if ((ch.isBoss || Math.random() < 0.24) && gameState.chickenDrops.length < 6) {
+            const dropKind = ch.isBoss ? "triple" : (Math.random() < 0.35 ? "triple" : "drum");
+            gameState.chickenDrops.push({
+              x: ch.x,
+              y: ch.y,
+              vy: 95,
+              r: 12,
+              kind: dropKind
+            });
+          }
+        }
+        break;
+      }
+    }
+    if (!hit) nextBullets.push(b);
+  }
+  gameState.blasterBullets = nextBullets;
+  wave.chickens = wave.chickens.filter((ch) => ch.hp > 0);
+
+  if (wave.chickens.length === 0) {
+    const nextWave = gameState.level + 1;
+    commitScoreAndLevel(60, nextWave, true);
+    addFloatingText(170, 140, `الموجة ${nextWave}! +60`, "#38bdf8");
+    gameState.chickenWave = spawnChickenWave(nextWave);
+  }
+
+  const py = 326;
+  const nextDrops = [];
+  for (const d of gameState.chickenDrops) {
+    d.y += d.vy * dt;
+    const hitPlayer = Math.abs(d.x - gameState.px) < gameState.pw / 2 + d.r && Math.abs(d.y - py) < 22;
+    if (hitPlayer) {
+      if (d.kind === "triple") {
+        gameState.turbo2xUntil = ts + 7000;
+        commitScoreAndLevel(20, gameState.level);
+        addFloatingText(d.x, d.y - 10, "إطلاق ثلاثي!", "#f0abfc");
+        playPowerupSound("triple");
+      } else {
+        commitScoreAndLevel(25, gameState.level);
+        addFloatingText(d.x, d.y - 10, "فخذ ثلج +25", "#67e8f9");
+        playPowerupSound("drum");
+      }
+      continue;
+    }
+    if (d.y < 380) nextDrops.push(d);
+  }
+  gameState.chickenDrops = nextDrops;
+
+  const nextEggs = [];
+  for (const eg of gameState.chickenEggs) {
+    eg.y += eg.vy * dt;
+    const hitPlayer = Math.abs(eg.x - gameState.px) < gameState.pw / 2 * 0.8 && Math.abs(eg.y - py) < 16;
+    if (hitPlayer) {
+      if (gameState.shieldUntil > ts) {
+        spawnParticles(eg.x, eg.y, "#10b981", 6);
+      } else {
+        gameState.lives -= 1;
+        gameState.shakeTime = 0.25;
+        spawnParticles(eg.x, eg.y, "#facc15", 10);
+        addFloatingText(eg.x, eg.y - 10, "-1 روح", "#f43f5e");
+        navigator.vibrate?.(70);
+        playBeep(150, 0.18, "sawtooth", 0.08, 0, 85);
+        if (gameState.lives <= 0) {
+          gameState.over = true;
+          persistBestScore();
+          return;
+        }
+      }
+      continue;
+    }
+    if (eg.y < 380) nextEggs.push(eg);
+  }
+  gameState.chickenEggs = nextEggs;
+
+  for (const ch of gameState.chickenWave.chickens) {
+    draw3DChicken(ctx, ch.x, ch.y, ch.r, ch.hp, animClock * 3 + ch.x * 0.05, ch.isBoss);
+  }
+  for (const eg of gameState.chickenEggs) {
+    draw3DEgg(ctx, eg.x, eg.y, eg.r);
+  }
+  for (const d of gameState.chickenDrops) {
+    if (d.kind === "triple") draw3DOrb(ctx, d.x, d.y, d.r, "3X", "#f0abfc", "#c026d3");
+    else draw3DOrb(ctx, d.x, d.y, d.r, "+25", "#7dd3fc", "#0284c7");
+  }
+  for (const b of gameState.blasterBullets) {
+    draw3DOrb(ctx, b.x, b.y, b.r, "", "#e0f2fe", "#0284c7");
+  }
+
   ctx.save();
   ctx.translate(gameState.px, py);
   ctx.fillStyle = "#38bdf8";
@@ -2900,6 +3294,7 @@ function gameLoop(ts) {
   else if (activeGameId === "rescue") stepAndDrawRescue(ctx, dt, ts, animClock);
   else if (activeGameId === "pipes") stepAndDrawPipes(ctx, dt, animClock);
   else if (activeGameId === "blaster") stepAndDrawBlaster(ctx, dt, ts, animClock);
+  else if (activeGameId === "chickens") stepAndDrawChickens(ctx, dt, ts, animClock);
 
   const nextParticles = [];
   for (const p of gameState.particles) {
@@ -2975,6 +3370,7 @@ function launchGame(id) {
 
   initGameCanvas();
   resetGameState(id);
+  playGameScoreSound(id, 1, false);
   lastFrameTime = performance.now();
   if (gameAnimId) cancelAnimationFrame(gameAnimId);
   gameAnimId = requestAnimationFrame(gameLoop);
@@ -3025,12 +3421,13 @@ function handleCanvasTap(x, y) {
           u.fault = 0;
           commitScoreAndLevel(25);
           addFloatingText(boxX + 46, boxY + 110, "تم الإصلاح +25", "#34d399");
+          playGameScoreSound("rescue", 2, false);
         } else {
           commitScoreAndLevel(10);
           addFloatingText(boxX + 46, boxY + 110, "تبريد +10", "#67e8f9");
+          playGameScoreSound("rescue", 1, false);
         }
         spawnParticles(boxX + 46, boxY + 120, "#38bdf8", 8);
-        playBeep(620, 0.06);
         return;
       }
     }
@@ -3042,12 +3439,13 @@ function handleCanvasTap(x, y) {
     if (r >= 0 && r < rows && c >= 0 && c < cols) {
       b.grid[r][c].rot = (b.grid[r][c].rot + 1) % 4;
       commitScoreAndLevel(5);
-      playBeep(480, 0.05);
+      playGameScoreSound("pipes", 1, false);
     }
   } else if (GAME_META[activeGameId]?.usesPaddle) {
     gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
-    if (activeGameId === "blaster" && gameState.blasterBullets.length < 18) {
+    if ((activeGameId === "blaster" || activeGameId === "chickens") && gameState.blasterBullets.length < 18) {
       gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -410, r: 5 });
+      playShotSound(activeGameId, false);
     }
   }
 }
@@ -3119,17 +3517,19 @@ document.addEventListener("DOMContentLoaded", () => {
   if (canvas) {
     canvas.addEventListener("pointermove", (e) => {
       if (!gameState || gamePaused || gameState.over || !GAME_META[activeGameId]?.usesPaddle) return;
+      if (e.pointerType === "touch") e.preventDefault();
       const rect = canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 340;
       gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
-    });
+    }, { passive: false });
     canvas.addEventListener("pointerdown", (e) => {
       if (!gameState) return;
+      if (e.pointerType === "touch") e.preventDefault();
       const rect = canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 340;
       const y = ((e.clientY - rect.top) / rect.height) * 360;
       handleCanvasTap(x, y);
-    });
+    }, { passive: false });
   }
 
   if (window.__dbConnected) window.ClientAppInit.dbReady();

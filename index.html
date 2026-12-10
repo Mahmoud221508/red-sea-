@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#06b6d4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Red Sea Center | لوحة العميل 9D — حجز وتتبع الصيانة</title>
+<title>Red Sea Center 9D Client Portal</title>
 <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Red%20Sea%20Center%22%2C%22short_name%22%3A%22RSC%20Client%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23030712%22%2C%22theme_color%22%3A%22%2306b6d4%22%7D">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -15,7 +15,7 @@ tailwind.config = {
   theme: {
     extend: {
       boxShadow: {
-        "cloud-9d": "0 16px 42px rgba(6, 182, 212, 0.22)"
+        "cloud-9d": "0 16px 42px rgba(6, 182, 212, 0.24)"
       }
     }
   }
@@ -135,27 +135,27 @@ button, a, select {
 }
 html.dark .cloud-sky-9d {
   background:
-    radial-gradient(circle at 18% 15%, rgba(6, 182, 212, 0.16), transparent 45%),
-    radial-gradient(circle at 82% 20%, rgba(99, 102, 241, 0.14), transparent 45%),
-    radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.12), transparent 50%),
+    radial-gradient(circle at 15% 14%, rgba(6, 182, 212, 0.20), transparent 44%),
+    radial-gradient(circle at 84% 18%, rgba(99, 102, 241, 0.18), transparent 46%),
+    radial-gradient(circle at 52% 84%, rgba(16, 185, 129, 0.12), transparent 52%),
     #030712;
 }
 html:not(.dark) .cloud-sky-9d {
   background:
-    radial-gradient(circle at 18% 15%, rgba(14, 165, 233, 0.18), transparent 45%),
-    radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.16), transparent 45%),
+    radial-gradient(circle at 15% 14%, rgba(14, 165, 233, 0.20), transparent 44%),
+    radial-gradient(circle at 84% 18%, rgba(99, 102, 241, 0.15), transparent 46%),
     linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
 }
 .cloud-puff {
   position: absolute;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.20) 0%, transparent 72%);
   transform: translateZ(0);
   animation: cloudDrift 14s ease-in-out infinite alternate;
 }
 @keyframes cloudDrift {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(-18px, 14px, 0) scale(1.05); }
+  100% { transform: translate3d(-20px, 14px, 0) scale(1.06); }
 }
 
 .glass-card {
@@ -163,9 +163,9 @@ html:not(.dark) .cloud-sky-9d {
 }
 html.dark body { background-color: #030712; color: #f3f4f6; }
 html.dark .glass-card {
-  background: rgba(15, 23, 42, 0.95);
-  border: 1px solid rgba(56, 189, 248, 0.18);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.20);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
 html:not(.dark) .glass-card {
@@ -183,16 +183,16 @@ html:not(.dark) .glass-card {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.14), transparent 60%);
+  background: radial-gradient(340px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.16), transparent 62%);
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.22s ease;
 }
 .card-9d:hover::after {
   opacity: 1;
 }
 
 .cloud-title-9d {
-  background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 45%, #818cf8 100%);
+  background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 48%, #818cf8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -219,11 +219,11 @@ html:not(.dark) .glass-card textarea {
 }
 
 .glow-btn {
-  box-shadow: 0 0 22px rgba(6, 182, 212, 0.35);
+  box-shadow: 0 0 24px rgba(6, 182, 212, 0.36);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
 }
 .glow-btn:hover {
-  box-shadow: 0 0 32px rgba(6, 182, 212, 0.55);
+  box-shadow: 0 0 34px rgba(6, 182, 212, 0.58);
   transform: translateY(-1.5px);
 }
 .glow-btn:active {
@@ -326,7 +326,7 @@ html:not(.dark) .glass-card textarea {
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-1.5">
           <h1 class="text-base sm:text-xl font-black cloud-title-9d truncate">Red Sea Center</h1>
-          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">9D</span>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">9D GLOBAL</span>
           <span id="db-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
             جاري الربط...
           </span>
@@ -706,11 +706,11 @@ html:not(.dark) .glass-card textarea {
         class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-amber-950/70 border border-amber-500/30 text-right flex items-center justify-between gap-2.5 transition">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-sm shrink-0">
-            <i class="fa-solid fa-globe"></i>
+            <i class="fa-solid fa-rocket"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-black text-white truncate">5. غزو وحدات التبريد (عالمية)</div>
-            <div class="text-[10px] text-slate-400 truncate">أدوار عالمية متعددة، قادة بأطوار هجوم، هدف مكافأة وترقيات</div>
+            <div class="text-xs sm:text-sm font-black text-white truncate">5. غزو التبريد + صواريخ ومدفع الهدايا</div>
+            <div class="text-[10px] text-slate-400 truncate">مدفع هدايا مزدوج + صواريخ هدايا خارقة + قادة عالميون</div>
           </div>
         </div>
         <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 shrink-0">
@@ -815,15 +815,15 @@ const GAME_META = {
     usesPaddle: true
   },
   chickens: {
-    title: "غزو وحدات التبريد (عالمية)",
-    sub: "أدوار عالمية متعددة، قادة بأطوار هجوم، هدف مكافأة وترقيات",
+    title: "غزو التبريد + صواريخ ومدفع الهدايا",
+    sub: "مدفع هدايا مزدوج + صواريخ هدايا خارقة + قادة عالميون",
     usesPaddle: true
   }
 };
 
 const GLOBAL_CHICKEN_TEXT = {
   ar: {
-    title: "غزو وحدات التبريد — عالمي",
+    title: "غزو التبريد + صواريخ ومدفع الهدايا",
     wavePrefix: "الدور",
     rows: "صفوف التبريد",
     pyramid: "تشكيل هرمي",
@@ -837,13 +837,18 @@ const GLOBAL_CHICKEN_TEXT = {
     iceDrum: "فخذ ثلج",
     weaponUp: "ترقية سلاح",
     shieldUp: "درع تبريد",
+    giftCannon: "مدفع هدايا مزدوج!",
+    giftRocket: "صاروخ هدايا!",
+    rocketSalvo: "رشقة صواريخ هدايا!",
     weaponTag: "سلاح",
+    cannonTag: "مدفع هدايا",
+    rocketTag: "صاروخ",
     coolTag: "يبرد",
     heatTag: "حرارة",
     shieldTag: "درع"
   },
   en: {
-    title: "Global Cooling Invasion",
+    title: "Global Cooling + Gift Rockets & Cannon",
     wavePrefix: "Wave",
     rows: "Cooling Grid",
     pyramid: "Pyramid Formation",
@@ -857,13 +862,18 @@ const GLOBAL_CHICKEN_TEXT = {
     iceDrum: "Ice Drum",
     weaponUp: "Weapon Up",
     shieldUp: "Cryo Shield",
+    giftCannon: "Twin Gift Cannon!",
+    giftRocket: "Gift Rocket!",
+    rocketSalvo: "Gift Rocket Salvo!",
     weaponTag: "Gun",
+    cannonTag: "Gift Cannon",
+    rocketTag: "Rocket",
     coolTag: "Cool",
     heatTag: "Heat",
     shieldTag: "Shield"
   },
   de: {
-    title: "Globale Kühl-Invasion",
+    title: "Kühl-Invasion + Geschenk-Raketen & Kanone",
     wavePrefix: "Welle",
     rows: "Kühl-Reihen",
     pyramid: "Pyramide",
@@ -877,13 +887,18 @@ const GLOBAL_CHICKEN_TEXT = {
     iceDrum: "Eis-Keule",
     weaponUp: "Waffen-Upgrade",
     shieldUp: "Kälteschild",
+    giftCannon: "Doppel-Geschenkkanone!",
+    giftRocket: "Geschenk-Rakete!",
+    rocketSalvo: "Geschenk-Raketensalve!",
     weaponTag: "Waffe",
+    cannonTag: "Geschenkkanone",
+    rocketTag: "Rakete",
     coolTag: "Kühlt",
     heatTag: "Hitze",
     shieldTag: "Schild"
   },
   ru: {
-    title: "Глобальное вторжение холода",
+    title: "Вторжение холода + Ракеты и пушка подарков",
     wavePrefix: "Волна",
     rows: "Ряды охлаждения",
     pyramid: "Пирамида",
@@ -897,7 +912,12 @@ const GLOBAL_CHICKEN_TEXT = {
     iceDrum: "Ледяной окорок",
     weaponUp: "Улучшение",
     shieldUp: "Крио-щит",
+    giftCannon: "Двойная пушка подарков!",
+    giftRocket: "Подарочная ракета!",
+    rocketSalvo: "Залп ракет подарков!",
     weaponTag: "Оружие",
+    cannonTag: "Пушка",
+    rocketTag: "Ракета",
     coolTag: "Остыв",
     heatTag: "Нагрев",
     shieldTag: "Щит"
@@ -1173,16 +1193,14 @@ function setLanguage(lang) {
     const k = el.getAttribute("data-i18n");
     if (dict[k]) el.textContent = dict[k];
   });
-  if (activeGameId) {
-    if (activeGameId === "chickens" && gameState) {
-      const titleEl = document.getElementById("game-modal-title");
-      if (titleEl) {
-        const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
-        titleEl.innerHTML = `<i class="fa-solid fa-globe text-cyan-400"></i> <span>${escapeHtml(gtxt.title)}</span>`;
-      }
-      syncStageSubtitle(gameState.level);
-      updateGameHud(true, performance.now());
+  if (activeGameId && activeGameId === "chickens" && gameState) {
+    const titleEl = document.getElementById("game-modal-title");
+    if (titleEl) {
+      const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
+      titleEl.innerHTML = `<i class="fa-solid fa-rocket text-amber-400"></i> <span>${escapeHtml(gtxt.title)}</span>`;
     }
+    syncStageSubtitle(gameState.level);
+    updateGameHud(true, performance.now());
   }
 }
 
@@ -1864,12 +1882,16 @@ function playGameScoreSound(gameId, combo = 1, isCrystal = false) {
   }
 }
 
-function playShotSound(gameId, weaponTier = 1) {
+function playShotSound(gameId, weaponTier = 1, isGiftRocket = false) {
   if (gameId === "blaster") {
     playBeep(weaponTier >= 2 ? 960 : 760, 0.04, "sawtooth", 0.03, 0, 420);
   } else if (gameId === "chickens") {
-    const baseFreq = weaponTier === 3 ? 920 : (weaponTier === 2 ? 800 : 680);
-    playBeep(baseFreq, 0.04, "sine", 0.035, 0, 490);
+    if (isGiftRocket) {
+      playBeep(420, 0.11, "sawtooth", 0.055, 0, 1180);
+    } else {
+      const baseFreq = weaponTier === 3 ? 920 : (weaponTier === 2 ? 800 : 680);
+      playBeep(baseFreq, 0.04, "sine", 0.035, 0, 490);
+    }
   }
 }
 
@@ -1883,9 +1905,12 @@ function playPowerupSound(kind) {
   } else if (kind === "magnet") {
     playBeep(360, 0.14, "sine", 0.075, 0, 740);
     playBeep(540, 0.14, "sine", 0.06, 0.08, 960);
-  } else if (kind === "turbo2x" || kind === "triple" || kind === "upgrade") {
+  } else if (kind === "turbo2x" || kind === "triple" || kind === "upgrade" || kind === "cannon") {
     playBeep(587.33, 0.08, "square", 0.05, 0, 880);
     playBeep(880, 0.12, "square", 0.05, 0.07, 1174.66);
+  } else if (kind === "rocket") {
+    playBeep(320, 0.12, "sawtooth", 0.06, 0, 980);
+    playBeep(784, 0.14, "triangle", 0.07, 0.08, 1240);
   } else if (kind === "drum") {
     playBeep(523.25, 0.08, "triangle", 0.075, 0, 783.99);
   } else if (kind === "life") {
@@ -2300,7 +2325,59 @@ function draw3DOrb(ctx, x, y, r, letter, cTop, cBot) {
   ctx.restore();
 }
 
-/* رسم وحدة تبريد / قائد تبريد عالمي ثلاثي الأبعاد */
+function drawGiftRocketProjectile(ctx, x, y, clock) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  const tailGrad = ctx.createLinearGradient(0, 6, 0, 24);
+  tailGrad.addColorStop(0, "rgba(253, 224, 71, 0.9)");
+  tailGrad.addColorStop(0.5, "rgba(244, 114, 182, 0.55)");
+  tailGrad.addColorStop(1, "rgba(244, 114, 182, 0)");
+  ctx.fillStyle = tailGrad;
+  ctx.beginPath();
+  ctx.moveTo(-4, 6);
+  ctx.lineTo(0, 23 + Math.sin(clock * 4) * 3);
+  ctx.lineTo(4, 6);
+  ctx.closePath();
+  ctx.fill();
+
+  const bodyGrad = ctx.createLinearGradient(-5, -9, 5, 7);
+  bodyGrad.addColorStop(0, "#fef08a");
+  bodyGrad.addColorStop(0.5, "#f59e0b");
+  bodyGrad.addColorStop(1, "#e11d48");
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = "#fffbeb";
+  ctx.lineWidth = 1.1;
+  drawRoundedRect(ctx, -4.5, -6, 9, 13, 3.5);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#fde047";
+  ctx.beginPath();
+  ctx.moveTo(-4.5, -6);
+  ctx.lineTo(0, -12);
+  ctx.lineTo(4.5, -6);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#38bdf8";
+  ctx.beginPath();
+  ctx.moveTo(-4.5, 2);
+  ctx.lineTo(-8.5, 7);
+  ctx.lineTo(-4.5, 7);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(4.5, 2);
+  ctx.lineTo(8.5, 7);
+  ctx.lineTo(4.5, 7);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
 function draw3DCoolingInvader(ctx, x, y, r, hp, phase, isBoss = false) {
   const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
   ctx.save();
@@ -2428,7 +2505,7 @@ function drawBonusTargetOrb(ctx, x, y, r, pulse) {
 function spawnParticles(x, y, color, count) {
   if (!gameState) return;
   for (let i = 0; i < count; i++) {
-    if (gameState.particles.length >= 75) break;
+    if (gameState.particles.length >= 80) break;
     const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
     const spd = 75 + Math.random() * 155;
     gameState.particles.push({
@@ -2646,6 +2723,9 @@ function resetGameState(id = activeGameId) {
     level: 1,
     combo: 0,
     weaponTier: 1,
+    giftCannonUntil: 0,
+    giftRocketCharges: 2,
+    rocketAcc: 0,
     gunHeat: 0,
     overheated: false,
     freezeUntil: 0,
@@ -2703,11 +2783,13 @@ function updateGameHud(force = false, now = performance.now()) {
   const mOn = gameState.magnetUntil > now ? 1 : 0;
   const tOn = gameState.turbo2xUntil > now ? 1 : 0;
   const hOn = gameState.heatwaveUntil > now ? 1 : 0;
+  const gcOn = gameState.giftCannonUntil > now ? 1 : 0;
+  const rCharges = gameState.giftRocketCharges || 0;
   const cTier = gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1;
   const salOn = gameState.saluteTimer > 0 ? 1 : 0;
   const pTime = gameState.pipeBoard ? Math.ceil(gameState.pipeBoard.flowTimer) : 0;
   const heatBucket = Math.round(gameState.gunHeat / 20);
-  const sig = `${currentLang}|${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${tOn}${hOn}${salOn}|${cTier}|${pTime}|${gameState.weaponTier}|${gameState.overheated ? 1 : 0}|${heatBucket}`;
+  const sig = `${currentLang}|${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${tOn}${hOn}${gcOn}${salOn}|${rCharges}|${cTier}|${pTime}|${gameState.weaponTier}|${gameState.overheated ? 1 : 0}|${heatBucket}`;
   if (!force && sig === lastHudSig) return;
   lastHudSig = sig;
 
@@ -2733,6 +2815,8 @@ function updateGameHud(force = false, now = performance.now()) {
   if (activeGameId === "chickens") {
     const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
     badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">${escapeHtml(gtxt.weaponTag)} ${gameState.weaponTier}X</span>`);
+    if (gcOn) badges.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">${escapeHtml(gtxt.cannonTag)}</span>`);
+    if (rCharges > 0) badges.push(`<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200">${escapeHtml(gtxt.rocketTag)} ×${rCharges}</span>`);
     if (gameState.overheated) {
       badges.push(`<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300">${escapeHtml(gtxt.coolTag)}!</span>`);
     } else if (gameState.gunHeat > 15) {
@@ -3279,25 +3363,70 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
   ctx.restore();
 }
 
-function fireChickenVolley(tier) {
+function fireChickenVolley(tier, hasGiftCannon = false) {
   const py = 304;
   if (tier >= 3) {
-    gameState.blasterBullets.push({ x: gameState.px, y: py - 4, vy: -420, vx: 0, r: 5 });
-    gameState.blasterBullets.push({ x: gameState.px - 12, y: py, vy: -415, vx: -36, r: 4.5 });
-    gameState.blasterBullets.push({ x: gameState.px + 12, y: py, vy: -415, vx: 36, r: 4.5 });
+    gameState.blasterBullets.push({ x: gameState.px, y: py - 4, vy: -420, vx: 0, r: 5, kind: "normal", dmg: 1 });
+    gameState.blasterBullets.push({ x: gameState.px - 12, y: py, vy: -415, vx: -36, r: 4.5, kind: "normal", dmg: 1 });
+    gameState.blasterBullets.push({ x: gameState.px + 12, y: py, vy: -415, vx: 36, r: 4.5, kind: "normal", dmg: 1 });
   } else if (tier === 2) {
-    gameState.blasterBullets.push({ x: gameState.px - 8, y: py, vy: -415, vx: 0, r: 4.5 });
-    gameState.blasterBullets.push({ x: gameState.px + 8, y: py, vy: -415, vx: 0, r: 4.5 });
+    gameState.blasterBullets.push({ x: gameState.px - 8, y: py, vy: -415, vx: 0, r: 4.5, kind: "normal", dmg: 1 });
+    gameState.blasterBullets.push({ x: gameState.px + 8, y: py, vy: -415, vx: 0, r: 4.5, kind: "normal", dmg: 1 });
   } else {
-    gameState.blasterBullets.push({ x: gameState.px, y: py, vy: -410, vx: 0, r: 5 });
+    gameState.blasterBullets.push({ x: gameState.px, y: py, vy: -410, vx: 0, r: 5, kind: "normal", dmg: 1 });
+  }
+
+  if (hasGiftCannon) {
+    gameState.blasterBullets.push({ x: gameState.px - 22, y: py + 2, vy: -430, vx: -18, r: 6, kind: "gift_orb", dmg: 2 });
+    gameState.blasterBullets.push({ x: gameState.px + 22, y: py + 2, vy: -430, vx: 18, r: 6, kind: "gift_orb", dmg: 2 });
   }
 }
 
-/* لعبة غزو وحدات التبريد العالمية */
+function launchGiftRocketVolley(count = 1) {
+  if (!gameState || !gameState.chickenWave) return;
+  const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
+  const targets = gameState.chickenWave.chickens.filter((c) => c.hp > 0);
+  for (let i = 0; i < count; i++) {
+    const tgt = targets.length > 0 ? targets[i % targets.length] : null;
+    const offsetX = count === 1 ? 0 : (i - (count - 1) / 2) * 16;
+    gameState.blasterBullets.push({
+      x: Math.max(18, Math.min(322, gameState.px + offsetX)),
+      y: 294,
+      vy: -375,
+      vx: offsetX * 2.2,
+      r: 8,
+      kind: "gift_rocket",
+      dmg: 3,
+      target: tgt
+    });
+  }
+  playShotSound("chickens", gameState.weaponTier, true);
+  addFloatingText(gameState.px, 274, count > 1 ? gtxt.rocketSalvo : gtxt.giftRocket, "#fde047");
+}
+
+function triggerGiftExplosion(x, y, radius, labelText, color) {
+  if (!gameState || !gameState.chickenWave) return;
+  gameState.shockwave = { x, y, r: 8, maxR: radius };
+  spawnParticles(x, y, color, 16);
+  addFloatingText(x, y - 10, labelText, color);
+  for (const ch of gameState.chickenWave.chickens) {
+    if (ch.hp <= 0) continue;
+    const d = Math.hypot(ch.x - x, ch.y - y);
+    if (d <= radius + ch.r) {
+      ch.hp -= 2;
+      if (ch.hp <= 0) {
+        commitScoreAndLevel(ch.isBoss ? 150 : 15, gameState.level);
+      }
+    }
+  }
+}
+
+/* لعبة غزو التبريد + صواريخ ومدفع الهدايا */
 function stepAndDrawChickens(ctx, dt, ts, animClock) {
   const wave = gameState.chickenWave;
   if (!wave) return;
   const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
+  const hasGiftCannon = gameState.giftCannonUntil > ts;
 
   gameState.prevPx = gameState.px;
   if (gameMoveDir !== 0) {
@@ -3308,6 +3437,13 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     gameState.px += gameState.vx * dt;
   }
   gameState.px = Math.max(24, Math.min(316, gameState.px));
+
+  gameState.rocketAcc += dt;
+  if (!gameState.over && gameState.giftRocketCharges > 0 && gameState.rocketAcc >= 2.2) {
+    gameState.rocketAcc = 0;
+    gameState.giftRocketCharges -= 1;
+    launchGiftRocketVolley(1);
+  }
 
   if (gameState.overheated) {
     gameState.gunHeat = Math.max(0, gameState.gunHeat - 44 * dt);
@@ -3325,8 +3461,8 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
   const fireEvery = effectiveTier === 3 ? 0.165 : (effectiveTier === 2 ? 0.195 : 0.235);
   if (!gameState.overheated && gameState.fireAcc >= fireEvery) {
     gameState.fireAcc = 0;
-    fireChickenVolley(effectiveTier);
-    playShotSound("chickens", effectiveTier);
+    fireChickenVolley(effectiveTier, hasGiftCannon);
+    playShotSound("chickens", effectiveTier, false);
     gameState.gunHeat += effectiveTier === 3 ? 10.5 : (effectiveTier === 2 ? 8.5 : 7);
     if (gameState.gunHeat >= 100) {
       gameState.gunHeat = 100;
@@ -3336,7 +3472,6 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     }
   }
 
-  // حركة هدف المكافأة العلوي
   if (wave.bonusTarget && wave.bonusTarget.active) {
     const bt = wave.bonusTarget;
     bt.x += bt.vx * dt;
@@ -3396,9 +3531,13 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
 
   const nextBullets = [];
   for (const b of gameState.blasterBullets) {
+    if (b.kind === "gift_rocket" && b.target && b.target.hp > 0) {
+      const desiredVx = (b.target.x - b.x) * 3.4;
+      b.vx = Math.max(-190, Math.min(190, desiredVx));
+    }
     b.y += b.vy * dt;
     b.x += (b.vx || 0) * dt;
-    if (b.y < -10 || b.x < -10 || b.x > 350) continue;
+    if (b.y < -16 || b.x < -16 || b.x > 356) continue;
 
     if (wave.bonusTarget && wave.bonusTarget.active) {
       const bt = wave.bonusTarget;
@@ -3408,7 +3547,7 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
         playPowerupSound("upgrade");
         spawnParticles(bt.x, bt.y, "#fde047", 14);
         addFloatingText(bt.x, bt.y + 14, `${gtxt.bonusHit} +50`, "#fde047");
-        gameState.chickenDrops.push({ x: bt.x, y: bt.y, vy: 95, r: 12, kind: "upgrade" });
+        gameState.chickenDrops.push({ x: bt.x, y: bt.y, vy: 95, r: 12, kind: "rocket" });
         continue;
       }
     }
@@ -3417,18 +3556,24 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     for (const ch of wave.chickens) {
       if (ch.hp <= 0) continue;
       if (Math.hypot(b.x - ch.x, b.y - ch.y) <= b.r + ch.r) {
-        ch.hp -= 1;
+        ch.hp -= (b.dmg || 1);
         hit = true;
-        spawnParticles(b.x, b.y, "#bae6fd", 5);
+        spawnParticles(b.x, b.y, b.kind === "gift_rocket" ? "#fde047" : "#bae6fd", b.kind === "gift_rocket" ? 12 : 5);
+        if (b.kind === "gift_rocket") {
+          triggerGiftExplosion(b.x, b.y, 68, "BOOM +25", "#fde047");
+          commitScoreAndLevel(25, gameState.level);
+        }
         if (ch.hp <= 0) {
           const pts = ch.isBoss ? 150 : 15;
           commitScoreAndLevel(pts, gameState.level);
           playGameScoreSound("chickens", ch.isBoss ? 4 : 1, false);
           spawnParticles(ch.x, ch.y, ch.isBoss ? "#f59e0b" : "#67e8f9", ch.isBoss ? 18 : 10);
           addFloatingText(ch.x, ch.y, ch.isBoss ? `${gtxt.bossKilled} +${pts}` : `+${pts}`, "#fde047");
-          if ((ch.isBoss || Math.random() < 0.26) && gameState.chickenDrops.length < 6) {
+          if ((ch.isBoss || Math.random() < 0.30) && gameState.chickenDrops.length < 6) {
             const roll = Math.random();
-            const dropKind = ch.isBoss ? "upgrade" : (roll < 0.34 ? "upgrade" : (roll < 0.52 ? "shield" : "drum"));
+            const dropKind = ch.isBoss
+              ? "rocket"
+              : (roll < 0.28 ? "rocket" : (roll < 0.52 ? "cannon" : (roll < 0.72 ? "upgrade" : (roll < 0.86 ? "shield" : "drum"))));
             gameState.chickenDrops.push({
               x: ch.x,
               y: ch.y,
@@ -3449,6 +3594,7 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
   if (wave.chickens.length === 0) {
     const nextWave = gameState.level + 1;
     commitScoreAndLevel(75, nextWave, true);
+    gameState.giftRocketCharges = Math.min(5, gameState.giftRocketCharges + 2);
     addFloatingText(170, 140, `${gtxt.waveClear} ${gameState.level}! +75`, "#38bdf8");
     gameState.chickenWave = spawnChickenWave(nextWave);
   }
@@ -3459,7 +3605,17 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     d.y += d.vy * dt;
     const hitPlayer = Math.abs(d.x - gameState.px) < gameState.pw / 2 + d.r && Math.abs(d.y - py) < 22;
     if (hitPlayer) {
-      if (d.kind === "upgrade") {
+      if (d.kind === "rocket") {
+        gameState.giftRocketCharges = Math.min(5, gameState.giftRocketCharges + 2);
+        commitScoreAndLevel(35, gameState.level);
+        launchGiftRocketVolley(2);
+        playPowerupSound("rocket");
+      } else if (d.kind === "cannon") {
+        gameState.giftCannonUntil = ts + 9000;
+        commitScoreAndLevel(30, gameState.level);
+        addFloatingText(d.x, d.y - 10, `${gtxt.giftCannon} +30`, "#fde047");
+        playPowerupSound("cannon");
+      } else if (d.kind === "upgrade") {
         if (gameState.weaponTier < 3) {
           gameState.weaponTier += 1;
           addFloatingText(d.x, d.y - 10, `${gtxt.weaponUp} ${gameState.weaponTier}X!`, "#f0abfc");
@@ -3513,6 +3669,18 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
   }
   gameState.chickenEggs = nextEggs;
 
+  if (gameState.shockwave) {
+    const sw = gameState.shockwave;
+    sw.r += 320 * dt;
+    const alpha = Math.max(0, 1 - sw.r / sw.maxR);
+    ctx.strokeStyle = `rgba(253, 224, 71, ${alpha})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.stroke();
+    if (sw.r >= sw.maxR) gameState.shockwave = null;
+  }
+
   if (gameState.chickenWave.bonusTarget && gameState.chickenWave.bonusTarget.active) {
     const bt = gameState.chickenWave.bonusTarget;
     drawBonusTargetOrb(ctx, bt.x, bt.y, bt.r, animClock * 2.4);
@@ -3524,12 +3692,16 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     draw3DHeatSpark(ctx, eg.x, eg.y, eg.r);
   }
   for (const d of gameState.chickenDrops) {
-    if (d.kind === "upgrade") draw3DOrb(ctx, d.x, d.y, d.r, "3X", "#f0abfc", "#c026d3");
+    if (d.kind === "rocket") draw3DOrb(ctx, d.x, d.y, d.r, "RKT", "#fde047", "#e11d48");
+    else if (d.kind === "cannon") draw3DOrb(ctx, d.x, d.y, d.r, "GFT", "#fef08a", "#d97706");
+    else if (d.kind === "upgrade") draw3DOrb(ctx, d.x, d.y, d.r, "3X", "#f0abfc", "#c026d3");
     else if (d.kind === "shield") draw3DOrb(ctx, d.x, d.y, d.r, "S", "#6ee7b7", "#059669");
     else drawIceDrumGift(ctx, d.x, d.y, d.r, "ICE");
   }
   for (const b of gameState.blasterBullets) {
-    draw3DOrb(ctx, b.x, b.y, b.r, "", "#e0f2fe", "#0284c7");
+    if (b.kind === "gift_rocket") drawGiftRocketProjectile(ctx, b.x, b.y, animClock);
+    else if (b.kind === "gift_orb") draw3DOrb(ctx, b.x, b.y, b.r, "★", "#fef08a", "#f59e0b");
+    else draw3DOrb(ctx, b.x, b.y, b.r, "", "#e0f2fe", "#0284c7");
   }
 
   ctx.save();
@@ -3541,6 +3713,15 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     ctx.arc(0, -4, 25, Math.PI, 0);
     ctx.stroke();
   }
+
+  if (hasGiftCannon) {
+    ctx.fillStyle = "#f59e0b";
+    drawRoundedRect(ctx, -26, -8, 8, 13, 3);
+    ctx.fill();
+    drawRoundedRect(ctx, 18, -8, 8, 13, 3);
+    ctx.fill();
+  }
+
   ctx.fillStyle = gameState.overheated ? "#f97316" : "#38bdf8";
   drawRoundedRect(ctx, -18, -10, 36, 18, 8);
   ctx.fill();
@@ -3667,6 +3848,7 @@ function showGameLobby() {
 
 function launchGame(id) {
   if (!GAME_META[id]) return;
+  document.getElementById("offline-game-modal")?.classList.remove("hidden");
   if (gameAnimId) {
     cancelAnimationFrame(gameAnimId);
     gameAnimId = null;
@@ -3682,7 +3864,7 @@ function launchGame(id) {
   if (id === "chickens") {
     const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
     document.getElementById("game-modal-title").innerHTML =
-      `<i class="fa-solid fa-globe text-cyan-400"></i> <span>${escapeHtml(gtxt.title)}</span>`;
+      `<i class="fa-solid fa-rocket text-amber-400"></i> <span>${escapeHtml(gtxt.title)}</span>`;
   } else {
     document.getElementById("game-modal-title").innerHTML =
       `<i class="fa-solid fa-gamepad text-cyan-400"></i> <span>${escapeHtml(meta.title)}</span>`;
@@ -3766,10 +3948,15 @@ function handleCanvasTap(x, y) {
     }
   } else if (GAME_META[activeGameId]?.usesPaddle) {
     gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
-    if ((activeGameId === "blaster" || activeGameId === "chickens") && !gameState.overheated && gameState.blasterBullets.length < 22) {
-      gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -410, vx: 0, r: 5 });
-      gameState.gunHeat = Math.min(100, gameState.gunHeat + 3);
-      playShotSound(activeGameId, gameState.weaponTier);
+    if ((activeGameId === "blaster" || activeGameId === "chickens") && !gameState.overheated && gameState.blasterBullets.length < 26) {
+      gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -410, vx: 0, r: 5, kind: "normal", dmg: 1 });
+      if (activeGameId === "chickens" && gameState.giftRocketCharges > 0) {
+        gameState.giftRocketCharges -= 1;
+        launchGiftRocketVolley(1);
+      } else {
+        gameState.gunHeat = Math.min(100, gameState.gunHeat + 3);
+        playShotSound(activeGameId, gameState.weaponTier, false);
+      }
     }
   }
 }

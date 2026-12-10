@@ -285,7 +285,7 @@ html:not(.dark) textarea {
   max-width: 340px;
   height: 360px;
   margin: 0 auto;
-  transform: rotateX(4deg);
+  transform: rotateX(3deg);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   will-change: transform;
   cursor: pointer;
@@ -331,7 +331,7 @@ html:not(.dark) textarea {
     </div>
 
     <div class="flex items-center gap-2">
-      <button type="button" onclick="openOfflineGame()" title="لعبة التبريد 3D"
+      <button type="button" onclick="openOfflineGame()" title="مركز ألعاب التبريد"
         class="relative w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-400 transition">
         <i class="fa-solid fa-gamepad"></i>
         <span id="pending-sync-badge" class="hidden -top-1 -right-1 absolute w-2.5 h-2.5 rounded-full bg-amber-400"></span>
@@ -600,24 +600,28 @@ html:not(.dark) textarea {
   </div>
 </div>
 
-<!-- نافذة اللعبة الأوفلاين: تحدي التبريد 3D Turbo -->
+<!-- نافذة مركز الألعاب الأوفلاين: اختيار اللعبة + اللعب -->
 <div id="offline-game-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
   <div class="glass-card rounded-3xl p-4 sm:p-5 w-full max-w-md space-y-3 border-cyan-500/40">
     <div class="flex items-center justify-between gap-2">
       <div>
-        <h3 class="font-black text-white text-sm sm:text-base flex items-center gap-2">
+        <h3 id="game-modal-title" class="font-black text-white text-sm sm:text-base flex items-center gap-2">
           <i class="fa-solid fa-cubes text-cyan-400"></i>
-          <span>تحدي التبريد 3D Turbo</span>
+          <span>مركز ألعاب التبريد 9D</span>
         </h3>
-        <p id="game-stage-subtitle" class="text-[11px] text-slate-400">المرحلة 1: غرف التبريد السماوية — التقط ثلج هاني وبسام وجلال ونجمة القبطان</p>
+        <p id="game-stage-subtitle" class="text-[11px] text-slate-400">اختر اللعبة المفضلة لديك لبدء التحدي فوراً</p>
       </div>
       <div class="flex items-center gap-1.5">
+        <button id="game-hub-btn" type="button" onclick="showGameLobby()" title="قائمة الألعاب"
+          class="hidden w-8 h-8 rounded-xl bg-slate-800 hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs transition">
+          <i class="fa-solid fa-grid-2"></i>
+        </button>
         <button id="game-mute-btn" type="button" onclick="toggleGameMute()" title="كتم / تشغيل الصوت"
           class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs transition">
           <i id="game-mute-icon" class="fa-solid fa-volume-high"></i>
         </button>
         <button id="game-pause-btn" type="button" onclick="toggleGamePause()" title="إيقاف مؤقت"
-          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs transition">
+          class="hidden w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs transition">
           <i id="game-pause-icon" class="fa-solid fa-pause"></i>
         </button>
         <button type="button" onclick="closeOfflineGame()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition">
@@ -626,50 +630,120 @@ html:not(.dark) textarea {
       </div>
     </div>
 
-    <div class="grid grid-cols-4 gap-1.5 text-center">
-      <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-        <div class="text-[10px] text-slate-400">النقاط</div>
-        <div id="game-score" class="font-black text-cyan-300 text-sm">0</div>
-      </div>
-      <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-        <div class="text-[10px] text-slate-400">المستوى</div>
-        <div id="game-level" class="font-black text-indigo-300 text-sm">1</div>
-      </div>
-      <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-        <div class="text-[10px] text-slate-400">الأرواح</div>
-        <div id="game-lives" class="font-black text-rose-400 text-xs leading-5"></div>
-      </div>
-      <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-        <div class="text-[10px] text-slate-400">أعلى</div>
-        <div id="game-best" class="font-black text-amber-300 text-sm">0</div>
-      </div>
+    <!-- قائمة اختيار الألعاب -->
+    <div id="game-lobby" class="space-y-2.5 py-1">
+      <button type="button" onclick="launchGame('turbo')"
+        class="w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-cyan-950/70 border border-cyan-500/30 text-right flex items-center justify-between gap-3 transition">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-snowflake"></i>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-black text-white">1. تحدي التبريد 3D Turbo</div>
+            <div class="text-[11px] text-slate-400">التقط ثلج هاني وبسام وجلال ونجمة القبطان وتجنب اللهب</div>
+          </div>
+        </div>
+        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 shrink-0">
+          أعلى: <span id="lobby-best-turbo">0</span>
+        </span>
+      </button>
+
+      <button type="button" onclick="launchGame('rescue')"
+        class="w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-sky-950/70 border border-sky-500/30 text-right flex items-center justify-between gap-3 transition">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-temperature-arrow-down"></i>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-black text-white">2. منقذ غرفة التبريد 3D</div>
+            <div class="text-[11px] text-slate-400">اضغط على الأعطال والتسريبات لتبريد 3 وحدات قبل الخطر</div>
+          </div>
+        </div>
+        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 shrink-0">
+          أعلى: <span id="lobby-best-rescue">0</span>
+        </span>
+      </button>
+
+      <button type="button" onclick="launchGame('pipes')"
+        class="w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-indigo-950/70 border border-indigo-500/30 text-right flex items-center justify-between gap-3 transition">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-grip"></i>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-black text-white">3. توصيل مواسير الفريون</div>
+            <div class="text-[11px] text-slate-400">لفّ المواسير النحاسية لتوصيل الفريون من الكمبروسر للمبخّر</div>
+          </div>
+        </div>
+        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 shrink-0">
+          أعلى: <span id="lobby-best-pipes">0</span>
+        </span>
+      </button>
+
+      <button type="button" onclick="launchGame('blaster')"
+        class="w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-fuchsia-950/70 border border-fuchsia-500/30 text-right flex items-center justify-between gap-3 transition">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-crosshairs"></i>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-black text-white">4. قناص الفريون 3D</div>
+            <div class="text-[11px] text-slate-400">حرّك مدفع الثلج لتفجير كتل الحرارة المرقّمة قبل هبوطها</div>
+          </div>
+        </div>
+        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-fuchsia-500/15 text-fuchsia-300 shrink-0">
+          أعلى: <span id="lobby-best-blaster">0</span>
+        </span>
+      </button>
     </div>
 
-    <div id="game-buffs-bar" class="hidden flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold"></div>
+    <!-- واجهة اللعب النشطة -->
+    <div id="game-play-area" class="hidden space-y-3">
+      <div class="grid grid-cols-4 gap-1.5 text-center">
+        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+          <div class="text-[10px] text-slate-400">النقاط</div>
+          <div id="game-score" class="font-black text-cyan-300 text-sm">0</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+          <div class="text-[10px] text-slate-400">المستوى</div>
+          <div id="game-level" class="font-black text-indigo-300 text-sm">1</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+          <div class="text-[10px] text-slate-400">الأرواح</div>
+          <div id="game-lives" class="font-black text-rose-400 text-xs leading-5"></div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+          <div class="text-[10px] text-slate-400">أعلى</div>
+          <div id="game-best" class="font-black text-amber-300 text-sm">0</div>
+        </div>
+      </div>
 
-    <div class="relative game-stage-3d">
-      <canvas id="offline-game-canvas" width="340" height="360"></canvas>
-      <div id="game-pause-overlay" class="hidden absolute inset-0 rounded-[20px] bg-slate-950/75 flex flex-col items-center justify-center gap-3">
-        <i class="fa-solid fa-circle-pause text-4xl text-cyan-400"></i>
-        <div class="text-white font-black text-base">اللعبة متوقفة مؤقتاً</div>
-        <button type="button" onclick="toggleGamePause()" class="px-5 py-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">
-          استكمال اللعب
+      <div id="game-buffs-bar" class="hidden flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold"></div>
+
+      <div class="relative game-stage-3d">
+        <canvas id="offline-game-canvas" width="340" height="360"></canvas>
+        <div id="game-pause-overlay" class="hidden absolute inset-0 rounded-[20px] bg-slate-950/75 flex flex-col items-center justify-center gap-3">
+          <i class="fa-solid fa-circle-pause text-4xl text-cyan-400"></i>
+          <div class="text-white font-black text-base">اللعبة متوقفة مؤقتاً</div>
+          <button type="button" onclick="toggleGamePause()" class="px-5 py-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">
+            استكمال اللعب
+          </button>
+        </div>
+      </div>
+
+      <div id="game-move-controls" class="flex items-center justify-center gap-3 pt-1">
+        <button type="button" onpointerdown="setGameMove(-1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
+          class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm transition">
+          <i class="fa-solid fa-chevron-right ml-1"></i> يمين
+        </button>
+        <button type="button" onclick="restartOfflineGame()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition" title="إعادة الجولة">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <button type="button" onpointerdown="setGameMove(1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
+          class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm transition">
+          يسار <i class="fa-solid fa-chevron-left mr-1"></i>
         </button>
       </div>
-    </div>
-
-    <div class="flex items-center justify-center gap-3 pt-1">
-      <button type="button" onpointerdown="setGameMove(-1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
-        class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm transition">
-        <i class="fa-solid fa-chevron-right ml-1"></i> يمين
-      </button>
-      <button type="button" onclick="restartOfflineGame()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition" title="إعادة الجولة">
-        <i class="fa-solid fa-rotate-right"></i>
-      </button>
-      <button type="button" onpointerdown="setGameMove(1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
-        class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-sm transition">
-        يسار <i class="fa-solid fa-chevron-left mr-1"></i>
-      </button>
     </div>
   </div>
 </div>
@@ -687,8 +761,39 @@ const DEFAULT_WHATSAPP = "201030567142";
 const MY_TICKETS_KEY = "rsc_client_my_tickets_v1";
 const PROFILE_KEY = "rsc_client_profile_v1";
 const PENDING_ORDERS_KEY = "rsc_client_pending_orders_v1";
-const GAME_BEST_KEY = "rsc_offline_best_score_v1";
 const GAME_MUTE_KEY = "rsc_game_muted_v1";
+
+const GAME_BEST_KEYS = {
+  turbo: "rsc_offline_best_score_v1",
+  rescue: "rsc_best_rescue_v1",
+  pipes: "rsc_best_pipes_v1",
+  blaster: "rsc_best_blaster_v1"
+};
+
+const GAME_META = {
+  turbo: {
+    title: "تحدي التبريد 3D Turbo",
+    sub: "المرحلة 1: غرف التبريد السماوية — التقط ثلج هاني وبسام وجلال ونجمة القبطان",
+    usesPaddle: true
+  },
+  rescue: {
+    title: "منقذ غرفة التبريد 3D",
+    sub: "اضغط على الوحدات المشتعلة أو المسربة لتبريدها قبل ارتفاع الحرارة",
+    usesPaddle: false
+  },
+  pipes: {
+    title: "توصيل مواسير الفريون",
+    sub: "اضغط على قطع المواسير للفّها وتوصيل الكمبروسر بالمبخّر",
+    usesPaddle: false
+  },
+  blaster: {
+    title: "قناص الفريون 3D",
+    sub: "حرّك مدفع الثلج لتفجير كتل الحرارة المرقّمة قبل هبوطها",
+    usesPaddle: true
+  }
+};
+
+const PIPE_GRID_LAYOUT = { rows: 4, cols: 4, size: 64, startX: 42, startY: 48 };
 
 const I18N = {
   ar: {
@@ -795,6 +900,9 @@ const STATUS_MAP = {
   cancelled:    { label: "ملغي", color: "bg-rose-500/15 text-rose-400 border-rose-500/30", step: 0 }
 };
 
+const TAB_ACTIVE_CLS = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
+const TAB_IDLE_CLS = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
+
 let currentLang = "ar";
 let publicWhatsapp = DEFAULT_WHATSAPP;
 let currentOrder = null;
@@ -803,6 +911,7 @@ let activeOrderUnsub = null;
 let qrScanner = null;
 let runningGuards = new Set();
 let confirmCancelPending = false;
+let dbInitHandled = false;
 
 function storageGet(store, key, fallback = null) {
   try {
@@ -967,15 +1076,15 @@ function switchTab(tab) {
   if (tab === "track") {
     bookView.classList.add("hidden");
     trackView.classList.remove("hidden");
-    trackBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
-    bookBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
+    trackBtn.className = TAB_ACTIVE_CLS;
+    bookBtn.className = TAB_IDLE_CLS;
     renderMyRecentTickets();
     runOnceGuard("syncPendingTrack", () => syncPendingOrders(false));
   } else {
     trackView.classList.add("hidden");
     bookView.classList.remove("hidden");
-    bookBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
-    trackBtn.className = "py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
+    bookBtn.className = TAB_ACTIVE_CLS;
+    trackBtn.className = TAB_IDLE_CLS;
   }
 }
 
@@ -1507,7 +1616,7 @@ function closeQrScanner() {
   }
 }
 
-/* ===== Offline Game: تحدي التبريد 3D Turbo (مراحل وميزات وحركات مطورة) ===== */
+/* ===== Arcade Hub (4 ألعاب مدمجة ومحسّنة) ===== */
 const ICE_NAMES = ["هاني", "بسام", "جلال"];
 const CAPTAIN_STAR_LABEL = "القبطان";
 
@@ -1538,6 +1647,7 @@ const STAGES_3D = [
   }
 ];
 
+let activeGameId = null;
 let gameAnimId = null;
 let gameCtx = null;
 let gameBgCacheByStage = [];
@@ -1547,12 +1657,29 @@ let gameMoveDir = 0;
 let gameState = null;
 let sharedAudioCtx = null;
 let lastFrameTime = 0;
+let lastHudSig = "";
 const hudCache = {};
-const stars3D = Array.from({ length: 38 }, (_, i) => ({
+const stars3D = Array.from({ length: 34 }, (_, i) => ({
   x: (i * 53) % 340,
   y: (i * 97) % 360,
   z: 0.4 + (i % 4) * 0.35
 }));
+
+function getBestForGame(id) {
+  return parseInt(storageGet(localStorage, GAME_BEST_KEYS[id] || GAME_BEST_KEYS.turbo, "0"), 10) || 0;
+}
+
+function saveBestForGame(id, val) {
+  if (!id || !GAME_BEST_KEYS[id]) return;
+  storageSet(localStorage, GAME_BEST_KEYS[id], String(Math.max(0, val || 0)));
+}
+
+function refreshLobbyBests() {
+  ["turbo", "rescue", "pipes", "blaster"].forEach((id) => {
+    const el = document.getElementById(`lobby-best-${id}`);
+    if (el) el.textContent = String(getBestForGame(id));
+  });
+}
 
 function unlockAudio() {
   try {
@@ -1599,8 +1726,9 @@ function toggleGameMute() {
 }
 
 function toggleGamePause() {
-  if (!gameState || gameState.over) return;
+  if (!activeGameId || !gameState || gameState.over) return;
   gamePaused = !gamePaused;
+  gameMoveDir = 0;
   document.getElementById("game-pause-overlay")?.classList.toggle("hidden", !gamePaused);
   const icon = document.getElementById("game-pause-icon");
   if (icon) icon.className = gamePaused ? "fa-solid fa-play" : "fa-solid fa-pause";
@@ -1615,6 +1743,18 @@ function toggleGamePause() {
 
 function setGameMove(dir) {
   gameMoveDir = dir;
+}
+
+function commitScoreAndLevel(pointsToAdd) {
+  if (!gameState || !pointsToAdd) return;
+  gameState.score += pointsToAdd;
+  if (gameState.score > gameState.best) {
+    gameState.best = gameState.score;
+    persistBestScore();
+  }
+  const prevLevel = gameState.level;
+  gameState.level = 1 + Math.floor(gameState.score / 120);
+  if (gameState.level !== prevLevel) syncStageSubtitle(gameState.level);
 }
 
 function getStageIndexForLevel(level) {
@@ -1775,9 +1915,6 @@ function draw3DPowerStar(ctx, x, y, r, angle, label, pulse) {
   ctx.restore();
 }
 
-/**
- * شخصية ظل 3D مكبّرة مع حركة متتابعة للقبّعة والذراع والجذع وهالة التحية
- */
 function draw3DCaptainShadowSalute(ctx, progress, clock) {
   if (!gameState || progress <= 0 || progress >= 1) return;
 
@@ -1953,18 +2090,20 @@ function draw3DOrb(ctx, x, y, r, letter, cTop, cBot) {
   ctx.arc(-r * 0.35, -r * 0.35, r * 0.25, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "900 10.5px Cairo, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(letter, 0, 1);
+  if (letter) {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 10.5px Cairo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(letter, 0, 1);
+  }
   ctx.restore();
 }
 
 function spawnParticles(x, y, color, count) {
   if (!gameState) return;
   for (let i = 0; i < count; i++) {
-    if (gameState.particles.length >= 85) break;
+    if (gameState.particles.length >= 75) break;
     const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
     const spd = 75 + Math.random() * 155;
     gameState.particles.push({
@@ -1980,21 +2119,129 @@ function spawnParticles(x, y, color, count) {
 }
 
 function addFloatingText(x, y, text, color) {
-  if (!gameState || gameState.popups.length >= 18) return;
+  if (!gameState || gameState.popups.length >= 16) return;
   gameState.popups.push({ x, y, text, color, life: 0.88 });
 }
 
 function syncStageSubtitle(level) {
-  const idx = getStageIndexForLevel(level);
-  const sub = document.getElementById("game-stage-subtitle");
-  if (sub && STAGES_3D[idx]) {
-    sub.textContent = `${STAGES_3D[idx].name} — التقط ثلج هاني وبسام وجلال ونجمة القبطان`;
+  if (activeGameId === "turbo") {
+    const idx = getStageIndexForLevel(level);
+    const sub = document.getElementById("game-stage-subtitle");
+    if (sub && STAGES_3D[idx]) {
+      sub.textContent = `${STAGES_3D[idx].name} — التقط ثلج هاني وبسام وجلال ونجمة القبطان`;
+    }
+  } else if (activeGameId && GAME_META[activeGameId]) {
+    const sub = document.getElementById("game-stage-subtitle");
+    if (sub) sub.textContent = GAME_META[activeGameId].sub;
   }
 }
 
-function resetGameState() {
-  const best = parseInt(storageGet(localStorage, GAME_BEST_KEY, "0"), 10) || 0;
-  gameState = {
+/* ---- شبكة المواسير (لعبة 3: توصيل مواسير الفريون) ---- */
+function getPipeDirs(type, rot) {
+  const base = type === "straight" ? [0, 2] : [0, 1];
+  return base.map((d) => (d + rot) % 4);
+}
+
+function oppositeDir(d) {
+  return (d + 2) % 4;
+}
+
+function generatePipeBoard(level) {
+  const { rows, cols } = PIPE_GRID_LAYOUT;
+  const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
+  const start = { r: 0, c: 0 };
+  const goal = { r: rows - 1, c: cols - 1 };
+
+  const path = [{ r: 0, c: 0 }];
+  let cr = 0;
+  let cc = 0;
+  while (cr < rows - 1 || cc < cols - 1) {
+    if (cr < rows - 1 && (cc === cols - 1 || Math.random() < 0.5)) {
+      cr++;
+    } else {
+      cc++;
+    }
+    path.push({ r: cr, c: cc });
+  }
+
+  for (let i = 0; i < path.length; i++) {
+    const cur = path[i];
+    const prev = i > 0 ? path[i - 1] : { r: cur.r - 1, c: cur.c };
+    const next = i < path.length - 1 ? path[i + 1] : { r: cur.r + 1, c: cur.c };
+
+    const need = new Set();
+    if (prev.r < cur.r) need.add(0);
+    if (prev.r > cur.r) need.add(2);
+    if (prev.c < cur.c) need.add(3);
+    if (prev.c > cur.c) need.add(1);
+
+    if (next.r < cur.r) need.add(0);
+    if (next.r > cur.r) need.add(2);
+    if (next.c < cur.c) need.add(3);
+    if (next.c > cur.c) need.add(1);
+
+    const isStraight = (need.has(0) && need.has(2)) || (need.has(1) && need.has(3));
+    const type = isStraight ? "straight" : "elbow";
+    let rot = 0;
+    for (let k = 0; k < 4; k++) {
+      const dirs = getPipeDirs(type, k);
+      if ([...need].every((d) => dirs.includes(d))) {
+        rot = k;
+        break;
+      }
+    }
+    const randTurns = 1 + Math.floor(Math.random() * 3);
+    grid[cur.r][cur.c] = { type, rot: (rot + randTurns) % 4 };
+  }
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (!grid[r][c]) {
+        grid[r][c] = {
+          type: Math.random() < 0.5 ? "straight" : "elbow",
+          rot: Math.floor(Math.random() * 4)
+        };
+      }
+    }
+  }
+
+  return { rows, cols, grid, start, goal, flowTimer: Math.max(14, 24 - level * 1.5) };
+}
+
+function computeConnectedPipes(board) {
+  const visited = new Set();
+  const q = [`${board.start.r},${board.start.c}`];
+  visited.add(q[0]);
+
+  while (q.length) {
+    const key = q.shift();
+    const [r, c] = key.split(",").map(Number);
+    const cell = board.grid[r][c];
+    const dirs = getPipeDirs(cell.type, cell.rot);
+
+    for (const d of dirs) {
+      const nr = r + (d === 2 ? 1 : d === 0 ? -1 : 0);
+      const nc = c + (d === 1 ? 1 : d === 3 ? -1 : 0);
+      if (nr < 0 || nr >= board.rows || nc < 0 || nc >= board.cols) continue;
+      const nCell = board.grid[nr][nc];
+      const nDirs = getPipeDirs(nCell.type, nCell.rot);
+      if (nDirs.includes(oppositeDir(d))) {
+        const nKey = `${nr},${nc}`;
+        if (!visited.has(nKey)) {
+          visited.add(nKey);
+          q.push(nKey);
+        }
+      }
+    }
+  }
+  const reachedGoal = visited.has(`${board.goal.r},${board.goal.c}`);
+  return { visited, reachedGoal };
+}
+
+function resetGameState(id = activeGameId) {
+  const best = getBestForGame(id);
+  const base = {
+    mode: id,
     px: 170,
     prevPx: 170,
     vx: 0,
@@ -2018,20 +2265,38 @@ function resetGameState() {
     particles: [],
     popups: [],
     spawnAcc: 0,
-    over: false
+    fireAcc: 0,
+    over: false,
+    units: [
+      { name: "تكييف مركزي", temp: 22, heatRate: 5.5, fault: 0 },
+      { name: "غرفة تبريد", temp: 20, heatRate: 6.2, fault: 0 },
+      { name: "صانعة ثلج", temp: 21, heatRate: 5.8, fault: 0 }
+    ],
+    pipeBoard: id === "pipes" ? generatePipeBoard(1) : null,
+    blasterEnemies: [],
+    blasterBullets: []
   };
+
+  if (id === "blaster") {
+    base.blasterEnemies = [
+      { x: 75, y: 55, r: 20, hp: 2, maxHp: 2, vy: 28 },
+      { x: 170, y: 40, r: 22, hp: 3, maxHp: 3, vy: 24 },
+      { x: 265, y: 65, r: 19, hp: 2, maxHp: 2, vy: 30 }
+    ];
+  }
+
+  gameState = base;
   gamePaused = false;
+  gameMoveDir = 0;
   syncStageSubtitle(1);
   document.getElementById("game-pause-overlay")?.classList.add("hidden");
   const pIcon = document.getElementById("game-pause-icon");
   if (pIcon) pIcon.className = "fa-solid fa-pause";
-  updateGameHud(true);
+  updateGameHud(true, performance.now());
 }
 
-let lastHudSig = "";
-function updateGameHud(force = false) {
+function updateGameHud(force = false, now = performance.now()) {
   if (!gameState) return;
-  const now = performance.now();
   const fOn = gameState.freezeUntil > now ? 1 : 0;
   const sOn = gameState.shieldUntil > now ? 1 : 0;
   const mOn = gameState.magnetUntil > now ? 1 : 0;
@@ -2039,7 +2304,8 @@ function updateGameHud(force = false) {
   const hOn = gameState.heatwaveUntil > now ? 1 : 0;
   const cTier = gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1;
   const salOn = gameState.saluteTimer > 0 ? 1 : 0;
-  const sig = `${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${tOn}${hOn}${salOn}|${cTier}`;
+  const pTime = gameState.pipeBoard ? Math.ceil(gameState.pipeBoard.flowTimer) : 0;
+  const sig = `${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${tOn}${hOn}${salOn}|${cTier}|${pTime}`;
   if (!force && sig === lastHudSig) return;
   lastHudSig = sig;
 
@@ -2059,6 +2325,9 @@ function updateGameHud(force = false) {
   }
 
   const badges = [];
+  if (activeGameId === "pipes" && gameState.pipeBoard) {
+    badges.push(`<span class="px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200">الوقت: ${pTime}ث</span>`);
+  }
   if (salOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">تحية القبطان</span>');
   if (tOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200">Turbo 2X</span>');
   if (cTier > 1) badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">Combo x${cTier}</span>`);
@@ -2073,11 +2342,13 @@ function updateGameHud(force = false) {
 }
 
 function persistBestScore() {
-  if (gameState) storageSet(localStorage, GAME_BEST_KEY, String(gameState.best));
+  if (gameState && activeGameId) {
+    saveBestForGame(activeGameId, gameState.best);
+    refreshLobbyBests();
+  }
 }
 
-function spawnGameItem() {
-  const now = performance.now();
+function spawnGameItem(now = performance.now()) {
   const stageIdx = getStageIndexForLevel(gameState.level);
   const stg = STAGES_3D[stageIdx] || STAGES_3D[0];
   const heat = gameState.heatwaveUntil > now;
@@ -2108,66 +2379,33 @@ function spawnGameItem() {
   });
 }
 
-function gameLoop(ts) {
-  if (gamePaused || !gameState || !gameCtx) return;
-  const ctx = gameCtx;
-  const dt = Math.min((ts - lastFrameTime) / 1000, 0.05);
-  lastFrameTime = ts;
-  const animClock = ts * 0.004;
-  const stageIdx = getStageIndexForLevel(gameState.level);
+function renderGameOverOverlay(ctx) {
+  ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
+  ctx.fillRect(0, 0, 340, 360);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "900 22px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("انتهت الجولة!", 170, 138);
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "bold 14px Cairo, sans-serif";
+  ctx.fillText(`النتيجة: ${gameState.score} | الأعلى: ${gameState.best}`, 170, 170);
 
-  ctx.save();
-  if (gameState.shakeTime > 0) {
-    gameState.shakeTime -= dt;
-    const mag = 4 * (gameState.shakeTime / 0.25);
-    ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
-  }
+  drawRoundedRect(ctx, 102, 196, 136, 38, 12);
+  ctx.fillStyle = "#0891b2";
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 13px Cairo, sans-serif";
+  ctx.fillText("العب مرة أخرى", 170, 215);
+}
 
-  const stageBg = gameBgCacheByStage[stageIdx];
-  if (stageBg) {
-    ctx.drawImage(stageBg, 0, 0, 340, 360);
-  } else {
-    ctx.fillStyle = "#020617";
-    ctx.fillRect(0, 0, 340, 360);
-  }
-
-  ctx.fillStyle = "rgba(186, 230, 253, 0.55)";
-  for (const st of stars3D) {
-    st.y += 28 * st.z * dt;
-    if (st.y > 362) st.y = -2;
-    ctx.fillRect(st.x, st.y, 1.5 * st.z, 1.5 * st.z);
-  }
-
-  if (gameState.over) {
-    ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
-    ctx.fillRect(0, 0, 340, 360);
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "900 22px Cairo, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("انتهت الجولة!", 170, 138);
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 14px Cairo, sans-serif";
-    ctx.fillText(`النتيجة: ${gameState.score} | الأعلى: ${gameState.best}`, 170, 170);
-
-    drawRoundedRect(ctx, 102, 196, 136, 38, 12);
-    ctx.fillStyle = "#0891b2";
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "900 13px Cairo, sans-serif";
-    ctx.fillText("العب مرة أخرى", 170, 215);
-
-    ctx.restore();
-    gameAnimId = null;
-    return;
-  }
-
+function stepAndDrawTurbo(ctx, dt, ts, animClock) {
   if (gameState.saluteTimer > 0) {
     gameState.saluteTimer = Math.max(0, gameState.saluteTimer - dt);
   }
 
   gameState.prevPx = gameState.px;
   if (gameMoveDir !== 0) {
-    gameState.vx = gameMoveDir * 345;
+    gameState.vx = gameMoveDir * 355;
     gameState.px += gameState.vx * dt;
   } else {
     gameState.vx *= Math.pow(0.001, dt);
@@ -2180,7 +2418,7 @@ function gameLoop(ts) {
   const interval = Math.max(0.26, 0.68 - gameState.level * 0.04);
   if (gameState.spawnAcc >= interval) {
     gameState.spawnAcc = 0;
-    spawnGameItem();
+    spawnGameItem(ts);
   }
 
   if (gameState.level >= 3 && gameState.level % 3 === 0 && gameState.lastHeatLevel !== gameState.level) {
@@ -2189,7 +2427,7 @@ function gameLoop(ts) {
   }
   if (gameState.heatwaveUntil > 0 && gameState.heatwaveUntil <= ts) {
     gameState.heatwaveUntil = 0;
-    gameState.score += 40;
+    commitScoreAndLevel(40);
     addFloatingText(170, 110, "نجاة من الموجة +40", "#fb923c");
   }
 
@@ -2201,7 +2439,7 @@ function gameLoop(ts) {
     it.y += it.vy * slowFactor * dt;
     it.rot += 2.2 * dt;
     if (gameState.magnetUntil > ts && it.kind !== "flame") {
-      it.x += (gameState.px - it.x) * 4.2 * dt;
+      it.x += (gameState.px - it.x) * 4.4 * dt;
     }
 
     const hitX = Math.abs(it.x - gameState.px) < gameState.pw / 2 + it.r;
@@ -2230,17 +2468,17 @@ function gameLoop(ts) {
         const mult = (gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1) * turboMult;
         if (it.kind === "snow") {
           const pts = 10 * mult;
-          gameState.score += pts;
+          commitScoreAndLevel(pts);
           spawnParticles(it.x, it.y, "#67e8f9", 7);
           addFloatingText(it.x, it.y - 10, `+${pts}`, "#67e8f9");
         } else if (it.kind === "cube") {
           const pts = 20 * mult;
-          gameState.score += pts;
+          commitScoreAndLevel(pts);
           spawnParticles(it.x, it.y, "#38bdf8", 9);
           addFloatingText(it.x, it.y - 10, `+${pts}`, "#bae6fd");
         } else if (it.kind === "captain") {
           const pts = 50 * mult;
-          gameState.score += pts;
+          commitScoreAndLevel(pts);
           gameState.saluteTimer = gameState.saluteDuration;
           gameState.shockwave = { x: it.x, y: it.y, r: 10, maxR: 340 };
           let clearedFlames = 0;
@@ -2262,35 +2500,28 @@ function gameLoop(ts) {
           playCaptainSaluteSound();
         } else if (it.kind === "turbo2x") {
           gameState.turbo2xUntil = ts + 7000;
-          gameState.score += 20;
+          commitScoreAndLevel(20);
           spawnParticles(it.x, it.y, "#e879f9", 10);
           addFloatingText(it.x, it.y - 10, "Turbo 2X!", "#f0abfc");
         } else if (it.kind === "freeze") {
           gameState.freezeUntil = ts + 5000;
-          gameState.score += 15 * turboMult;
+          commitScoreAndLevel(15 * turboMult);
           spawnParticles(it.x, it.y, "#06b6d4", 8);
           addFloatingText(it.x, it.y - 10, "تجميد!", "#22d3ee");
         } else if (it.kind === "shield") {
           gameState.shieldUntil = ts + 6000;
-          gameState.score += 15 * turboMult;
+          commitScoreAndLevel(15 * turboMult);
           spawnParticles(it.x, it.y, "#10b981", 8);
           addFloatingText(it.x, it.y - 10, "درع!", "#34d399");
         } else if (it.kind === "magnet") {
           gameState.magnetUntil = ts + 6000;
-          gameState.score += 15 * turboMult;
+          commitScoreAndLevel(15 * turboMult);
           spawnParticles(it.x, it.y, "#6366f1", 8);
           addFloatingText(it.x, it.y - 10, "مغناطيس!", "#818cf8");
         } else if (it.kind === "life") {
           gameState.lives = Math.min(4, gameState.lives + 1);
           spawnParticles(it.x, it.y, "#ec4899", 8);
           addFloatingText(it.x, it.y - 10, "+1 روح", "#f472b6");
-        }
-
-        if (gameState.score > gameState.best) gameState.best = gameState.score;
-        const prevLevel = gameState.level;
-        gameState.level = 1 + Math.floor(gameState.score / 120);
-        if (gameState.level !== prevLevel) {
-          syncStageSubtitle(gameState.level);
         }
         if (it.kind !== "captain") playBeep(540 + Math.min(gameState.combo * 22, 320), 0.06);
       }
@@ -2347,6 +2578,328 @@ function gameLoop(ts) {
   drawRoundedRect(ctx, -gameState.pw / 2, -10, gameState.pw, 14, 7);
   ctx.fill();
   ctx.restore();
+}
+
+function stepAndDrawRescue(ctx, dt, ts, animClock) {
+  const frozen = gameState.freezeUntil > ts;
+  const rateScale = (1 + (gameState.level - 1) * 0.14) * (frozen ? 0.35 : 1);
+
+  for (let i = 0; i < gameState.units.length; i++) {
+    const u = gameState.units[i];
+    u.temp = Math.min(100, u.temp + u.heatRate * rateScale * dt);
+    if (u.fault === 0 && Math.random() < 0.35 * dt * (1 + gameState.level * 0.1)) {
+      u.fault = 1;
+    }
+
+    if (u.temp >= 100) {
+      u.temp = 24;
+      u.fault = 0;
+      gameState.lives -= 1;
+      gameState.shakeTime = 0.25;
+      playBeep(140, 0.18, "sawtooth");
+      addFloatingText(58 + i * 112, 130, "ارتفاع حرارة!", "#f43f5e");
+      if (gameState.lives <= 0) {
+        gameState.over = true;
+        persistBestScore();
+        return;
+      }
+    }
+
+    const boxX = 18 + i * 106;
+    const boxY = 66;
+    const boxW = 92;
+    const boxH = 225;
+    const danger = u.temp >= 72;
+    const pulseBorder = danger ? 0.65 + 0.35 * Math.sin(animClock * 3.2) : 1;
+
+    ctx.fillStyle = danger ? "rgba(127, 29, 29, 0.55)" : "rgba(15, 23, 42, 0.85)";
+    ctx.strokeStyle = danger ? `rgba(248, 113, 113, ${pulseBorder})` : "rgba(56, 189, 248, 0.45)";
+    ctx.lineWidth = danger ? 2.2 : 1.6;
+    drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "900 11px Cairo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(u.name, boxX + boxW / 2, boxY + 22);
+
+    ctx.fillStyle = danger ? "#fca5a5" : "#67e8f9";
+    ctx.font = "900 18px Cairo, sans-serif";
+    ctx.fillText(`${Math.round(u.temp)}°`, boxX + boxW / 2, boxY + 52);
+
+    const barX = boxX + 34;
+    const barY = boxY + 70;
+    const barW = 24;
+    const barH = 105;
+    ctx.fillStyle = "#0f172a";
+    drawRoundedRect(ctx, barX, barY, barW, barH, 8);
+    ctx.fill();
+
+    const fillH = Math.max(6, (u.temp / 100) * barH);
+    ctx.fillStyle = danger ? "#ef4444" : u.temp > 48 ? "#f59e0b" : "#22d3ee";
+    drawRoundedRect(ctx, barX, barY + (barH - fillH), barW, fillH, 8);
+    ctx.fill();
+
+    if (u.fault > 0) {
+      draw3DFlame(ctx, boxX + boxW / 2, boxY + 202, 13, animClock * 2.2 + i);
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "900 10px Cairo, sans-serif";
+      ctx.fillText("اضغط لإصلاح", boxX + boxW / 2, boxY + 219);
+    } else {
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 10px Cairo, sans-serif";
+      ctx.fillText("اضغط للتبريد", boxX + boxW / 2, boxY + 206);
+    }
+  }
+
+  if (gameState.level >= 2 && Math.random() < 0.14 * dt) {
+    gameState.freezeUntil = ts + 3500;
+    addFloatingText(170, 42, "دعم القبطان: تجميد!", "#fde047");
+    playCaptainSaluteSound();
+  }
+}
+
+function stepAndDrawPipes(ctx, dt, animClock) {
+  const b = gameState.pipeBoard;
+  if (!b) return;
+  b.flowTimer = Math.max(0, b.flowTimer - dt);
+
+  const res = computeConnectedPipes(b);
+  if (res.reachedGoal) {
+    const bonus = Math.round(b.flowTimer * 8) + 50 * gameState.level;
+    commitScoreAndLevel(bonus);
+    playCaptainSaluteSound();
+    spawnParticles(285, 295, "#38bdf8", 16);
+    addFloatingText(170, 175, `اكتمل التوصيل +${bonus}`, "#67e8f9");
+    gameState.pipeBoard = generatePipeBoard(gameState.level);
+    return;
+  }
+
+  if (b.flowTimer <= 0) {
+    gameState.lives -= 1;
+    gameState.shakeTime = 0.25;
+    playBeep(150, 0.2, "sawtooth");
+    addFloatingText(170, 175, "انتهى وقت التدفق!", "#f43f5e");
+    if (gameState.lives <= 0) {
+      gameState.over = true;
+      persistBestScore();
+      return;
+    }
+    gameState.pipeBoard = generatePipeBoard(gameState.level);
+    return;
+  }
+
+  const { rows, cols, size, startX, startY } = PIPE_GRID_LAYOUT;
+
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "900 11px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("كمبروسر", startX + size / 2, startY - 10);
+
+  ctx.fillStyle = "#34d399";
+  ctx.fillText("مبخّر", startX + 3 * size + size / 2, startY + 4 * size + 16);
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = b.grid[r][c];
+      const cx = startX + c * size + size / 2;
+      const cy = startY + r * size + size / 2;
+      const isLit = res.visited.has(`${r},${c}`);
+
+      ctx.fillStyle = isLit ? "rgba(8, 145, 178, 0.24)" : "rgba(15, 23, 42, 0.78)";
+      ctx.strokeStyle = isLit ? "#22d3ee" : "rgba(100, 116, 139, 0.4)";
+      ctx.lineWidth = isLit ? 1.6 : 1.2;
+      drawRoundedRect(ctx, startX + c * size + 3, startY + r * size + 3, size - 6, size - 6, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = isLit ? "#67e8f9" : "#94a3b8";
+      ctx.lineWidth = isLit ? 7 : 6;
+      ctx.lineCap = "round";
+      const dirs = getPipeDirs(cell.type, cell.rot);
+      for (const d of dirs) {
+        const dx = d === 1 ? 20 : d === 3 ? -20 : 0;
+        const dy = d === 2 ? 20 : d === 0 ? -20 : 0;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + dx, cy + dy);
+        ctx.stroke();
+      }
+
+      if (isLit) {
+        const pulseR = 3 + Math.sin(animClock * 2.5 + r + c) * 1.2;
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath();
+        ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+}
+
+function stepAndDrawBlaster(ctx, dt, ts, animClock) {
+  gameState.prevPx = gameState.px;
+  if (gameMoveDir !== 0) {
+    gameState.vx = gameMoveDir * 355;
+    gameState.px += gameState.vx * dt;
+  } else {
+    gameState.vx *= Math.pow(0.001, dt);
+    gameState.px += gameState.vx * dt;
+  }
+  gameState.px = Math.max(24, Math.min(316, gameState.px));
+
+  gameState.fireAcc += dt;
+  const fireInterval = gameState.turbo2xUntil > ts ? 0.16 : 0.26;
+  if (gameState.fireAcc >= fireInterval) {
+    gameState.fireAcc = 0;
+    gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -390, r: 5 });
+    if (gameState.turbo2xUntil > ts) {
+      gameState.blasterBullets.push({ x: gameState.px - 14, y: 308, vy: -390, r: 4.5 });
+      gameState.blasterBullets.push({ x: gameState.px + 14, y: 308, vy: -390, r: 4.5 });
+    }
+    playBeep(680, 0.04, "sine", 0.04);
+  }
+
+  gameState.spawnAcc += dt;
+  if (gameState.spawnAcc >= Math.max(0.85, 1.75 - gameState.level * 0.1)) {
+    gameState.spawnAcc = 0;
+    const hp = Math.min(5, 1 + Math.floor(Math.random() * (2 + gameState.level)));
+    gameState.blasterEnemies.push({
+      x: 34 + Math.random() * 272,
+      y: -24,
+      r: 18 + Math.min(8, hp * 2),
+      hp,
+      maxHp: hp,
+      vy: 26 + gameState.level * 4
+    });
+  }
+
+  const slow = gameState.freezeUntil > ts ? 0.45 : 1;
+  const nextBullets = [];
+  for (const b of gameState.blasterBullets) {
+    b.y += b.vy * dt;
+    if (b.y < -12) continue;
+    let hit = false;
+    for (const e of gameState.blasterEnemies) {
+      const dist = Math.hypot(b.x - e.x, b.y - e.y);
+      if (dist <= b.r + e.r) {
+        e.hp -= 1;
+        hit = true;
+        spawnParticles(b.x, b.y, "#67e8f9", 5);
+        break;
+      }
+    }
+    if (!hit) nextBullets.push(b);
+  }
+  gameState.blasterBullets = nextBullets;
+
+  const nextEnemies = [];
+  for (const e of gameState.blasterEnemies) {
+    if (e.hp <= 0) {
+      const pts = e.maxHp * 15;
+      commitScoreAndLevel(pts);
+      spawnParticles(e.x, e.y, "#fbbf24", 12);
+      addFloatingText(e.x, e.y, `+${pts}`, "#fde047");
+      if (Math.random() < 0.18) {
+        gameState.turbo2xUntil = ts + 5000;
+        addFloatingText(e.x, e.y - 14, "Turbo 2X!", "#f0abfc");
+      }
+      continue;
+    }
+
+    e.y += e.vy * slow * dt;
+    if (e.y + e.r >= 312) {
+      gameState.lives -= 1;
+      gameState.shakeTime = 0.25;
+      playBeep(140, 0.18, "sawtooth");
+      addFloatingText(e.x, 290, "-1 روح", "#f43f5e");
+      if (gameState.lives <= 0) {
+        gameState.over = true;
+        persistBestScore();
+        return;
+      }
+      continue;
+    }
+    nextEnemies.push(e);
+  }
+  gameState.blasterEnemies = nextEnemies;
+
+  for (const e of gameState.blasterEnemies) {
+    draw3DFlame(ctx, e.x, e.y, e.r * 0.85, animClock * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 12px Cairo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(e.hp), e.x, e.y + 3);
+
+    if (e.maxHp > 1) {
+      const bw = 26;
+      const ratio = Math.max(0, e.hp / e.maxHp);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+      ctx.fillRect(e.x - bw / 2, e.y - e.r - 8, bw, 4);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(e.x - bw / 2, e.y - e.r - 8, bw * ratio, 4);
+    }
+  }
+
+  for (const b of gameState.blasterBullets) {
+    draw3DOrb(ctx, b.x, b.y, b.r, "", "#e0f2fe", "#0284c7");
+  }
+
+  const py = 326;
+  ctx.save();
+  ctx.translate(gameState.px, py);
+  ctx.fillStyle = "#38bdf8";
+  drawRoundedRect(ctx, -18, -10, 36, 18, 8);
+  ctx.fill();
+  ctx.fillStyle = "#bae6fd";
+  drawRoundedRect(ctx, -5, -20, 10, 12, 4);
+  ctx.fill();
+  ctx.restore();
+}
+
+function gameLoop(ts) {
+  if (gamePaused || !gameState || !gameCtx || !activeGameId) return;
+  const ctx = gameCtx;
+  const dt = Math.min((ts - lastFrameTime) / 1000, 0.05);
+  lastFrameTime = ts;
+  const animClock = ts * 0.004;
+  const stageIdx = getStageIndexForLevel(gameState.level);
+
+  ctx.save();
+  if (gameState.shakeTime > 0) {
+    gameState.shakeTime -= dt;
+    const mag = 4 * (gameState.shakeTime / 0.25);
+    ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+  }
+
+  const stageBg = gameBgCacheByStage[stageIdx];
+  if (stageBg) {
+    ctx.drawImage(stageBg, 0, 0, 340, 360);
+  } else {
+    ctx.fillStyle = "#020617";
+    ctx.fillRect(0, 0, 340, 360);
+  }
+
+  ctx.fillStyle = "rgba(186, 230, 253, 0.55)";
+  for (const st of stars3D) {
+    st.y += 28 * st.z * dt;
+    if (st.y > 362) st.y = -2;
+    ctx.fillRect(st.x, st.y, 1.5 * st.z, 1.5 * st.z);
+  }
+
+  if (gameState.over) {
+    renderGameOverOverlay(ctx);
+    ctx.restore();
+    gameAnimId = null;
+    return;
+  }
+
+  if (activeGameId === "turbo") stepAndDrawTurbo(ctx, dt, ts, animClock);
+  else if (activeGameId === "rescue") stepAndDrawRescue(ctx, dt, ts, animClock);
+  else if (activeGameId === "pipes") stepAndDrawPipes(ctx, dt, animClock);
+  else if (activeGameId === "blaster") stepAndDrawBlaster(ctx, dt, ts, animClock);
 
   const nextParticles = [];
   for (const p of gameState.particles) {
@@ -2381,33 +2934,132 @@ function gameLoop(ts) {
   gameState.popups = nextPopups;
 
   ctx.restore();
-  updateGameHud(false);
+  updateGameHud(false, ts);
+  gameAnimId = requestAnimationFrame(gameLoop);
+}
+
+function showGameLobby() {
+  persistBestScore();
+  if (gameAnimId) {
+    cancelAnimationFrame(gameAnimId);
+    gameAnimId = null;
+  }
+  activeGameId = null;
+  gamePaused = false;
+  gameMoveDir = 0;
+  refreshLobbyBests();
+
+  document.getElementById("game-modal-title").innerHTML =
+    '<i class="fa-solid fa-cubes text-cyan-400"></i> <span>مركز ألعاب التبريد 9D</span>';
+  document.getElementById("game-stage-subtitle").textContent =
+    "اختر اللعبة المفضلة لديك لبدء التحدي فوراً";
+  document.getElementById("game-hub-btn")?.classList.add("hidden");
+  document.getElementById("game-pause-btn")?.classList.add("hidden");
+  document.getElementById("game-pause-overlay")?.classList.add("hidden");
+  document.getElementById("game-play-area")?.classList.add("hidden");
+  document.getElementById("game-lobby")?.classList.remove("hidden");
+}
+
+function launchGame(id) {
+  if (!GAME_META[id]) return;
+  activeGameId = id;
+  const meta = GAME_META[id];
+
+  document.getElementById("game-lobby")?.classList.add("hidden");
+  document.getElementById("game-play-area")?.classList.remove("hidden");
+  document.getElementById("game-hub-btn")?.classList.remove("hidden");
+  document.getElementById("game-pause-btn")?.classList.remove("hidden");
+  document.getElementById("game-move-controls")?.classList.toggle("hidden", !meta.usesPaddle);
+  document.getElementById("game-modal-title").innerHTML =
+    `<i class="fa-solid fa-gamepad text-cyan-400"></i> <span>${escapeHtml(meta.title)}</span>`;
+
+  initGameCanvas();
+  resetGameState(id);
+  lastFrameTime = performance.now();
+  if (gameAnimId) cancelAnimationFrame(gameAnimId);
   gameAnimId = requestAnimationFrame(gameLoop);
 }
 
 function openOfflineGame() {
   document.getElementById("offline-game-modal").classList.remove("hidden");
-  initGameCanvas();
-  resetGameState();
-  lastFrameTime = performance.now();
-  if (gameAnimId) cancelAnimationFrame(gameAnimId);
-  gameAnimId = requestAnimationFrame(gameLoop);
+  showGameLobby();
 }
 
 function closeOfflineGame() {
+  persistBestScore();
   document.getElementById("offline-game-modal").classList.add("hidden");
   if (gameAnimId) {
     cancelAnimationFrame(gameAnimId);
     gameAnimId = null;
   }
-  persistBestScore();
+  activeGameId = null;
+  gamePaused = false;
+  gameMoveDir = 0;
 }
 
 function restartOfflineGame() {
-  resetGameState();
+  if (!activeGameId) return;
+  persistBestScore();
+  resetGameState(activeGameId);
   lastFrameTime = performance.now();
   if (gameAnimId) cancelAnimationFrame(gameAnimId);
   gameAnimId = requestAnimationFrame(gameLoop);
+}
+
+function handleCanvasTap(x, y) {
+  if (!gameState || !activeGameId) return;
+  if (gameState.over) {
+    restartOfflineGame();
+    return;
+  }
+  if (gamePaused) return;
+
+  if (activeGameId === "rescue") {
+    for (let i = 0; i < gameState.units.length; i++) {
+      const boxX = 18 + i * 106;
+      const boxY = 66;
+      if (x >= boxX && x <= boxX + 92 && y >= boxY && y <= boxY + 225) {
+        const u = gameState.units[i];
+        u.temp = Math.max(12, u.temp - 24);
+        if (u.fault > 0) {
+          u.fault = 0;
+          commitScoreAndLevel(25);
+          addFloatingText(boxX + 46, boxY + 110, "تم الإصلاح +25", "#34d399");
+        } else {
+          commitScoreAndLevel(10);
+          addFloatingText(boxX + 46, boxY + 110, "تبريد +10", "#67e8f9");
+        }
+        spawnParticles(boxX + 46, boxY + 120, "#38bdf8", 8);
+        playBeep(620, 0.06);
+        return;
+      }
+    }
+  } else if (activeGameId === "pipes" && gameState.pipeBoard) {
+    const b = gameState.pipeBoard;
+    const { rows, cols, size, startX, startY } = PIPE_GRID_LAYOUT;
+    const c = Math.floor((x - startX) / size);
+    const r = Math.floor((y - startY) / size);
+    if (r >= 0 && r < rows && c >= 0 && c < cols) {
+      b.grid[r][c].rot = (b.grid[r][c].rot + 1) % 4;
+      commitScoreAndLevel(5);
+      playBeep(480, 0.05);
+    }
+  } else if (GAME_META[activeGameId]?.usesPaddle) {
+    gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
+    if (activeGameId === "blaster" && gameState.blasterBullets.length < 18) {
+      gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -410, r: 5 });
+    }
+  }
+}
+
+function handleEscapeKey() {
+  if (!document.getElementById("qr-modal")?.classList.contains("hidden")) {
+    closeQrScanner();
+  } else if (!document.getElementById("edit-order-modal")?.classList.contains("hidden")) {
+    closeEditModal();
+  } else if (!document.getElementById("offline-game-modal")?.classList.contains("hidden")) {
+    closeOfflineGame();
+  }
 }
 
 function updateOnlineBanner() {
@@ -2418,6 +3070,8 @@ function updateOnlineBanner() {
 
 window.ClientAppInit = {
   dbReady() {
+    if (dbInitHandled) return;
+    dbInitHandled = true;
     setDbStatusPill(true);
     runOnceGuard("syncPending", () => syncPendingOrders(false));
     if (window.db && window.getDoc && window.doc) {
@@ -2433,6 +3087,7 @@ window.ClientAppInit = {
     }
   },
   dbError(err) {
+    dbInitHandled = false;
     setDbStatusPill(false, err?.code === "auth/operation-not-allowed" ? "فعّل Anonymous Auth" : "خطأ اتصال");
   }
 };
@@ -2447,6 +3102,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadSavedProfile();
   updateOnlineBanner();
   updatePendingBadge();
+  refreshLobbyBests();
 
   const icon = document.getElementById("game-mute-icon");
   if (icon && gameMuted) icon.className = "fa-solid fa-volume-xmark text-rose-400";
@@ -2462,21 +3118,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById("offline-game-canvas");
   if (canvas) {
     canvas.addEventListener("pointermove", (e) => {
-      if (!gameState || gamePaused || gameState.over) return;
+      if (!gameState || gamePaused || gameState.over || !GAME_META[activeGameId]?.usesPaddle) return;
       const rect = canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 340;
       gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
     });
     canvas.addEventListener("pointerdown", (e) => {
       if (!gameState) return;
-      if (gameState.over) {
-        restartOfflineGame();
-        return;
-      }
-      if (gamePaused) return;
       const rect = canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 340;
-      gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
+      const y = ((e.clientY - rect.top) / rect.height) * 360;
+      handleCanvasTap(x, y);
     });
   }
 
@@ -2485,7 +3137,12 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("pointerdown", unlockAudio, { once: true });
+window.addEventListener("blur", () => { gameMoveDir = 0; });
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    handleEscapeKey();
+    return;
+  }
   if (document.getElementById("offline-game-modal")?.classList.contains("hidden")) return;
   if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") setGameMove(1);
   else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") setGameMove(-1);

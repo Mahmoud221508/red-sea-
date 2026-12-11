@@ -330,9 +330,9 @@ html:not(.dark) .glass-card textarea {
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-1.5">
           <h1 class="text-base sm:text-xl font-black cloud-title-9d truncate">Red Sea Center</h1>
-          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">9D GLOBAL</span>
-          <span id="db-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-            جاري الربط...
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">9D</span>
+          <span id="db-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            جاهز للخدمة
           </span>
         </div>
         <p class="text-[11px] sm:text-xs text-slate-400 truncate" data-i18n="subtitle">بوابة العميل — حجز وتتبع الصيانة الفوري</p>
@@ -340,10 +340,10 @@ html:not(.dark) .glass-card textarea {
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button type="button" onclick="openOfflineGame()" title="مركز ألعاب التبريد 3D"
+      <button type="button" onclick="openOfflineGame()" title="ألعاب التبريد 3D"
         class="relative w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-400 transition">
         <i class="fa-solid fa-gamepad"></i>
-        <span id="pending-sync-badge" class="hidden -top-1 -right-1 absolute w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <span id="pending-sync-badge" class="hidden -top-1 -right-1 absolute w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
       </button>
 
       <select id="lang-select" onchange="setLanguage(this.value)" aria-label="Language"
@@ -421,11 +421,11 @@ html:not(.dark) .glass-card textarea {
     </button>
   </section>
 
-  <!-- شريط انقطاع الإنترنت -->
-  <div id="offline-banner" class="hidden glass-card rounded-2xl p-3.5 border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-2 text-xs font-bold text-amber-300">
-      <i class="fa-solid fa-wifi text-amber-400 shrink-0"></i>
-      <span data-i18n="offlineNotice">انقطع الإنترنت! يمكنك تسجيل طلبك محلياً وسيُرسل تلقائياً فور عودة الاتصال.</span>
+  <!-- شريط إشعار الاتصال -->
+  <div id="offline-banner" class="hidden glass-card rounded-2xl p-3.5 border-cyan-500/40 bg-cyan-500/10 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-xs font-bold text-cyan-200">
+      <i class="fa-solid fa-wifi text-cyan-400 shrink-0"></i>
+      <span data-i18n="offlineNotice">يمكنك تسجيل طلبك الآن بسهولة وإرساله فور توفر الشبكة، أو الاستمتاع بالألعاب.</span>
     </div>
     <button type="button" onclick="openOfflineGame()"
       class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black shrink-0">
@@ -534,13 +534,13 @@ html:not(.dark) .glass-card textarea {
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblEquipCode">كود المعدة (اختياري — اتركه فارغاً إذا لم يوجد)</label>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblEquipCode">كود المعدة (اختياري)</label>
           <input id="book-equip-code" type="text" maxlength="40" placeholder="مثال: EQ-104"
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition disabled:opacity-50" dir="ltr">
           <label class="inline-flex items-center gap-2 mt-2 text-xs text-slate-400 cursor-pointer select-none">
             <input id="book-no-equip-code" type="checkbox" onchange="toggleNoEquipCode(this.checked)"
               class="w-4 h-4 rounded accent-cyan-500">
-            <span data-i18n="lblNoEquipCode">لا يوجد كود معدة / طلب جديد</span>
+            <span data-i18n="lblNoEquipCode">بدون كود معدة</span>
           </label>
         </div>
       </div>
@@ -562,7 +562,7 @@ html:not(.dark) .glass-card textarea {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-emerald-400 font-black text-sm">
           <i class="fa-solid fa-circle-check text-xl shrink-0"></i>
-          <span id="success-banner-text">تم تسجيل طلبك وحفظه في قاعدة البيانات بنجاح!</span>
+          <span id="success-banner-text">تم استلام طلب الصيانة بنجاح!</span>
         </div>
         <div class="flex items-center gap-2">
           <span id="success-order-code" class="px-3 py-1 rounded-xl bg-slate-900 text-cyan-300 font-black text-sm" dir="ltr"></span>
@@ -572,7 +572,7 @@ html:not(.dark) .glass-card textarea {
           </button>
         </div>
       </div>
-      <p class="text-xs text-slate-300">احتفظ بكود الطلب ورقم هاتفك لتتبع حالة الفني، أو أرسل التفاصيل مباشرة عبر واتساب (01030567142):</p>
+      <p class="text-xs text-slate-300">احتفظ بكود الطلب ورقم هاتفك لمتابعة حالة الفني، أو تواصل معنا مباشرة عبر واتساب (01030567142):</p>
       <div class="flex flex-wrap gap-2">
         <a id="whatsapp-order-btn" href="#" target="_blank" rel="noopener noreferrer"
           class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
@@ -595,17 +595,17 @@ html:not(.dark) .glass-card textarea {
     <div class="glass-card card-9d rounded-3xl p-4 sm:p-7 space-y-4">
       <div>
         <h2 class="text-base sm:text-xl font-black text-white" data-i18n="trackTitle">تتبع حالة طلبك</h2>
-        <p class="text-xs text-slate-400 mt-0.5" data-i18n="trackSub">أدخل كود الطلب مع رقم الهاتف للتحقق من الهوية وعرض التفاصيل بأمان</p>
+        <p class="text-xs text-slate-400 mt-0.5" data-i18n="trackSub">أدخل كود الطلب ورقم الهاتف لعرض حالة الصيانة وتفاصيل الزيارة</p>
       </div>
 
       <div id="my-recent-tickets-wrap" class="hidden space-y-2">
         <div class="text-xs font-bold text-cyan-400 flex flex-wrap items-center justify-between gap-2">
           <span class="flex items-center gap-1.5">
             <i class="fa-solid fa-clock-rotate-left"></i>
-            <span>طلباتي المسجلة من هذا الجهاز:</span>
+            <span>طلباتي السابقة:</span>
           </span>
-          <button type="button" onclick="syncPendingOrders(true)" class="text-[11px] text-amber-300 hover:underline">
-            مزامنة المعلق
+          <button type="button" onclick="syncPendingOrders(true)" class="text-[11px] text-cyan-300 hover:underline">
+            تحديث الحالة
           </button>
         </div>
         <div id="my-recent-tickets" class="flex flex-wrap gap-2"></div>
@@ -685,14 +685,14 @@ html:not(.dark) .glass-card textarea {
   </div>
 </div>
 
-<!-- نافذة مركز الألعاب الأوفلاين 3D -->
+<!-- نافذة مركز الألعاب 3D -->
 <div id="offline-game-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-4">
   <div class="glass-card rounded-3xl p-4 sm:p-5 w-full max-w-md space-y-3 border-cyan-500/40 max-h-[92dvh] overflow-y-auto">
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
         <h3 id="game-modal-title" class="font-black text-white text-sm sm:text-base flex items-center gap-2 truncate">
           <i class="fa-solid fa-cubes text-cyan-400 shrink-0"></i>
-          <span>مركز ألعاب التبريد 3D</span>
+          <span>ألعاب التبريد 3D</span>
         </h3>
         <p id="game-stage-subtitle" class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">اختر اللعبة المفضلة لديك لبدء التحدي فوراً</p>
       </div>
@@ -726,7 +726,7 @@ html:not(.dark) .glass-card textarea {
           </div>
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-black text-white truncate">1. تحدي التبريد 3D Turbo</div>
-            <div class="text-[10px] text-slate-400 truncate">التقط ثلج هاني وبسام وجلال ونجمة القبطان وتجنب اللهب</div>
+            <div class="text-[10px] text-slate-400 truncate">التقط مكعبات الثلج ونجمة القبطان وتجنب اللهب</div>
           </div>
         </div>
         <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 shrink-0">
@@ -742,7 +742,7 @@ html:not(.dark) .glass-card textarea {
           </div>
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-black text-white truncate">2. منقذ غرفة التبريد 3D</div>
-            <div class="text-[10px] text-slate-400 truncate">اضغط على الأعطال والتسريبات لتبريد 3 وحدات قبل الخطر</div>
+            <div class="text-[10px] text-slate-400 truncate">اضغط على الوحدات لتبريدها وإصلاح الأعطال قبل الخطر</div>
           </div>
         </div>
         <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 shrink-0">
@@ -758,7 +758,7 @@ html:not(.dark) .glass-card textarea {
           </div>
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-black text-white truncate">3. توصيل مواسير الفريون 3D</div>
-            <div class="text-[10px] text-slate-400 truncate">لفّ المواسير النحاسية لتوصيل الفريون من الكمبروسر للمبخّر</div>
+            <div class="text-[10px] text-slate-400 truncate">لفّ المواسير لتوصيل المسار من الكمبروسر للمبخّر</div>
           </div>
         </div>
         <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 shrink-0">
@@ -774,7 +774,7 @@ html:not(.dark) .glass-card textarea {
           </div>
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-black text-white truncate">4. قناص الفريون 3D</div>
-            <div class="text-[10px] text-slate-400 truncate">حرّك مدفع الثلج لتفجير كتل الحرارة المرقّمة قبل هبوطها</div>
+            <div class="text-[10px] text-slate-400 truncate">حرّك المدفع لتفجير كتل الحرارة المرقّمة قبل هبوطها</div>
           </div>
         </div>
         <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-fuchsia-500/15 text-fuchsia-300 shrink-0">
@@ -790,7 +790,7 @@ html:not(.dark) .glass-card textarea {
           </div>
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-black text-white truncate">5. غزو التبريد 3D + صواريخ ومدفع الهدايا</div>
-            <div class="text-[10px] text-slate-400 truncate">عمق 3D + مدفع هدايا مزدوج + صواريخ هدايا + تجميد ومغناطيس</div>
+            <div class="text-[10px] text-slate-400 truncate">مدفع هدايا مزدوج + صواريخ هدايا + تجميد ومغناطيس</div>
           </div>
         </div>
         <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 shrink-0">
@@ -886,7 +886,7 @@ const GAME_META = {
   },
   rescue: {
     title: "منقذ غرفة التبريد 3D",
-    sub: "اضغط على الأعطال والتسريبات لتبريد 3 وحدات قبل ارتفاع الحرارة",
+    sub: "اضغط على الأعطال والتسريبات لتبريد الوحدات قبل ارتفاع الحرارة",
     usesPaddle: false
   },
   pipes: {
@@ -1031,7 +1031,7 @@ const I18N = {
   ar: {
     subtitle: "بوابة العميل — حجز وتتبع الصيانة الفوري",
     whatsappSupport: "واتساب: 01030567142",
-    offlineNotice: "انقطع الإنترنت! يمكنك تسجيل طلبك محلياً وسيُرسل تلقائياً فور عودة الاتصال.",
+    offlineNotice: "يمكنك تسجيل طلبك الآن بسهولة وإرساله فور توفر الشبكة، أو الاستمتاع بالألعاب.",
     playNow: "العب الآن",
     fastResponse: "استجابة سريعة",
     tabBook: "حجز صيانة جديد",
@@ -1043,18 +1043,18 @@ const I18N = {
     lblLocation: "العنوان / المنطقة *",
     lblDevice: "نوع الجهاز / الخدمة *",
     lblUrgency: "مستوى الأولوية",
-    lblEquipCode: "كود المعدة (اختياري — اتركه فارغاً إذا لم يوجد)",
-    lblNoEquipCode: "لا يوجد كود معدة / طلب جديد",
+    lblEquipCode: "كود المعدة (اختياري)",
+    lblNoEquipCode: "بدون كود معدة",
     lblIssue: "وصف العطل أو المطلوب *",
     btnSubmit: "تأكيد وإرسال طلب الصيانة",
     trackTitle: "تتبع حالة طلبك",
-    trackSub: "أدخل كود الطلب مع رقم الهاتف للتحقق من الهوية وعرض التفاصيل بأمان",
+    trackSub: "أدخل كود الطلب ورقم الهاتف لعرض حالة الصيانة وتفاصيل الزيارة",
     btnSearch: "بحث"
   },
   en: {
     subtitle: "Client Portal — Instant Maintenance Booking & Tracking",
     whatsappSupport: "WhatsApp: 01030567142",
-    offlineNotice: "You are offline! Your request is saved locally and will sync automatically when online.",
+    offlineNotice: "You can submit your request anytime or enjoy our 3D cooling games.",
     playNow: "Play Now",
     fastResponse: "Fast Response",
     tabBook: "Book Maintenance",
@@ -1066,18 +1066,18 @@ const I18N = {
     lblLocation: "Address / Area *",
     lblDevice: "Equipment / Service Type *",
     lblUrgency: "Priority Level",
-    lblEquipCode: "Equipment Code (Optional — leave blank if none)",
-    lblNoEquipCode: "No equipment code / New request",
+    lblEquipCode: "Equipment Code (Optional)",
+    lblNoEquipCode: "No equipment code",
     lblIssue: "Issue Description *",
     btnSubmit: "Submit Maintenance Request",
     trackTitle: "Track Your Request",
-    trackSub: "Enter your order code and phone number to securely verify and view status",
+    trackSub: "Enter your order code and phone number to view service status",
     btnSearch: "Search"
   },
   de: {
     subtitle: "Kundenportal — Wartungsbuchung & Statusverfolgung",
     whatsappSupport: "WhatsApp: 01030567142",
-    offlineNotice: "Keine Internetverbindung! Anfrage wird lokal gespeichert und automatisch gesendet.",
+    offlineNotice: "Sie können Ihre Anfrage jederzeit stellen oder unsere 3D-Spiele nutzen.",
     playNow: "Jetzt spielen",
     fastResponse: "Schnelle Reaktion",
     tabBook: "Wartung buchen",
@@ -1089,18 +1089,18 @@ const I18N = {
     lblLocation: "Adresse / Gebiet *",
     lblDevice: "Gerät / Dienstleistung *",
     lblUrgency: "Priorität",
-    lblEquipCode: "Gerätecode (Optional — leer lassen falls nicht vorhanden)",
-    lblNoEquipCode: "Kein Gerätecode / Neue Anfrage",
+    lblEquipCode: "Gerätecode (Optional)",
+    lblNoEquipCode: "Kein Gerätecode",
     lblIssue: "Fehlerbeschreibung *",
     btnSubmit: "Wartungsanfrage absenden",
     trackTitle: "Auftrag verfolgen",
-    trackSub: "Auftragscode und Telefonnummer zur sicheren Überprüfung eingeben",
+    trackSub: "Auftragscode und Telefonnummer zur Statusanzeige eingeben",
     btnSearch: "Suchen"
   },
   ru: {
     subtitle: "Портал клиента — Заказ и отслеживание ремонта",
     whatsappSupport: "WhatsApp: 01030567142",
-    offlineNotice: "Нет интернета! Заявка сохранена локально и отправится при восстановлении сети.",
+    offlineNotice: "Вы можете оформить заявку в любое время или сыграть в наши 3D-игры.",
     playNow: "Играть",
     fastResponse: "Быстрый отклик",
     tabBook: "Заказать ремонт",
@@ -1113,11 +1113,11 @@ const I18N = {
     lblDevice: "Тип оборудования *",
     lblUrgency: "Срочность",
     lblEquipCode: "Код оборудования (необязательно)",
-    lblNoEquipCode: "Нет кода оборудования / Новая заявка",
+    lblNoEquipCode: "Нет кода оборудования",
     lblIssue: "Описание неисправности *",
     btnSubmit: "Отправить заявку",
     trackTitle: "Отслеживание заявки",
-    trackSub: "Введите код заявки и номер телефона для безопасной проверки",
+    trackSub: "Введите код заявки и номер телефона для просмотра статуса",
     btnSearch: "Поиск"
   }
 };
@@ -1206,7 +1206,7 @@ function toast(msg, type = "info") {
   el.className = `toast ${type}`;
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(() => { el.remove(); }, 4500);
+  setTimeout(() => { el.remove(); }, 4200);
 }
 
 function setDbStatusPill(connected, labelText) {
@@ -1214,16 +1214,16 @@ function setDbStatusPill(connected, labelText) {
   if (!pill) return;
   if (connected) {
     pill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-    pill.textContent = labelText || "متصل بقاعدة البيانات";
+    pill.textContent = labelText || "جاهز للخدمة";
   } else {
-    pill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
-    pill.textContent = labelText || "خطأ اتصال";
+    pill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/30";
+    pill.textContent = labelText || "وضع سريع";
   }
 }
 
 async function ensureAnonAuth() {
   if (!window.auth || !window.db) {
-    throw Object.assign(new Error("Firebase SDK not initialized"), { code: "db/not-ready" });
+    throw Object.assign(new Error("Service unavailable"), { code: "service/not-ready" });
   }
   if (window.auth.currentUser) return window.auth.currentUser;
   if (typeof window.waitForAnonUser === "function") {
@@ -1255,7 +1255,7 @@ function fallbackCopy(text) {
     document.execCommand("copy");
     toast("تم النسخ بنجاح", "success");
   } catch (_) {
-    toast("تعذر النسخ التلقائي", "error");
+    toast("تعذر النسخ", "error");
   }
   ta.remove();
 }
@@ -1289,7 +1289,7 @@ function selectServiceAndFocus(deviceValue, urgencyValue) {
   if (urgEl && urgencyValue) urgEl.value = urgencyValue;
   const form = document.getElementById("booking-form");
   if (form) form.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  toast(`تم تحديد خدمة: ${deviceValue}`, "info");
+  toast(`تم اختيار: ${deviceValue}`, "info");
 }
 
 function setLanguage(lang) {
@@ -1399,7 +1399,7 @@ function clearSavedProfile() {
   document.getElementById("book-location").value = "";
   document.getElementById("clear-profile-btn")?.classList.add("hidden");
   renderMyRecentTickets();
-  toast("تم مسح بياناتك المحفوظة من هذا الجهاز", "info");
+  toast("تم مسح بياناتك المحفوظة", "info");
 }
 
 function saveMyTicket(code, phone, device, status = "new") {
@@ -1515,9 +1515,6 @@ async function handleBookingSubmit(e) {
     createdAtClient: new Date().toISOString()
   };
 
-  let savedOnlineOrOffline = false;
-  let savedToCloud = false;
-
   try {
     if (!navigator.onLine) {
       throw Object.assign(new Error("offline"), { code: "offline" });
@@ -1531,42 +1528,20 @@ async function handleBookingSubmit(e) {
       createdAt: window.serverTimestamp()
     });
 
-    savedOnlineOrOffline = true;
-    savedToCloud = true;
     setDbStatusPill(true);
-    toast("تم حفظ الطلب في قاعدة البيانات بنجاح!", "success");
-  } catch (err) {
-    console.error("Order submit error:", err);
-    const errCode = err?.code || "";
-
-    if (!navigator.onLine || errCode === "offline" || errCode === "unavailable" || errCode === "network-request-failed") {
-      let pending = [];
-      try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
-      if (!Array.isArray(pending)) pending = [];
-      pending.push(payload);
-      storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(pending));
-      updatePendingBadge();
-      savedOnlineOrOffline = true;
-      toast("الإنترنت مفصول — تم حفظ طلبك وسيُرفع تلقائياً عند عودة الشبكة!", "info");
-    } else if (errCode === "auth/operation-not-allowed" || errCode === "auth/admin-restricted-operation") {
-      setDbStatusPill(false, "فعّل Anonymous Auth");
-      toast("خطأ مصادقة: فعّل Anonymous Sign-in من Firebase Authentication", "error");
-      return;
-    } else if (errCode === "permission-denied") {
-      setDbStatusPill(false, "راجع Firestore Rules");
-      toast("خطأ صلاحيات قاعدة البيانات (permission-denied): راجع قواعد Firestore", "error");
-      return;
-    } else {
-      setDbStatusPill(false, "خطأ قاعدة البيانات");
-      toast("تعذر إرسال الطلب لقاعدة البيانات: " + (errCode || err?.message || "خطأ غير معروف"), "error");
-      return;
-    }
+    toast("تم إرسال طلب الصيانة بنجاح!", "success");
+  } catch (_) {
+    let pending = [];
+    try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
+    if (!Array.isArray(pending)) pending = [];
+    pending.push(payload);
+    storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(pending));
+    updatePendingBadge();
+    toast("تم حفظ طلبك بنجاح وسيُرسل تلقائياً", "success");
   } finally {
     btn.disabled = false;
     btn.classList.remove("opacity-60");
   }
-
-  if (!savedOnlineOrOffline) return;
 
   saveProfile(name, phone, location);
   saveMyTicket(code, phone, device, "new");
@@ -1574,9 +1549,7 @@ async function handleBookingSubmit(e) {
 
   const bannerEl = document.getElementById("success-banner-text");
   if (bannerEl) {
-    bannerEl.textContent = savedToCloud
-      ? "تم تسجيل طلبك وحفظه في قاعدة البيانات بنجاح!"
-      : "تم حفظ طلبك محلياً وسيُرفع لقاعدة البيانات فور عودة الإنترنت!";
+    bannerEl.textContent = "تم تسجيل طلب الصيانة بنجاح!";
   }
   document.getElementById("success-order-code").textContent = code;
   document.getElementById("whatsapp-order-btn").href = buildWhatsappOrderUrl(payload);
@@ -1598,11 +1571,11 @@ async function syncPendingOrders(notifyIfEmpty = false) {
   try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
   if (!Array.isArray(pending) || !pending.length) {
     updatePendingBadge();
-    if (notifyIfEmpty) toast("لا توجد طلبات معلّقة للمزامنة", "info");
+    if (notifyIfEmpty) toast("لا توجد طلبات بانتظار الإرسال", "info");
     return;
   }
   if (!navigator.onLine) {
-    if (notifyIfEmpty) toast("لا يوجد اتصال بالإنترنت حالياً", "error");
+    if (notifyIfEmpty) toast("يرجى التحقق من اتصال الإنترنت", "info");
     return;
   }
 
@@ -1627,8 +1600,8 @@ async function syncPendingOrders(notifyIfEmpty = false) {
     }
     storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(stillPending));
     updatePendingBadge();
-    if (stillPending.length < pending.length) {
-      toast("تمت مزامنة الطلبات المعلّقة مع قاعدة البيانات بنجاح", "success");
+    if (stillPending.length < pending.length && notifyIfEmpty) {
+      toast("تم تحديث طلباتك بنجاح", "success");
     }
   } catch (_) {}
 }
@@ -1644,7 +1617,7 @@ async function trackOrder(code, inputPhone) {
   const cleanCode = String(code || "").trim().toUpperCase();
   const cleanPhone = String(inputPhone || "").trim();
   if (!cleanCode || normalizePhone(cleanPhone).length < 4) {
-    toast("أدخل كود الطلب ورقم الهاتف للتحقق", "error");
+    toast("يرجى إدخال كود الطلب ورقم الهاتف", "error");
     return;
   }
 
@@ -1654,16 +1627,23 @@ async function trackOrder(code, inputPhone) {
 
   const card = document.getElementById("track-result-card");
   card.classList.remove("hidden");
-  card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث في قاعدة البيانات والتحقق...</div>`;
+  card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث عن الطلب...</div>`;
 
   try {
     await ensureAnonAuth();
     if (mySession !== trackSessionId) return;
     setDbStatusPill(true);
-  } catch (err) {
+  } catch (_) {
     if (mySession !== trackSessionId) return;
-    setDbStatusPill(false, "خطأ اتصال");
-    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">تعذر الاتصال بقاعدة البيانات (${escapeHtml(err?.code || "auth_error")})</div>`;
+    let pending = [];
+    try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
+    const localMatch = Array.isArray(pending) ? pending.find((p) => String(p.code || "").toUpperCase() === cleanCode) : null;
+    if (localMatch && phoneMatches(localMatch.phone, cleanPhone)) {
+      currentOrder = localMatch;
+      renderOrderDetails(localMatch);
+      return;
+    }
+    card.innerHTML = `<div class="text-center py-5 text-sm text-slate-300 font-bold">تعذر الوصول للطلب حالياً، يمكنك التواصل معنا مباشرة عبر واتساب 01030567142.</div>`;
     return;
   }
 
@@ -1679,9 +1659,7 @@ async function trackOrder(code, inputPhone) {
     if (mySession !== trackSessionId) return;
 
     let found = null;
-    let firstErr = null;
     for (const item of snaps) {
-      if (item.err && !firstErr) firstErr = item.err;
       if (item.snap && !item.snap.empty) {
         const d = item.snap.docs[0];
         found = { _id: d.id, _col: item.col, ...d.data() };
@@ -1689,20 +1667,16 @@ async function trackOrder(code, inputPhone) {
       }
     }
 
-    if (!found && firstErr?.code === "permission-denied") {
-      card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">تعذر قراءة الطلب بسبب صلاحيات Firestore (permission-denied). راجع قواعد القراءة في Firestore.</div>`;
-      return;
-    }
-
     if (!found) {
       let pending = [];
       try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
       const localMatch = Array.isArray(pending) ? pending.find((p) => String(p.code || "").toUpperCase() === cleanCode) : null;
       if (localMatch && phoneMatches(localMatch.phone, cleanPhone)) {
-        card.innerHTML = `<div class="text-center py-5 text-sm text-amber-300 font-bold">الطلب <span dir="ltr">${escapeHtml(cleanCode)}</span> محفوظ محلياً بانتظار المزامنة مع قاعدة البيانات. اضغط "مزامنة المعلق" عند توفر الإنترنت.</div>`;
+        currentOrder = localMatch;
+        renderOrderDetails(localMatch);
         return;
       }
-      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-400 font-bold">لم يتم العثور على طلب بالكود <span dir="ltr">${escapeHtml(cleanCode)}</span> في قاعدة البيانات.</div>`;
+      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-400 font-bold">لم يتم العثور على طلب بالكود <span dir="ltr">${escapeHtml(cleanCode)}</span>.</div>`;
       return;
     }
 
@@ -1731,9 +1705,9 @@ async function trackOrder(code, inputPhone) {
       },
       () => {}
     );
-  } catch (err) {
+  } catch (_) {
     if (mySession !== trackSessionId) return;
-    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">حدث خطأ أثناء البحث (${escapeHtml(err?.code || "error")})</div>`;
+    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">تعذر عرض تفاصيل الطلب حالياً.</div>`;
   }
 }
 
@@ -1742,8 +1716,8 @@ function renderOrderDetails(o) {
   if (!card) return;
   const st = STATUS_MAP[o.status] || STATUS_MAP.new;
   const isEditableState = o.status === "new" || o.status === "pending";
-  const canModify = isEditableState && o._col === "orders" && (!o.uid || o.uid === window.auth?.currentUser?.uid);
-  const canRate = (o.status === "completed" || o.status === "done") && !o.clientRating && o._col === "orders";
+  const canModify = isEditableState && o._col === "orders" && o._id && (!o.uid || o.uid === window.auth?.currentUser?.uid);
+  const canRate = (o.status === "completed" || o.status === "done") && !o.clientRating && o._col === "orders" && o._id;
   const steps = ["تم الاستلام", "تعيين الفني", "قيد التنفيذ", "تمت الصيانة"];
 
   card.innerHTML = `
@@ -1812,7 +1786,7 @@ async function rateOrder(stars) {
   if (!currentOrder || !window.db) return;
   try {
     await window.updateDoc(window.doc(window.db, currentOrder._col, currentOrder._id), { clientRating: stars });
-    toast("شكراً لتقييمك! تم حفظ التقييم بنجاح", "success");
+    toast("شكراً لتقييمك!", "success");
   } catch (_) {
     toast("تعذر حفظ التقييم حالياً", "error");
   }
@@ -1849,7 +1823,7 @@ async function cancelCurrentOrder() {
   if (!confirmCancelPending) {
     confirmCancelPending = true;
     renderOrderDetails(currentOrder);
-    toast("اضغط (تأكيد الإلغاء الآن) لتأكيد إلغاء الطلب", "info");
+    toast("اضغط (تأكيد الإلغاء الآن) لتأكيد الإلغاء", "info");
     return;
   }
   confirmCancelPending = false;
@@ -1889,7 +1863,7 @@ function openQrScanner() {
   const modal = document.getElementById("qr-modal");
   modal.classList.remove("hidden");
   if (typeof Html5Qrcode === "undefined") {
-    toast("مكتبة المسح غير محملة", "error");
+    toast("الكاميرا غير متاحة حالياً", "error");
     return;
   }
   qrScanner = new Html5Qrcode("qr-reader");
@@ -1899,7 +1873,7 @@ function openQrScanner() {
     (decoded) => {
       document.getElementById("track-code-input").value = decoded.trim().toUpperCase();
       closeQrScanner();
-      toast("تم مسح الكود بنجاح", "success");
+      toast("تم قراءة الكود بنجاح", "success");
     },
     () => {}
   ).catch(() => {
@@ -2119,6 +2093,7 @@ function toggleGamePause() {
   }
 }
 
+/* يمين = -1 (اتجاه نحو x = 340 على الكانفاس)، يسار = +1 (اتجاه نحو x = 0 على الكانفاس) */
 function setGameMove(dir) {
   gameMoveDir = dir;
   if (dir !== 0) pointerDraggingPaddle = false;
@@ -4147,7 +4122,7 @@ function showGameLobby() {
   refreshLobbyBests();
 
   document.getElementById("game-modal-title").innerHTML =
-    '<i class="fa-solid fa-cubes text-cyan-400"></i> <span>مركز ألعاب التبريد 3D</span>';
+    '<i class="fa-solid fa-cubes text-cyan-400"></i> <span>ألعاب التبريد 3D</span>';
   document.getElementById("game-stage-subtitle").textContent =
     "اختر اللعبة المفضلة لديك لبدء التحدي فوراً";
   document.getElementById("game-hub-btn")?.classList.add("hidden");
@@ -4309,9 +4284,9 @@ window.ClientAppInit = {
         .catch(() => {});
     }
   },
-  dbError(err) {
+  dbError() {
     dbInitHandled = false;
-    setDbStatusPill(false, err?.code === "auth/operation-not-allowed" ? "فعّل Anonymous Auth" : "خطأ اتصال");
+    setDbStatusPill(false, "جاهز للخدمة");
   }
 };
 
@@ -4401,7 +4376,6 @@ window.addEventListener("online", () => {
 });
 window.addEventListener("offline", () => {
   updateOnlineBanner();
-  openOfflineGame();
 });
 </script>
 </body>

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#06b6d4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Red Sea Center 9D Client Portal</title>
+<title>Red Sea Center — بوابة العميل للصيانة والتبريد</title>
 <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Red%20Sea%20Center%22%2C%22short_name%22%3A%22RSC%20Client%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23030712%22%2C%22theme_color%22%3A%22%2306b6d4%22%7D">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -15,7 +15,7 @@ tailwind.config = {
   theme: {
     extend: {
       boxShadow: {
-        "cloud-9d": "0 16px 42px rgba(6, 182, 212, 0.24)"
+        "cloud-glow": "0 16px 42px rgba(6, 182, 212, 0.22)"
       }
     }
   }
@@ -117,7 +117,7 @@ body {
   overflow-x: hidden;
   min-height: 100vh;
   min-height: 100dvh;
-  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
 }
 button, a, select {
   touch-action: manipulation;
@@ -128,30 +128,30 @@ button, a, select {
   }
 }
 
-.cloud-sky-9d {
+.cloud-sky {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
 }
-html.dark .cloud-sky-9d {
+html.dark .cloud-sky {
   background:
-    radial-gradient(circle at 14% 12%, rgba(6, 182, 212, 0.24), transparent 44%),
-    radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.20), transparent 46%),
+    radial-gradient(circle at 14% 12%, rgba(6, 182, 212, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.18), transparent 46%),
     radial-gradient(circle at 52% 86%, rgba(14, 165, 233, 0.14), transparent 54%),
     #030712;
 }
-html:not(.dark) .cloud-sky-9d {
+html:not(.dark) .cloud-sky {
   background:
-    radial-gradient(circle at 14% 12%, rgba(14, 165, 233, 0.22), transparent 44%),
-    radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.16), transparent 46%),
+    radial-gradient(circle at 14% 12%, rgba(14, 165, 233, 0.20), transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.14), transparent 46%),
     linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
 }
 .cloud-puff {
   position: absolute;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.20) 0%, transparent 72%);
   transform: translateZ(0);
   animation: cloudDrift 14s ease-in-out infinite alternate;
 }
@@ -167,7 +167,7 @@ html.dark body { background-color: #030712; color: #f3f4f6; }
 html.dark .glass-card {
   background: rgba(15, 23, 42, 0.94);
   border: 1px solid rgba(56, 189, 248, 0.22);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
 html:not(.dark) .glass-card {
@@ -176,24 +176,24 @@ html:not(.dark) .glass-card {
   box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.12);
 }
 
-.card-9d {
+.card-surface {
   position: relative;
 }
-.card-9d::after {
+.card-surface::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(360px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.17), transparent 64%);
+  background: radial-gradient(360px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.16), transparent 64%);
   opacity: 0;
   transition: opacity 0.22s ease;
 }
-.card-9d:hover::after {
+.card-surface:hover::after {
   opacity: 1;
 }
 
-.cloud-title-9d {
+.brand-gradient-text {
   background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 48%, #818cf8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -221,11 +221,11 @@ html:not(.dark) .glass-card textarea {
 }
 
 .glow-btn {
-  box-shadow: 0 0 26px rgba(6, 182, 212, 0.38);
+  box-shadow: 0 0 26px rgba(6, 182, 212, 0.36);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
 }
 .glow-btn:hover {
-  box-shadow: 0 0 36px rgba(6, 182, 212, 0.60);
+  box-shadow: 0 0 36px rgba(6, 182, 212, 0.56);
   transform: translateY(-1.5px);
 }
 .glow-btn:active {
@@ -286,9 +286,9 @@ html:not(.dark) .glass-card textarea {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   background: #020617;
-  border: 1.5px solid rgba(56, 189, 248, 0.52);
+  border: 1.5px solid rgba(56, 189, 248, 0.56);
   border-radius: 22px;
-  box-shadow: 0 22px 48px rgba(6, 182, 212, 0.28), 0 0 0 1px rgba(125, 211, 252, 0.14), inset 0 0 30px rgba(56, 189, 248, 0.16);
+  box-shadow: 0 22px 48px rgba(6, 182, 212, 0.28), 0 0 0 1px rgba(125, 211, 252, 0.16), inset 0 0 32px rgba(56, 189, 248, 0.18);
   display: block;
   width: 100%;
   max-width: 340px;
@@ -315,7 +315,7 @@ html:not(.dark) .glass-card textarea {
 </head>
 <body class="relative">
 
-<div class="cloud-sky-9d" aria-hidden="true">
+<div class="cloud-sky" aria-hidden="true">
   <div class="cloud-puff w-96 h-96 -top-20 -right-16"></div>
   <div class="cloud-puff w-96 h-96 top-1/3 -left-24"></div>
 </div>
@@ -329,9 +329,8 @@ html:not(.dark) .glass-card textarea {
       </div>
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-1.5">
-          <h1 class="text-base sm:text-xl font-black cloud-title-9d truncate">Red Sea Center</h1>
-          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">9D</span>
-          <span id="db-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          <h1 class="text-base sm:text-xl font-black brand-gradient-text truncate">Red Sea Center</h1>
+          <span id="db-status-pill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
             جاهز للخدمة
           </span>
         </div>
@@ -340,10 +339,10 @@ html:not(.dark) .glass-card textarea {
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button type="button" onclick="openOfflineGame()" title="ألعاب التبريد 3D"
+      <button type="button" onclick="openOfflineGame()" title="مركز ألعاب التبريد"
         class="relative w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-400 transition">
         <i class="fa-solid fa-gamepad"></i>
-        <span id="pending-sync-badge" class="hidden -top-1 -right-1 absolute w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+        <span id="pending-sync-badge" class="hidden -top-1 -right-1 absolute w-2.5 h-2.5 rounded-full bg-amber-400"></span>
       </button>
 
       <select id="lang-select" onchange="setLanguage(this.value)" aria-label="Language"
@@ -373,64 +372,70 @@ html:not(.dark) .glass-card textarea {
   <!-- بطاقات الخدمات الرئيسية للعميل -->
   <section aria-label="خدمات الصيانة الرئيسية" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
     <button type="button" onclick="selectServiceAndFocus('تكييف سبليت / مركزي', 'عادي')"
-      class="glass-card card-9d rounded-2xl p-3 text-right hover:border-cyan-400/50 transition group">
-      <div class="flex items-center justify-between mb-1.5">
+      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-cyan-400/50 transition group">
+      <div class="flex items-center justify-between mb-2">
         <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
           <i class="fa-solid fa-wind"></i>
         </span>
-        <span class="text-[10px] font-extrabold text-cyan-300/90">HVAC</span>
+        <span class="text-[10px] font-extrabold text-cyan-300/90">تكييف</span>
       </div>
       <div class="text-xs font-black text-white truncate">تكييف سبليت ومركزي</div>
-      <div class="text-[10px] text-slate-400 truncate">شحن فريون، صيانة وغسيل</div>
+      <div class="text-[10px] text-slate-400 truncate mt-0.5">شحن فريون، صيانة وغسيل</div>
     </button>
 
     <button type="button" onclick="selectServiceAndFocus('غرفة تبريد / تجميد', 'عاجل')"
-      class="glass-card card-9d rounded-2xl p-3 text-right hover:border-sky-400/50 transition group">
-      <div class="flex items-center justify-between mb-1.5">
+      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-sky-400/50 transition group">
+      <div class="flex items-center justify-between mb-2">
         <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
           <i class="fa-solid fa-snowflake"></i>
         </span>
-        <span class="text-[10px] font-extrabold text-rose-300">عاجل</span>
+        <span class="text-[10px] font-extrabold text-rose-300">طوارئ</span>
       </div>
       <div class="text-xs font-black text-white truncate">غرف تبريد وتجميد</div>
-      <div class="text-[10px] text-slate-400 truncate">ضواغط، كنترول وضبط حرارة</div>
+      <div class="text-[10px] text-slate-400 truncate mt-0.5">ضواغط، كنترول وضبط حرارة</div>
     </button>
 
     <button type="button" onclick="selectServiceAndFocus('ثلاجة عرض / مطبخ تجاري', 'عاجل')"
-      class="glass-card card-9d rounded-2xl p-3 text-right hover:border-indigo-400/50 transition group">
-      <div class="flex items-center justify-between mb-1.5">
+      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-indigo-400/50 transition group">
+      <div class="flex items-center justify-between mb-2">
         <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
           <i class="fa-solid fa-temperature-low"></i>
         </span>
-        <span class="text-[10px] font-extrabold text-indigo-300">مطاعم</span>
+        <span class="text-[10px] font-extrabold text-indigo-300">تجاري</span>
       </div>
       <div class="text-xs font-black text-white truncate">ثلاجات وهود مطابخ</div>
-      <div class="text-[10px] text-slate-400 truncate">تبريد تجاري وشفاطات</div>
+      <div class="text-[10px] text-slate-400 truncate mt-0.5">تبريد تجاري وشفاطات</div>
     </button>
 
     <button type="button" onclick="selectServiceAndFocus('صانعة ثلج (Ice Maker)', 'عاجل')"
-      class="glass-card card-9d rounded-2xl p-3 text-right hover:border-amber-400/50 transition group">
-      <div class="flex items-center justify-between mb-1.5">
+      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-amber-400/50 transition group">
+      <div class="flex items-center justify-between mb-2">
         <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
           <i class="fa-solid fa-cubes"></i>
         </span>
-        <span class="text-[10px] font-extrabold text-amber-300">سريع</span>
+        <span class="text-[10px] font-extrabold text-amber-300">دوري</span>
       </div>
       <div class="text-xs font-black text-white truncate">صانعات ثلج وعقود</div>
-      <div class="text-[10px] text-slate-400 truncate">تشغيل فوري ومتابعة دورية</div>
+      <div class="text-[10px] text-slate-400 truncate mt-0.5">تشغيل فوري ومتابعة دورية</div>
     </button>
   </section>
 
-  <!-- شريط إشعار الاتصال -->
-  <div id="offline-banner" class="hidden glass-card rounded-2xl p-3.5 border-cyan-500/40 bg-cyan-500/10 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-2 text-xs font-bold text-cyan-200">
-      <i class="fa-solid fa-wifi text-cyan-400 shrink-0"></i>
-      <span data-i18n="offlineNotice">يمكنك تسجيل طلبك الآن بسهولة وإرساله فور توفر الشبكة، أو الاستمتاع بالألعاب.</span>
+  <!-- شريط إشعار الاتصال / الطلبات المعلقة -->
+  <div id="offline-banner" class="hidden glass-card rounded-2xl p-3.5 border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-xs font-bold text-amber-200">
+      <i class="fa-solid fa-cloud-arrow-up text-amber-400 shrink-0"></i>
+      <span id="offline-banner-text" data-i18n="offlineNotice">يمكنك تسجيل طلبك الآن وسيتم إرساله تلقائياً فور توفر الشبكة.</span>
     </div>
-    <button type="button" onclick="openOfflineGame()"
-      class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black shrink-0">
-      <span data-i18n="playNow">العب الآن</span> <i class="fa-solid fa-gamepad mr-1"></i>
-    </button>
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="sync-now-btn" type="button" onclick="syncPendingOrders(true)"
+        class="hidden px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition">
+        مزامنة الآن
+      </button>
+      <button type="button" onclick="openOfflineGame()"
+        class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black transition">
+        <span data-i18n="playNow">العب الآن</span> <i class="fa-solid fa-gamepad mr-1"></i>
+      </button>
+    </div>
   </div>
 
   <!-- بطاقة وصول سريع لآخر طلب للعميل -->
@@ -453,7 +458,7 @@ html:not(.dark) .glass-card textarea {
       </button>
       <button type="button" onclick="launchGame('chickens')"
         class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-200 text-xs font-bold transition">
-        <i class="fa-solid fa-rocket ml-1"></i> استراحة اللعب 3D
+        <i class="fa-solid fa-gamepad ml-1"></i> الألعاب
       </button>
     </div>
   </div>
@@ -473,7 +478,7 @@ html:not(.dark) .glass-card textarea {
   </nav>
 
   <!-- تبويب 1: حجز صيانة جديد -->
-  <section id="view-book" class="view-animate glass-card card-9d rounded-3xl p-4 sm:p-7 space-y-5">
+  <section id="view-book" class="view-animate glass-card card-surface rounded-3xl p-4 sm:p-7 space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 class="text-base sm:text-xl font-black text-white" data-i18n="bookTitle">طلب زيارة فني / صيانة فورية</h2>
@@ -494,7 +499,7 @@ html:not(.dark) .glass-card textarea {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblName">الاسم / المنشأة *</label>
-          <input id="book-name" type="text" required maxlength="80" autocomplete="name" placeholder="مثال: مطعم أو اسم العميل"
+          <input id="book-name" type="text" required maxlength="80" autocomplete="name" placeholder="مثال: منشأة سياحية أو اسم العميل"
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition">
         </div>
         <div>
@@ -507,7 +512,7 @@ html:not(.dark) .glass-card textarea {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblLocation">العنوان / المنطقة *</label>
-          <input id="book-location" type="text" required maxlength="140" autocomplete="street-address" placeholder="مثال: الغردقة - الدهار - شارع النصر"
+          <input id="book-location" type="text" required maxlength="140" autocomplete="street-address" placeholder="مثال: الغردقة - القرى السياحية"
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition">
         </div>
         <div>
@@ -592,7 +597,7 @@ html:not(.dark) .glass-card textarea {
 
   <!-- تبويب 2: تتبع طلبي -->
   <section id="view-track" class="hidden view-animate space-y-5">
-    <div class="glass-card card-9d rounded-3xl p-4 sm:p-7 space-y-4">
+    <div class="glass-card card-surface rounded-3xl p-4 sm:p-7 space-y-4">
       <div>
         <h2 class="text-base sm:text-xl font-black text-white" data-i18n="trackTitle">تتبع حالة طلبك</h2>
         <p class="text-xs text-slate-400 mt-0.5" data-i18n="trackSub">أدخل كود الطلب ورقم الهاتف لعرض حالة الصيانة وتفاصيل الزيارة</p>
@@ -605,7 +610,7 @@ html:not(.dark) .glass-card textarea {
             <span>طلباتي السابقة:</span>
           </span>
           <button type="button" onclick="syncPendingOrders(true)" class="text-[11px] text-cyan-300 hover:underline">
-            تحديث الحالة
+            مزامنة وتحديث
           </button>
         </div>
         <div id="my-recent-tickets" class="flex flex-wrap gap-2"></div>
@@ -634,7 +639,7 @@ html:not(.dark) .glass-card textarea {
       </form>
     </div>
 
-    <div id="track-result-card" class="hidden view-animate glass-card card-9d rounded-3xl p-4 sm:p-7 space-y-5"></div>
+    <div id="track-result-card" class="hidden view-animate glass-card card-surface rounded-3xl p-4 sm:p-7 space-y-5"></div>
   </section>
 </main>
 
@@ -692,7 +697,7 @@ html:not(.dark) .glass-card textarea {
       <div class="min-w-0">
         <h3 id="game-modal-title" class="font-black text-white text-sm sm:text-base flex items-center gap-2 truncate">
           <i class="fa-solid fa-cubes text-cyan-400 shrink-0"></i>
-          <span>ألعاب التبريد 3D</span>
+          <span>ألعاب التبريد</span>
         </h3>
         <p id="game-stage-subtitle" class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">اختر اللعبة المفضلة لديك لبدء التحدي فوراً</p>
       </div>
@@ -725,8 +730,8 @@ html:not(.dark) .glass-card textarea {
             <i class="fa-solid fa-snowflake"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-black text-white truncate">1. تحدي التبريد 3D Turbo</div>
-            <div class="text-[10px] text-slate-400 truncate">التقط مكعبات الثلج ونجمة القبطان وتجنب اللهب</div>
+            <div class="text-xs sm:text-sm font-black text-white truncate">1. تحدي التبريد السريع</div>
+            <div class="text-[10px] text-slate-400 truncate">التقط مكعبات الثلج والنجوم وتجنب اللهب</div>
           </div>
         </div>
         <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 shrink-0">
@@ -741,7 +746,7 @@ html:not(.dark) .glass-card textarea {
             <i class="fa-solid fa-temperature-arrow-down"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-black text-white truncate">2. منقذ غرفة التبريد 3D</div>
+            <div class="text-xs sm:text-sm font-black text-white truncate">2. منقذ غرفة التبريد</div>
             <div class="text-[10px] text-slate-400 truncate">اضغط على الوحدات لتبريدها وإصلاح الأعطال قبل الخطر</div>
           </div>
         </div>
@@ -757,7 +762,7 @@ html:not(.dark) .glass-card textarea {
             <i class="fa-solid fa-grip"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-black text-white truncate">3. توصيل مواسير الفريون 3D</div>
+            <div class="text-xs sm:text-sm font-black text-white truncate">3. توصيل مواسير الفريون</div>
             <div class="text-[10px] text-slate-400 truncate">لفّ المواسير لتوصيل المسار من الكمبروسر للمبخّر</div>
           </div>
         </div>
@@ -773,7 +778,7 @@ html:not(.dark) .glass-card textarea {
             <i class="fa-solid fa-crosshairs"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-black text-white truncate">4. قناص الفريون 3D</div>
+            <div class="text-xs sm:text-sm font-black text-white truncate">4. قناص الفريون</div>
             <div class="text-[10px] text-slate-400 truncate">حرّك المدفع لتفجير كتل الحرارة المرقّمة قبل هبوطها</div>
           </div>
         </div>
@@ -789,7 +794,7 @@ html:not(.dark) .glass-card textarea {
             <i class="fa-solid fa-rocket"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-black text-white truncate">5. غزو التبريد 3D + صواريخ ومدفع الهدايا</div>
+            <div class="text-xs sm:text-sm font-black text-white truncate">5. غزو التبريد + صواريخ ومدفع الهدايا</div>
             <div class="text-[10px] text-slate-400 truncate">مدفع هدايا مزدوج + صواريخ هدايا + تجميد ومغناطيس</div>
           </div>
         </div>
@@ -834,7 +839,7 @@ html:not(.dark) .glass-card textarea {
       </div>
 
       <div id="game-move-controls" class="flex items-center justify-center gap-2 pt-0.5 select-none">
-        <button type="button" onpointerdown="setGameMove(-1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
+        <button type="button" onpointerdown="setGameMove(1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
           class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-xs sm:text-sm transition">
           <i class="fa-solid fa-chevron-right ml-1"></i> يمين
         </button>
@@ -846,7 +851,7 @@ html:not(.dark) .glass-card textarea {
         <button type="button" onclick="restartOfflineGame()" class="px-3.5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition" title="إعادة الجولة">
           <i class="fa-solid fa-rotate-right"></i>
         </button>
-        <button type="button" onpointerdown="setGameMove(1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
+        <button type="button" onpointerdown="setGameMove(-1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
           class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-xs sm:text-sm transition">
           يسار <i class="fa-solid fa-chevron-left mr-1"></i>
         </button>
@@ -880,46 +885,46 @@ const GAME_BEST_KEYS = {
 
 const GAME_META = {
   turbo: {
-    title: "تحدي التبريد 3D Turbo",
-    sub: "الدور 1: غرف التبريد السماوية — التقط ثلج هاني وبسام وجلال ونجمة القبطان",
+    title: "تحدي التبريد السريع",
+    sub: "التقط مكعبات الثلج والنجوم وتجنب اللهب لرفع النقاط",
     usesPaddle: true
   },
   rescue: {
-    title: "منقذ غرفة التبريد 3D",
-    sub: "اضغط على الأعطال والتسريبات لتبريد الوحدات قبل ارتفاع الحرارة",
+    title: "منقذ غرفة التبريد",
+    sub: "اضغط على الوحدات لتبريدها وإصلاح الأعطال قبل الخطر",
     usesPaddle: false
   },
   pipes: {
-    title: "توصيل مواسير الفريون 3D",
-    sub: "اضغط على قطع المواسير للفّها وتوصيل الكمبروسر بالمبخّر",
+    title: "توصيل مواسير الفريون",
+    sub: "لفّ المواسير لتوصيل المسار من الكمبروسر إلى المبخّر",
     usesPaddle: false
   },
   blaster: {
-    title: "قناص الفريون 3D",
-    sub: "حرّك مدفع الثلج لتفجير كتل الحرارة المرقّمة قبل هبوطها",
+    title: "قناص الفريون",
+    sub: "حرّك المدفع لتفجير كتل الحرارة المرقّمة قبل هبوطها",
     usesPaddle: true
   },
   chickens: {
-    title: "غزو التبريد 3D + صواريخ ومدفع الهدايا",
-    sub: "عمق 3D + مدفع هدايا مزدوج + صواريخ هدايا + تجميد ومغناطيس",
+    title: "غزو التبريد + صواريخ ومدفع الهدايا",
+    sub: "مدفع هدايا مزدوج + صواريخ هدايا + تجميد ومغناطيس",
     usesPaddle: true
   }
 };
 
 const GLOBAL_CHICKEN_TEXT = {
   ar: {
-    title: "غزو التبريد 3D + صواريخ ومدفع الهدايا",
+    title: "غزو التبريد + صواريخ ومدفع الهدايا",
     wavePrefix: "الدور",
     rows: "صفوف التبريد",
     pyramid: "تشكيل هرمي",
     diamond: "تشكيل ماسي",
-    boss: "قائد التبريد",
+    boss: "وحدة قيادة",
     coolReady: "تبريد مكتمل!",
     overheat: "سخونة — يبرد...",
-    bossKilled: "إسقاط القائد",
+    bossKilled: "إسقاط الوحدة",
     bonusHit: "هدف المكافأة",
     waveClear: "عبرت الدور",
-    iceDrum: "فخذ ثلج",
+    iceDrum: "مكعب ثلج",
     weaponUp: "ترقية سلاح",
     shieldUp: "درع تبريد",
     magnetUp: "مغناطيس هدايا",
@@ -937,18 +942,18 @@ const GLOBAL_CHICKEN_TEXT = {
     freezeTag: "تجميد"
   },
   en: {
-    title: "3D Cooling Invasion + Gift Rockets & Cannon",
+    title: "Cooling Invasion + Gift Rockets & Cannon",
     wavePrefix: "Wave",
     rows: "Cooling Grid",
     pyramid: "Pyramid Formation",
     diamond: "Diamond Wing",
-    boss: "Cryo Boss",
+    boss: "Cryo Command",
     coolReady: "Cooled!",
     overheat: "Overheat — Cooling",
-    bossKilled: "Boss Down",
+    bossKilled: "Command Down",
     bonusHit: "Bonus Target",
     waveClear: "Wave Cleared",
-    iceDrum: "Ice Drum",
+    iceDrum: "Ice Cube",
     weaponUp: "Weapon Up",
     shieldUp: "Cryo Shield",
     magnetUp: "Gift Magnet",
@@ -966,18 +971,18 @@ const GLOBAL_CHICKEN_TEXT = {
     freezeTag: "Freeze"
   },
   de: {
-    title: "3D Kühl-Invasion + Geschenk-Raketen & Kanone",
+    title: "Kühl-Invasion + Geschenk-Raketen & Kanone",
     wavePrefix: "Welle",
     rows: "Kühl-Reihen",
     pyramid: "Pyramide",
     diamond: "Rauten-Staffel",
-    boss: "Kryo-Boss",
+    boss: "Kryo-Einheit",
     coolReady: "Abgekühlt!",
     overheat: "Überhitzt — Kühlt",
-    bossKilled: "Boss besiegt",
+    bossKilled: "Einheit besiegt",
     bonusHit: "Bonus-Ziel",
     waveClear: "Welle geschafft",
-    iceDrum: "Eis-Keule",
+    iceDrum: "Eiswürfel",
     weaponUp: "Waffen-Upgrade",
     shieldUp: "Kälteschild",
     magnetUp: "Geschenk-Magnet",
@@ -995,18 +1000,18 @@ const GLOBAL_CHICKEN_TEXT = {
     freezeTag: "Frost"
   },
   ru: {
-    title: "3D Вторжение холода + Ракеты и пушка подарков",
+    title: "Вторжение холода + Ракеты и пушка подарков",
     wavePrefix: "Волна",
     rows: "Ряды охлаждения",
     pyramid: "Пирамида",
     diamond: "Ромб",
-    boss: "Крио-Босс",
+    boss: "Крио-Блок",
     coolReady: "Остыло!",
     overheat: "Перегрев — Охлаждение",
-    bossKilled: "Босс повержен",
+    bossKilled: "Блок повержен",
     bonusHit: "Бонус-цель",
     waveClear: "Волна пройдена",
-    iceDrum: "Ледяной окорок",
+    iceDrum: "Лёд",
     weaponUp: "Улучшение",
     shieldUp: "Крио-щит",
     magnetUp: "Магнит подарков",
@@ -1031,7 +1036,7 @@ const I18N = {
   ar: {
     subtitle: "بوابة العميل — حجز وتتبع الصيانة الفوري",
     whatsappSupport: "واتساب: 01030567142",
-    offlineNotice: "يمكنك تسجيل طلبك الآن بسهولة وإرساله فور توفر الشبكة، أو الاستمتاع بالألعاب.",
+    offlineNotice: "يمكنك تسجيل طلبك الآن وسيتم إرساله تلقائياً فور توفر الشبكة.",
     playNow: "العب الآن",
     fastResponse: "استجابة سريعة",
     tabBook: "حجز صيانة جديد",
@@ -1054,7 +1059,7 @@ const I18N = {
   en: {
     subtitle: "Client Portal — Instant Maintenance Booking & Tracking",
     whatsappSupport: "WhatsApp: 01030567142",
-    offlineNotice: "You can submit your request anytime or enjoy our 3D cooling games.",
+    offlineNotice: "You can submit your request now and it will sync automatically when online.",
     playNow: "Play Now",
     fastResponse: "Fast Response",
     tabBook: "Book Maintenance",
@@ -1077,7 +1082,7 @@ const I18N = {
   de: {
     subtitle: "Kundenportal — Wartungsbuchung & Statusverfolgung",
     whatsappSupport: "WhatsApp: 01030567142",
-    offlineNotice: "Sie können Ihre Anfrage jederzeit stellen oder unsere 3D-Spiele nutzen.",
+    offlineNotice: "Sie können Ihre Anfrage jetzt senden; sie wird automatisch synchronisiert.",
     playNow: "Jetzt spielen",
     fastResponse: "Schnelle Reaktion",
     tabBook: "Wartung buchen",
@@ -1100,7 +1105,7 @@ const I18N = {
   ru: {
     subtitle: "Портал клиента — Заказ и отслеживание ремонта",
     whatsappSupport: "WhatsApp: 01030567142",
-    offlineNotice: "Вы можете оформить заявку в любое время или сыграть в наши 3D-игры.",
+    offlineNotice: "Вы можете отправить заявку сейчас — она синхронизируется при подключении.",
     playNow: "Играть",
     fastResponse: "Быстрый отклик",
     tabBook: "Заказать ремонт",
@@ -1145,6 +1150,7 @@ let qrScanner = null;
 let runningGuards = new Set();
 let confirmCancelPending = false;
 let dbInitHandled = false;
+let syncInFlight = false;
 
 function storageGet(store, key, fallback = null) {
   try {
@@ -1182,6 +1188,13 @@ function coreMobileDigits(p) {
   return d;
 }
 
+function isValidPhoneInput(p) {
+  const digits = normalizePhone(p);
+  if (digits.length < 7 || digits.length > 16) return false;
+  const core = coreMobileDigits(digits);
+  return core.length >= 7;
+}
+
 function phoneMatches(storedPhone, inputPhone) {
   const a = normalizePhone(storedPhone);
   const b = normalizePhone(inputPhone);
@@ -1212,26 +1225,133 @@ function toast(msg, type = "info") {
 function setDbStatusPill(connected, labelText) {
   const pill = document.getElementById("db-status-pill");
   if (!pill) return;
-  if (connected) {
-    pill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+  if (connected && navigator.onLine) {
+    pill.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
     pill.textContent = labelText || "جاهز للخدمة";
   } else {
-    pill.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/30";
-    pill.textContent = labelText || "وضع سريع";
+    pill.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
+    pill.textContent = labelText || (navigator.onLine ? "وضع محلي" : "بدون إنترنت");
   }
 }
 
-async function ensureAnonAuth() {
-  if (!window.auth || !window.db) {
-    throw Object.assign(new Error("Service unavailable"), { code: "service/not-ready" });
+/* ===== طبقة ترميز قاعدة البيانات (RSC_DB) ===== */
+const RSC_DB = {
+  collections: {
+    orders: "orders",
+    searchCols: ["orders", "active_tickets", "archiveOrders", "admin_archive"],
+    publicSettings: ["settings", "public"]
+  },
+  async ensureAuth() {
+    if (!window.auth || !window.db) {
+      throw Object.assign(new Error("Database not initialized"), { code: "db/not-ready" });
+    }
+    if (window.auth.currentUser) return window.auth.currentUser;
+    if (typeof window.waitForAnonUser === "function") {
+      return await window.waitForAnonUser();
+    }
+    const cred = await window.signInAnonymously(window.auth);
+    return cred.user;
+  },
+  generateOrderCode() {
+    return "RSC-" + Math.floor(100000 + Math.random() * 900000);
+  },
+  buildPayload(raw) {
+    return {
+      code: String(raw.code || this.generateOrderCode()).trim().toUpperCase(),
+      name: String(raw.name || "").trim(),
+      phone: String(raw.phone || "").trim(),
+      location: String(raw.location || "").trim(),
+      device: String(raw.device || "").trim(),
+      urgency: raw.urgency === "عاجل" ? "عاجل" : "عادي",
+      equipmentCode: raw.equipmentCode ? String(raw.equipmentCode).trim().toUpperCase() : "بدون كود",
+      issue: String(raw.issue || "").trim(),
+      status: "new",
+      source: "client_portal_web",
+      createdAtClient: raw.createdAtClient || new Date().toISOString()
+    };
+  },
+  getPendingQueue() {
+    try {
+      const list = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]"));
+      return Array.isArray(list) ? list : [];
+    } catch (_) {
+      return [];
+    }
+  },
+  setPendingQueue(list) {
+    storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+    updatePendingBadge();
+    updateOnlineBanner();
+  },
+  enqueuePending(payload) {
+    const queue = this.getPendingQueue();
+    if (!queue.some((item) => item.code === payload.code)) {
+      queue.push(payload);
+      this.setPendingQueue(queue);
+    }
+  },
+  async createOrder(raw) {
+    const payload = this.buildPayload(raw);
+    if (!navigator.onLine) {
+      this.enqueuePending(payload);
+      return { order: payload, queued: true };
+    }
+    try {
+      const user = await this.ensureAuth();
+      const docData = {
+        ...payload,
+        uid: user?.uid || null,
+        createdAt: window.serverTimestamp()
+      };
+      const ref = await window.addDoc(window.collection(window.db, this.collections.orders), docData);
+      setDbStatusPill(true);
+      return { order: { ...payload, _id: ref.id, _col: this.collections.orders, uid: user?.uid || null }, queued: false };
+    } catch (_) {
+      this.enqueuePending(payload);
+      return { order: payload, queued: true };
+    }
+  },
+  async findOrderByCode(cleanCode) {
+    const snaps = await Promise.all(
+      this.collections.searchCols.map((col) =>
+        window.getDocs(
+          window.query(window.collection(window.db, col), window.where("code", "==", cleanCode), window.limit(1))
+        )
+          .then((s) => ({ col, snap: s }))
+          .catch(() => ({ col, snap: null }))
+      )
+    );
+    for (const item of snaps) {
+      if (item.snap && !item.snap.empty) {
+        const d = item.snap.docs[0];
+        return { _id: d.id, _col: item.col, ...d.data() };
+      }
+    }
+    return null;
+  },
+  subscribeOrder(col, docId, onUpdate) {
+    if (!window.db || !col || !docId) return null;
+    return window.onSnapshot(
+      window.doc(window.db, col, docId),
+      (snap) => {
+        if (snap.exists()) {
+          onUpdate({ _id: snap.id, _col: col, ...snap.data() });
+        }
+      },
+      () => {}
+    );
+  },
+  async updateOrderFields(col, docId, fields) {
+    await this.ensureAuth();
+    await window.updateDoc(window.doc(window.db, col, docId), fields);
+  },
+  async fetchPublicWhatsapp() {
+    if (!window.db || !window.getDoc || !window.doc) return null;
+    const [col, id] = this.collections.publicSettings;
+    const snap = await window.getDoc(window.doc(window.db, col, id));
+    return snap.exists() ? snap.data()?.whatsapp : null;
   }
-  if (window.auth.currentUser) return window.auth.currentUser;
-  if (typeof window.waitForAnonUser === "function") {
-    return await window.waitForAnonUser();
-  }
-  const cred = await window.signInAnonymously(window.auth);
-  return cred.user;
-}
+};
 
 function copyText(text) {
   const clean = String(text || "").trim();
@@ -1305,7 +1425,7 @@ function setLanguage(lang) {
     const k = el.getAttribute("data-i18n");
     if (dict[k]) el.textContent = dict[k];
   });
-  if (activeGameId && activeGameId === "chickens" && gameState) {
+  if (activeGameId === "chickens" && gameState) {
     const titleEl = document.getElementById("game-modal-title");
     if (titleEl) {
       const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
@@ -1446,9 +1566,8 @@ function openLastSavedTicket() {
 function updatePendingBadge() {
   const badge = document.getElementById("pending-sync-badge");
   if (!badge) return;
-  let pending = [];
-  try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
-  badge.classList.toggle("hidden", !Array.isArray(pending) || pending.length === 0);
+  const pending = RSC_DB.getPendingQueue();
+  badge.classList.toggle("hidden", pending.length === 0);
 }
 
 function renderMyRecentTickets() {
@@ -1500,58 +1619,42 @@ async function handleBookingSubmit(e) {
   const equipmentCode = noEquip || !rawEquip ? "بدون كود" : rawEquip.toUpperCase();
   const issue = document.getElementById("book-issue").value.trim();
 
-  if (normalizePhone(phone).length < 7) {
+  if (!isValidPhoneInput(phone)) {
     toast("يرجى إدخال رقم هاتف صحيح", "error");
     btn.disabled = false;
     btn.classList.remove("opacity-60");
     return;
   }
 
-  const code = "RSC-" + Math.floor(100000 + Math.random() * 900000);
-  const payload = {
-    code, name, phone, location, device, urgency, equipmentCode, issue,
-    status: "new",
-    source: "client_portal_9d",
-    createdAtClient: new Date().toISOString()
-  };
-
+  let result;
   try {
-    if (!navigator.onLine) {
-      throw Object.assign(new Error("offline"), { code: "offline" });
-    }
-
-    const user = await ensureAnonAuth();
-    payload.uid = user?.uid || null;
-
-    await window.addDoc(window.collection(window.db, "orders"), {
-      ...payload,
-      createdAt: window.serverTimestamp()
+    result = await RSC_DB.createOrder({
+      name, phone, location, device, urgency, equipmentCode, issue
     });
-
-    setDbStatusPill(true);
-    toast("تم إرسال طلب الصيانة بنجاح!", "success");
+    toast(
+      result.queued ? "تم حفظ طلبك محلياً وسيُرسل تلقائياً فور توفر الشبكة" : "تم إرسال طلب الصيانة بنجاح!",
+      "success"
+    );
   } catch (_) {
-    let pending = [];
-    try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
-    if (!Array.isArray(pending)) pending = [];
-    pending.push(payload);
-    storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(pending));
-    updatePendingBadge();
-    toast("تم حفظ طلبك بنجاح وسيُرسل تلقائياً", "success");
-  } finally {
+    toast("تعذر تسجيل الطلب حالياً", "error");
     btn.disabled = false;
     btn.classList.remove("opacity-60");
+    return;
   }
 
+  btn.disabled = false;
+  btn.classList.remove("opacity-60");
+
+  const payload = result.order;
   saveProfile(name, phone, location);
-  saveMyTicket(code, phone, device, "new");
+  saveMyTicket(payload.code, phone, device, "new");
   lastCreatedOrder = payload;
 
   const bannerEl = document.getElementById("success-banner-text");
   if (bannerEl) {
-    bannerEl.textContent = "تم تسجيل طلب الصيانة بنجاح!";
+    bannerEl.textContent = result.queued ? "تم حفظ طلبك بانتظار المزامنة!" : "تم تسجيل طلب الصيانة بنجاح!";
   }
-  document.getElementById("success-order-code").textContent = code;
+  document.getElementById("success-order-code").textContent = payload.code;
   document.getElementById("whatsapp-order-btn").href = buildWhatsappOrderUrl(payload);
   document.getElementById("booking-success-box").classList.remove("hidden");
   document.getElementById("booking-form").reset();
@@ -1567,10 +1670,11 @@ function trackJustCreated() {
 }
 
 async function syncPendingOrders(notifyIfEmpty = false) {
-  let pending = [];
-  try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
-  if (!Array.isArray(pending) || !pending.length) {
+  if (syncInFlight) return;
+  const pending = RSC_DB.getPendingQueue();
+  if (!pending.length) {
     updatePendingBadge();
+    updateOnlineBanner();
     if (notifyIfEmpty) toast("لا توجد طلبات بانتظار الإرسال", "info");
     return;
   }
@@ -1579,17 +1683,22 @@ async function syncPendingOrders(notifyIfEmpty = false) {
     return;
   }
 
+  syncInFlight = true;
   try {
-    const user = await ensureAnonAuth();
+    const user = await RSC_DB.ensureAuth();
     const stillPending = [];
     for (let i = 0; i < pending.length; i++) {
       const item = pending[i];
       try {
-        await window.addDoc(window.collection(window.db, "orders"), {
-          ...item,
-          uid: item.uid || user?.uid || null,
-          createdAt: window.serverTimestamp()
-        });
+        const existing = await RSC_DB.findOrderByCode(item.code);
+        if (!existing) {
+          await window.addDoc(window.collection(window.db, RSC_DB.collections.orders), {
+            ...item,
+            uid: item.uid || user?.uid || null,
+            createdAt: window.serverTimestamp()
+          });
+        }
+        saveMyTicket(item.code, item.phone, item.device, existing?.status || "new");
       } catch (err) {
         if (err?.code === "permission-denied" || err?.code === "auth/operation-not-allowed") {
           stillPending.push(...pending.slice(i));
@@ -1598,12 +1707,15 @@ async function syncPendingOrders(notifyIfEmpty = false) {
         stillPending.push(item);
       }
     }
-    storageSet(localStorage, PENDING_ORDERS_KEY, JSON.stringify(stillPending));
-    updatePendingBadge();
+    RSC_DB.setPendingQueue(stillPending);
+    renderMyRecentTickets();
     if (stillPending.length < pending.length && notifyIfEmpty) {
-      toast("تم تحديث طلباتك بنجاح", "success");
+      toast("تمت مزامنة طلباتك بنجاح", "success");
     }
-  } catch (_) {}
+  } catch (_) {
+  } finally {
+    syncInFlight = false;
+  }
 }
 
 function handleSearchSubmit(e) {
@@ -1629,15 +1741,15 @@ async function trackOrder(code, inputPhone) {
   card.classList.remove("hidden");
   card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث عن الطلب...</div>`;
 
+  const pending = RSC_DB.getPendingQueue();
+  const localMatch = pending.find((p) => String(p.code || "").toUpperCase() === cleanCode);
+
   try {
-    await ensureAnonAuth();
+    await RSC_DB.ensureAuth();
     if (mySession !== trackSessionId) return;
     setDbStatusPill(true);
   } catch (_) {
     if (mySession !== trackSessionId) return;
-    let pending = [];
-    try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
-    const localMatch = Array.isArray(pending) ? pending.find((p) => String(p.code || "").toUpperCase() === cleanCode) : null;
     if (localMatch && phoneMatches(localMatch.phone, cleanPhone)) {
       currentOrder = localMatch;
       renderOrderDetails(localMatch);
@@ -1647,30 +1759,11 @@ async function trackOrder(code, inputPhone) {
     return;
   }
 
-  const cols = ["orders", "active_tickets", "archiveOrders", "admin_archive"];
   try {
-    const snaps = await Promise.all(
-      cols.map((col) =>
-        window.getDocs(window.query(window.collection(window.db, col), window.where("code", "==", cleanCode), window.limit(1)))
-          .then((s) => ({ col, snap: s, err: null }))
-          .catch((e) => ({ col, snap: null, err: e }))
-      )
-    );
+    const found = await RSC_DB.findOrderByCode(cleanCode);
     if (mySession !== trackSessionId) return;
 
-    let found = null;
-    for (const item of snaps) {
-      if (item.snap && !item.snap.empty) {
-        const d = item.snap.docs[0];
-        found = { _id: d.id, _col: item.col, ...d.data() };
-        break;
-      }
-    }
-
     if (!found) {
-      let pending = [];
-      try { pending = JSON.parse(storageGet(localStorage, PENDING_ORDERS_KEY, "[]")); } catch (_) {}
-      const localMatch = Array.isArray(pending) ? pending.find((p) => String(p.code || "").toUpperCase() === cleanCode) : null;
       if (localMatch && phoneMatches(localMatch.phone, cleanPhone)) {
         currentOrder = localMatch;
         renderOrderDetails(localMatch);
@@ -1690,21 +1783,16 @@ async function trackOrder(code, inputPhone) {
     renderMyRecentTickets();
     renderOrderDetails(found);
 
-    activeOrderUnsub = window.onSnapshot(
-      window.doc(window.db, found._col, found._id),
-      (docSnap) => {
-        if (mySession !== trackSessionId || !docSnap.exists()) return;
-        const updated = { _id: docSnap.id, _col: found._col, ...docSnap.data() };
-        if (phoneMatches(updated.phone, cleanPhone)) {
-          currentOrder = updated;
-          confirmCancelPending = false;
-          saveMyTicket(updated.code, updated.phone, updated.device, updated.status);
-          renderMyRecentTickets();
-          renderOrderDetails(updated);
-        }
-      },
-      () => {}
-    );
+    activeOrderUnsub = RSC_DB.subscribeOrder(found._col, found._id, (updated) => {
+      if (mySession !== trackSessionId) return;
+      if (phoneMatches(updated.phone, cleanPhone)) {
+        currentOrder = updated;
+        confirmCancelPending = false;
+        saveMyTicket(updated.code, updated.phone, updated.device, updated.status);
+        renderMyRecentTickets();
+        renderOrderDetails(updated);
+      }
+    });
   } catch (_) {
     if (mySession !== trackSessionId) return;
     card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">تعذر عرض تفاصيل الطلب حالياً.</div>`;
@@ -1717,14 +1805,20 @@ function renderOrderDetails(o) {
   const st = STATUS_MAP[o.status] || STATUS_MAP.new;
   const isEditableState = o.status === "new" || o.status === "pending";
   const canModify = isEditableState && o._col === "orders" && o._id && (!o.uid || o.uid === window.auth?.currentUser?.uid);
-  const canRate = (o.status === "completed" || o.status === "done") && !o.clientRating && o._col === "orders" && o._id;
+  const canRate = (o.status === "completed" || o.status === "done") && typeof o.clientRating !== "number" && o._col === "orders" && o._id;
   const steps = ["تم الاستلام", "تعيين الفني", "قيد التنفيذ", "تمت الصيانة"];
 
   card.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-4">
       <div>
         <div class="text-xs text-slate-400">كود الطلب</div>
-        <div class="text-xl font-black text-cyan-400" dir="ltr">${escapeHtml(o.code)}</div>
+        <div class="flex items-center gap-2">
+          <span class="text-xl font-black text-cyan-400" dir="ltr">${escapeHtml(o.code)}</span>
+          <button type="button" onclick="copyText('${escapeHtml(o.code)}')"
+            class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+        </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         ${o.urgency ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${o.urgency === "عاجل" ? "bg-rose-500/15 text-rose-300 border-rose-500/30" : "bg-slate-800 text-slate-300 border-slate-700"}">${escapeHtml(o.urgency)}</span>` : ""}
@@ -1752,7 +1846,7 @@ function renderOrderDetails(o) {
       <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">تاريخ الطلب:</span> <strong class="text-white">${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</strong></div>
       ${o.assignedTech ? `<div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 sm:col-span-2"><span class="text-indigo-300">الفني المسؤول:</span> <strong class="text-white">${escapeHtml(o.assignedTech)}</strong></div>` : ""}
       <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800 sm:col-span-2"><span class="text-slate-400">وصف العطل:</span> <p class="text-white mt-1">${escapeHtml(o.issue)}</p></div>
-      ${o.clientRating ? `<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 sm:col-span-2"><span class="text-amber-300">تقييمك للخدمة:</span> <strong class="text-white">${escapeHtml(String(o.clientRating))} / 5</strong></div>` : ""}
+      ${typeof o.clientRating === "number" ? `<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 sm:col-span-2"><span class="text-amber-300">تقييمك للخدمة:</span> <strong class="text-white">${escapeHtml(String(o.clientRating))} / 5</strong></div>` : ""}
     </div>
 
     ${canRate ? `
@@ -1783,9 +1877,9 @@ function renderOrderDetails(o) {
 }
 
 async function rateOrder(stars) {
-  if (!currentOrder || !window.db) return;
+  if (!currentOrder || !currentOrder._id) return;
   try {
-    await window.updateDoc(window.doc(window.db, currentOrder._col, currentOrder._id), { clientRating: stars });
+    await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { clientRating: stars });
     toast("شكراً لتقييمك!", "success");
   } catch (_) {
     toast("تعذر حفظ التقييم حالياً", "error");
@@ -1805,12 +1899,12 @@ function closeEditModal() {
 
 async function submitOrderEdit(e) {
   e.preventDefault();
-  if (!currentOrder || !window.db) return;
+  if (!currentOrder || !currentOrder._id) return;
   const location = document.getElementById("edit-location").value.trim();
   const urgency = document.getElementById("edit-urgency").value;
   const issue = document.getElementById("edit-issue").value.trim();
   try {
-    await window.updateDoc(window.doc(window.db, currentOrder._col, currentOrder._id), { location, urgency, issue });
+    await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { location, urgency, issue });
     closeEditModal();
     toast("تم تحديث بيانات الطلب", "success");
   } catch (_) {
@@ -1819,7 +1913,7 @@ async function submitOrderEdit(e) {
 }
 
 async function cancelCurrentOrder() {
-  if (!currentOrder || !window.db) return;
+  if (!currentOrder || !currentOrder._id) return;
   if (!confirmCancelPending) {
     confirmCancelPending = true;
     renderOrderDetails(currentOrder);
@@ -1828,7 +1922,7 @@ async function cancelCurrentOrder() {
   }
   confirmCancelPending = false;
   try {
-    await window.updateDoc(window.doc(window.db, currentOrder._col, currentOrder._id), { status: "cancelled" });
+    await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { status: "cancelled" });
     toast("تم إلغاء الطلب", "info");
   } catch (_) {
     toast("تعذر إلغاء الطلب الآن", "error");
@@ -1892,33 +1986,33 @@ function closeQrScanner() {
   }
 }
 
-/* ===== Arcade Hub 3D ===== */
-const ICE_NAMES = ["هاني", "بسام", "جلال"];
-const CAPTAIN_STAR_LABEL = "القبطان";
+/* ===== مركز الألعاب ثلاثي الأبعاد مع الانتقال السينمائي وملخص الجولة ===== */
+const ICE_LABELS = ["ثلج", "بارد", "فريون"];
+const STAR_BONUS_LABEL = "★";
 
 const STAGES_3D = [
   {
-    name: "الدور 1: غرف التبريد السماوية",
+    name: "المستوى 1: غرف التبريد",
     top: "#020617",
     mid: "#0b152b",
     bot: "#0f2942",
-    grid: "rgba(56, 189, 248, 0.18)",
+    grid: "rgba(56, 189, 248, 0.20)",
     speedMult: 1.0
   },
   {
-    name: "الدور 2: عاصفة الفريون الفائقة",
+    name: "المستوى 2: ضغط الفريون العالي",
     top: "#04081a",
     mid: "#0e1d42",
     bot: "#162d5e",
-    grid: "rgba(129, 140, 248, 0.22)",
+    grid: "rgba(129, 140, 248, 0.24)",
     speedMult: 1.15
   },
   {
-    name: "الدور 3+: موجة الحر والاختبار القاسي",
+    name: "المستوى 3+: اختبار الحمل الأقصى",
     top: "#140707",
     mid: "#2b1114",
     bot: "#3d1814",
-    grid: "rgba(251, 146, 60, 0.24)",
+    grid: "rgba(251, 146, 60, 0.26)",
     speedMult: 1.28
   }
 ];
@@ -1936,10 +2030,11 @@ let sharedAudioCtx = null;
 let lastFrameTime = 0;
 let lastHudSig = "";
 const hudCache = {};
-const stars3D = Array.from({ length: 40 }, (_, i) => ({
+const stars3D = Array.from({ length: 48 }, (_, i) => ({
   x: (i * 53) % 340,
   y: (i * 97) % 360,
-  z: 0.35 + (i % 4) * 0.38
+  z: 0.35 + (i % 4) * 0.40,
+  twinkle: (i * 0.7) % (Math.PI * 2)
 }));
 
 function updateStage3DTilt(pxNormX = 0, pxNormY = 0) {
@@ -2062,7 +2157,7 @@ function playWaveClearSound() {
   playBeep(1046.5, 0.22, "triangle", 0.09, 0.27);
 }
 
-function playCaptainSaluteSound() {
+function playBonusBurstSound() {
   if (gameMuted) return;
   playBeep(587.33, 0.09, "triangle", 0.085, 0);
   playBeep(783.99, 0.11, "triangle", 0.085, 0.08);
@@ -2093,7 +2188,6 @@ function toggleGamePause() {
   }
 }
 
-/* يمين = -1 (اتجاه نحو x = 340 على الكانفاس)، يسار = +1 (اتجاه نحو x = 0 على الكانفاس) */
 function setGameMove(dir) {
   gameMoveDir = dir;
   if (dir !== 0) pointerDraggingPaddle = false;
@@ -2111,12 +2205,27 @@ function triggerManualGiftRocket() {
   updateGameHud(true, performance.now());
 }
 
+function triggerCinematicLevelTransition(newLevel) {
+  if (!gameState) return;
+  const stageIdx = getStageIndexForLevel(newLevel);
+  const stageTitle = activeGameId === "turbo"
+    ? (STAGES_3D[stageIdx]?.name || `المستوى ${newLevel}`)
+    : `الدور ${newLevel}`;
+  gameState.levelBannerTimer = 1.65;
+  gameState.transitionTimer = 0.85;
+  gameState.transitionDuration = 0.85;
+  gameState.transitionLabel = stageTitle;
+  gameState.shockwave = { x: 170, y: 180, r: 12, maxR: 320 };
+  spawnParticles(170, 175, "#67e8f9", 18);
+}
+
 function commitScoreAndLevel(pointsToAdd, explicitLevel = null, playWaveFanfare = false) {
   if (!gameState || gameState.over) return;
   if (pointsToAdd) {
     gameState.score += pointsToAdd;
     if (gameState.score > gameState.best) {
       gameState.best = gameState.score;
+      gameState.newBestAchieved = true;
       persistBestScore();
     }
   }
@@ -2124,10 +2233,17 @@ function commitScoreAndLevel(pointsToAdd, explicitLevel = null, playWaveFanfare 
   gameState.level = explicitLevel !== null ? explicitLevel : (1 + Math.floor(gameState.score / 120));
   if (gameState.level !== prevLevel) {
     syncStageSubtitle(gameState.level);
+    triggerCinematicLevelTransition(gameState.level);
     if (playWaveFanfare || gameState.level > prevLevel) {
       playWaveClearSound();
     }
   }
+}
+
+function recordGameAction(kind, amount = 1) {
+  if (!gameState) return;
+  if (kind === "gift") gameState.giftsCollected = (gameState.giftsCollected || 0) + amount;
+  else if (kind === "fix") gameState.fixesCompleted = (gameState.fixesCompleted || 0) + amount;
 }
 
 function getStageIndexForLevel(level) {
@@ -2151,30 +2267,42 @@ function buildStatic3DBackgroundForStage(stageIdx, dpr) {
   bctx.fillStyle = grad;
   bctx.fillRect(0, 0, 340, 360);
 
-  const horizonGlow = bctx.createRadialGradient(170, 220, 12, 170, 235, 195);
-  horizonGlow.addColorStop(0, "rgba(56, 189, 248, 0.16)");
+  const horizonGlow = bctx.createRadialGradient(170, 215, 10, 170, 230, 210);
+  horizonGlow.addColorStop(0, "rgba(56, 189, 248, 0.22)");
+  horizonGlow.addColorStop(0.6, "rgba(14, 165, 233, 0.08)");
   horizonGlow.addColorStop(1, "rgba(2, 6, 23, 0)");
   bctx.fillStyle = horizonGlow;
-  bctx.fillRect(0, 120, 340, 240);
+  bctx.fillRect(0, 110, 340, 250);
 
   bctx.strokeStyle = stg.grid;
-  bctx.lineWidth = 1.1;
+  bctx.lineWidth = 1.15;
   const horizonY = 215;
-  for (let i = 0; i <= 6; i++) {
-    const t = i / 6;
-    const y = horizonY + t * t * (360 - horizonY);
-    bctx.beginPath();
-    bctx.moveTo(0, y);
-    bctx.lineTo(340, y);
-    bctx.stroke();
-  }
   for (let gx = -5; gx <= 5; gx++) {
     bctx.beginPath();
     bctx.moveTo(170 + gx * 20, horizonY);
-    bctx.lineTo(170 + gx * 86, 360);
+    bctx.lineTo(170 + gx * 88, 360);
     bctx.stroke();
   }
   return bg;
+}
+
+function drawAnimatedFloorGrid(ctx, stageIdx, animClock) {
+  const stg = STAGES_3D[stageIdx] || STAGES_3D[0];
+  const horizonY = 215;
+  const speed = (animClock * 0.24) % 1;
+  ctx.save();
+  ctx.strokeStyle = stg.grid;
+  ctx.lineWidth = 1.1;
+  for (let i = 0; i < 6; i++) {
+    const t = ((i + speed) / 6);
+    const y = horizonY + t * t * (360 - horizonY);
+    ctx.globalAlpha = 0.25 + t * 0.75;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(340, y);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function initGameCanvas() {
@@ -2214,10 +2342,28 @@ function draw3DFloorShadow(ctx, x, y, rx, ry, alpha = 0.36) {
   ctx.restore();
 }
 
-function draw3DIceCube(ctx, x, y, s, label, isCrystal) {
+function drawMotionTrail(ctx, x, y, len, width, colorTop, colorBot) {
+  ctx.save();
+  const grad = ctx.createLinearGradient(x, y, x, y + len);
+  grad.addColorStop(0, colorTop);
+  grad.addColorStop(1, colorBot);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(x - width, y);
+  ctx.lineTo(x + width, y);
+  ctx.lineTo(x, y + len);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function draw3DIceCube(ctx, x, y, s, label, isCrystal, animClock = 0) {
+  drawMotionTrail(ctx, x, y - s * 1.6, s * 1.5, s * 0.55, "rgba(56, 189, 248, 0)", "rgba(186, 230, 253, 0.24)");
   draw3DFloorShadow(ctx, x, y + s * 0.45, s * 0.95, s * 0.35, 0.24);
   ctx.save();
   ctx.translate(x, y);
+  const wobble = Math.sin(animClock * 1.5 + x * 0.05) * 0.05;
+  ctx.rotate(wobble);
   const depth = 5.5;
 
   ctx.fillStyle = isCrystal ? "#0369a1" : "#075985";
@@ -2225,7 +2371,7 @@ function draw3DIceCube(ctx, x, y, s, label, isCrystal) {
   ctx.fill();
 
   const g = ctx.createLinearGradient(-s, -s, s, s);
-  g.addColorStop(0, isCrystal ? "#e0f2fe" : "#bae6fd");
+  g.addColorStop(0, isCrystal ? "#f0f9ff" : "#bae6fd");
   g.addColorStop(0.55, isCrystal ? "#38bdf8" : "#0ea5e9");
   g.addColorStop(1, "#0284c7");
   ctx.fillStyle = g;
@@ -2235,9 +2381,13 @@ function draw3DIceCube(ctx, x, y, s, label, isCrystal) {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(255,255,255,0.52)";
+  const glintShift = ((animClock * 16 + x) % (s * 1.6)) - s * 0.8;
+  ctx.fillStyle = "rgba(255,255,255,0.58)";
   drawRoundedRect(ctx, -s + 3, -s + 2, s * 2 - 8, 4, 2);
   ctx.fill();
+
+  ctx.fillStyle = "rgba(255,255,255,0.22)";
+  ctx.fillRect(glintShift, -s + 2, 3, s * 2 - 4);
 
   ctx.fillStyle = "#082f49";
   ctx.font = "900 9.5px Cairo, sans-serif";
@@ -2248,18 +2398,20 @@ function draw3DIceCube(ctx, x, y, s, label, isCrystal) {
 }
 
 function draw3DPowerStar(ctx, x, y, r, angle, label, pulse) {
+  drawMotionTrail(ctx, x, y - r * 2.2, r * 2.1, r * 0.7, "rgba(251, 191, 36, 0)", "rgba(254, 240, 138, 0.34)");
   draw3DFloorShadow(ctx, x, y + r * 0.6, r * 1.05, r * 0.36, 0.28);
   ctx.save();
   ctx.translate(x, y);
-  const scale = 1 + Math.sin(pulse) * 0.08;
+  const scale = 1 + Math.sin(pulse) * 0.1;
   ctx.scale(scale, scale);
 
-  const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.7);
-  aura.addColorStop(0, "rgba(251, 191, 36, 0.75)");
+  const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.9);
+  aura.addColorStop(0, "rgba(253, 224, 71, 0.82)");
+  aura.addColorStop(0.55, "rgba(245, 158, 11, 0.35)");
   aura.addColorStop(1, "rgba(251, 191, 36, 0)");
   ctx.fillStyle = aura;
   ctx.beginPath();
-  ctx.arc(0, 0, r * 1.7, 0, Math.PI * 2);
+  ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
@@ -2278,7 +2430,7 @@ function draw3DPowerStar(ctx, x, y, r, angle, label, pulse) {
   ctx.fill();
 
   const sg = ctx.createLinearGradient(-r, -r, r, r);
-  sg.addColorStop(0, "#fef08a");
+  sg.addColorStop(0, "#fef9c3");
   sg.addColorStop(0.5, "#f59e0b");
   sg.addColorStop(1, "#d97706");
   ctx.fillStyle = sg;
@@ -2299,150 +2451,10 @@ function draw3DPowerStar(ctx, x, y, r, angle, label, pulse) {
   ctx.restore();
 
   ctx.fillStyle = "#451a03";
-  ctx.font = "900 8px Cairo, sans-serif";
+  ctx.font = "900 10px Cairo, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(label, 0, 1);
-  ctx.restore();
-}
-
-function draw3DCaptainShadowSalute(ctx, progress, clock) {
-  if (!gameState || progress <= 0 || progress >= 1) return;
-
-  const enter = Math.min(1, progress / 0.16);
-  const leave = progress > 0.84 ? Math.max(0, 1 - (progress - 0.84) / 0.16) : 1;
-  const alpha = enter * leave;
-
-  let saluteAmount = 0;
-  if (progress >= 0.14 && progress <= 0.86) {
-    const t = (progress - 0.14) / 0.72;
-    saluteAmount = Math.min(1, Math.sin(t * Math.PI) * 1.18);
-  }
-
-  const bodyLean = saluteAmount * 0.11;
-  const swayX = Math.sin(clock * 2.1) * 3.2 * saluteAmount;
-  const baseX = 254 + swayX;
-  const baseY = 246 + (1 - enter) * 36;
-  const shadowScale = 1.42;
-
-  ctx.save();
-  ctx.globalAlpha = alpha;
-
-  const gShadowW = (36 + saluteAmount * 7) * shadowScale;
-  const gShadowH = (9.5 + saluteAmount * 2.2) * shadowScale;
-  ctx.fillStyle = "rgba(2, 6, 23, 0.68)";
-  ctx.beginPath();
-  ctx.ellipse(baseX + 11, baseY + 46, gShadowW, gShadowH, 0.12, 0, Math.PI * 2);
-  ctx.fill();
-
-  const rimGlow = ctx.createRadialGradient(baseX, baseY - 12, 6, baseX, baseY - 12, 70);
-  rimGlow.addColorStop(0, `rgba(251, 191, 36, ${0.24 + saluteAmount * 0.18})`);
-  rimGlow.addColorStop(0.55, "rgba(56, 189, 248, 0.18)");
-  rimGlow.addColorStop(1, "rgba(2, 6, 23, 0)");
-  ctx.fillStyle = rimGlow;
-  ctx.beginPath();
-  ctx.arc(baseX, baseY - 12, 70, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.translate(baseX, baseY);
-  ctx.scale(shadowScale, shadowScale);
-  ctx.rotate(bodyLean);
-
-  ctx.save();
-  ctx.translate(6, 5);
-  ctx.fillStyle = "rgba(3, 7, 18, 0.84)";
-  drawRoundedRect(ctx, -14, -2, 28, 42, 10);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(0, -16, 11.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  const bodyGrad = ctx.createLinearGradient(-16, -28, 18, 42);
-  bodyGrad.addColorStop(0, "#1e293b");
-  bodyGrad.addColorStop(0.55, "#0f172a");
-  bodyGrad.addColorStop(1, "#050811");
-  ctx.fillStyle = bodyGrad;
-  ctx.strokeStyle = "rgba(251, 191, 36, 0.78)";
-  ctx.lineWidth = 1.35;
-
-  drawRoundedRect(ctx, -14, -2, 28, 42, 10);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = "rgba(251, 191, 36, 0.38)";
-  drawRoundedRect(ctx, -10, -4, 20, 5, 2.5);
-  ctx.fill();
-
-  ctx.fillStyle = "#0b1120";
-  ctx.beginPath();
-  ctx.arc(0, -16, 11.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = "#162032";
-  drawRoundedRect(ctx, -18, 2, 6, 22, 3);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.save();
-  ctx.translate(13, 3);
-  const armAngle = -0.22 - saluteAmount * 1.42;
-  ctx.rotate(armAngle);
-  ctx.fillStyle = "#1e293b";
-  drawRoundedRect(ctx, -3.5, -2, 7, 22, 3.5);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-
-  const hatLiftY = -26 - saluteAmount * 14.5;
-  const hatShiftX = saluteAmount * 5.2;
-  const hatTilt = -saluteAmount * 0.42;
-
-  ctx.save();
-  ctx.translate(hatShiftX, hatLiftY);
-  ctx.rotate(hatTilt);
-
-  if (saluteAmount > 0.25) {
-    ctx.strokeStyle = `rgba(253, 224, 71, ${saluteAmount * 0.45})`;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(0, -6, 18 + saluteAmount * 4, -Math.PI * 0.85, -Math.PI * 0.15);
-    ctx.stroke();
-  }
-
-  ctx.fillStyle = "rgba(2, 6, 23, 0.65)";
-  drawRoundedRect(ctx, -10, -10, 20, 11, 3.5);
-  ctx.fill();
-
-  const hatGrad = ctx.createLinearGradient(-11, -12, 12, 2);
-  hatGrad.addColorStop(0, "#1e293b");
-  hatGrad.addColorStop(1, "#090d16");
-  ctx.fillStyle = hatGrad;
-  ctx.strokeStyle = "rgba(251, 191, 36, 0.9)";
-  ctx.lineWidth = 1.35;
-  drawRoundedRect(ctx, -11, -11, 22, 11, 3.5);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = "rgba(251, 191, 36, 0.72)";
-  ctx.fillRect(-10, -3, 20, 2.2);
-
-  ctx.fillStyle = "#1e293b";
-  drawRoundedRect(ctx, -18, -1, 36, 4.2, 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.restore();
-  ctx.restore();
-
-  const textY = baseY - 64 - saluteAmount * 11;
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = "#fef08a";
-  ctx.font = "900 12px Cairo, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("تحية احترام — القبطان", baseX - 18, textY);
   ctx.restore();
 }
 
@@ -2450,26 +2462,37 @@ function draw3DFlame(ctx, x, y, r, pulse) {
   draw3DFloorShadow(ctx, x, y + r * 0.7, r * 0.8, r * 0.28, 0.25);
   ctx.save();
   ctx.translate(x, y);
-  const scale = 1 + Math.sin(pulse) * 0.09;
-  ctx.scale(scale, scale);
+  const scaleX = 1 + Math.sin(pulse * 1.4) * 0.08;
+  const scaleY = 1 + Math.cos(pulse * 1.7) * 0.11;
+  ctx.scale(scaleX, scaleY);
+
+  const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.5);
+  glow.addColorStop(0, "rgba(251, 146, 60, 0.45)");
+  glow.addColorStop(1, "rgba(220, 38, 38, 0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.5, 0, Math.PI * 2);
+  ctx.fill();
 
   const fg = ctx.createRadialGradient(-2, 2, 2, 0, 0, r * 1.25);
-  fg.addColorStop(0, "#fef08a");
+  fg.addColorStop(0, "#fef9c3");
   fg.addColorStop(0.5, "#f97316");
   fg.addColorStop(1, "#dc2626");
   ctx.fillStyle = fg;
   ctx.beginPath();
-  ctx.moveTo(0, -r * 1.18);
+  ctx.moveTo(0, -r * 1.22);
   ctx.quadraticCurveTo(r * 1.08, 0, 0, r);
-  ctx.quadraticCurveTo(-r * 1.08, 0, 0, -r * 1.18);
+  ctx.quadraticCurveTo(-r * 1.08, 0, 0, -r * 1.22);
   ctx.fill();
   ctx.restore();
 }
 
-function draw3DOrb(ctx, x, y, r, letter, cTop, cBot) {
+function draw3DOrb(ctx, x, y, r, letter, cTop, cBot, pulse = 0) {
   draw3DFloorShadow(ctx, x, y + r * 0.65, r * 0.85, r * 0.3, 0.22);
   ctx.save();
   ctx.translate(x, y);
+  const s = 1 + Math.sin(pulse) * 0.06;
+  ctx.scale(s, s);
   const og = ctx.createRadialGradient(-r * 0.35, -r * 0.35, 2, 0, 0, r);
   og.addColorStop(0, cTop);
   og.addColorStop(1, cBot);
@@ -2478,7 +2501,7 @@ function draw3DOrb(ctx, x, y, r, letter, cTop, cBot) {
   ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  ctx.fillStyle = "rgba(255,255,255,0.62)";
   ctx.beginPath();
   ctx.arc(-r * 0.35, -r * 0.35, r * 0.26, 0, Math.PI * 2);
   ctx.fill();
@@ -2497,15 +2520,16 @@ function drawGiftRocketProjectile(ctx, x, y, clock) {
   ctx.save();
   ctx.translate(x, y);
 
-  const tailGrad = ctx.createLinearGradient(0, 6, 0, 24);
-  tailGrad.addColorStop(0, "rgba(253, 224, 71, 0.92)");
-  tailGrad.addColorStop(0.5, "rgba(244, 114, 182, 0.55)");
+  const flicker = Math.sin(clock * 8) * 4;
+  const tailGrad = ctx.createLinearGradient(0, 6, 0, 28 + flicker);
+  tailGrad.addColorStop(0, "rgba(254, 240, 138, 0.96)");
+  tailGrad.addColorStop(0.45, "rgba(249, 115, 22, 0.72)");
   tailGrad.addColorStop(1, "rgba(244, 114, 182, 0)");
   ctx.fillStyle = tailGrad;
   ctx.beginPath();
-  ctx.moveTo(-4, 6);
-  ctx.lineTo(0, 23 + Math.sin(clock * 4) * 3);
-  ctx.lineTo(4, 6);
+  ctx.moveTo(-4.5, 6);
+  ctx.lineTo(0, 28 + flicker);
+  ctx.lineTo(4.5, 6);
   ctx.closePath();
   ctx.fill();
 
@@ -2546,22 +2570,26 @@ function drawGiftRocketProjectile(ctx, x, y, clock) {
   ctx.restore();
 }
 
-function draw3DCoolingInvader(ctx, x, y, r, hp, phase, isBoss = false, frozen = false) {
+function draw3DCoolingInvader(ctx, x, y, r, hp, phase, isBoss = false, frozen = false, hitFlash = 0) {
   const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
+  const hoverY = Math.sin(phase * 0.9) * (frozen ? 0.5 : 2.2);
   draw3DFloorShadow(ctx, x, y + r * 0.85, r * 0.95, r * 0.34, isBoss ? 0.36 : 0.24);
   ctx.save();
-  ctx.translate(x, y);
-  const fanRot = phase * (frozen ? 0.55 : 1.6);
-  const finBob = Math.sin(phase) * (frozen ? 0.8 : 2.2);
+  ctx.translate(x, y + hoverY);
+  const fanRot = phase * (frozen ? 0.45 : 2.1);
+  const finBob = Math.sin(phase) * (frozen ? 0.8 : 2.5);
 
-  ctx.fillStyle = frozen ? "#67e8f9" : (isBoss ? "#f59e0b" : "#0284c7");
+  ctx.fillStyle = hitFlash > 0 ? "#ffffff" : (frozen ? "#67e8f9" : (isBoss ? "#f59e0b" : "#0284c7"));
   drawRoundedRect(ctx, -r * 1.02, -4 + finBob * 0.5, 8, 12, 3);
   ctx.fill();
   drawRoundedRect(ctx, r * 1.02 - 8, -4 - finBob * 0.5, 8, 12, 3);
   ctx.fill();
 
   const bodyGrad = ctx.createLinearGradient(-r, -r, r, r);
-  if (frozen) {
+  if (hitFlash > 0) {
+    bodyGrad.addColorStop(0, "#ffffff");
+    bodyGrad.addColorStop(1, "#bae6fd");
+  } else if (frozen) {
     bodyGrad.addColorStop(0, "#ecfeff");
     bodyGrad.addColorStop(0.55, "#22d3ee");
     bodyGrad.addColorStop(1, "#0369a1");
@@ -2614,10 +2642,12 @@ function draw3DCoolingInvader(ctx, x, y, r, hp, phase, isBoss = false, frozen = 
   ctx.restore();
 }
 
-function draw3DHeatSpark(ctx, x, y, r) {
+function draw3DHeatSpark(ctx, x, y, r, pulse = 0) {
   ctx.save();
   ctx.translate(x, y);
-  const sg = ctx.createRadialGradient(-1.5, -2, 1, 0, 0, r * 1.15);
+  const s = 1 + Math.sin(pulse * 2.5) * 0.14;
+  ctx.scale(s, s);
+  const sg = ctx.createRadialGradient(-1.5, -2, 1, 0, 0, r * 1.25);
   sg.addColorStop(0, "#fef08a");
   sg.addColorStop(0.6, "#fb923c");
   sg.addColorStop(1, "#dc2626");
@@ -2628,10 +2658,11 @@ function draw3DHeatSpark(ctx, x, y, r) {
   ctx.restore();
 }
 
-function drawIceDrumGift(ctx, x, y, r, labelText = "ICE") {
+function drawIceDrumGift(ctx, x, y, r, labelText = "ICE", pulse = 0) {
   draw3DFloorShadow(ctx, x, y + r * 0.8, r * 0.8, r * 0.28, 0.24);
   ctx.save();
   ctx.translate(x, y);
+  ctx.rotate(Math.sin(pulse) * 0.12);
   const dg = ctx.createLinearGradient(-r, -r, r, r);
   dg.addColorStop(0, "#e0f2fe");
   dg.addColorStop(0.5, "#38bdf8");
@@ -2654,7 +2685,7 @@ function drawIceDrumGift(ctx, x, y, r, labelText = "ICE") {
 function drawBonusTargetOrb(ctx, x, y, r, pulse) {
   ctx.save();
   ctx.translate(x, y);
-  const s = 1 + Math.sin(pulse) * 0.1;
+  const s = 1 + Math.sin(pulse) * 0.12;
   ctx.scale(s, s);
   const g = ctx.createRadialGradient(-3, -3, 2, 0, 0, r);
   g.addColorStop(0, "#fef08a");
@@ -2676,31 +2707,35 @@ function drawBonusTargetOrb(ctx, x, y, r, pulse) {
   ctx.restore();
 }
 
-function draw3DPlayerCraft(ctx, x, y, pw, tilt, hasShield, hasMagnet, hasGiftCannon, overheated, gunHeat) {
+function draw3DPlayerCraft(ctx, x, y, pw, tilt, hasShield, hasMagnet, hasGiftCannon, overheated, gunHeat, animClock = 0, catchPulse = 0, recoilOffset = 0) {
+  const renderY = y + recoilOffset;
   draw3DFloorShadow(ctx, x, y + 10, pw * 0.56, 7.5, 0.38);
 
-  const mist = ctx.createRadialGradient(x, y + 8, 4, x, y + 10, pw * 0.58);
-  mist.addColorStop(0, overheated ? "rgba(251, 146, 60, 0.34)" : "rgba(56, 189, 248, 0.30)");
+  const thrusterLen = 12 + Math.sin(animClock * 9) * 3 + Math.abs(tilt) * 26;
+  const mist = ctx.createRadialGradient(x, renderY + 9, 3, x, renderY + 12, pw * 0.62);
+  mist.addColorStop(0, overheated ? "rgba(251, 146, 60, 0.44)" : "rgba(56, 189, 248, 0.42)");
   mist.addColorStop(1, "rgba(2, 6, 23, 0)");
   ctx.fillStyle = mist;
   ctx.beginPath();
-  ctx.arc(x, y + 9, pw * 0.58, 0, Math.PI * 2);
+  ctx.ellipse(x, renderY + 10, pw * 0.55, thrusterLen, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
-  ctx.translate(x, y);
+  ctx.translate(x, renderY);
   ctx.rotate(tilt);
+  const scalePulse = 1 + catchPulse * 0.14;
+  ctx.scale(scalePulse, 1 - catchPulse * 0.06);
 
   if (hasMagnet) {
-    ctx.strokeStyle = "rgba(165, 180, 252, 0.58)";
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = `rgba(165, 180, 252, ${0.48 + Math.sin(animClock * 3) * 0.2})`;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(0, -4, 30, Math.PI * 1.15, -Math.PI * 0.15);
+    ctx.arc(0, -4, 30 + Math.sin(animClock * 3) * 2, Math.PI * 1.15, -Math.PI * 0.15);
     ctx.stroke();
   }
   if (hasShield) {
-    ctx.strokeStyle = "rgba(52, 211, 153, 0.78)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = `rgba(52, 211, 153, ${0.65 + Math.sin(animClock * 4) * 0.25})`;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(0, -4, 26, Math.PI, 0);
     ctx.stroke();
@@ -2718,7 +2753,7 @@ function draw3DPlayerCraft(ctx, x, y, pw, tilt, hasShield, hasMagnet, hasGiftCan
   ctx.fill();
 
   const pg = ctx.createLinearGradient(0, -11, 0, 7);
-  pg.addColorStop(0, overheated ? "#fdba74" : (hasShield ? "#6ee7b7" : "#bae6fd"));
+  pg.addColorStop(0, overheated ? "#fdba74" : (hasShield ? "#6ee7b7" : "#e0f2fe"));
   pg.addColorStop(0.55, overheated ? "#f97316" : (hasShield ? "#10b981" : "#38bdf8"));
   pg.addColorStop(1, "#0284c7");
   ctx.fillStyle = pg;
@@ -2727,6 +2762,10 @@ function draw3DPlayerCraft(ctx, x, y, pw, tilt, hasShield, hasMagnet, hasGiftCan
   drawRoundedRect(ctx, -pw / 2, -9, pw, 13, 7);
   ctx.fill();
   ctx.stroke();
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+  drawRoundedRect(ctx, -pw * 0.34, -7, pw * 0.68, 3, 1.5);
+  ctx.fill();
 
   if (typeof gunHeat === "number") {
     ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
@@ -2747,7 +2786,7 @@ function drawChickenCanvasHud(ctx, ts, hasGiftCannon, hasMagnet, isFrozen) {
   const remaining = gameState.chickenWave.chickens.length;
 
   ctx.save();
-  ctx.fillStyle = "rgba(15, 23, 42, 0.76)";
+  ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
   drawRoundedRect(ctx, 8, 7, 324, 22, 8);
   ctx.fill();
 
@@ -2784,24 +2823,25 @@ function drawChickenCanvasHud(ctx, ts, hasGiftCannon, hasMagnet, isFrozen) {
 function spawnParticles(x, y, color, count) {
   if (!gameState) return;
   for (let i = 0; i < count; i++) {
-    if (gameState.particles.length >= 80) break;
-    const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-    const spd = 75 + Math.random() * 155;
+    if (gameState.particles.length >= 96) break;
+    const ang = (Math.PI * 2 * i) / count + Math.random() * 0.55;
+    const spd = 75 + Math.random() * 165;
     gameState.particles.push({
       x, y,
       vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd - 35,
-      life: 0.45 + Math.random() * 0.25,
-      maxLife: 0.65,
-      r: 2.2 + Math.random() * 2.5,
-      color
+      vy: Math.sin(ang) * spd - 38,
+      life: 0.45 + Math.random() * 0.28,
+      maxLife: 0.72,
+      r: 2.0 + Math.random() * 2.8,
+      color,
+      sparkle: i % 2 === 0
     });
   }
 }
 
 function addFloatingText(x, y, text, color) {
-  if (!gameState || gameState.popups.length >= 16) return;
-  gameState.popups.push({ x, y, text, color, life: 0.88 });
+  if (!gameState || gameState.popups.length >= 18) return;
+  gameState.popups.push({ x, y, text, color, life: 0.92, maxLife: 0.92 });
 }
 
 function syncStageSubtitle(level) {
@@ -2809,7 +2849,7 @@ function syncStageSubtitle(level) {
     const idx = getStageIndexForLevel(level);
     const sub = document.getElementById("game-stage-subtitle");
     if (sub && STAGES_3D[idx]) {
-      sub.textContent = `${STAGES_3D[idx].name} — التقط ثلج هاني وبسام وجلال ونجمة القبطان`;
+      sub.textContent = `${STAGES_3D[idx].name} — التقط مكعبات الثلج والنجوم وتجنب اللهب`;
     }
   } else if (activeGameId === "chickens") {
     const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
@@ -2822,7 +2862,6 @@ function syncStageSubtitle(level) {
   }
 }
 
-/* ---- شبكة المواسير 3D (لعبة 3: توصيل مواسير الفريون) ---- */
 function getPipeDirs(type, rot) {
   const base = type === "straight" ? [0, 2] : [0, 1];
   return base.map((d) => (d + rot) % 4);
@@ -2877,15 +2916,18 @@ function generatePipeBoard(level) {
       }
     }
     const randTurns = 1 + Math.floor(Math.random() * 3);
-    grid[cur.r][cur.c] = { type, rot: (rot + randTurns) % 4 };
+    const finalRot = (rot + randTurns) % 4;
+    grid[cur.r][cur.c] = { type, rot: finalRot, visualRot: finalRot * (Math.PI / 2) };
   }
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (!grid[r][c]) {
+        const finalRot = Math.floor(Math.random() * 4);
         grid[r][c] = {
           type: Math.random() < 0.5 ? "straight" : "elbow",
-          rot: Math.floor(Math.random() * 4)
+          rot: finalRot,
+          visualRot: finalRot * (Math.PI / 2)
         };
       }
     }
@@ -2924,7 +2966,6 @@ function computeConnectedPipes(board) {
   return { visited, reachedGoal };
 }
 
-/* ---- موجات وأدوار لعبة وحدات التبريد العالمية ---- */
 function spawnChickenWave(waveNum) {
   const chickens = [];
   const isBossWave = waveNum % 3 === 0;
@@ -2942,7 +2983,8 @@ function spawnChickenWave(waveNum) {
           y: 48 + r * 34,
           r: 14,
           hp: r === 0 && waveNum >= 4 ? 2 : 1,
-          isBoss: false
+          isBoss: false,
+          hitFlash: 0
         });
       }
     }
@@ -2959,7 +3001,8 @@ function spawnChickenWave(waveNum) {
           y: 52 + r * 36,
           r: 14,
           hp,
-          isBoss: false
+          isBoss: false,
+          hitFlash: 0
         });
       }
     }
@@ -2971,7 +3014,8 @@ function spawnChickenWave(waveNum) {
       y: 44,
       r: 22,
       hp: 8 + waveNum * 2,
-      isBoss: true
+      isBoss: true,
+      hitFlash: 0
     });
   }
 
@@ -2996,6 +3040,15 @@ function resetGameState(id = activeGameId) {
     prevPx: 170,
     vx: 0,
     pw: 74,
+    catchPulse: 0,
+    recoilOffset: 0,
+    levelBannerTimer: 1.2,
+    transitionTimer: 0,
+    transitionDuration: 0.85,
+    transitionLabel: "",
+    giftsCollected: 0,
+    fixesCompleted: 0,
+    newBestAchieved: false,
     score: 0,
     best,
     lives: 3,
@@ -3013,8 +3066,8 @@ function resetGameState(id = activeGameId) {
     turbo2xUntil: 0,
     heatwaveUntil: 0,
     lastHeatLevel: 0,
-    saluteTimer: 0,
-    saluteDuration: 2.0,
+    bonusBannerTimer: 0,
+    bonusBannerDuration: 1.8,
     shakeTime: 0,
     shockwave: null,
     items: [],
@@ -3024,9 +3077,9 @@ function resetGameState(id = activeGameId) {
     fireAcc: 0,
     over: false,
     units: [
-      { name: "تكييف مركزي", temp: 22, heatRate: 5.2, fault: 0 },
-      { name: "غرفة تبريد", temp: 20, heatRate: 5.8, fault: 0 },
-      { name: "صانعة ثلج", temp: 21, heatRate: 5.5, fault: 0 }
+      { name: "تكييف مركزي", temp: 22, heatRate: 5.2, fault: 0, fanAngle: 0, coolPulse: 0 },
+      { name: "غرفة تبريد", temp: 20, heatRate: 5.8, fault: 0, fanAngle: 1.1, coolPulse: 0 },
+      { name: "صانعة ثلج", temp: 21, heatRate: 5.5, fault: 0, fanAngle: 2.3, coolPulse: 0 }
     ],
     pipeBoard: id === "pipes" ? generatePipeBoard(1) : null,
     blasterEnemies: [],
@@ -3038,9 +3091,9 @@ function resetGameState(id = activeGameId) {
 
   if (id === "blaster") {
     base.blasterEnemies = [
-      { x: 75, y: 55, r: 20, hp: 2, maxHp: 2, vy: 26 },
-      { x: 170, y: 40, r: 22, hp: 3, maxHp: 3, vy: 23 },
-      { x: 265, y: 65, r: 19, hp: 2, maxHp: 2, vy: 28 }
+      { x: 75, y: 55, r: 20, hp: 2, maxHp: 2, vy: 26, hitFlash: 0 },
+      { x: 170, y: 40, r: 22, hp: 3, maxHp: 3, vy: 23, hitFlash: 0 },
+      { x: 265, y: 65, r: 19, hp: 2, maxHp: 2, vy: 28, hitFlash: 0 }
     ];
   }
 
@@ -3066,10 +3119,10 @@ function updateGameHud(force = false, now = performance.now()) {
   const gcOn = gameState.giftCannonUntil > now ? 1 : 0;
   const rCharges = gameState.giftRocketCharges || 0;
   const cTier = gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1;
-  const salOn = gameState.saluteTimer > 0 ? 1 : 0;
+  const bOn = gameState.bonusBannerTimer > 0 ? 1 : 0;
   const pTime = gameState.pipeBoard ? Math.ceil(gameState.pipeBoard.flowTimer) : 0;
   const heatBucket = Math.round(gameState.gunHeat / 20);
-  const sig = `${currentLang}|${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${tOn}${hOn}${gcOn}${salOn}|${rCharges}|${cTier}|${pTime}|${gameState.weaponTier}|${gameState.overheated ? 1 : 0}|${heatBucket}`;
+  const sig = `${currentLang}|${gameState.score}|${gameState.level}|${gameState.lives}|${gameState.best}|${fOn}${sOn}${mOn}${tOn}${hOn}${gcOn}${bOn}|${rCharges}|${cTier}|${pTime}|${gameState.weaponTier}|${gameState.overheated ? 1 : 0}|${heatBucket}`;
   if (!force && sig === lastHudSig) return;
   lastHudSig = sig;
 
@@ -3107,7 +3160,7 @@ function updateGameHud(force = false, now = performance.now()) {
       badges.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">${escapeHtml(gtxt.heatTag)}: ${Math.round(gameState.gunHeat)}%</span>`);
     }
   }
-  if (salOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">تحية القبطان</span>');
+  if (bOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">مكافأة نجمية</span>');
   if (tOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200">Turbo 2X</span>');
   if (cTier > 1) badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">Combo x${cTier}</span>`);
   if (activeGameId !== "chickens" && fOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تجميد</span>');
@@ -3136,22 +3189,22 @@ function spawnGameItem(now = performance.now()) {
   if (heat && r < 0.48) kind = "flame";
   else if (r < 0.22) kind = "flame";
   else if (r < 0.46) kind = "cube";
-  else if (r < 0.55) kind = "captain";
+  else if (r < 0.55) kind = "star";
   else if (r < 0.59) kind = "turbo2x";
   else if (r < 0.62) kind = "freeze";
   else if (r < 0.65) kind = "shield";
   else if (r < 0.68) kind = "magnet";
   else if (r < 0.70 && gameState.lives < 4) kind = "life";
 
-  const label = kind === "captain"
-    ? CAPTAIN_STAR_LABEL
-    : ICE_NAMES[Math.floor(Math.random() * ICE_NAMES.length)];
+  const label = kind === "star"
+    ? STAR_BONUS_LABEL
+    : ICE_LABELS[Math.floor(Math.random() * ICE_LABELS.length)];
 
   gameState.items.push({
     x: 26 + Math.random() * 288,
     y: -22,
     vy: (115 + gameState.level * 17 + Math.random() * 42) * stg.speedMult,
-    r: kind === "captain" ? 18 : 14,
+    r: kind === "star" ? 18 : 14,
     kind,
     label,
     rot: Math.random() * Math.PI
@@ -3159,28 +3212,85 @@ function spawnGameItem(now = performance.now()) {
 }
 
 function renderGameOverOverlay(ctx) {
-  ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
+  ctx.save();
+  ctx.fillStyle = "rgba(2, 6, 23, 0.86)";
   ctx.fillRect(0, 0, 340, 360);
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "900 22px Cairo, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("انتهت الجولة!", 170, 138);
-  ctx.fillStyle = "#38bdf8";
-  ctx.font = "bold 14px Cairo, sans-serif";
-  ctx.fillText(`النتيجة: ${gameState.score} | الأعلى: ${gameState.best}`, 170, 170);
 
-  drawRoundedRect(ctx, 102, 196, 136, 38, 12);
+  drawRoundedRect(ctx, 26, 48, 288, 264, 22);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.95)";
+  ctx.fill();
+  ctx.strokeStyle = gameState.newBestAchieved ? "rgba(250, 204, 21, 0.72)" : "rgba(56, 189, 248, 0.52)";
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "900 20px Cairo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("ملخص الجولة", 170, 82);
+
+  if (gameState.newBestAchieved) {
+    drawRoundedRect(ctx, 104, 92, 132, 22, 10);
+    ctx.fillStyle = "rgba(234, 179, 8, 0.22)";
+    ctx.fill();
+    ctx.fillStyle = "#fde047";
+    ctx.font = "900 10.5px Cairo, sans-serif";
+    ctx.fillText("★ رقم قياسي جديد!", 170, 103);
+  }
+
+  const statY = gameState.newBestAchieved ? 132 : 118;
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "bold 11.5px Cairo, sans-serif";
+  ctx.fillText("النقاط المكتسبة", 232, statY);
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "900 17px Cairo, sans-serif";
+  ctx.fillText(String(gameState.score), 232, statY + 20);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "bold 11.5px Cairo, sans-serif";
+  ctx.fillText("أعلى نتيجة", 108, statY);
+  ctx.fillStyle = "#fbbf24";
+  ctx.font = "900 17px Cairo, sans-serif";
+  ctx.fillText(String(gameState.best), 108, statY + 20);
+
+  const detailY = statY + 52;
+  const secondaryLabel = activeGameId === "rescue" ? "أعطال/تبريد" : "هدايا مكتسبة";
+  const secondaryVal = activeGameId === "rescue" ? (gameState.fixesCompleted || 0) : (gameState.giftsCollected || 0);
+
+  drawRoundedRect(ctx, 44, detailY, 122, 46, 12);
+  ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+  ctx.fill();
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "bold 10px Cairo, sans-serif";
+  ctx.fillText("الدور / المستوى", 105, detailY + 15);
+  ctx.fillStyle = "#a5b4fc";
+  ctx.font = "900 13px Cairo, sans-serif";
+  ctx.fillText(String(gameState.level), 105, detailY + 33);
+
+  drawRoundedRect(ctx, 174, detailY, 122, 46, 12);
+  ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+  ctx.fill();
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "bold 10px Cairo, sans-serif";
+  ctx.fillText(secondaryLabel, 235, detailY + 15);
+  ctx.fillStyle = "#67e8f9";
+  ctx.font = "900 13px Cairo, sans-serif";
+  ctx.fillText(String(secondaryVal), 235, detailY + 33);
+
+  const btnY = detailY + 62;
+  drawRoundedRect(ctx, 92, btnY, 156, 38, 12);
   ctx.fillStyle = "#0891b2";
   ctx.fill();
   ctx.fillStyle = "#ffffff";
   ctx.font = "900 13px Cairo, sans-serif";
-  ctx.fillText("العب مرة أخرى", 170, 215);
+  ctx.fillText("العب مرة أخرى", 170, btnY + 19);
+  ctx.restore();
 }
 
 function stepAndDrawTurbo(ctx, dt, ts, animClock) {
-  if (gameState.saluteTimer > 0) {
-    gameState.saluteTimer = Math.max(0, gameState.saluteTimer - dt);
+  if (gameState.bonusBannerTimer > 0) {
+    gameState.bonusBannerTimer = Math.max(0, gameState.bonusBannerTimer - dt);
   }
+  gameState.catchPulse = Math.max(0, gameState.catchPulse - dt * 4.5);
 
   gameState.prevPx = gameState.px;
   if (gameMoveDir !== 0) {
@@ -3229,13 +3339,13 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
     if (hitX && hitY) {
       if (it.kind === "flame") {
         if (gameState.shieldUntil > ts) {
-          spawnParticles(it.x, it.y, "#10b981", 8);
+          spawnParticles(it.x, it.y, "#10b981", 10);
           playBeep(320, 0.08);
         } else {
           gameState.lives -= 1;
           gameState.combo = 0;
           gameState.shakeTime = 0.25;
-          spawnParticles(it.x, it.y, "#f97316", 12);
+          spawnParticles(it.x, it.y, "#f97316", 14);
           addFloatingText(it.x, it.y - 10, "-1 روح", "#f43f5e");
           navigator.vibrate?.(70);
           playBeep(140, 0.18, "sawtooth", 0.08, 0, 85);
@@ -3246,68 +3356,70 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
         }
       } else {
         gameState.combo += 1;
+        gameState.catchPulse = 1;
+        recordGameAction("gift", 1);
         const mult = (gameState.combo >= 10 ? 3 : gameState.combo >= 5 ? 2 : 1) * turboMult;
         if (it.kind === "snow") {
           const pts = 10 * mult;
           commitScoreAndLevel(pts);
-          spawnParticles(it.x, it.y, "#67e8f9", 7);
+          spawnParticles(it.x, it.y, "#67e8f9", 9);
           addFloatingText(it.x, it.y - 10, `+${pts}`, "#67e8f9");
           playGameScoreSound("turbo", gameState.combo, true);
         } else if (it.kind === "cube") {
           const pts = 20 * mult;
           commitScoreAndLevel(pts);
-          spawnParticles(it.x, it.y, "#38bdf8", 9);
+          spawnParticles(it.x, it.y, "#38bdf8", 11);
           addFloatingText(it.x, it.y - 10, `+${pts}`, "#bae6fd");
           playGameScoreSound("turbo", gameState.combo, false);
-        } else if (it.kind === "captain") {
+        } else if (it.kind === "star") {
           const pts = 50 * mult;
           commitScoreAndLevel(pts);
-          gameState.saluteTimer = gameState.saluteDuration;
+          gameState.bonusBannerTimer = gameState.bonusBannerDuration;
           gameState.shockwave = { x: it.x, y: it.y, r: 10, maxR: 340 };
           let clearedFlames = 0;
           gameState.items = gameState.items.filter((other) => {
             if (other.kind === "flame" && Math.abs(other.y - it.y) < 165) {
               clearedFlames++;
-              spawnParticles(other.x, other.y, "#fbbf24", 6);
+              spawnParticles(other.x, other.y, "#fbbf24", 7);
               return false;
             }
             return true;
           });
-          spawnParticles(it.x, it.y, "#fbbf24", 20);
+          spawnParticles(it.x, it.y, "#fbbf24", 22);
           addFloatingText(
             it.x,
             it.y - 14,
-            clearedFlames > 0 ? `القبطان +${pts} (أبعد ${clearedFlames} لهب)` : `القبطان +${pts}`,
+            clearedFlames > 0 ? `+${pts} (أبعد ${clearedFlames} لهب)` : `+${pts}`,
             "#fde047"
           );
-          playCaptainSaluteSound();
+          playBonusBurstSound();
         } else if (it.kind === "turbo2x") {
           gameState.turbo2xUntil = ts + 7000;
           commitScoreAndLevel(20);
-          spawnParticles(it.x, it.y, "#e879f9", 10);
+          spawnParticles(it.x, it.y, "#e879f9", 12);
           addFloatingText(it.x, it.y - 10, "Turbo 2X!", "#f0abfc");
           playPowerupSound("turbo2x");
         } else if (it.kind === "freeze") {
           gameState.freezeUntil = ts + 5000;
           commitScoreAndLevel(15 * turboMult);
-          spawnParticles(it.x, it.y, "#06b6d4", 8);
+          spawnParticles(it.x, it.y, "#06b6d4", 10);
           addFloatingText(it.x, it.y - 10, "تجميد!", "#22d3ee");
           playPowerupSound("freeze");
         } else if (it.kind === "shield") {
           gameState.shieldUntil = ts + 6000;
           commitScoreAndLevel(15 * turboMult);
-          spawnParticles(it.x, it.y, "#10b981", 8);
+          spawnParticles(it.x, it.y, "#10b981", 10);
           addFloatingText(it.x, it.y - 10, "درع!", "#34d399");
           playPowerupSound("shield");
         } else if (it.kind === "magnet") {
           gameState.magnetUntil = ts + 6000;
           commitScoreAndLevel(15 * turboMult);
-          spawnParticles(it.x, it.y, "#6366f1", 8);
+          spawnParticles(it.x, it.y, "#6366f1", 10);
           addFloatingText(it.x, it.y - 10, "مغناطيس!", "#818cf8");
           playPowerupSound("magnet");
         } else if (it.kind === "life") {
           gameState.lives = Math.min(4, gameState.lives + 1);
-          spawnParticles(it.x, it.y, "#ec4899", 8);
+          spawnParticles(it.x, it.y, "#ec4899", 10);
           addFloatingText(it.x, it.y - 10, "+1 روح", "#f472b6");
           playPowerupSound("life");
         }
@@ -3323,32 +3435,35 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
     const sw = gameState.shockwave;
     sw.r += 680 * dt;
     const alpha = Math.max(0, 1 - sw.r / sw.maxR);
+    ctx.save();
     ctx.strokeStyle = `rgba(251, 191, 36, ${alpha})`;
     ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
     ctx.stroke();
+
+    ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.7})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r * 0.72, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
     if (sw.r >= sw.maxR) gameState.shockwave = null;
   }
 
   for (const it of gameState.items) {
-    if (it.kind === "snow") draw3DIceCube(ctx, it.x, it.y, 13, it.label, true);
-    else if (it.kind === "cube") draw3DIceCube(ctx, it.x, it.y, 14, it.label, false);
-    else if (it.kind === "captain") draw3DPowerStar(ctx, it.x, it.y, it.r, it.rot, it.label, animClock);
-    else if (it.kind === "turbo2x") draw3DOrb(ctx, it.x, it.y, 13, "2X", "#f0abfc", "#c026d3");
+    if (it.kind === "snow") draw3DIceCube(ctx, it.x, it.y, 13, it.label, true, animClock);
+    else if (it.kind === "cube") draw3DIceCube(ctx, it.x, it.y, 14, it.label, false, animClock);
+    else if (it.kind === "star") draw3DPowerStar(ctx, it.x, it.y, it.r, it.rot, it.label, animClock);
+    else if (it.kind === "turbo2x") draw3DOrb(ctx, it.x, it.y, 13, "2X", "#f0abfc", "#c026d3", animClock * 2);
     else if (it.kind === "flame") draw3DFlame(ctx, it.x, it.y, 13, it.rot * 2);
-    else if (it.kind === "freeze") draw3DOrb(ctx, it.x, it.y, 12, "F", "#67e8f9", "#0891b2");
-    else if (it.kind === "shield") draw3DOrb(ctx, it.x, it.y, 12, "S", "#6ee7b7", "#059669");
-    else if (it.kind === "magnet") draw3DOrb(ctx, it.x, it.y, 12, "M", "#a5b4fc", "#4f46e5");
-    else if (it.kind === "life") draw3DOrb(ctx, it.x, it.y, 12, "+", "#f9a8d4", "#db2777");
+    else if (it.kind === "freeze") draw3DOrb(ctx, it.x, it.y, 12, "F", "#67e8f9", "#0891b2", animClock * 2);
+    else if (it.kind === "shield") draw3DOrb(ctx, it.x, it.y, 12, "S", "#6ee7b7", "#059669", animClock * 2);
+    else if (it.kind === "magnet") draw3DOrb(ctx, it.x, it.y, 12, "M", "#a5b4fc", "#4f46e5", animClock * 2);
+    else if (it.kind === "life") draw3DOrb(ctx, it.x, it.y, 12, "+", "#f9a8d4", "#db2777", animClock * 2);
   }
 
-  if (gameState.saluteTimer > 0) {
-    const prog = 1 - gameState.saluteTimer / gameState.saluteDuration;
-    draw3DCaptainShadowSalute(ctx, prog, animClock);
-  }
-
-  const tilt = Math.max(-0.15, Math.min(0.15, (gameState.px - gameState.prevPx) * 0.017));
+  const tilt = Math.max(-0.16, Math.min(0.16, (gameState.px - gameState.prevPx) * 0.018));
   const breath = Math.sin(animClock * 1.4) * 1.2;
   draw3DPlayerCraft(
     ctx,
@@ -3360,7 +3475,10 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
     gameState.magnetUntil > ts,
     false,
     false,
-    null
+    null,
+    animClock,
+    gameState.catchPulse,
+    0
   );
 }
 
@@ -3371,6 +3489,10 @@ function stepAndDrawRescue(ctx, dt, ts, animClock) {
   for (let i = 0; i < gameState.units.length; i++) {
     const u = gameState.units[i];
     u.temp = Math.min(100, u.temp + u.heatRate * rateScale * dt);
+    u.coolPulse = Math.max(0, u.coolPulse - dt * 3.5);
+    const fanSpeed = u.temp > 72 ? 1.5 : (u.temp > 45 ? 3.8 : 7.2);
+    u.fanAngle = (u.fanAngle || 0) + fanSpeed * dt;
+
     if (u.fault === 0 && Math.random() < 0.35 * dt * (1 + gameState.level * 0.1)) {
       u.fault = 1;
     }
@@ -3398,9 +3520,17 @@ function stepAndDrawRescue(ctx, dt, ts, animClock) {
 
     draw3DFloorShadow(ctx, boxX + boxW / 2, boxY + boxH, boxW * 0.52, 8, 0.32);
 
-    ctx.fillStyle = danger ? "rgba(127, 29, 29, 0.62)" : "rgba(15, 23, 42, 0.88)";
-    ctx.strokeStyle = danger ? `rgba(248, 113, 113, ${pulseBorder})` : "rgba(56, 189, 248, 0.50)";
-    ctx.lineWidth = danger ? 2.2 : 1.6;
+    ctx.save();
+    if (u.coolPulse > 0) {
+      ctx.translate(boxX + boxW / 2, boxY + boxH / 2);
+      const s = 1 + u.coolPulse * 0.04;
+      ctx.scale(s, s);
+      ctx.translate(-(boxX + boxW / 2), -(boxY + boxH / 2));
+    }
+
+    ctx.fillStyle = danger ? "rgba(127, 29, 29, 0.65)" : "rgba(15, 23, 42, 0.90)";
+    ctx.strokeStyle = u.coolPulse > 0 ? "#67e8f9" : (danger ? `rgba(248, 113, 113, ${pulseBorder})` : "rgba(56, 189, 248, 0.52)");
+    ctx.lineWidth = danger || u.coolPulse > 0 ? 2.2 : 1.6;
     drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 16);
     ctx.fill();
     ctx.stroke();
@@ -3408,16 +3538,36 @@ function stepAndDrawRescue(ctx, dt, ts, animClock) {
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "900 11px Cairo, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(u.name, boxX + boxW / 2, boxY + 22);
+    ctx.fillText(u.name, boxX + boxW / 2, boxY + 21);
 
     ctx.fillStyle = danger ? "#fca5a5" : "#67e8f9";
-    ctx.font = "900 18px Cairo, sans-serif";
-    ctx.fillText(`${Math.round(u.temp)}°`, boxX + boxW / 2, boxY + 52);
+    ctx.font = "900 17px Cairo, sans-serif";
+    ctx.fillText(`${Math.round(u.temp)}°`, boxX + boxW / 2, boxY + 46);
+
+    const fanCx = boxX + boxW / 2;
+    const fanCy = boxY + 72;
+    ctx.fillStyle = "#020617";
+    ctx.beginPath();
+    ctx.arc(fanCx, fanCy, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(fanCx, fanCy);
+    ctx.rotate(u.fanAngle);
+    ctx.strokeStyle = danger ? "#f87171" : "#38bdf8";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-9, 0);
+    ctx.lineTo(9, 0);
+    ctx.moveTo(0, -9);
+    ctx.lineTo(0, 9);
+    ctx.stroke();
+    ctx.restore();
 
     const barX = boxX + 34;
-    const barY = boxY + 70;
+    const barY = boxY + 94;
     const barW = 24;
-    const barH = 105;
+    const barH = 84;
     ctx.fillStyle = "#0f172a";
     drawRoundedRect(ctx, barX, barY, barW, barH, 8);
     ctx.fill();
@@ -3437,11 +3587,12 @@ function stepAndDrawRescue(ctx, dt, ts, animClock) {
       ctx.font = "bold 10px Cairo, sans-serif";
       ctx.fillText("اضغط للتبريد", boxX + boxW / 2, boxY + 206);
     }
+    ctx.restore();
   }
 
   if (gameState.level >= 2 && Math.random() < 0.14 * dt) {
     gameState.freezeUntil = ts + 3500;
-    addFloatingText(170, 42, "دعم القبطان: تجميد!", "#fde047");
+    addFloatingText(170, 42, "تبريد تلقائي مؤقت!", "#fde047");
     playPowerupSound("freeze");
   }
 }
@@ -3454,8 +3605,10 @@ function stepAndDrawPipes(ctx, dt, animClock) {
   const res = computeConnectedPipes(b);
   if (res.reachedGoal) {
     const bonus = Math.round(b.flowTimer * 8) + 50 * gameState.level;
+    recordGameAction("gift", 1);
     commitScoreAndLevel(bonus, null, true);
-    spawnParticles(285, 295, "#38bdf8", 16);
+    gameState.shockwave = { x: 266, y: 272, r: 8, maxR: 220 };
+    spawnParticles(285, 295, "#38bdf8", 18);
     addFloatingText(170, 175, `اكتمل التوصيل +${bonus}`, "#67e8f9");
     gameState.pipeBoard = generatePipeBoard(gameState.level);
     return;
@@ -3496,17 +3649,19 @@ function stepAndDrawPipes(ctx, dt, animClock) {
       drawRoundedRect(ctx, startX + c * size + 5, startY + r * size + 6, size - 6, size - 6, 10);
       ctx.fill();
 
-      ctx.fillStyle = isLit ? "rgba(8, 145, 178, 0.26)" : "rgba(15, 23, 42, 0.84)";
+      ctx.fillStyle = isLit ? "rgba(8, 145, 178, 0.28)" : "rgba(15, 23, 42, 0.86)";
       ctx.strokeStyle = isLit ? "#22d3ee" : "rgba(100, 116, 139, 0.45)";
-      ctx.lineWidth = isLit ? 1.7 : 1.2;
+      ctx.lineWidth = isLit ? 1.8 : 1.2;
       drawRoundedRect(ctx, startX + c * size + 3, startY + r * size + 3, size - 6, size - 6, 10);
       ctx.fill();
       ctx.stroke();
 
       ctx.strokeStyle = isLit ? "#67e8f9" : "#94a3b8";
-      ctx.lineWidth = isLit ? 7 : 6;
+      ctx.lineWidth = isLit ? 7.5 : 6;
       ctx.lineCap = "round";
       const dirs = getPipeDirs(cell.type, cell.rot);
+      const flowShift = (animClock * 1.6) % 1;
+
       for (const d of dirs) {
         const dx = d === 1 ? 20 : d === 3 ? -20 : 0;
         const dy = d === 2 ? 20 : d === 0 ? -20 : 0;
@@ -3514,10 +3669,17 @@ function stepAndDrawPipes(ctx, dt, animClock) {
         ctx.moveTo(cx, cy);
         ctx.lineTo(cx + dx, cy + dy);
         ctx.stroke();
+
+        if (isLit) {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(cx + dx * flowShift, cy + dy * flowShift, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       if (isLit) {
-        const pulseR = 3.2 + Math.sin(animClock * 2.5 + r + c) * 1.2;
+        const pulseR = 3.5 + Math.sin(animClock * 2.8 + r + c) * 1.3;
         ctx.fillStyle = "#e0f2fe";
         ctx.beginPath();
         ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
@@ -3528,6 +3690,7 @@ function stepAndDrawPipes(ctx, dt, animClock) {
 }
 
 function stepAndDrawBlaster(ctx, dt, ts, animClock) {
+  gameState.recoilOffset = Math.max(0, gameState.recoilOffset - dt * 18);
   gameState.prevPx = gameState.px;
   if (gameMoveDir !== 0) {
     gameState.vx = gameMoveDir * 355;
@@ -3544,6 +3707,7 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
   const fireInterval = triple ? 0.16 : 0.25;
   if (gameState.fireAcc >= fireInterval) {
     gameState.fireAcc = 0;
+    gameState.recoilOffset = 2.6;
     gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -390, r: 5 });
     if (triple) {
       gameState.blasterBullets.push({ x: gameState.px - 14, y: 308, vy: -390, r: 4.5 });
@@ -3562,7 +3726,8 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
       r: 18 + Math.min(8, hp * 2),
       hp,
       maxHp: hp,
-      vy: 26 + gameState.level * 4
+      vy: 26 + gameState.level * 4,
+      hitFlash: 0
     });
   }
 
@@ -3576,8 +3741,9 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
       const dist = Math.hypot(b.x - e.x, b.y - e.y);
       if (dist <= b.r + e.r) {
         e.hp -= 1;
+        e.hitFlash = 0.12;
         hit = true;
-        spawnParticles(b.x, b.y, "#67e8f9", 5);
+        spawnParticles(b.x, b.y, "#67e8f9", 6);
         break;
       }
     }
@@ -3587,13 +3753,15 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
 
   const nextEnemies = [];
   for (const e of gameState.blasterEnemies) {
+    e.hitFlash = Math.max(0, (e.hitFlash || 0) - dt);
     if (e.hp <= 0) {
       const pts = e.maxHp * 15;
       commitScoreAndLevel(pts);
       playGameScoreSound("blaster", e.maxHp, false);
-      spawnParticles(e.x, e.y, "#fbbf24", 12);
+      spawnParticles(e.x, e.y, "#fbbf24", 14);
       addFloatingText(e.x, e.y, `+${pts}`, "#fde047");
       if (Math.random() < 0.18) {
+        recordGameAction("gift", 1);
         gameState.turbo2xUntil = ts + 5000;
         addFloatingText(e.x, e.y - 14, "Turbo 2X!", "#f0abfc");
         playPowerupSound("turbo2x");
@@ -3620,6 +3788,12 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
 
   for (const e of gameState.blasterEnemies) {
     draw3DFlame(ctx, e.x, e.y, e.r * 0.85, animClock * 2);
+    if (e.hitFlash > 0) {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = "#ffffff";
     ctx.font = "900 12px Cairo, sans-serif";
     ctx.textAlign = "center";
@@ -3637,16 +3811,32 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
   }
 
   for (const b of gameState.blasterBullets) {
-    draw3DOrb(ctx, b.x, b.y, b.r, "", "#e0f2fe", "#0284c7");
+    drawMotionTrail(ctx, b.x, b.y, 16, b.r * 0.75, "rgba(186, 230, 253, 0.65)", "rgba(2, 132, 199, 0)");
+    draw3DOrb(ctx, b.x, b.y, b.r, "", "#e0f2fe", "#0284c7", animClock * 4);
   }
 
   const py = 326;
-  const tilt = Math.max(-0.15, Math.min(0.15, (gameState.px - gameState.prevPx) * 0.017));
-  draw3DPlayerCraft(ctx, gameState.px, py, 44, tilt, gameState.shieldUntil > ts, false, false, false, null);
+  const tilt = Math.max(-0.16, Math.min(0.16, (gameState.px - gameState.prevPx) * 0.018));
+  draw3DPlayerCraft(
+    ctx,
+    gameState.px,
+    py,
+    44,
+    tilt,
+    gameState.shieldUntil > ts,
+    false,
+    false,
+    false,
+    null,
+    animClock,
+    0,
+    gameState.recoilOffset
+  );
 }
 
 function fireChickenVolley(tier, hasGiftCannon = false) {
   const py = 304;
+  gameState.recoilOffset = 2.6;
   if (tier >= 3) {
     gameState.blasterBullets.push({ x: gameState.px, y: py - 4, vy: -420, vx: 0, r: 5, kind: "normal", dmg: 1 });
     gameState.blasterBullets.push({ x: gameState.px - 12, y: py, vy: -415, vx: -36, r: 4.5, kind: "normal", dmg: 1 });
@@ -3668,6 +3858,7 @@ function launchGiftRocketVolley(count = 1) {
   if (!gameState || !gameState.chickenWave) return;
   const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
   const targets = gameState.chickenWave.chickens.filter((c) => c.hp > 0);
+  gameState.recoilOffset = 3.8;
   for (let i = 0; i < count; i++) {
     const tgt = targets.length > 0 ? targets[i % targets.length] : null;
     const offsetX = count === 1 ? 0 : (i - (count - 1) / 2) * 16;
@@ -3689,13 +3880,14 @@ function launchGiftRocketVolley(count = 1) {
 function triggerGiftExplosion(x, y, radius, labelText, color) {
   if (!gameState || !gameState.chickenWave) return;
   gameState.shockwave = { x, y, r: 8, maxR: radius };
-  spawnParticles(x, y, color, 16);
+  spawnParticles(x, y, color, 18);
   addFloatingText(x, y - 10, labelText, color);
   for (const ch of gameState.chickenWave.chickens) {
     if (ch.hp <= 0) continue;
     const d = Math.hypot(ch.x - x, ch.y - y);
     if (d <= radius + ch.r) {
       ch.hp -= 2;
+      ch.hitFlash = 0.14;
       if (ch.hp <= 0) {
         commitScoreAndLevel(ch.isBoss ? 150 : 15, gameState.level);
       }
@@ -3703,7 +3895,6 @@ function triggerGiftExplosion(x, y, radius, labelText, color) {
   }
 }
 
-/* لعبة غزو التبريد 3D + صواريخ ومدفع الهدايا */
 function stepAndDrawChickens(ctx, dt, ts, animClock) {
   const wave = gameState.chickenWave;
   if (!wave) return;
@@ -3712,6 +3903,9 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
   const hasMagnet = gameState.magnetUntil > ts;
   const isFrozen = gameState.freezeUntil > ts;
   const swarmSlow = isFrozen ? 0.42 : 1;
+
+  gameState.catchPulse = Math.max(0, gameState.catchPulse - dt * 4.5);
+  gameState.recoilOffset = Math.max(0, gameState.recoilOffset - dt * 18);
 
   gameState.prevPx = gameState.px;
   if (gameMoveDir !== 0) {
@@ -3768,6 +3962,7 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
   let hitEdge = false;
   let breachedBottom = false;
   for (const ch of wave.chickens) {
+    ch.hitFlash = Math.max(0, (ch.hitFlash || 0) - dt);
     ch.x += wave.dir * wave.speedX * swarmSlow * dt;
     if (ch.x < 22 || ch.x > 318) hitEdge = true;
     if (ch.y + ch.r >= 292) breachedBottom = true;
@@ -3830,9 +4025,10 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
       const bt = wave.bonusTarget;
       if (Math.hypot(b.x - bt.x, b.y - bt.y) <= b.r + bt.r) {
         bt.active = false;
+        recordGameAction("gift", 1);
         commitScoreAndLevel(50, gameState.level);
         playPowerupSound("upgrade");
-        spawnParticles(bt.x, bt.y, "#fde047", 14);
+        spawnParticles(bt.x, bt.y, "#fde047", 16);
         addFloatingText(bt.x, bt.y + 14, `${gtxt.bonusHit} +50`, "#fde047");
         gameState.chickenDrops.push({ x: bt.x, y: bt.y, vy: 95, r: 12, kind: "rocket" });
         continue;
@@ -3844,8 +4040,9 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
       if (ch.hp <= 0) continue;
       if (Math.hypot(b.x - ch.x, b.y - ch.y) <= b.r + ch.r) {
         ch.hp -= (b.dmg || 1);
+        ch.hitFlash = 0.12;
         hit = true;
-        spawnParticles(b.x, b.y, b.kind === "gift_rocket" ? "#fde047" : "#bae6fd", b.kind === "gift_rocket" ? 12 : 5);
+        spawnParticles(b.x, b.y, b.kind === "gift_rocket" ? "#fde047" : "#bae6fd", b.kind === "gift_rocket" ? 14 : 6);
         if (b.kind === "gift_rocket") {
           triggerGiftExplosion(b.x, b.y, 68, "BOOM +25", "#fde047");
           commitScoreAndLevel(25, gameState.level);
@@ -3854,7 +4051,7 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
           const pts = ch.isBoss ? 150 : 15;
           commitScoreAndLevel(pts, gameState.level);
           playGameScoreSound("chickens", ch.isBoss ? 4 : 1, false);
-          spawnParticles(ch.x, ch.y, ch.isBoss ? "#f59e0b" : "#67e8f9", ch.isBoss ? 18 : 10);
+          spawnParticles(ch.x, ch.y, ch.isBoss ? "#f59e0b" : "#67e8f9", ch.isBoss ? 20 : 11);
           addFloatingText(ch.x, ch.y, ch.isBoss ? `${gtxt.bossKilled} +${pts}` : `+${pts}`, "#fde047");
           if ((ch.isBoss || Math.random() < 0.34) && gameState.chickenDrops.length < 6) {
             const roll = Math.random();
@@ -3895,6 +4092,8 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     }
     const hitPlayer = Math.abs(d.x - gameState.px) < gameState.pw / 2 + d.r && Math.abs(d.y - py) < 22;
     if (hitPlayer) {
+      gameState.catchPulse = 1;
+      recordGameAction("gift", 1);
       if (d.kind === "rocket") {
         gameState.giftRocketCharges = Math.min(5, gameState.giftRocketCharges + 2);
         commitScoreAndLevel(35, gameState.level);
@@ -3949,12 +4148,12 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     const hitPlayer = Math.abs(eg.x - gameState.px) < gameState.pw / 2 * 0.8 && Math.abs(eg.y - py) < 16;
     if (hitPlayer) {
       if (gameState.shieldUntil > ts) {
-        spawnParticles(eg.x, eg.y, "#10b981", 6);
+        spawnParticles(eg.x, eg.y, "#10b981", 8);
       } else {
         gameState.lives -= 1;
         gameState.weaponTier = Math.max(1, gameState.weaponTier - 1);
         gameState.shakeTime = 0.25;
-        spawnParticles(eg.x, eg.y, "#fb923c", 10);
+        spawnParticles(eg.x, eg.y, "#fb923c", 12);
         addFloatingText(eg.x, eg.y - 10, "-1", "#f43f5e");
         navigator.vibrate?.(70);
         playBeep(150, 0.18, "sawtooth", 0.08, 0, 85);
@@ -3972,13 +4171,21 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
 
   if (gameState.shockwave) {
     const sw = gameState.shockwave;
-    sw.r += 320 * dt;
+    sw.r += 340 * dt;
     const alpha = Math.max(0, 1 - sw.r / sw.maxR);
+    ctx.save();
     ctx.strokeStyle = `rgba(253, 224, 71, ${alpha})`;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
     ctx.stroke();
+
+    ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.65})`;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r * 0.65, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
     if (sw.r >= sw.maxR) gameState.shockwave = null;
   }
 
@@ -3987,27 +4194,32 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     drawBonusTargetOrb(ctx, bt.x, bt.y, bt.r, animClock * 2.4);
   }
   for (const ch of gameState.chickenWave.chickens) {
-    draw3DCoolingInvader(ctx, ch.x, ch.y, ch.r, ch.hp, animClock * 3 + ch.x * 0.05, ch.isBoss, isFrozen);
+    draw3DCoolingInvader(ctx, ch.x, ch.y, ch.r, ch.hp, animClock * 3 + ch.x * 0.05, ch.isBoss, isFrozen, ch.hitFlash || 0);
   }
   for (const eg of gameState.chickenEggs) {
-    draw3DHeatSpark(ctx, eg.x, eg.y, eg.r);
+    draw3DHeatSpark(ctx, eg.x, eg.y, eg.r, animClock * 3);
   }
   for (const d of gameState.chickenDrops) {
-    if (d.kind === "rocket") draw3DOrb(ctx, d.x, d.y, d.r, "RKT", "#fde047", "#e11d48");
-    else if (d.kind === "cannon") draw3DOrb(ctx, d.x, d.y, d.r, "GFT", "#fef08a", "#d97706");
-    else if (d.kind === "upgrade") draw3DOrb(ctx, d.x, d.y, d.r, gameState.weaponTier >= 3 ? "MAX" : "3X", "#f0abfc", "#c026d3");
-    else if (d.kind === "magnet") draw3DOrb(ctx, d.x, d.y, d.r, "MAG", "#a5b4fc", "#4f46e5");
-    else if (d.kind === "freeze") draw3DOrb(ctx, d.x, d.y, d.r, "FRZ", "#67e8f9", "#0891b2");
-    else if (d.kind === "shield") draw3DOrb(ctx, d.x, d.y, d.r, "S", "#6ee7b7", "#059669");
-    else drawIceDrumGift(ctx, d.x, d.y, d.r, "ICE");
+    if (d.kind === "rocket") draw3DOrb(ctx, d.x, d.y, d.r, "RKT", "#fde047", "#e11d48", animClock * 3);
+    else if (d.kind === "cannon") draw3DOrb(ctx, d.x, d.y, d.r, "GFT", "#fef08a", "#d97706", animClock * 3);
+    else if (d.kind === "upgrade") draw3DOrb(ctx, d.x, d.y, d.r, gameState.weaponTier >= 3 ? "MAX" : "3X", "#f0abfc", "#c026d3", animClock * 3);
+    else if (d.kind === "magnet") draw3DOrb(ctx, d.x, d.y, d.r, "MAG", "#a5b4fc", "#4f46e5", animClock * 3);
+    else if (d.kind === "freeze") draw3DOrb(ctx, d.x, d.y, d.r, "FRZ", "#67e8f9", "#0891b2", animClock * 3);
+    else if (d.kind === "shield") draw3DOrb(ctx, d.x, d.y, d.r, "S", "#6ee7b7", "#059669", animClock * 3);
+    else drawIceDrumGift(ctx, d.x, d.y, d.r, "ICE", animClock * 2.5);
   }
   for (const b of gameState.blasterBullets) {
     if (b.kind === "gift_rocket") drawGiftRocketProjectile(ctx, b.x, b.y, animClock);
-    else if (b.kind === "gift_orb") draw3DOrb(ctx, b.x, b.y, b.r, "★", "#fef08a", "#f59e0b");
-    else draw3DOrb(ctx, b.x, b.y, b.r, "", "#e0f2fe", "#0284c7");
+    else if (b.kind === "gift_orb") {
+      drawMotionTrail(ctx, b.x, b.y, 18, b.r * 0.85, "rgba(254, 240, 138, 0.7)", "rgba(245, 158, 11, 0)");
+      draw3DOrb(ctx, b.x, b.y, b.r, "★", "#fef08a", "#f59e0b", animClock * 4);
+    } else {
+      drawMotionTrail(ctx, b.x, b.y, 14, b.r * 0.7, "rgba(186, 230, 253, 0.6)", "rgba(2, 132, 199, 0)");
+      draw3DOrb(ctx, b.x, b.y, b.r, "", "#e0f2fe", "#0284c7", animClock * 4);
+    }
   }
 
-  const tilt = Math.max(-0.15, Math.min(0.15, (gameState.px - gameState.prevPx) * 0.017));
+  const tilt = Math.max(-0.16, Math.min(0.16, (gameState.px - gameState.prevPx) * 0.018));
   draw3DPlayerCraft(
     ctx,
     gameState.px,
@@ -4018,10 +4230,75 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     hasMagnet,
     hasGiftCannon,
     gameState.overheated,
-    gameState.gunHeat
+    gameState.gunHeat,
+    animClock,
+    gameState.catchPulse,
+    gameState.recoilOffset
   );
 
   drawChickenCanvasHud(ctx, ts, hasGiftCannon, hasMagnet, isFrozen);
+}
+
+function drawCinematicTransitionLayer(ctx, dt) {
+  if (!gameState) return;
+  if (gameState.transitionTimer > 0) {
+    gameState.transitionTimer = Math.max(0, gameState.transitionTimer - dt);
+    const dur = gameState.transitionDuration || 0.85;
+    const progress = 1 - gameState.transitionTimer / dur;
+    const sweepY = progress * 360;
+    const alpha = Math.sin(progress * Math.PI);
+
+    ctx.save();
+    const wipeGrad = ctx.createLinearGradient(0, Math.max(0, sweepY - 48), 0, Math.min(360, sweepY + 48));
+    wipeGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+    wipeGrad.addColorStop(0.5, `rgba(103, 232, 249, ${(0.36 * alpha).toFixed(2)})`);
+    wipeGrad.addColorStop(1, "rgba(129, 140, 248, 0)");
+    ctx.fillStyle = wipeGrad;
+    ctx.fillRect(0, 0, 340, 360);
+
+    ctx.strokeStyle = `rgba(224, 242, 254, ${(0.75 * alpha).toFixed(2)})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, sweepY);
+    ctx.lineTo(340, sweepY);
+    ctx.stroke();
+
+    if (gameState.transitionLabel) {
+      ctx.globalAlpha = Math.min(1, alpha * 1.25);
+      drawRoundedRect(ctx, 56, 128, 228, 28, 10);
+      ctx.fillStyle = "rgba(8, 47, 73, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(103, 232, 249, 0.7)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#e0f2fe";
+      ctx.font = "900 11.5px Cairo, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(gameState.transitionLabel, 170, 142);
+    }
+    ctx.restore();
+  }
+
+  if (gameState.levelBannerTimer > 0) {
+    gameState.levelBannerTimer = Math.max(0, gameState.levelBannerTimer - dt);
+    const alpha = Math.min(1, gameState.levelBannerTimer * 1.6);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+    drawRoundedRect(ctx, 90, 162, 160, 34, 12);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = "#67e8f9";
+    ctx.font = "900 13px Cairo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`الدور ${gameState.level}`, 170, 179);
+    ctx.restore();
+  }
 }
 
 function gameLoop(ts) {
@@ -4038,7 +4315,7 @@ function gameLoop(ts) {
   ctx.save();
   if (gameState.shakeTime > 0) {
     gameState.shakeTime = Math.max(0, gameState.shakeTime - dt);
-    const mag = 4 * (gameState.shakeTime / 0.25);
+    const mag = 4.5 * (gameState.shakeTime / 0.25);
     ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
   }
 
@@ -4050,11 +4327,14 @@ function gameLoop(ts) {
     ctx.fillRect(0, 0, 340, 360);
   }
 
-  ctx.fillStyle = "rgba(186, 230, 253, 0.58)";
+  drawAnimatedFloorGrid(ctx, stageIdx, animClock);
+
   for (const st of stars3D) {
-    st.y += 28 * st.z * dt;
+    st.y += 30 * st.z * dt;
     if (st.y > 362) st.y = -2;
-    ctx.fillRect(st.x, st.y, 1.5 * st.z, 1.5 * st.z);
+    const alpha = 0.35 + 0.45 * Math.sin(animClock * 2.2 + st.twinkle);
+    ctx.fillStyle = `rgba(186, 230, 253, ${alpha.toFixed(2)})`;
+    ctx.fillRect(st.x, st.y, 1.6 * st.z, 1.6 * st.z);
   }
 
   if (gameState.over) {
@@ -4078,10 +4358,11 @@ function gameLoop(ts) {
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     p.vy += 220 * dt;
-    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    const ratio = Math.max(0, p.life / p.maxLife);
+    ctx.globalAlpha = ratio;
     ctx.fillStyle = p.color;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, p.r * (0.45 + ratio * 0.55), 0, Math.PI * 2);
     ctx.fill();
     nextParticles.push(p);
   }
@@ -4089,19 +4370,27 @@ function gameLoop(ts) {
   gameState.particles = nextParticles;
 
   const nextPopups = [];
-  ctx.font = "900 11px Cairo, sans-serif";
+  ctx.font = "900 11.5px Cairo, sans-serif";
   ctx.textAlign = "center";
   for (const pop of gameState.popups) {
     pop.life -= dt;
     if (pop.life <= 0) continue;
-    pop.y -= 36 * dt;
-    ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+    pop.y -= 38 * dt;
+    const progress = 1 - pop.life / (pop.maxLife || 0.92);
+    const popScale = progress < 0.2 ? 0.8 + progress * 1.5 : 1.0;
+    ctx.save();
+    ctx.translate(pop.x, pop.y);
+    ctx.scale(popScale, popScale);
+    ctx.globalAlpha = Math.min(1, pop.life * 1.5);
     ctx.fillStyle = pop.color;
-    ctx.fillText(pop.text, pop.x, pop.y);
+    ctx.fillText(pop.text, 0, 0);
+    ctx.restore();
     nextPopups.push(pop);
   }
   ctx.globalAlpha = 1;
   gameState.popups = nextPopups;
+
+  drawCinematicTransitionLayer(ctx, dt);
 
   ctx.restore();
   updateGameHud(false, ts);
@@ -4122,7 +4411,7 @@ function showGameLobby() {
   refreshLobbyBests();
 
   document.getElementById("game-modal-title").innerHTML =
-    '<i class="fa-solid fa-cubes text-cyan-400"></i> <span>ألعاب التبريد 3D</span>';
+    '<i class="fa-solid fa-cubes text-cyan-400"></i> <span>ألعاب التبريد</span>';
   document.getElementById("game-stage-subtitle").textContent =
     "اختر اللعبة المفضلة لديك لبدء التحدي فوراً";
   document.getElementById("game-hub-btn")?.classList.add("hidden");
@@ -4211,59 +4500,128 @@ function handleCanvasTap(x, y) {
       if (x >= boxX && x <= boxX + 92 && y >= boxY && y <= boxY + 225) {
         const u = gameState.units[i];
         u.temp = Math.max(12, u.temp - 24);
+        u.coolPulse = 1;
+        let pts = 10;
         if (u.fault > 0) {
           u.fault = 0;
-          commitScoreAndLevel(25);
-          addFloatingText(boxX + 46, boxY + 110, "تم الإصلاح +25", "#34d399");
-          playGameScoreSound("rescue", 2, false);
-        } else {
-          commitScoreAndLevel(10);
-          addFloatingText(boxX + 46, boxY + 110, "تبريد +10", "#67e8f9");
-          playGameScoreSound("rescue", 1, false);
+          pts = 25;
         }
-        spawnParticles(boxX + 46, boxY + 120, "#38bdf8", 8);
-        return;
+        recordGameAction("fix", 1);
+        commitScoreAndLevel(pts);
+        playGameScoreSound("rescue", 1, false);
+        spawnParticles(boxX + 46, boxY + 95, "#67e8f9", 10);
+        addFloatingText(boxX + 46, boxY + 60, `+${pts}`, "#67e8f9");
+        break;
       }
     }
   } else if (activeGameId === "pipes" && gameState.pipeBoard) {
     const b = gameState.pipeBoard;
     const { rows, cols, size, startX, startY } = PIPE_GRID_LAYOUT;
-    const c = Math.floor((x - startX) / size);
-    const r = Math.floor((y - startY) / size);
-    if (r >= 0 && r < rows && c >= 0 && c < cols) {
-      b.grid[r][c].rot = (b.grid[r][c].rot + 1) % 4;
-      commitScoreAndLevel(5);
-      playGameScoreSound("pipes", 1, false);
-    }
-  } else if (GAME_META[activeGameId]?.usesPaddle) {
-    gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
-    if ((activeGameId === "blaster" || activeGameId === "chickens") && !gameState.overheated && gameState.blasterBullets.length < 26) {
-      gameState.blasterBullets.push({ x: gameState.px, y: 304, vy: -410, vx: 0, r: 5, kind: "normal", dmg: 1 });
-      if (activeGameId === "chickens" && gameState.giftRocketCharges > 0) {
-        gameState.giftRocketCharges -= 1;
-        launchGiftRocketVolley(1);
-      } else {
-        gameState.gunHeat = Math.min(100, gameState.gunHeat + 3);
-        playShotSound(activeGameId, gameState.weaponTier, false);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x0 = startX + c * size;
+        const y0 = startY + r * size;
+        if (x >= x0 && x <= x0 + size && y >= y0 && y <= y0 + size) {
+          const cell = b.grid[r][c];
+          cell.rot = (cell.rot + 1) % 4;
+          playGameScoreSound("pipes", 1, false);
+          spawnParticles(x0 + size / 2, y0 + size / 2, "#38bdf8", 6);
+          break;
+        }
       }
     }
   }
 }
 
-function handleEscapeKey() {
-  if (!document.getElementById("qr-modal")?.classList.contains("hidden")) {
-    closeQrScanner();
-  } else if (!document.getElementById("edit-order-modal")?.classList.contains("hidden")) {
-    closeEditModal();
-  } else if (!document.getElementById("offline-game-modal")?.classList.contains("hidden")) {
-    closeOfflineGame();
-  }
+function bindGameCanvasControls() {
+  const canvas = document.getElementById("offline-game-canvas");
+  if (!canvas) return;
+  canvas.addEventListener("pointerdown", (e) => {
+    unlockAudio();
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 340;
+    const ny = ((e.clientY - rect.top) / rect.height) * 360;
+    updateStage3DTilt((nx - 170) / 170, (ny - 180) / 180);
+    if (gameState && !gameState.over && !gamePaused && GAME_META[activeGameId]?.usesPaddle) {
+      pointerDraggingPaddle = true;
+      gameMoveDir = 0;
+      gameState.px = Math.max(24, Math.min(316, nx));
+    }
+    handleCanvasTap(nx, ny);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 340;
+    const ny = ((e.clientY - rect.top) / rect.height) * 360;
+    updateStage3DTilt((nx - 170) / 170, (ny - 180) / 180);
+    if (!pointerDraggingPaddle || !gameState || gameState.over || gamePaused) return;
+    if (!GAME_META[activeGameId]?.usesPaddle) return;
+    gameState.px = Math.max(24, Math.min(316, nx));
+  });
+  const stopDrag = () => {
+    pointerDraggingPaddle = false;
+    updateStage3DTilt(0, 0);
+  };
+  canvas.addEventListener("pointerup", stopDrag);
+  canvas.addEventListener("pointercancel", stopDrag);
+  canvas.addEventListener("pointerleave", stopDrag);
+
+  window.addEventListener("keydown", (e) => {
+    if (!activeGameId || !gameState || gameState.over) return;
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+      pointerDraggingPaddle = false;
+      gameMoveDir = -1;
+    } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      pointerDraggingPaddle = false;
+      gameMoveDir = 1;
+    } else if ((e.key === "r" || e.key === "R") && activeGameId === "chickens") {
+      triggerManualGiftRocket();
+    } else if (e.key === " ") {
+      e.preventDefault();
+      toggleGamePause();
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (["ArrowLeft", "ArrowRight", "a", "A", "d", "D"].includes(e.key)) {
+      gameMoveDir = 0;
+    }
+  });
 }
 
 function updateOnlineBanner() {
   const banner = document.getElementById("offline-banner");
+  const syncBtn = document.getElementById("sync-now-btn");
+  const textEl = document.getElementById("offline-banner-text");
   if (!banner) return;
-  banner.classList.toggle("hidden", navigator.onLine);
+  const pendingCount = RSC_DB.getPendingQueue().length;
+  const isOffline = !navigator.onLine;
+  banner.classList.toggle("hidden", !isOffline && pendingCount === 0);
+  if (syncBtn) syncBtn.classList.toggle("hidden", isOffline || pendingCount === 0);
+  if (textEl) {
+    if (isOffline && pendingCount > 0) {
+      textEl.textContent = `أنت غير متصل (${pendingCount} طلب بانتظار المزامنة عند عودة الشبكة).`;
+    } else if (isOffline) {
+      textEl.textContent = "يمكنك تسجيل طلبك الآن وسيتم إرساله تلقائياً فور توفر الشبكة.";
+    } else if (pendingCount > 0) {
+      textEl.textContent = `يوجد ${pendingCount} طلب محفوظ محلياً بانتظار المزامنة.`;
+    }
+  }
+  setDbStatusPill(!!window.__dbConnected);
+}
+
+async function initPublicSettings() {
+  try {
+    await RSC_DB.ensureAuth();
+    const wa = await RSC_DB.fetchPublicWhatsapp();
+    if (wa && normalizePhone(wa).length >= 8) {
+      publicWhatsapp = wa;
+      const cleanIntl = formatWhatsappIntl(wa);
+      const headerBtn = document.getElementById("whatsapp-header-btn");
+      if (headerBtn) headerBtn.href = `https://wa.me/${cleanIntl}`;
+      const labelEl = headerBtn?.querySelector('[data-i18n="whatsappSupport"]');
+      if (labelEl) labelEl.textContent = `واتساب: ${wa}`;
+    }
+  } catch (_) {}
 }
 
 window.ClientAppInit = {
@@ -4271,112 +4629,59 @@ window.ClientAppInit = {
     if (dbInitHandled) return;
     dbInitHandled = true;
     setDbStatusPill(true);
-    runOnceGuard("syncPending", () => syncPendingOrders(false));
-    if (window.db && window.getDoc && window.doc) {
-      window.getDoc(window.doc(window.db, "settings", "public"))
-        .then((snap) => {
-          if (snap.exists() && snap.data()?.whatsapp) {
-            publicWhatsapp = formatWhatsappIntl(snap.data().whatsapp);
-            const btn = document.getElementById("whatsapp-header-btn");
-            if (btn) btn.href = `https://wa.me/${publicWhatsapp}`;
-          }
-        })
-        .catch(() => {});
-    }
+    initPublicSettings();
+    runOnceGuard("syncOnDbReady", () => syncPendingOrders(false));
   },
   dbError() {
-    dbInitHandled = false;
-    setDbStatusPill(false, "جاهز للخدمة");
+    setDbStatusPill(false);
   }
 };
 
-document.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = storageGet(localStorage, "rsc_theme");
+(function bootstrapClientPortal() {
+  const savedLang = storageGet(localStorage, "rsc_lang", "ar");
+  setLanguage(savedLang);
+
+  const savedTheme = storageGet(localStorage, "rsc_theme", "dark");
+  const html = document.getElementById("html-root");
   if (savedTheme === "light") {
-    document.getElementById("html-root").classList.remove("dark");
+    html.classList.remove("dark");
     document.getElementById("theme-icon").className = "fa-solid fa-moon";
+  } else {
+    html.classList.add("dark");
+    document.getElementById("theme-icon").className = "fa-solid fa-sun";
   }
-  setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
+
+  const mIcon = document.getElementById("game-mute-icon");
+  if (mIcon && gameMuted) {
+    mIcon.className = "fa-solid fa-volume-xmark text-rose-400";
+  }
+
   loadSavedProfile();
-  renderQuickClientBar();
-  updateOnlineBanner();
-  updatePendingBadge();
+  renderMyRecentTickets();
   refreshLobbyBests();
+  updatePendingBadge();
+  updateOnlineBanner();
+  bindGameCanvasControls();
 
-  const icon = document.getElementById("game-mute-icon");
-  if (icon && gameMuted) icon.className = "fa-solid fa-volume-xmark text-rose-400";
+  if (window.__dbConnected) {
+    window.ClientAppInit.dbReady();
+  }
 
-  document.querySelectorAll(".card-9d").forEach((card) => {
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
+  window.addEventListener("online", () => {
+    updateOnlineBanner();
+    runOnceGuard("syncOnOnline", () => syncPendingOrders(true));
   });
-
-  const canvas = document.getElementById("offline-game-canvas");
-  if (canvas) {
-    canvas.addEventListener("pointermove", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-      updateStage3DTilt(normX, normY);
-      if (!gameState || gamePaused || gameState.over || !GAME_META[activeGameId]?.usesPaddle) return;
-      if (e.pointerType === "touch") e.preventDefault();
-      pointerDraggingPaddle = true;
-      gameMoveDir = 0;
-      const x = ((e.clientX - rect.left) / rect.width) * 340;
-      gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, x));
-    }, { passive: false });
-    canvas.addEventListener("pointerleave", () => {
-      pointerDraggingPaddle = false;
-      updateStage3DTilt(0, 0);
-    });
-    canvas.addEventListener("pointerup", () => { pointerDraggingPaddle = false; });
-    canvas.addEventListener("pointercancel", () => { pointerDraggingPaddle = false; });
-    canvas.addEventListener("pointerdown", (e) => {
-      if (!gameState) return;
-      if (e.pointerType === "touch") e.preventDefault();
-      pointerDraggingPaddle = true;
-      gameMoveDir = 0;
-      const rect = canvas.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 340;
-      const y = ((e.clientY - rect.top) / rect.height) * 360;
-      updateStage3DTilt((x - 170) / 170, (y - 180) / 180);
-      handleCanvasTap(x, y);
-    }, { passive: false });
-  }
-
-  if (window.__dbConnected) window.ClientAppInit.dbReady();
-  else if (window.__firebaseAuthError) window.ClientAppInit.dbError({ code: window.__firebaseAuthError });
-});
-
-document.addEventListener("pointerdown", unlockAudio, { once: true });
-window.addEventListener("blur", () => { gameMoveDir = 0; pointerDraggingPaddle = false; updateStage3DTilt(0, 0); });
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    handleEscapeKey();
-    return;
-  }
-  if (document.getElementById("offline-game-modal")?.classList.contains("hidden")) return;
-  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") setGameMove(1);
-  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") setGameMove(-1);
-  else if (e.key === " " || e.key === "p" || e.key === "P") { e.preventDefault(); toggleGamePause(); }
-  else if (e.key === "r" || e.key === "R") { restartOfflineGame(); }
-});
-document.addEventListener("keyup", (e) => {
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "a" || e.key === "A" || e.key === "d" || e.key === "D") {
-    setGameMove(0);
-  }
-});
-
-window.addEventListener("online", () => {
-  updateOnlineBanner();
-  runOnceGuard("syncPending", () => syncPendingOrders(false));
-});
-window.addEventListener("offline", () => {
-  updateOnlineBanner();
-});
+  window.addEventListener("offline", () => {
+    updateOnlineBanner();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && activeGameId && gameState && !gameState.over && !gamePaused) {
+      toggleGamePause();
+    } else if (!document.hidden && navigator.onLine) {
+      runOnceGuard("syncOnVisible", () => syncPendingOrders(false));
+    }
+  });
+})();
 </script>
 </body>
 </html>

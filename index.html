@@ -144,14 +144,14 @@ html.dark .cloud-sky {
 }
 html:not(.dark) .cloud-sky {
   background:
-    radial-gradient(circle at 14% 12%, rgba(14, 165, 233, 0.18), transparent 44%),
-    radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.12), transparent 46%),
-    linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+    radial-gradient(circle at 14% 10%, rgba(14, 165, 233, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.14), transparent 46%),
+    linear-gradient(180deg, #e0f2fe 0%, #f8fafc 42%, #ffffff 100%);
 }
 .cloud-puff {
   position: absolute;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, transparent 72%);
   transform: translateZ(0);
   animation: cloudDrift 16s ease-in-out infinite alternate;
 }
@@ -169,11 +169,66 @@ html.dark .glass-card {
   border: 1px solid rgba(56, 189, 248, 0.20);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
+
 html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
 html:not(.dark) .glass-card {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(148, 163, 184, 0.38);
-  box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.10);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+}
+html:not(.dark) .ui-ctrl {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html:not(.dark) .ui-tab-idle {
+  color: #334155 !important;
+  background-color: transparent !important;
+}
+html:not(.dark) .ui-tab-idle:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+html:not(.dark) .ui-status-ok {
+  background-color: #dcfce7 !important;
+  color: #166534 !important;
+  border-color: #86efac !important;
+}
+html:not(.dark) .ui-status-warn {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fcd34d !important;
+}
+html:not(.dark) .ui-badge-cyan {
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #7dd3fc !important;
+}
+html:not(.dark) .glass-card h2,
+html:not(.dark) .glass-card h3,
+html:not(.dark) .glass-card strong,
+html:not(.dark) .svc-card-title {
+  color: #0f172a !important;
+}
+html:not(.dark) .glass-card p,
+html:not(.dark) .glass-card label,
+html:not(.dark) .svc-card-sub {
+  color: #475569 !important;
+}
+html:not(.dark) .glass-card .text-slate-400,
+html:not(.dark) .glass-card .text-slate-500 {
+  color: #475569 !important;
+}
+html:not(.dark) .glass-card input:not([type="checkbox"]),
+html:not(.dark) .glass-card select,
+html:not(.dark) .glass-card textarea {
+  color: #0f172a !important;
+  background-color: #f8fafc !important;
+  border-color: #94a3b8 !important;
+}
+html:not(.dark) .glass-card input::placeholder,
+html:not(.dark) .glass-card textarea::placeholder {
+  color: #64748b !important;
 }
 
 .card-surface {
@@ -194,30 +249,14 @@ html:not(.dark) .glass-card {
 }
 
 .brand-gradient-text {
-  background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 48%, #818cf8 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0891b2 48%, #4f46e5 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-
-html:not(.dark) .glass-card h2,
-html:not(.dark) .glass-card h3,
-html:not(.dark) .glass-card strong {
-  color: #0f172a;
-}
-html:not(.dark) .glass-card p,
-html:not(.dark) .glass-card label {
-  color: #334155;
-}
-html:not(.dark) .glass-card .text-slate-400,
-html:not(.dark) .glass-card .text-slate-500 {
-  color: #475569;
-}
-html:not(.dark) .glass-card input:not([type="checkbox"]),
-html:not(.dark) .glass-card select,
-html:not(.dark) .glass-card textarea {
-  color: #0f172a;
-  background-color: #ffffff;
-  border-color: #94a3b8;
+html.dark .brand-gradient-text {
+  background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 48%, #818cf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .glow-btn {
@@ -330,7 +369,7 @@ html:not(.dark) .glass-card textarea {
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-1.5">
           <h1 class="text-base sm:text-xl font-black brand-gradient-text truncate">Red Sea Center</h1>
-          <span id="db-status-pill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          <span id="db-status-pill" class="ui-status-ok text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
             متاح الآن
           </span>
         </div>
@@ -340,13 +379,13 @@ html:not(.dark) .glass-card textarea {
 
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <button type="button" onclick="openOfflineGame()" title="استراحة الألعاب"
-        class="relative w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-400 transition">
+        class="ui-ctrl relative w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 transition">
         <i class="fa-solid fa-gamepad"></i>
         <span id="pending-sync-badge" class="hidden -top-1 -right-1 absolute w-2.5 h-2.5 rounded-full bg-amber-400"></span>
       </button>
 
       <select id="lang-select" onchange="setLanguage(this.value)" aria-label="Language"
-        class="text-xs font-bold rounded-xl px-2 py-2 bg-slate-900/80 border border-slate-700 text-slate-200 outline-none">
+        class="ui-ctrl text-xs font-bold rounded-xl px-2 py-2 bg-slate-900/80 border border-slate-700 text-slate-200 outline-none">
         <option value="ar">عربي</option>
         <option value="en">EN</option>
         <option value="de">DE</option>
@@ -354,7 +393,7 @@ html:not(.dark) .glass-card textarea {
       </select>
 
       <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Toggle Theme"
-        class="w-9 h-9 rounded-xl bg-slate-900/80 border border-slate-700 flex items-center justify-center text-cyan-400 hover:border-cyan-400 transition">
+        class="ui-ctrl w-9 h-9 rounded-xl bg-slate-900/80 border border-slate-700 flex items-center justify-center text-amber-500 dark:text-cyan-400 hover:border-cyan-400 transition">
         <i id="theme-icon" class="fa-solid fa-sun"></i>
       </button>
 
@@ -372,63 +411,63 @@ html:not(.dark) .glass-card textarea {
   <!-- بطاقات الخدمات الرئيسية -->
   <section aria-label="خدمات الصيانة" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
     <button type="button" onclick="selectServiceAndFocus('تكييف سبليت / مركزي', 'عادي')"
-      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-cyan-400/50 transition group">
+      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-cyan-500 transition group">
       <div class="flex items-center justify-between mb-2">
-        <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
+        <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
           <i class="fa-solid fa-wind"></i>
         </span>
-        <span class="text-[10px] font-extrabold text-cyan-300/90" data-i18n="svcTag1">تكييف</span>
+        <span class="text-[10px] font-extrabold text-cyan-700 dark:text-cyan-300" data-i18n="svcTag1">تكييف</span>
       </div>
-      <div class="text-xs font-black text-white truncate" data-i18n="svcTitle1">تكييف سبليت ومركزي</div>
-      <div class="text-[10px] text-slate-400 truncate mt-0.5" data-i18n="svcSub1">شحن فريون وصيانة شاملة</div>
+      <div class="svc-card-title text-xs font-black text-white truncate" data-i18n="svcTitle1">تكييف سبليت ومركزي</div>
+      <div class="svc-card-sub text-[10px] text-slate-400 truncate mt-0.5" data-i18n="svcSub1">شحن فريون وصيانة شاملة</div>
     </button>
 
     <button type="button" onclick="selectServiceAndFocus('غرفة تبريد / تجميد', 'عاجل')"
-      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-sky-400/50 transition group">
+      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-sky-500 transition group">
       <div class="flex items-center justify-between mb-2">
-        <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
+        <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
           <i class="fa-solid fa-snowflake"></i>
         </span>
-        <span class="text-[10px] font-extrabold text-rose-300" data-i18n="svcTag2">طوارئ</span>
+        <span class="text-[10px] font-extrabold text-rose-600 dark:text-rose-300" data-i18n="svcTag2">طوارئ</span>
       </div>
-      <div class="text-xs font-black text-white truncate" data-i18n="svcTitle2">غرف تبريد وتجميد</div>
-      <div class="text-[10px] text-slate-400 truncate mt-0.5" data-i18n="svcSub2">ضواغط وضبط درجات الحرارة</div>
+      <div class="svc-card-title text-xs font-black text-white truncate" data-i18n="svcTitle2">غرف تبريد وتجميد</div>
+      <div class="svc-card-sub text-[10px] text-slate-400 truncate mt-0.5" data-i18n="svcSub2">ضواغط وضبط درجات الحرارة</div>
     </button>
 
     <button type="button" onclick="selectServiceAndFocus('ثلاجة عرض / مطبخ تجاري', 'عاجل')"
-      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-indigo-400/50 transition group">
+      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-indigo-500 transition group">
       <div class="flex items-center justify-between mb-2">
-        <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
+        <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
           <i class="fa-solid fa-temperature-low"></i>
         </span>
-        <span class="text-[10px] font-extrabold text-indigo-300" data-i18n="svcTag3">تجاري</span>
+        <span class="text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300" data-i18n="svcTag3">تجاري</span>
       </div>
-      <div class="text-xs font-black text-white truncate" data-i18n="svcTitle3">ثلاجات وهود مطابخ</div>
-      <div class="text-[10px] text-slate-400 truncate mt-0.5" data-i18n="svcSub3">معدات المطاعم والفنادق</div>
+      <div class="svc-card-title text-xs font-black text-white truncate" data-i18n="svcTitle3">ثلاجات وهود مطابخ</div>
+      <div class="svc-card-sub text-[10px] text-slate-400 truncate mt-0.5" data-i18n="svcSub3">معدات المطاعم والفنادق</div>
     </button>
 
     <button type="button" onclick="selectServiceAndFocus('صانعة ثلج', 'عاجل')"
-      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-amber-400/50 transition group">
+      class="glass-card card-surface rounded-2xl p-3.5 text-right hover:border-amber-500 transition group">
       <div class="flex items-center justify-between mb-2">
-        <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
+        <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center text-xs group-hover:scale-105 transition">
           <i class="fa-solid fa-cubes"></i>
         </span>
-        <span class="text-[10px] font-extrabold text-amber-300" data-i18n="svcTag4">دوري</span>
+        <span class="text-[10px] font-extrabold text-amber-700 dark:text-amber-300" data-i18n="svcTag4">دوري</span>
       </div>
-      <div class="text-xs font-black text-white truncate" data-i18n="svcTitle4">صانعات ثلج وعقود</div>
-      <div class="text-[10px] text-slate-400 truncate mt-0.5" data-i18n="svcSub4">متابعة دورية وتشغيل فوري</div>
+      <div class="svc-card-title text-xs font-black text-white truncate" data-i18n="svcTitle4">صانعات ثلج وعقود</div>
+      <div class="svc-card-sub text-[10px] text-slate-400 truncate mt-0.5" data-i18n="svcSub4">متابعة دورية وتشغيل فوري</div>
     </button>
   </section>
 
   <!-- شريط إشعار الاتصال -->
-  <div id="offline-banner" class="hidden glass-card rounded-2xl p-3.5 border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3">
+  <div id="offline-banner" class="hidden glass-card ui-status-warn rounded-2xl p-3.5 border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2 text-xs font-bold text-amber-200">
-      <i class="fa-solid fa-cloud-arrow-up text-amber-400 shrink-0"></i>
+      <i class="fa-solid fa-cloud-arrow-up text-amber-500 shrink-0"></i>
       <span id="offline-banner-text" data-i18n="offlineNotice">يمكنك تسجيل طلبك الآن وسيتم إرساله تلقائياً فور توفر الشبكة.</span>
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <button id="sync-now-btn" type="button" onclick="syncPendingOrders(true)"
-        class="hidden px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition">
+        class="hidden px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition" data-i18n="syncNow">
         مزامنة الآن
       </button>
       <button type="button" onclick="openOfflineGame()"
@@ -441,24 +480,24 @@ html:not(.dark) .glass-card textarea {
   <!-- شريط الوصول السريع لآخر طلب -->
   <div id="client-quick-bar" class="hidden glass-card rounded-2xl px-4 py-3 border-cyan-500/25 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center shrink-0">
+      <div class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 flex items-center justify-center shrink-0">
         <i class="fa-solid fa-clipboard-check text-xs"></i>
       </div>
       <div class="text-xs min-w-0 flex flex-wrap items-center gap-1.5">
-        <span class="text-slate-400">آخر طلب:</span>
-        <strong id="quick-last-code" class="text-cyan-300" dir="ltr"></strong>
-        <span id="quick-last-device" class="text-slate-300 truncate"></span>
-        <span id="quick-last-status" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-200 border border-cyan-400/25"></span>
+        <span class="text-slate-400" data-i18n="lastOrderLabel">آخر طلب:</span>
+        <strong id="quick-last-code" class="text-cyan-700 dark:text-cyan-300" dir="ltr"></strong>
+        <span id="quick-last-device" class="text-slate-600 dark:text-slate-300 truncate"></span>
+        <span id="quick-last-status" class="ui-badge-cyan px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-200 border border-cyan-400/25"></span>
       </div>
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <button type="button" onclick="openLastSavedTicket()"
-        class="px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-400/30 text-cyan-200 text-xs font-bold transition">
+        class="ui-badge-cyan px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-400/30 text-cyan-200 text-xs font-bold transition" data-i18n="followOrder">
         متابعة الطلب
       </button>
       <button type="button" onclick="openOfflineGame()"
-        class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-200 text-xs font-bold transition">
-        <i class="fa-solid fa-gamepad ml-1"></i> الألعاب
+        class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+        <i class="fa-solid fa-gamepad ml-1"></i> <span data-i18n="gamesBtn">الألعاب</span>
       </button>
     </div>
   </div>
@@ -471,7 +510,7 @@ html:not(.dark) .glass-card textarea {
       <span data-i18n="tabBook">حجز صيانة جديد</span>
     </button>
     <button id="tab-track" type="button" onclick="switchTab('track')"
-      class="py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition">
+      class="ui-tab-idle py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition">
       <i class="fa-solid fa-magnifying-glass-location"></i>
       <span data-i18n="tabTrack">تتبع طلبي</span>
     </button>
@@ -486,10 +525,10 @@ html:not(.dark) .glass-card textarea {
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button id="clear-profile-btn" type="button" onclick="clearSavedProfile()"
-          class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 hover:bg-rose-600/30 text-slate-300 border border-slate-700 transition">
+          class="ui-ctrl hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 hover:bg-rose-600/30 text-slate-300 border border-slate-700 transition" data-i18n="clearSaved">
           مسح البيانات المحفوظة
         </button>
-        <span class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+        <span class="ui-badge-cyan text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
           <i class="fa-solid fa-bolt ml-1"></i> <span data-i18n="fastResponse">استجابة سريعة</span>
         </span>
       </div>
@@ -519,12 +558,12 @@ html:not(.dark) .glass-card textarea {
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblDevice">نوع الجهاز / الخدمة *</label>
           <select id="book-device" required
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition">
-            <option value="تكييف سبليت / مركزي">تكييف سبليت / مركزي</option>
-            <option value="غرفة تبريد / تجميد">غرفة تبريد / تجميد</option>
-            <option value="ثلاجة عرض / مطبخ تجاري">ثلاجة عرض / مطبخ تجاري</option>
-            <option value="هود مطابخ وشفاطات">هود مطابخ وشفاطات</option>
-            <option value="صانعة ثلج">صانعة ثلج</option>
-            <option value="عقد صيانة دورية">عقد صيانة دورية</option>
+            <option value="تكييف سبليت / مركزي" data-opt-i18n="devSplit">تكييف سبليت / مركزي</option>
+            <option value="غرفة تبريد / تجميد" data-opt-i18n="devColdRoom">غرفة تبريد / تجميد</option>
+            <option value="ثلاجة عرض / مطبخ تجاري" data-opt-i18n="devCommercial">ثلاجة عرض / مطبخ تجاري</option>
+            <option value="هود مطابخ وشفاطات" data-opt-i18n="devHood">هود مطابخ وشفاطات</option>
+            <option value="صانعة ثلج" data-opt-i18n="devIce">صانعة ثلج</option>
+            <option value="عقد صيانة دورية" data-opt-i18n="devContract">عقد صيانة دورية</option>
           </select>
         </div>
       </div>
@@ -534,8 +573,8 @@ html:not(.dark) .glass-card textarea {
           <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lblUrgency">مستوى الأولوية</label>
           <select id="book-urgency"
             class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-cyan-400 outline-none transition">
-            <option value="عادي">عادي (خلال 24 ساعة)</option>
-            <option value="عاجل">عاجل (توقف تبريد / طوارئ)</option>
+            <option value="عادي" data-opt-i18n="urgNormal">عادي (خلال 24 ساعة)</option>
+            <option value="عاجل" data-opt-i18n="urgUrgent">عاجل (توقف تبريد / طوارئ)</option>
           </select>
         </div>
         <div>
@@ -565,31 +604,31 @@ html:not(.dark) .glass-card textarea {
 
     <div id="booking-success-box" class="hidden view-animate rounded-2xl p-4 sm:p-5 bg-emerald-500/10 border border-emerald-500/35 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-emerald-400 font-black text-sm">
+        <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-black text-sm">
           <i class="fa-solid fa-circle-check text-xl shrink-0"></i>
-          <span id="success-banner-text">تم استلام طلب الصيانة بنجاح!</span>
+          <span id="success-banner-text" data-i18n="successBanner">تم استلام طلب الصيانة بنجاح!</span>
         </div>
         <div class="flex items-center gap-2">
           <span id="success-order-code" class="px-3 py-1 rounded-xl bg-slate-900 text-cyan-300 font-black text-sm" dir="ltr"></span>
           <button type="button" onclick="copyText(document.getElementById('success-order-code').textContent)"
             class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs text-white hover:bg-slate-700 transition">
-            <i class="fa-regular fa-copy"></i> نسخ
+            <i class="fa-regular fa-copy"></i> <span data-i18n="copyBtn">نسخ</span>
           </button>
         </div>
       </div>
-      <p class="text-xs text-slate-300">احتفظ بكود الطلب ورقم هاتفك لمتابعة حالة الفني، أو أرسل التفاصيل مباشرة عبر واتساب:</p>
+      <p class="text-xs text-slate-600 dark:text-slate-300" data-i18n="successHint">احتفظ بكود الطلب ورقم هاتفك لمتابعة حالة الفني، أو أرسل التفاصيل مباشرة عبر واتساب:</p>
       <div class="flex flex-wrap gap-2">
         <a id="whatsapp-order-btn" href="#" target="_blank" rel="noopener noreferrer"
           class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
-          <i class="fa-brands fa-whatsapp"></i> إرسال الطلب عبر واتساب
+          <i class="fa-brands fa-whatsapp"></i> <span data-i18n="sendWhatsapp">إرسال الطلب عبر واتساب</span>
         </a>
         <button type="button" onclick="trackJustCreated()"
-          class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
+          class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition" data-i18n="trackNow">
           تتبع الطلب الآن
         </button>
         <button type="button" onclick="printCurrentOrder()"
           class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
-          <i class="fa-solid fa-print ml-1"></i> طباعة الإيصال
+          <i class="fa-solid fa-print ml-1"></i> <span data-i18n="printReceipt">طباعة الإيصال</span>
         </button>
       </div>
     </div>
@@ -604,12 +643,12 @@ html:not(.dark) .glass-card textarea {
       </div>
 
       <div id="my-recent-tickets-wrap" class="hidden space-y-2">
-        <div class="text-xs font-bold text-cyan-400 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-cyan-700 dark:text-cyan-400 flex flex-wrap items-center justify-between gap-2">
           <span class="flex items-center gap-1.5">
             <i class="fa-solid fa-clock-rotate-left"></i>
-            <span>طلباتي السابقة:</span>
+            <span data-i18n="prevOrders">طلباتي السابقة:</span>
           </span>
-          <button type="button" onclick="syncPendingOrders(true)" class="text-[11px] text-cyan-300 hover:underline">
+          <button type="button" onclick="syncPendingOrders(true)" class="text-[11px] text-cyan-600 dark:text-cyan-300 hover:underline" data-i18n="refreshStatus">
             تحديث الحالة
           </button>
         </div>
@@ -631,8 +670,8 @@ html:not(.dark) .glass-card textarea {
             <i class="fa-solid fa-search"></i>
             <span data-i18n="btnSearch">بحث</span>
           </button>
-          <button type="button" onclick="openQrScanner()" title="مسح رمز الإيصال"
-            class="px-3.5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+          <button type="button" onclick="openQrScanner()" title="QR"
+            class="ui-ctrl px-3.5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-600 dark:text-cyan-300 border border-slate-700 transition">
             <i class="fa-solid fa-qrcode"></i>
           </button>
         </div>
@@ -647,13 +686,13 @@ html:not(.dark) .glass-card textarea {
 <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
   <div class="glass-card rounded-3xl p-5 w-full max-w-sm space-y-4">
     <div class="flex items-center justify-between">
-      <h3 class="font-black text-white text-sm">مسح رمز الطلب</h3>
-      <button type="button" onclick="closeQrScanner()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300">
+      <h3 class="font-black text-white text-sm" data-i18n="qrTitle">مسح رمز الطلب</h3>
+      <button type="button" onclick="closeQrScanner()" class="ui-ctrl w-8 h-8 rounded-xl bg-slate-800 text-slate-300">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
     <div id="qr-reader" class="rounded-2xl overflow-hidden bg-slate-950 min-h-[220px]"></div>
-    <p class="text-[11px] text-slate-400 text-center">وجّه الكاميرا نحو الرمز الموجود على إيصال الصيانة</p>
+    <p class="text-[11px] text-slate-400 text-center" data-i18n="qrHint">وجّه الكاميرا نحو الرمز الموجود على إيصال الصيانة</p>
   </div>
 </div>
 
@@ -661,30 +700,30 @@ html:not(.dark) .glass-card textarea {
 <div id="edit-order-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
   <div class="glass-card rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4">
     <div class="flex items-center justify-between">
-      <h3 class="font-black text-white">تعديل تفاصيل الطلب</h3>
-      <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300">
+      <h3 class="font-black text-white" data-i18n="editOrderTitle">تعديل تفاصيل الطلب</h3>
+      <button type="button" onclick="closeEditModal()" class="ui-ctrl w-8 h-8 rounded-xl bg-slate-800 text-slate-300">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
     <form onsubmit="submitOrderEdit(event)" class="space-y-3">
       <div>
-        <label class="block text-xs font-bold text-slate-400 mb-1">العنوان</label>
+        <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="lblLocationShort">العنوان</label>
         <input id="edit-location" type="text" required maxlength="140" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-400 mb-1">الأولوية</label>
+        <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="lblUrgencyShort">الأولوية</label>
         <select id="edit-urgency" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
-          <option value="عادي">عادي (خلال 24 ساعة)</option>
-          <option value="عاجل">عاجل (توقف تبريد / طوارئ)</option>
+          <option value="عادي" data-opt-i18n="urgNormal">عادي (خلال 24 ساعة)</option>
+          <option value="عاجل" data-opt-i18n="urgUrgent">عاجل (توقف تبريد / طوارئ)</option>
         </select>
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-400 mb-1">وصف العطل</label>
+        <label class="block text-xs font-bold text-slate-400 mb-1" data-i18n="lblIssueShort">وصف العطل</label>
         <textarea id="edit-issue" rows="3" required maxlength="500" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
       </div>
       <div class="flex gap-2 pt-2">
-        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm">حفظ التعديلات</button>
-        <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">إلغاء</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm" data-i18n="saveChanges">حفظ التعديلات</button>
+        <button type="button" onclick="closeEditModal()" class="ui-ctrl px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm" data-i18n="cancelBtn">إلغاء</button>
       </div>
     </form>
   </div>
@@ -696,27 +735,27 @@ html:not(.dark) .glass-card textarea {
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
         <h3 id="game-modal-title" class="font-black text-white text-sm sm:text-base flex items-center gap-2 truncate">
-          <i class="fa-solid fa-mountain-sun text-cyan-400 shrink-0"></i>
-          <span>استراحة الطبيعة والألعاب</span>
+          <i class="fa-solid fa-mountain-sun text-cyan-500 shrink-0"></i>
+          <span data-i18n="gameLoungeTitle">استراحة الطبيعة والألعاب</span>
         </h3>
-        <div id="game-class-pill" class="hidden mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30"></div>
-        <p id="game-stage-subtitle" class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">اختر عالمك الطبيعي المفضل لبدء المغامرة</p>
+        <div id="game-class-pill" class="hidden mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-200 border border-emerald-400/30"></div>
+        <p id="game-stage-subtitle" class="text-[11px] text-slate-400 mt-0.5 line-clamp-2" data-i18n="gameLoungeSub">اختر عالمك الطبيعي المفضل لبدء المغامرة</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="game-hub-btn" type="button" onclick="showGameLobby()" title="قائمة الألعاب"
-          class="hidden w-8 h-8 rounded-xl bg-slate-800 hover:bg-cyan-600 text-cyan-300 hover:text-white text-xs transition">
+        <button id="game-hub-btn" type="button" onclick="showGameLobby()" title="Lobby"
+          class="ui-ctrl hidden w-8 h-8 rounded-xl bg-slate-800 hover:bg-cyan-600 text-cyan-600 dark:text-cyan-300 hover:text-white text-xs transition">
           <i class="fa-solid fa-grid-2"></i>
         </button>
-        <button id="game-mute-btn" type="button" onclick="toggleGameMute()" title="كتم / تشغيل الصوت"
-          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs transition">
+        <button id="game-mute-btn" type="button" onclick="toggleGameMute()" title="Sound"
+          class="ui-ctrl w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-600 dark:text-cyan-300 text-xs transition">
           <i id="game-mute-icon" class="fa-solid fa-volume-high"></i>
         </button>
-        <button id="game-pause-btn" type="button" onclick="toggleGamePause()" title="إيقاف مؤقت"
-          class="hidden w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs transition">
+        <button id="game-pause-btn" type="button" onclick="toggleGamePause()" title="Pause"
+          class="ui-ctrl hidden w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-500 dark:text-amber-300 text-xs transition">
           <i id="game-pause-icon" class="fa-solid fa-pause"></i>
         </button>
-        <button type="button" onclick="closeOfflineGame()" title="إغلاق"
-          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition">
+        <button type="button" onclick="closeOfflineGame()" title="Close"
+          class="ui-ctrl w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -725,102 +764,102 @@ html:not(.dark) .glass-card textarea {
     <!-- قائمة الألعاب المصنفة حسب الطابع والانطباع -->
     <div id="game-lobby" class="space-y-2 py-1">
       <button type="button" onclick="launchGame('turbo')"
-        class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-cyan-950/70 border border-cyan-500/30 text-right flex items-center justify-between gap-2.5 transition">
+        class="ui-ctrl w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-cyan-950/70 border border-cyan-500/30 text-right flex items-center justify-between gap-2.5 transition">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-base shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 flex items-center justify-center text-base shrink-0">
             <i class="fa-solid fa-mountain"></i>
           </div>
           <div class="min-w-0 space-y-0.5">
-            <div class="text-xs sm:text-sm font-black text-white truncate">1. تحدي الثلج والجبال</div>
+            <div class="svc-card-title text-xs sm:text-sm font-black text-white truncate" data-i18n="g1Title">1. تحدي الثلج والجبال</div>
             <div class="flex flex-wrap items-center gap-1">
-              <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[9.5px] font-bold">مغامرة سريعة</span>
-              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-200 text-[9.5px] font-bold">انطباع: منعش وحماسي</span>
+              <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[9.5px] font-bold" data-i18n="g1Cat">مغامرة سريعة</span>
+              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-200 text-[9.5px] font-bold" data-i18n="g1Mood">انطباع: منعش وحماسي</span>
             </div>
-            <div class="text-[10px] text-slate-400 truncate">قمم ثلجية وغابات صنوبر — اجمع بلورات الثلج وتفادَ الشرر</div>
+            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g1Desc">قمم ثلجية وغابات صنوبر — اجمع بلورات الثلج وتجنب الشرر</div>
           </div>
         </div>
-        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 shrink-0">
-          أعلى: <span id="lobby-best-turbo">0</span>
+        <span class="ui-badge-cyan text-[11px] font-extrabold px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 shrink-0">
+          <span data-i18n="bestShort">أعلى</span>: <span id="lobby-best-turbo">0</span>
         </span>
       </button>
 
       <button type="button" onclick="launchGame('rescue')"
-        class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-emerald-950/70 border border-emerald-500/30 text-right flex items-center justify-between gap-2.5 transition">
+        class="ui-ctrl w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-emerald-950/70 border border-emerald-500/30 text-right flex items-center justify-between gap-2.5 transition">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-base shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-base shrink-0">
             <i class="fa-solid fa-house-chimney"></i>
           </div>
           <div class="min-w-0 space-y-0.5">
-            <div class="text-xs sm:text-sm font-black text-white truncate">2. منقذ الوادي الأخضر</div>
+            <div class="svc-card-title text-xs sm:text-sm font-black text-white truncate" data-i18n="g2Title">2. منقذ الوادي الأخضر</div>
             <div class="flex flex-wrap items-center gap-1">
-              <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9.5px] font-bold">تركيز وسرعة بديهة</span>
-              <span class="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-200 text-[9.5px] font-bold">انطباع: هادئ وتكتيكي</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-bold" data-i18n="g2Cat">تركيز وسرعة بديهة</span>
+              <span class="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-200 text-[9.5px] font-bold" data-i18n="g2Mood">انطباع: هادئ وتكتيكي</span>
             </div>
-            <div class="text-[10px] text-slate-400 truncate">حقول خضراء وبيوت ريفية — برّد البيوت واحمِ المحاصيل</div>
+            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g2Desc">حقول خضراء وبيوت ريفية — برّد البيوت واحمِ المحاصيل</div>
           </div>
         </div>
-        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 shrink-0">
-          أعلى: <span id="lobby-best-rescue">0</span>
+        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
+          <span data-i18n="bestShort">أعلى</span>: <span id="lobby-best-rescue">0</span>
         </span>
       </button>
 
       <button type="button" onclick="launchGame('pipes')"
-        class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-teal-950/70 border border-teal-500/30 text-right flex items-center justify-between gap-2.5 transition">
+        class="ui-ctrl w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-teal-950/70 border border-teal-500/30 text-right flex items-center justify-between gap-2.5 transition">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center text-base shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-600 dark:text-teal-300 flex items-center justify-center text-base shrink-0">
             <i class="fa-solid fa-water"></i>
           </div>
           <div class="min-w-0 space-y-0.5">
-            <div class="text-xs sm:text-sm font-black text-white truncate">3. مسار النهر والمزارع</div>
+            <div class="svc-card-title text-xs sm:text-sm font-black text-white truncate" data-i18n="g3Title">3. مسار النهر والمزارع</div>
             <div class="flex flex-wrap items-center gap-1">
-              <span class="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-300 text-[9.5px] font-bold">ألغاز وذكاء</span>
-              <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-200 text-[9.5px] font-bold">انطباع: مريح وتأملي</span>
+              <span class="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300 text-[9.5px] font-bold" data-i18n="g3Cat">ألغاز وذكاء</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-200 text-[9.5px] font-bold" data-i18n="g3Mood">انطباع: مريح وتأملي</span>
             </div>
-            <div class="text-[10px] text-slate-400 truncate">حقول ومنازل ريفية — أوصل مياه التبريد من النبع للمزرعة</div>
+            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g3Desc">حقول ومنازل ريفية — أوصل مياه التبريد من النبع للمزرعة</div>
           </div>
         </div>
-        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-teal-500/15 text-teal-300 shrink-0">
-          أعلى: <span id="lobby-best-pipes">0</span>
+        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-teal-500/15 text-teal-700 dark:text-teal-300 shrink-0">
+          <span data-i18n="bestShort">أعلى</span>: <span id="lobby-best-pipes">0</span>
         </span>
       </button>
 
       <button type="button" onclick="launchGame('blaster')"
-        class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-amber-950/70 border border-amber-500/30 text-right flex items-center justify-between gap-2.5 transition">
+        class="ui-ctrl w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-amber-950/70 border border-amber-500/30 text-right flex items-center justify-between gap-2.5 transition">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-base shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center text-base shrink-0">
             <i class="fa-solid fa-tree"></i>
           </div>
           <div class="min-w-0 space-y-0.5">
-            <div class="text-xs sm:text-sm font-black text-white truncate">4. حارس الغابة والحقول</div>
+            <div class="svc-card-title text-xs sm:text-sm font-black text-white truncate" data-i18n="g4Title">4. حارس الغابة والحقول</div>
             <div class="flex flex-wrap items-center gap-1">
-              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[9.5px] font-bold">أكشن وتصويب</span>
-              <span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-200 text-[9.5px] font-bold">انطباع: ملحمي ومشوق</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9.5px] font-bold" data-i18n="g4Cat">أكشن وتصويب</span>
+              <span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-700 dark:text-orange-200 text-[9.5px] font-bold" data-i18n="g4Mood">انطباع: ملحمي ومشوق</span>
             </div>
-            <div class="text-[10px] text-slate-400 truncate">غابة كثيفة وقت الغروب — أطفئ كتل الحرارة قبل وصولها للأشجار</div>
+            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g4Desc">غابة كثيفة وقت الغروب — أطفئ كتل الحرارة قبل وصولها للأشجار</div>
           </div>
         </div>
-        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 shrink-0">
-          أعلى: <span id="lobby-best-blaster">0</span>
+        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">
+          <span data-i18n="bestShort">أعلى</span>: <span id="lobby-best-blaster">0</span>
         </span>
       </button>
 
       <button type="button" onclick="launchGame('chickens')"
-        class="w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-sky-950/70 border border-sky-500/30 text-right flex items-center justify-between gap-2.5 transition">
+        class="ui-ctrl w-full p-2.5 rounded-2xl bg-slate-900/90 hover:bg-sky-950/70 border border-sky-500/30 text-right flex items-center justify-between gap-2.5 transition">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-base shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-300 flex items-center justify-center text-base shrink-0">
             <i class="fa-solid fa-cloud-sun"></i>
           </div>
           <div class="min-w-0 space-y-0.5">
-            <div class="text-xs sm:text-sm font-black text-white truncate">5. سماء القرية والغيوم</div>
+            <div class="svc-card-title text-xs sm:text-sm font-black text-white truncate" data-i18n="g5Title">5. سماء القرية والغيوم</div>
             <div class="flex flex-wrap items-center gap-1">
-              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[9.5px] font-bold">مغامرات جوية</span>
-              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 text-[9.5px] font-bold">انطباع: سينمائي وحماسي</span>
+              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[9.5px] font-bold" data-i18n="g5Cat">مغامرات جوية</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-200 text-[9.5px] font-bold" data-i18n="g5Mood">انطباع: سينمائي وحماسي</span>
             </div>
-            <div class="text-[10px] text-slate-400 truncate">حقول قمح وبيوت وأشجار — صواريخ ومدفع هدايا فوق القرية</div>
+            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g5Desc">حقول قمح وبيوت وأشجار — صواريخ ومدفع هدايا فوق القرية</div>
           </div>
         </div>
-        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 shrink-0">
-          أعلى: <span id="lobby-best-chickens">0</span>
+        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">
+          <span data-i18n="bestShort">أعلى</span>: <span id="lobby-best-chickens">0</span>
         </span>
       </button>
     </div>
@@ -828,21 +867,21 @@ html:not(.dark) .glass-card textarea {
     <!-- واجهة اللعب النشطة -->
     <div id="game-play-area" class="hidden space-y-2.5">
       <div class="grid grid-cols-4 gap-1.5 text-center">
-        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-          <div class="text-[10px] text-slate-400">النقاط</div>
-          <div id="game-score" class="font-black text-cyan-300 text-sm">0</div>
+        <div class="ui-ctrl rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+          <div class="text-[10px] text-slate-400" data-i18n="hudScore">النقاط</div>
+          <div id="game-score" class="font-black text-cyan-600 dark:text-cyan-300 text-sm">0</div>
         </div>
-        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-          <div class="text-[10px] text-slate-400">المرحلة</div>
-          <div id="game-level" class="font-black text-emerald-300 text-sm">1</div>
+        <div class="ui-ctrl rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+          <div class="text-[10px] text-slate-400" data-i18n="hudLevel">المرحلة</div>
+          <div id="game-level" class="font-black text-emerald-600 dark:text-emerald-300 text-sm">1</div>
         </div>
-        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-          <div class="text-[10px] text-slate-400">الأرواح</div>
-          <div id="game-lives" class="font-black text-rose-400 text-xs leading-5"></div>
+        <div class="ui-ctrl rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+          <div class="text-[10px] text-slate-400" data-i18n="hudLives">الأرواح</div>
+          <div id="game-lives" class="font-black text-rose-500 dark:text-rose-400 text-xs leading-5"></div>
         </div>
-        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-          <div class="text-[10px] text-slate-400">أعلى</div>
-          <div id="game-best" class="font-black text-amber-300 text-sm">0</div>
+        <div class="ui-ctrl rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
+          <div class="text-[10px] text-slate-400" data-i18n="bestShort">أعلى</div>
+          <div id="game-best" class="font-black text-amber-600 dark:text-amber-300 text-sm">0</div>
         </div>
       </div>
 
@@ -852,8 +891,8 @@ html:not(.dark) .glass-card textarea {
         <canvas id="offline-game-canvas" width="340" height="360"></canvas>
         <div id="game-pause-overlay" class="hidden absolute inset-0 rounded-[22px] bg-slate-950/75 flex flex-col items-center justify-center gap-3 z-10">
           <i class="fa-solid fa-circle-pause text-4xl text-cyan-400"></i>
-          <div class="text-white font-black text-base">اللعبة متوقفة مؤقتاً</div>
-          <button type="button" onclick="toggleGamePause()" class="px-5 py-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">
+          <div class="text-white font-black text-base" data-i18n="pausedText">اللعبة متوقفة مؤقتاً</div>
+          <button type="button" onclick="toggleGamePause()" class="px-5 py-2 rounded-xl bg-cyan-600 text-white font-bold text-xs" data-i18n="resumeBtn">
             استكمال اللعب
           </button>
         </div>
@@ -862,19 +901,19 @@ html:not(.dark) .glass-card textarea {
       <div id="game-move-controls" class="flex items-center justify-center gap-2 pt-0.5 select-none">
         <button type="button" onpointerdown="setGameMove(1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
           class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-xs sm:text-sm transition">
-          <i class="fa-solid fa-chevron-right ml-1"></i> يمين
+          <i class="fa-solid fa-chevron-right ml-1"></i> <span data-i18n="moveRight">يمين</span>
         </button>
         <button id="game-rocket-btn" type="button" onclick="triggerManualGiftRocket()"
-          class="hidden px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-black text-xs transition" title="إطلاق صاروخ هدايا">
+          class="hidden px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-700 dark:text-amber-200 font-black text-xs transition" title="Rocket">
           <i class="fa-solid fa-rocket ml-1"></i>
           <span id="game-rocket-count">0</span>
         </button>
-        <button type="button" onclick="restartOfflineGame()" class="px-3.5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition" title="إعادة الجولة">
+        <button type="button" onclick="restartOfflineGame()" class="px-3.5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition" title="Restart">
           <i class="fa-solid fa-rotate-right"></i>
         </button>
         <button type="button" onpointerdown="setGameMove(-1)" onpointerup="setGameMove(0)" onpointerleave="setGameMove(0)" onpointercancel="setGameMove(0)"
           class="flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-xs sm:text-sm transition">
-          يسار <i class="fa-solid fa-chevron-left mr-1"></i>
+          <span data-i18n="moveLeft">يسار</span> <i class="fa-solid fa-chevron-left mr-1"></i>
         </button>
       </div>
     </div>
@@ -923,7 +962,7 @@ const GAME_META = {
     title: "مسار النهر والمزارع",
     category: "ألغاز وذكاء",
     impression: "مريح وتأملي",
-    sub: "حقول ومنازل ريفية — لفّ القنوات لتوصيل مياه التبريد من النبع للمزرعة",
+    sub: "حقول ومنازل ريفية — أوصل مياه التبريد من النبع للمزرعة",
     usesPaddle: false
   },
   blaster: {
@@ -1065,27 +1104,67 @@ const PIPE_GRID_LAYOUT = { rows: 4, cols: 4, size: 64, startX: 42, startY: 48 };
 
 const I18N = {
   ar: {
+    onlineNow: "متاح الآن",
+    offlineStatus: "بدون إنترنت",
+    localMode: "وضع محلي",
     subtitle: "حجز وتتبع خدمات التكييف والتبريد",
     whatsappSupport: "واتساب: 01030567142",
     offlineNotice: "يمكنك تسجيل طلبك الآن وسيتم إرساله تلقائياً فور توفر الشبكة.",
+    syncNow: "مزامنة الآن",
     playNow: "العب الآن",
+    lastOrderLabel: "آخر طلب:",
+    followOrder: "متابعة الطلب",
+    gamesBtn: "الألعاب",
+    clearSaved: "مسح البيانات المحفوظة",
     fastResponse: "استجابة سريعة",
     tabBook: "حجز صيانة جديد",
     tabTrack: "تتبع طلبي",
     bookTitle: "طلب زيارة فني / صيانة",
     bookSub: "الغردقة والبحر الأحمر — تكييف مركزي، غرف تبريد، هود مطابخ، صانعات ثلج",
     lblName: "الاسم / المنشأة *",
+    phName: "اسم العميل أو المنشأة",
     lblPhone: "رقم الهاتف (واتساب) *",
+    phPhone: "010xxxxxxxx",
     lblLocation: "العنوان / المنطقة *",
+    lblLocationShort: "العنوان",
+    phLocation: "الغردقة - المنطقة",
     lblDevice: "نوع الجهاز / الخدمة *",
     lblUrgency: "مستوى الأولوية",
+    lblUrgencyShort: "الأولوية",
     lblEquipCode: "كود المعدة (اختياري)",
     lblNoEquipCode: "بدون كود معدة",
     lblIssue: "وصف العطل أو المطلوب *",
+    lblIssueShort: "وصف العطل",
+    phIssue: "اكتب تفاصيل العطل...",
     btnSubmit: "تأكيد وإرسال طلب الصيانة",
+    successBanner: "تم استلام طلب الصيانة بنجاح!",
+    successHint: "احتفظ بكود الطلب ورقم هاتفك لمتابعة حالة الفني، أو أرسل التفاصيل مباشرة عبر واتساب:",
+    copyBtn: "نسخ",
+    sendWhatsapp: "إرسال الطلب عبر واتساب",
+    trackNow: "تتبع الطلب الآن",
+    printReceipt: "طباعة الإيصال",
     trackTitle: "تتبع حالة طلبك",
     trackSub: "أدخل كود الطلب ورقم الهاتف لعرض حالة الصيانة وتفاصيل الزيارة",
+    prevOrders: "طلباتي السابقة:",
+    refreshStatus: "تحديث الحالة",
+    phTrackCode: "كود الطلب (RSC-482910)",
+    phTrackPhone: "رقم الهاتف المسجل بالطلب",
     btnSearch: "بحث",
+    qrTitle: "مسح رمز الطلب",
+    qrHint: "وجّه الكاميرا نحو الرمز الموجود على إيصال الصيانة",
+    editOrderTitle: "تعديل تفاصيل الطلب",
+    saveChanges: "حفظ التعديلات",
+    cancelBtn: "إلغاء",
+    gameLoungeTitle: "استراحة الطبيعة والألعاب",
+    gameLoungeSub: "اختر عالمك الطبيعي المفضل لبدء المغامرة",
+    bestShort: "أعلى",
+    hudScore: "النقاط",
+    hudLevel: "المرحلة",
+    hudLives: "الأرواح",
+    pausedText: "اللعبة متوقفة مؤقتاً",
+    resumeBtn: "استكمال اللعب",
+    moveRight: "يمين",
+    moveLeft: "يسار",
     svcTag1: "تكييف",
     svcTitle1: "تكييف سبليت ومركزي",
     svcSub1: "شحن فريون وصيانة شاملة",
@@ -1097,30 +1176,98 @@ const I18N = {
     svcSub3: "معدات المطاعم والفنادق",
     svcTag4: "دوري",
     svcTitle4: "صانعات ثلج وعقود",
-    svcSub4: "متابعة دورية وتشغيل فوري"
+    svcSub4: "متابعة دورية وتشغيل فوري",
+    devSplit: "تكييف سبليت / مركزي",
+    devColdRoom: "غرفة تبريد / تجميد",
+    devCommercial: "ثلاجة عرض / مطبخ تجاري",
+    devHood: "هود مطابخ وشفاطات",
+    devIce: "صانعة ثلج",
+    devContract: "عقد صيانة دورية",
+    urgNormal: "عادي (خلال 24 ساعة)",
+    urgUrgent: "عاجل (توقف تبريد / طوارئ)",
+    g1Title: "1. تحدي الثلج والجبال",
+    g1Cat: "مغامرة سريعة",
+    g1Mood: "انطباع: منعش وحماسي",
+    g1Desc: "قمم ثلجية وغابات صنوبر — اجمع بلورات الثلج وتجنب الشرر",
+    g2Title: "2. منقذ الوادي الأخضر",
+    g2Cat: "تركيز وسرعة بديهة",
+    g2Mood: "انطباع: هادئ وتكتيكي",
+    g2Desc: "حقول خضراء وبيوت ريفية — برّد البيوت واحمِ المحاصيل",
+    g3Title: "3. مسار النهر والمزارع",
+    g3Cat: "ألغاز وذكاء",
+    g3Mood: "انطباع: مريح وتأملي",
+    g3Desc: "حقول ومنازل ريفية — أوصل مياه التبريد من النبع للمزرعة",
+    g4Title: "4. حارس الغابة والحقول",
+    g4Cat: "أكشن وتصويب",
+    g4Mood: "انطباع: ملحمي ومشوق",
+    g4Desc: "غابة كثيفة وقت الغروب — أطفئ كتل الحرارة قبل وصولها للأشجار",
+    g5Title: "5. سماء القرية والغيوم",
+    g5Cat: "مغامرات جوية",
+    g5Mood: "انطباع: سينمائي وحماسي",
+    g5Desc: "حقول قمح وبيوت وأشجار — صواريخ ومدفع هدايا فوق القرية"
   },
   en: {
+    onlineNow: "Online",
+    offlineStatus: "Offline",
+    localMode: "Local Mode",
     subtitle: "HVAC & Refrigeration Booking & Tracking",
     whatsappSupport: "WhatsApp: 01030567142",
     offlineNotice: "You can submit your request now and it will sync automatically when online.",
+    syncNow: "Sync Now",
     playNow: "Play Now",
+    lastOrderLabel: "Last Order:",
+    followOrder: "Follow Order",
+    gamesBtn: "Games",
+    clearSaved: "Clear Saved Data",
     fastResponse: "Fast Response",
     tabBook: "Book Maintenance",
     tabTrack: "Track My Order",
     bookTitle: "Request Technician / Maintenance",
     bookSub: "Hurghada & Red Sea — HVAC, Cold Rooms, Kitchen Hoods, Ice Makers",
     lblName: "Name / Facility *",
+    phName: "Client or facility name",
     lblPhone: "Phone Number (WhatsApp) *",
+    phPhone: "010xxxxxxxx",
     lblLocation: "Address / Area *",
+    lblLocationShort: "Address",
+    phLocation: "Hurghada - Area",
     lblDevice: "Equipment / Service Type *",
     lblUrgency: "Priority Level",
+    lblUrgencyShort: "Priority",
     lblEquipCode: "Equipment Code (Optional)",
     lblNoEquipCode: "No equipment code",
     lblIssue: "Issue Description *",
+    lblIssueShort: "Issue Details",
+    phIssue: "Describe the issue...",
     btnSubmit: "Submit Maintenance Request",
+    successBanner: "Maintenance request submitted!",
+    successHint: "Keep your order code and phone number to track status, or send via WhatsApp:",
+    copyBtn: "Copy",
+    sendWhatsapp: "Send via WhatsApp",
+    trackNow: "Track Now",
+    printReceipt: "Print Receipt",
     trackTitle: "Track Your Request",
     trackSub: "Enter your order code and phone number to view service status",
+    prevOrders: "Recent Orders:",
+    refreshStatus: "Refresh Status",
+    phTrackCode: "Order Code (RSC-482910)",
+    phTrackPhone: "Phone number on order",
     btnSearch: "Search",
+    qrTitle: "Scan Order Code",
+    qrHint: "Point camera at the code on your receipt",
+    editOrderTitle: "Edit Order Details",
+    saveChanges: "Save Changes",
+    cancelBtn: "Cancel",
+    gameLoungeTitle: "Nature & Games Lounge",
+    gameLoungeSub: "Choose your nature world to start playing",
+    bestShort: "Best",
+    hudScore: "Score",
+    hudLevel: "Stage",
+    hudLives: "Lives",
+    pausedText: "Game Paused",
+    resumeBtn: "Resume",
+    moveRight: "Right",
+    moveLeft: "Left",
     svcTag1: "HVAC",
     svcTitle1: "Split & Central AC",
     svcSub1: "Gas recharge & full service",
@@ -1132,30 +1279,98 @@ const I18N = {
     svcSub3: "Hotels & restaurants equipment",
     svcTag4: "Periodic",
     svcTitle4: "Ice Makers & Contracts",
-    svcSub4: "Scheduled care & fast start"
+    svcSub4: "Scheduled care & fast start",
+    devSplit: "Split / Central AC",
+    devColdRoom: "Cold / Freezer Room",
+    devCommercial: "Display Fridge / Commercial Kitchen",
+    devHood: "Kitchen Hoods & Exhausts",
+    devIce: "Ice Maker",
+    devContract: "Periodic Maintenance Contract",
+    urgNormal: "Normal (Within 24h)",
+    urgUrgent: "Urgent (Cooling Stop / Emergency)",
+    g1Title: "1. Snow & Mountain Dash",
+    g1Cat: "Fast Adventure",
+    g1Mood: "Vibe: Fresh & Energetic",
+    g1Desc: "Snow peaks & pine woods — collect ice crystals & dodge sparks",
+    g2Title: "2. Green Valley Saver",
+    g2Cat: "Focus & Reflex",
+    g2Mood: "Vibe: Calm & Tactical",
+    g2Desc: "Green fields & cottages — cool homes & protect crops",
+    g3Title: "3. River & Farm Path",
+    g3Cat: "Puzzle & Logic",
+    g3Mood: "Vibe: Relaxing & Thoughtful",
+    g3Desc: "Fields & farmhouses — route cooling water from spring to farm",
+    g4Title: "4. Forest & Field Guardian",
+    g4Cat: "Action & Aim",
+    g4Mood: "Vibe: Epic & Thrilling",
+    g4Desc: "Sunset forest — extinguish heat blocks before reaching trees",
+    g5Title: "5. Village Sky & Clouds",
+    g5Cat: "Sky Adventure",
+    g5Mood: "Vibe: Cinematic & Exciting",
+    g5Desc: "Wheat fields & village — rockets & gift cannon over the valley"
   },
   de: {
+    onlineNow: "Online",
+    offlineStatus: "Offline",
+    localMode: "Lokal",
     subtitle: "Klima- & Kältetechnik Buchung & Status",
     whatsappSupport: "WhatsApp: 01030567142",
     offlineNotice: "Sie können Ihre Anfrage jetzt senden; sie wird automatisch synchronisiert.",
+    syncNow: "Jetzt sync.",
     playNow: "Jetzt spielen",
+    lastOrderLabel: "Letzter Auftrag:",
+    followOrder: "Verfolgen",
+    gamesBtn: "Spiele",
+    clearSaved: "Gespeicherte Daten löschen",
     fastResponse: "Schnelle Reaktion",
     tabBook: "Wartung buchen",
     tabTrack: "Auftrag verfolgen",
     bookTitle: "Techniker / Wartung anfordern",
     bookSub: "Hurghada & Rotes Meer — Klimaanlagen, Kühlräume, Dunstabzugshauben, Eisbereiter",
     lblName: "Name / Einrichtung *",
+    phName: "Name des Kunden oder Betriebs",
     lblPhone: "Telefonnummer (WhatsApp) *",
+    phPhone: "010xxxxxxxx",
     lblLocation: "Adresse / Gebiet *",
+    lblLocationShort: "Adresse",
+    phLocation: "Hurghada - Gebiet",
     lblDevice: "Gerät / Dienstleistung *",
     lblUrgency: "Priorität",
+    lblUrgencyShort: "Priorität",
     lblEquipCode: "Gerätecode (Optional)",
     lblNoEquipCode: "Kein Gerätecode",
     lblIssue: "Fehlerbeschreibung *",
+    lblIssueShort: "Fehlerdetails",
+    phIssue: "Problem beschreiben...",
     btnSubmit: "Wartungsanfrage absenden",
+    successBanner: "Wartungsanfrage eingegangen!",
+    successHint: "Code und Telefonnummer merken oder per WhatsApp senden:",
+    copyBtn: "Kopieren",
+    sendWhatsapp: "Per WhatsApp senden",
+    trackNow: "Jetzt verfolgen",
+    printReceipt: "Beleg drucken",
     trackTitle: "Auftrag verfolgen",
     trackSub: "Auftragscode und Telefonnummer zur Statusanzeige eingeben",
+    prevOrders: "Letzte Aufträge:",
+    refreshStatus: "Aktualisieren",
+    phTrackCode: "Code (RSC-482910)",
+    phTrackPhone: "Telefonnummer",
     btnSearch: "Suchen",
+    qrTitle: "Code scannen",
+    qrHint: "Kamera auf den Code auf dem Beleg richten",
+    editOrderTitle: "Auftrag bearbeiten",
+    saveChanges: "Speichern",
+    cancelBtn: "Abbrechen",
+    gameLoungeTitle: "Natur- & Spielewelt",
+    gameLoungeSub: "Wählen Sie eine Naturwelt zum Spielen",
+    bestShort: "Rekord",
+    hudScore: "Punkte",
+    hudLevel: "Stufe",
+    hudLives: "Leben",
+    pausedText: "Spiel pausiert",
+    resumeBtn: "Fortsetzen",
+    moveRight: "Rechts",
+    moveLeft: "Links",
     svcTag1: "Klima",
     svcTitle1: "Split- & Zentralklima",
     svcSub1: "Kältemittel & Vollwartung",
@@ -1167,30 +1382,98 @@ const I18N = {
     svcSub3: "Hotel- & Küchengeräte",
     svcTag4: "Vertrag",
     svcTitle4: "Eisbereiter & Verträge",
-    svcSub4: "Regelmäßige Wartung"
+    svcSub4: "Regelmäßige Wartung",
+    devSplit: "Split- / Zentralklimaanlage",
+    devColdRoom: "Kühl- / Gefrierraum",
+    devCommercial: "Kühlvitrine / Gewerbeküche",
+    devHood: "Dunstabzugshauben",
+    devIce: "Eisbereiter",
+    devContract: "Wartungsvertrag",
+    urgNormal: "Normal (Innerhalb 24h)",
+    urgUrgent: "Dringend (Notfall)",
+    g1Title: "1. Schnee- & Berglauf",
+    g1Cat: "Schnelles Abenteuer",
+    g1Mood: "Stimmung: Frisch & Dynamisch",
+    g1Desc: "Schneegipfel & Kiefern — Eiskristalle sammeln & Funken meiden",
+    g2Title: "2. Grünes Tal Retter",
+    g2Cat: "Fokus & Reflex",
+    g2Mood: "Stimmung: Ruhig & Taktisch",
+    g2Desc: "Grüne Felder & Häuser — kühlen & schützen",
+    g3Title: "3. Fluss- & Farmpfad",
+    g3Cat: "Rätsel & Logik",
+    g3Mood: "Stimmung: Entspannt",
+    g3Desc: "Felder & Höfe — Kühlwasser zur Farm leiten",
+    g4Title: "4. Wald- & Feldwächter",
+    g4Cat: "Action & Zielen",
+    g4Mood: "Stimmung: Episch & Spannend",
+    g4Desc: "Abendwald — Hitzeblöcke vor Bäumen löschen",
+    g5Title: "5. Dorfhimmel & Wolken",
+    g5Cat: "Himmelsabenteuer",
+    g5Mood: "Stimmung: Kino & Action",
+    g5Desc: "Weizenfelder & Dorf — Raketen & Geschenkkanone"
   },
   ru: {
+    onlineNow: "В сети",
+    offlineStatus: "Офлайн",
+    localMode: "Локально",
     subtitle: "Заказ и отслеживание ремонта",
     whatsappSupport: "WhatsApp: 01030567142",
     offlineNotice: "Вы можете отправить заявку сейчас — она синхронизируется при подключении.",
+    syncNow: "Синхр.",
     playNow: "Играть",
+    lastOrderLabel: "Заказ:",
+    followOrder: "Открыть",
+    gamesBtn: "Игры",
+    clearSaved: "Очистить данные",
     fastResponse: "Быстрый отклик",
     tabBook: "Заказать ремонт",
     tabTrack: "Отследить заказ",
     bookTitle: "Вызов мастера / Ремонт",
     bookSub: "Хургада и Красное море — Кондиционеры, холодильные камеры, вытяжки, льдогенераторы",
     lblName: "Имя / Объект *",
+    phName: "Имя клиента или объект",
     lblPhone: "Телефон (WhatsApp) *",
+    phPhone: "010xxxxxxxx",
     lblLocation: "Адрес / Район *",
+    lblLocationShort: "Адрес",
+    phLocation: "Хургада - Район",
     lblDevice: "Тип оборудования *",
     lblUrgency: "Срочность",
+    lblUrgencyShort: "Срочность",
     lblEquipCode: "Код оборудования (необязательно)",
     lblNoEquipCode: "Нет кода оборудования",
     lblIssue: "Описание неисправности *",
+    lblIssueShort: "Описание",
+    phIssue: "Опишите проблему...",
     btnSubmit: "Отправить заявку",
+    successBanner: "Заявка успешно принята!",
+    successHint: "Сохраните код и телефон для отслеживания или отправьте в WhatsApp:",
+    copyBtn: "Копировать",
+    sendWhatsapp: "Отправить в WhatsApp",
+    trackNow: "Отследить",
+    printReceipt: "Печать",
     trackTitle: "Отслеживание заявки",
     trackSub: "Введите код заявки и номер телефона для просмотра статуса",
+    prevOrders: "Мои заявки:",
+    refreshStatus: "Обновить",
+    phTrackCode: "Код (RSC-482910)",
+    phTrackPhone: "Телефон из заявки",
     btnSearch: "Поиск",
+    qrTitle: "Сканировать код",
+    qrHint: "Наведите камеру на код чека",
+    editOrderTitle: "Изменить заявку",
+    saveChanges: "Сохранить",
+    cancelBtn: "Отмена",
+    gameLoungeTitle: "Природа и игры",
+    gameLoungeSub: "Выберите мир природы для игры",
+    bestShort: "Рекорд",
+    hudScore: "Очки",
+    hudLevel: "Этап",
+    hudLives: "Жизни",
+    pausedText: "Пауза",
+    resumeBtn: "Продолжить",
+    moveRight: "Вправо",
+    moveLeft: "Влево",
     svcTag1: "Климат",
     svcTitle1: "Сплит и центр. кондиц.",
     svcSub1: "Заправка фреоном и сервис",
@@ -1202,7 +1485,35 @@ const I18N = {
     svcSub3: "Оборудование для отелей",
     svcTag4: "Сервис",
     svcTitle4: "Льдогенераторы",
-    svcSub4: "Регулярное обслуживание"
+    svcSub4: "Регулярное обслуживание",
+    devSplit: "Сплит / Центральный кондиционер",
+    devColdRoom: "Холодильная / Морозильная камера",
+    devCommercial: "Витрина / Кухня",
+    devHood: "Кухонные вытяжки",
+    devIce: "Льдогенератор",
+    devContract: "Договор обслуживания",
+    urgNormal: "Обычный (До 24ч)",
+    urgUrgent: "Срочно (Авария)",
+    g1Title: "1. Снег и горы",
+    g1Cat: "Быстрый бег",
+    g1Mood: "Настрой: Свежий и бодрый",
+    g1Desc: "Снежные пики и сосны — собирайте лёд и избегайте искр",
+    g2Title: "2. Спаситель долины",
+    g2Cat: "Внимание и реакция",
+    g2Mood: "Настрой: Спокойный",
+    g2Desc: "Зелёные поля и дома — охлаждайте и берегите урожай",
+    g3Title: "3. Путь реки и ферм",
+    g3Cat: "Головоломка",
+    g3Mood: "Настрой: Уютный",
+    g3Desc: "Поля и домики — проведите воду к ферме",
+    g4Title: "4. Страж леса и полей",
+    g4Cat: "Экшен и точность",
+    g4Mood: "Настрой: Захватывающий",
+    g4Desc: "Лес на закате — тушите тепло до деревьев",
+    g5Title: "5. Небо деревни и облака",
+    g5Cat: "Воздушный экшен",
+    g5Mood: "Настрой: Кино и драйв",
+    g5Desc: "Поля и деревня — ракеты и пушка подарков"
   }
 };
 
@@ -1217,7 +1528,7 @@ const STATUS_MAP = {
 };
 
 const TAB_ACTIVE_CLS = "py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 text-white shadow-lg transition";
-const TAB_IDLE_CLS = "py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
+const TAB_IDLE_CLS = "ui-tab-idle py-3 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/60 transition";
 
 let currentLang = "ar";
 let publicWhatsapp = DEFAULT_WHATSAPP;
@@ -1303,12 +1614,13 @@ function toast(msg, type = "info") {
 function setDbStatusPill(connected, labelText) {
   const pill = document.getElementById("db-status-pill");
   if (!pill) return;
+  const dict = I18N[currentLang] || I18N.ar;
   if (connected && navigator.onLine) {
-    pill.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-    pill.textContent = labelText || "متاح الآن";
+    pill.className = "ui-status-ok text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+    pill.textContent = labelText || dict.onlineNow;
   } else {
-    pill.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
-    pill.textContent = labelText || (navigator.onLine ? "وضع محلي" : "بدون إنترنت");
+    pill.className = "ui-status-warn text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
+    pill.textContent = labelText || (navigator.onLine ? dict.localMode : dict.offlineStatus);
   }
 }
 
@@ -1487,7 +1799,7 @@ function selectServiceAndFocus(deviceValue, urgencyValue) {
   if (urgEl && urgencyValue) urgEl.value = urgencyValue;
   const form = document.getElementById("booking-form");
   if (form) form.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  toast(`تم اختيار: ${deviceValue}`, "info");
+  toast(`${deviceValue}`, "info");
 }
 
 function setLanguage(lang) {
@@ -1498,19 +1810,47 @@ function setLanguage(lang) {
   storageSet(localStorage, "rsc_lang", currentLang);
   const sel = document.getElementById("lang-select");
   if (sel) sel.value = currentLang;
+
   const dict = I18N[currentLang];
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const k = el.getAttribute("data-i18n");
     if (dict[k]) el.textContent = dict[k];
   });
-  if (activeGameId === "chickens" && gameState) {
+
+  document.querySelectorAll("[data-opt-i18n]").forEach((opt) => {
+    const k = opt.getAttribute("data-opt-i18n");
+    if (dict[k]) opt.textContent = dict[k];
+  });
+
+  const phMap = {
+    "book-name": "phName",
+    "book-phone": "phPhone",
+    "book-location": "phLocation",
+    "book-issue": "phIssue",
+    "track-code-input": "phTrackCode",
+    "track-phone-input": "phTrackPhone"
+  };
+  Object.entries(phMap).forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el && dict[key]) el.placeholder = dict[key];
+  });
+
+  setDbStatusPill(Boolean(window.__dbConnected));
+  updateOnlineBanner();
+  renderQuickClientBar();
+  renderMyRecentTickets();
+
+  if (activeGameId && GAME_META[activeGameId]) {
     const titleEl = document.getElementById("game-modal-title");
     if (titleEl) {
-      const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
-      titleEl.innerHTML = `<i class="fa-solid fa-cloud-sun text-sky-400"></i> <span>${escapeHtml(gtxt.title)}</span>`;
+      const gtxt = activeGameId === "chickens" ? (GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en) : null;
+      const shownTitle = gtxt ? gtxt.title : (dict[`g${["turbo","rescue","pipes","blaster","chickens"].indexOf(activeGameId)+1}Title`] || GAME_META[activeGameId].title);
+      titleEl.innerHTML = `<i class="fa-solid fa-mountain-sun text-cyan-500"></i> <span>${escapeHtml(shownTitle)}</span>`;
     }
-    syncStageSubtitle(gameState.level);
-    updateGameHud(true, performance.now());
+    if (gameState) {
+      syncStageSubtitle(gameState.level);
+      updateGameHud(true, performance.now());
+    }
   }
 }
 
@@ -1665,10 +2005,10 @@ function renderMyRecentTickets() {
     const stInfo = STATUS_MAP[t.status] || STATUS_MAP.new;
     return `
       <button type="button" onclick="quickTrack('${escapeHtml(t.code)}','${escapeHtml(t.phone)}')"
-        class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-cyan-600/30 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center gap-1.5 transition">
+        class="ui-ctrl px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-cyan-600/30 border border-slate-700 text-xs font-bold text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5 transition">
         <span dir="ltr">${escapeHtml(t.code)}</span>
-        <span class="text-[10px] text-slate-400">(${escapeHtml(t.device || "")})</span>
-        <span class="text-[10px] text-cyan-200/90">• ${escapeHtml(stInfo.label)}</span>
+        <span class="text-[10px] text-slate-500 dark:text-slate-400">(${escapeHtml(t.device || "")})</span>
+        <span class="text-[10px] text-cyan-700 dark:text-cyan-200">• ${escapeHtml(stInfo.label)}</span>
       </button>
     `;
   }).join("");
@@ -1730,7 +2070,7 @@ async function handleBookingSubmit(e) {
 
   const bannerEl = document.getElementById("success-banner-text");
   if (bannerEl) {
-    bannerEl.textContent = result.queued ? "تم حفظ طلبك بانتظار المزامنة!" : "تم تسجيل طلب الصيانة بنجاح!";
+    bannerEl.textContent = result.queued ? "تم حفظ طلبك بانتظار المزامنة!" : (I18N[currentLang]?.successBanner || "تم تسجيل طلب الصيانة بنجاح!");
   }
   document.getElementById("success-order-code").textContent = payload.code;
   document.getElementById("whatsapp-order-btn").href = buildWhatsappOrderUrl(payload);
@@ -1817,7 +2157,7 @@ async function trackOrder(code, inputPhone) {
 
   const card = document.getElementById("track-result-card");
   card.classList.remove("hidden");
-  card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث عن الطلب...</div>`;
+  card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-600 dark:text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> ...</div>`;
 
   const pending = RSC_DB.getPendingQueue();
   const localMatch = pending.find((p) => String(p.code || "").toUpperCase() === cleanCode);
@@ -1833,7 +2173,7 @@ async function trackOrder(code, inputPhone) {
       renderOrderDetails(localMatch);
       return;
     }
-    card.innerHTML = `<div class="text-center py-5 text-sm text-slate-300 font-bold">تعذر الوصول للطلب حالياً، يمكنك التواصل معنا مباشرة عبر واتساب 01030567142.</div>`;
+    card.innerHTML = `<div class="text-center py-5 text-sm font-bold">WhatsApp: 01030567142</div>`;
     return;
   }
 
@@ -1847,12 +2187,12 @@ async function trackOrder(code, inputPhone) {
         renderOrderDetails(localMatch);
         return;
       }
-      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-400 font-bold">لم يتم العثور على طلب بالكود <span dir="ltr">${escapeHtml(cleanCode)}</span>.</div>`;
+      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-500 font-bold"><span dir="ltr">${escapeHtml(cleanCode)}</span></div>`;
       return;
     }
 
     if (!phoneMatches(found.phone, cleanPhone)) {
-      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-400 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> رقم الهاتف غير مطابق لهذا الطلب!</div>`;
+      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-500 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> Phone mismatch</div>`;
       return;
     }
 
@@ -1873,7 +2213,7 @@ async function trackOrder(code, inputPhone) {
     });
   } catch (_) {
     if (mySession !== trackSessionId) return;
-    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-400 font-bold">تعذر عرض تفاصيل الطلب حالياً.</div>`;
+    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-500 font-bold">Error</div>`;
   }
 }
 
@@ -1884,22 +2224,22 @@ function renderOrderDetails(o) {
   const isEditableState = o.status === "new" || o.status === "pending";
   const canModify = isEditableState && o._col === "orders" && o._id && (!o.uid || o.uid === window.auth?.currentUser?.uid);
   const canRate = (o.status === "completed" || o.status === "done") && typeof o.clientRating !== "number" && o._col === "orders" && o._id;
-  const steps = ["تم الاستلام", "تعيين الفني", "قيد التنفيذ", "تمت الصيانة"];
+  const steps = ["1", "2", "3", "4"];
 
   card.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-4">
       <div>
-        <div class="text-xs text-slate-400">كود الطلب</div>
+        <div class="text-xs text-slate-400">ID</div>
         <div class="flex items-center gap-2">
-          <span class="text-xl font-black text-cyan-400" dir="ltr">${escapeHtml(o.code)}</span>
+          <span class="text-xl font-black text-cyan-600 dark:text-cyan-400" dir="ltr">${escapeHtml(o.code)}</span>
           <button type="button" onclick="copyText('${escapeHtml(o.code)}')"
-            class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition">
+            class="ui-ctrl px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition">
             <i class="fa-regular fa-copy"></i>
           </button>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        ${o.urgency ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${o.urgency === "عاجل" ? "bg-rose-500/15 text-rose-300 border-rose-500/30" : "bg-slate-800 text-slate-300 border-slate-700"}">${escapeHtml(o.urgency)}</span>` : ""}
+        ${o.urgency ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${o.urgency === "عاجل" ? "bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30" : "ui-ctrl bg-slate-800 text-slate-300 border-slate-700"}">${escapeHtml(o.urgency)}</span>` : ""}
         <span class="px-3 py-1.5 rounded-full text-xs font-extrabold border ${st.color}">${escapeHtml(st.label)}</span>
       </div>
     </div>
@@ -1909,27 +2249,27 @@ function renderOrderDetails(o) {
       ${steps.map((label, idx) => {
         const active = st.step >= idx + 1;
         return `<div class="text-center space-y-1">
-          <div class="h-1.5 rounded-full transition-all duration-300 ${active ? "bg-cyan-500" : "bg-slate-800"}"></div>
-          <div class="text-[10px] font-bold ${active ? "text-cyan-300" : "text-slate-500"}">${label}</div>
+          <div class="h-1.5 rounded-full transition-all duration-300 ${active ? "bg-cyan-500" : "bg-slate-300 dark:bg-slate-800"}"></div>
+          <div class="text-[10px] font-bold ${active ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400"}">${label}</div>
         </div>`;
       }).join("")}
     </div>` : ""}
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">العميل:</span> <strong class="text-white">${escapeHtml(o.name)}</strong></div>
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">الهاتف:</span> <strong class="text-white" dir="ltr">${escapeHtml(o.phone)}</strong></div>
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">العنوان:</span> <strong class="text-white">${escapeHtml(o.location)}</strong></div>
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">الجهاز:</span> <strong class="text-white">${escapeHtml(o.device)}</strong></div>
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">كود المعدة:</span> <strong class="text-cyan-300" dir="ltr">${escapeHtml(o.equipmentCode || "بدون كود")}</strong></div>
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">تاريخ الطلب:</span> <strong class="text-white">${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</strong></div>
-      ${o.assignedTech ? `<div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 sm:col-span-2"><span class="text-indigo-300">الفني المسؤول:</span> <strong class="text-white">${escapeHtml(o.assignedTech)}</strong></div>` : ""}
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800 sm:col-span-2"><span class="text-slate-400">وصف العطل:</span> <p class="text-white mt-1">${escapeHtml(o.issue)}</p></div>
-      ${typeof o.clientRating === "number" ? `<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 sm:col-span-2"><span class="text-amber-300">تقييمك للخدمة:</span> <strong class="text-white">${escapeHtml(String(o.clientRating))} / 5</strong></div>` : ""}
+      <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(o.name)}</strong></div>
+      <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong dir="ltr">${escapeHtml(o.phone)}</strong></div>
+      <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(o.location)}</strong></div>
+      <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(o.device)}</strong></div>
+      <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong class="text-cyan-700 dark:text-cyan-300" dir="ltr">${escapeHtml(o.equipmentCode || "—")}</strong></div>
+      <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</strong></div>
+      ${o.assignedTech ? `<div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 sm:col-span-2"><strong>${escapeHtml(o.assignedTech)}</strong></div>` : ""}
+      <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800 sm:col-span-2"><p>${escapeHtml(o.issue)}</p></div>
+      ${typeof o.clientRating === "number" ? `<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 sm:col-span-2"><strong>${escapeHtml(String(o.clientRating))} / 5 ★</strong></div>` : ""}
     </div>
 
     ${canRate ? `
     <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
-      <span class="text-xs font-bold text-amber-200">قيّم جودة الخدمة المقدمة:</span>
+      <span class="text-xs font-bold text-amber-700 dark:text-amber-200">★</span>
       <div class="flex items-center gap-1.5">
         ${[1,2,3,4,5].map((n) => `<button type="button" onclick="rateOrder(${n})" class="px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition">${n} ★</button>`).join("")}
       </div>
@@ -1938,16 +2278,16 @@ function renderOrderDetails(o) {
     <div class="flex flex-wrap gap-2 pt-2">
       <a href="${escapeHtml(buildWhatsappOrderUrl(o))}" target="_blank" rel="noopener noreferrer"
         class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
-        <i class="fa-brands fa-whatsapp"></i> تواصل واتساب (01030567142)
+        <i class="fa-brands fa-whatsapp"></i> WhatsApp (01030567142)
       </a>
       <button type="button" onclick="printCurrentOrder()"
         class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
-        <i class="fa-solid fa-print ml-1"></i> طباعة الإيصال
+        <i class="fa-solid fa-print ml-1"></i> ${escapeHtml(I18N[currentLang]?.printReceipt || "طباعة الإيصال")}
       </button>
       ${canModify ? `
-        <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">تعديل الطلب</button>
+        <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">${escapeHtml(I18N[currentLang]?.editOrderTitle || "تعديل")}</button>
         <button type="button" onclick="cancelCurrentOrder()" class="px-4 py-2 rounded-xl ${confirmCancelPending ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"} text-white text-xs font-bold transition">
-          ${confirmCancelPending ? "تأكيد الإلغاء الآن" : "إلغاء الطلب"}
+          ${confirmCancelPending ? "✓" : escapeHtml(I18N[currentLang]?.cancelBtn || "إلغاء")}
         </button>
       ` : ""}
     </div>
@@ -1958,9 +2298,9 @@ async function rateOrder(stars) {
   if (!currentOrder || !currentOrder._id) return;
   try {
     await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { clientRating: stars });
-    toast("شكراً لتقييمك!", "success");
+    toast("★", "success");
   } catch (_) {
-    toast("تعذر حفظ التقييم حالياً", "error");
+    toast("Error", "error");
   }
 }
 
@@ -1984,9 +2324,9 @@ async function submitOrderEdit(e) {
   try {
     await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { location, urgency, issue });
     closeEditModal();
-    toast("تم تحديث بيانات الطلب", "success");
+    toast("✓", "success");
   } catch (_) {
-    toast("تعذر تعديل الطلب الآن", "error");
+    toast("Error", "error");
   }
 }
 
@@ -1995,15 +2335,15 @@ async function cancelCurrentOrder() {
   if (!confirmCancelPending) {
     confirmCancelPending = true;
     renderOrderDetails(currentOrder);
-    toast("اضغط (تأكيد الإلغاء الآن) لتأكيد الإلغاء", "info");
+    toast("✓", "info");
     return;
   }
   confirmCancelPending = false;
   try {
     await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { status: "cancelled" });
-    toast("تم إلغاء الطلب", "info");
+    toast("✓", "info");
   } catch (_) {
-    toast("تعذر إلغاء الطلب الآن", "error");
+    toast("Error", "error");
   }
 }
 
@@ -2013,17 +2353,17 @@ function printCurrentOrder() {
   const area = document.getElementById("print-receipt-area");
   area.innerHTML = `
     <div style="font-family: Cairo, sans-serif; direction: rtl; max-width: 520px; margin: 0 auto;">
-      <h2 style="margin-bottom: 4px;">Red Sea Center — إيصال طلب صيانة</h2>
-      <p style="font-size: 13px; color: #444;">كود الطلب: <strong>${escapeHtml(o.code)}</strong> | واتساب: <strong>01030567142</strong></p>
+      <h2 style="margin-bottom: 4px;">Red Sea Center</h2>
+      <p style="font-size: 13px; color: #444;">Code: <strong>${escapeHtml(o.code)}</strong> | WhatsApp: <strong>01030567142</strong></p>
       <hr/>
-      <p><strong>العميل:</strong> ${escapeHtml(o.name)}</p>
-      <p><strong>الهاتف:</strong> ${escapeHtml(o.phone)}</p>
-      <p><strong>العنوان:</strong> ${escapeHtml(o.location)}</p>
-      <p><strong>الجهاز:</strong> ${escapeHtml(o.device)}</p>
-      <p><strong>الأولوية:</strong> ${escapeHtml(o.urgency || "عادي")}</p>
-      <p><strong>كود المعدة:</strong> ${escapeHtml(o.equipmentCode || "بدون كود")}</p>
-      <p><strong>العطل:</strong> ${escapeHtml(o.issue)}</p>
-      <p><strong>التاريخ:</strong> ${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</p>
+      <p><strong>${escapeHtml(o.name)}</strong></p>
+      <p><strong dir="ltr">${escapeHtml(o.phone)}</strong></p>
+      <p><strong>${escapeHtml(o.location)}</strong></p>
+      <p><strong>${escapeHtml(o.device)}</strong></p>
+      <p><strong>${escapeHtml(o.urgency || "عادي")}</strong></p>
+      <p><strong dir="ltr">${escapeHtml(o.equipmentCode || "—")}</strong></p>
+      <p>${escapeHtml(o.issue)}</p>
+      <p>${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</p>
     </div>
   `;
   area.classList.remove("hidden");
@@ -2035,7 +2375,7 @@ function openQrScanner() {
   const modal = document.getElementById("qr-modal");
   modal.classList.remove("hidden");
   if (typeof Html5Qrcode === "undefined") {
-    toast("الكاميرا غير متاحة حالياً", "error");
+    toast("Camera unavailable", "error");
     return;
   }
   qrScanner = new Html5Qrcode("qr-reader");
@@ -2045,11 +2385,11 @@ function openQrScanner() {
     (decoded) => {
       document.getElementById("track-code-input").value = decoded.trim().toUpperCase();
       closeQrScanner();
-      toast("تم قراءة الكود بنجاح", "success");
+      toast("✓", "success");
     },
     () => {}
   ).catch(() => {
-    toast("تعذر تشغيل الكاميرا", "error");
+    toast("Camera error", "error");
     closeQrScanner();
   });
 }
@@ -2356,10 +2696,7 @@ function setGameMove(dir) {
 
 function triggerManualGiftRocket() {
   if (activeGameId !== "chickens" || !gameState || gamePaused || gameState.over) return;
-  if ((gameState.giftRocketCharges || 0) <= 0) {
-    toast("التقط هدايا الصواريخ أو أكمل مرحلة للحصول على صواريخ هدايا", "info");
-    return;
-  }
+  if ((gameState.giftRocketCharges || 0) <= 0) return;
   gameState.giftRocketCharges -= 1;
   gameState.rocketAcc = 0;
   launchGiftRocketVolley(1);
@@ -2369,7 +2706,7 @@ function triggerManualGiftRocket() {
 function triggerCinematicLevelTransition(newLevel) {
   if (!gameState) return;
   const meta = GAME_META[activeGameId];
-  const stageTitle = meta ? `${meta.title} — المرحلة ${newLevel}` : `المرحلة ${newLevel}`;
+  const stageTitle = meta ? `${meta.title} — ${newLevel}` : `${newLevel}`;
   gameState.levelBannerTimer = 1.65;
   gameState.transitionTimer = 0.85;
   gameState.transitionDuration = 0.85;
@@ -2405,7 +2742,6 @@ function recordGameAction(kind, amount = 1) {
   else if (kind === "fix") gameState.fixesCompleted = (gameState.fixesCompleted || 0) + amount;
 }
 
-/* ===== رسم المشهد الطبيعي السينمائي (جبال، حقول، أشجار، بيوت ريفية، غيوم) ===== */
 function drawPineTree(ctx, x, y, scale) {
   ctx.save();
   ctx.translate(x, y);
@@ -2457,20 +2793,17 @@ function drawCountryHouse(ctx, x, y, scale, roofColor = "#b91c1c") {
   ctx.translate(x, y);
   ctx.scale(scale, scale);
 
-  // ظل الأرض
   ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
   ctx.beginPath();
   ctx.ellipse(0, 3, 22, 4.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // جدار البيت
   ctx.fillStyle = "#fef3c7";
   ctx.strokeStyle = "#d97706";
   ctx.lineWidth = 1;
   ctx.fillRect(-16, -18, 32, 19);
   ctx.strokeRect(-16, -18, 32, 19);
 
-  // السقف القرميدي المثلث
   ctx.fillStyle = roofColor;
   ctx.beginPath();
   ctx.moveTo(-20, -18);
@@ -2479,11 +2812,9 @@ function drawCountryHouse(ctx, x, y, scale, roofColor = "#b91c1c") {
   ctx.closePath();
   ctx.fill();
 
-  // مدخنة صغيرة
   ctx.fillStyle = "#78350f";
   ctx.fillRect(8, -29, 4.5, 8);
 
-  // باب ونافذة مضيئة
   ctx.fillStyle = "#78350f";
   ctx.fillRect(-3.5, -10, 7, 11);
 
@@ -2502,7 +2833,6 @@ function buildNatureSceneCache(sceneId, dpr) {
   const ctx = bg.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // 1. السماء المتدرجة
   const skyGrad = ctx.createLinearGradient(0, 0, 0, 235);
   skyGrad.addColorStop(0, sc.skyTop);
   skyGrad.addColorStop(0.62, sc.skyMid);
@@ -2510,7 +2840,6 @@ function buildNatureSceneCache(sceneId, dpr) {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, 340, 240);
 
-  // 2. الشمس وهالتها السينمائية
   const sunGlow = ctx.createRadialGradient(sc.sunX, sc.sunY, 4, sc.sunX, sc.sunY, 56);
   sunGlow.addColorStop(0, sc.sunColor);
   sunGlow.addColorStop(0.35, "rgba(254, 240, 138, 0.55)");
@@ -2525,7 +2854,6 @@ function buildNatureSceneCache(sceneId, dpr) {
   ctx.arc(sc.sunX, sc.sunY, 13, 0, Math.PI * 2);
   ctx.fill();
 
-  // 3. الجبال البعيدة والقمم الثلجية
   ctx.fillStyle = sc.mountainBack;
   ctx.beginPath();
   ctx.moveTo(0, 215);
@@ -2558,7 +2886,6 @@ function buildNatureSceneCache(sceneId, dpr) {
     ctx.fill();
   }
 
-  // 4. التلال الخضراء المتدرجة
   ctx.fillStyle = sc.hillFar;
   ctx.beginPath();
   ctx.moveTo(0, 210);
@@ -2579,14 +2906,12 @@ function buildNatureSceneCache(sceneId, dpr) {
   ctx.closePath();
   ctx.fill();
 
-  // 5. الحقول الزراعية الممتدة في المقدمة
   const fieldGrad = ctx.createLinearGradient(0, 235, 0, 360);
   fieldGrad.addColorStop(0, sc.meadowTop);
   fieldGrad.addColorStop(1, sc.meadowBot);
   ctx.fillStyle = fieldGrad;
   ctx.fillRect(0, 235, 340, 125);
 
-  // خطوط الحقول الزراعية (تلميح منظور عمق)
   ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
   ctx.lineWidth = 1.2;
   for (let i = -3; i <= 3; i++) {
@@ -2596,7 +2921,6 @@ function buildNatureSceneCache(sceneId, dpr) {
     ctx.stroke();
   }
 
-  // 6. نهر متعرج وسط الحقول (إن وجد)
   if (sc.hasRiver) {
     const riverGrad = ctx.createLinearGradient(0, 236, 0, 360);
     riverGrad.addColorStop(0, "#7dd3fc");
@@ -2611,13 +2935,11 @@ function buildNatureSceneCache(sceneId, dpr) {
     ctx.fill();
   }
 
-  // 7. البيوت الريفية وسط الحقول
   if (sc.hasHouses) {
     drawCountryHouse(ctx, 68, 246, 0.88, "#dc2626");
     drawCountryHouse(ctx, 274, 252, 0.95, "#b45309");
   }
 
-  // 8. الأشجار المتوزعة على التلال والحقول
   const drawTreeFn = sc.treeStyle === "pine" ? drawPineTree : drawOakTree;
   drawTreeFn(ctx, 26, 248, 0.95);
   drawTreeFn(ctx, 112, 242, 0.82);
@@ -2630,7 +2952,6 @@ function buildNatureSceneCache(sceneId, dpr) {
 }
 
 function drawLivingNatureLayer(ctx, dt, animClock) {
-  // حركة الغيوم في السماء
   for (const cl of scenicClouds) {
     cl.x += cl.speed * dt;
     if (cl.x > 380) cl.x = -50;
@@ -2647,7 +2968,6 @@ function drawLivingNatureLayer(ctx, dt, animClock) {
     ctx.restore();
   }
 
-  // عصافير تحلّق في الأفق
   ctx.save();
   ctx.strokeStyle = "rgba(15, 23, 42, 0.55)";
   ctx.lineWidth = 1.4;
@@ -2888,7 +3208,6 @@ function draw3DCoolingInvader(ctx, x, y, r, hp, phase, isBoss = false, frozen = 
   ctx.save();
   ctx.translate(x, y + hoverY);
 
-  // شكل سحابة أو بالون تبريد طبيعي
   ctx.fillStyle = hitFlash > 0 ? "#ffffff" : (frozen ? "#cffafe" : (isBoss ? "#fde68a" : "#ffffff"));
   ctx.strokeStyle = frozen ? "#06b6d4" : (isBoss ? "#d97706" : "#0284c7");
   ctx.lineWidth = isBoss ? 2 : 1.5;
@@ -2900,7 +3219,6 @@ function draw3DCoolingInvader(ctx, x, y, r, hp, phase, isBoss = false, frozen = 
   ctx.fill();
   ctx.stroke();
 
-  // مروحة تبريد صغيرة في المنتصف
   const fanR = isBoss ? r * 0.42 : r * 0.34;
   ctx.save();
   ctx.translate(0, 1);
@@ -3121,7 +3439,7 @@ function syncStageSubtitle(level) {
     const pat = level % 3 === 0 ? gtxt.boss : (level % 2 === 0 ? gtxt.pyramid : gtxt.rows);
     sub.textContent = `${gtxt.wavePrefix} ${level} (${pat}) — ${meta.sub}`;
   } else {
-    sub.textContent = `${meta.sub} — المرحلة ${level}`;
+    sub.textContent = `${meta.sub} — ${level}`;
   }
 }
 
@@ -3339,9 +3657,9 @@ function resetGameState(id = activeGameId) {
     fireAcc: 0,
     over: false,
     units: [
-      { name: "بيت الحقل", temp: 22, heatRate: 5.2, fault: 0, fanAngle: 0, coolPulse: 0 },
-      { name: "بيت الوادي", temp: 20, heatRate: 5.8, fault: 0, fanAngle: 1.1, coolPulse: 0 },
-      { name: "بيت المزرعة", temp: 21, heatRate: 5.5, fault: 0, fanAngle: 2.3, coolPulse: 0 }
+      { name: "1", temp: 22, heatRate: 5.2, fault: 0, fanAngle: 0, coolPulse: 0 },
+      { name: "2", temp: 20, heatRate: 5.8, fault: 0, fanAngle: 1.1, coolPulse: 0 },
+      { name: "3", temp: 21, heatRate: 5.5, fault: 0, fanAngle: 2.3, coolPulse: 0 }
     ],
     pipeBoard: id === "pipes" ? generatePipeBoard(1) : null,
     blasterEnemies: [],
@@ -3407,28 +3725,28 @@ function updateGameHud(force = false, now = performance.now()) {
 
   const badges = [];
   if (activeGameId === "pipes" && gameState.pipeBoard) {
-    badges.push(`<span class="px-2 py-0.5 rounded-full bg-teal-500/25 text-teal-200">الوقت: ${pTime}ث</span>`);
+    badges.push(`<span class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-700 dark:text-teal-200">${pTime}s</span>`);
   }
   if (activeGameId === "chickens") {
     const gtxt = GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en;
-    badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">${escapeHtml(gtxt.weaponTag)} ${gameState.weaponTier}X</span>`);
-    if (gcOn) badges.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">${escapeHtml(gtxt.cannonTag)}</span>`);
-    if (rCharges > 0) badges.push(`<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200">${escapeHtml(gtxt.rocketTag)} ×${rCharges}</span>`);
-    if (mOn) badges.push(`<span class="px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200">${escapeHtml(gtxt.magnetTag)}</span>`);
-    if (fOn) badges.push(`<span class="px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-200">${escapeHtml(gtxt.freezeTag)}</span>`);
+    badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-300">${escapeHtml(gtxt.weaponTag)} ${gameState.weaponTier}X</span>`);
+    if (gcOn) badges.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-700 dark:text-amber-200">${escapeHtml(gtxt.cannonTag)}</span>`);
+    if (rCharges > 0) badges.push(`<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-700 dark:text-rose-200">${escapeHtml(gtxt.rocketTag)} ×${rCharges}</span>`);
+    if (mOn) badges.push(`<span class="px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-700 dark:text-indigo-200">${escapeHtml(gtxt.magnetTag)}</span>`);
+    if (fOn) badges.push(`<span class="px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-700 dark:text-sky-200">${escapeHtml(gtxt.freezeTag)}</span>`);
     if (gameState.overheated) {
-      badges.push(`<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300">${escapeHtml(gtxt.coolTag)}!</span>`);
+      badges.push(`<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-700 dark:text-rose-300">${escapeHtml(gtxt.coolTag)}!</span>`);
     } else if (gameState.gunHeat > 15) {
-      badges.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">${escapeHtml(gtxt.heatTag)}: ${Math.round(gameState.gunHeat)}%</span>`);
+      badges.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300">${escapeHtml(gtxt.heatTag)}: ${Math.round(gameState.gunHeat)}%</span>`);
     }
   }
-  if (bOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">مكافأة نجمية</span>');
-  if (tOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200">مضاعف 2X</span>');
-  if (cTier > 1) badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تتابع x${cTier}</span>`);
-  if (activeGameId !== "chickens" && fOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">تجميد</span>');
-  if (sOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">درع</span>');
-  if (activeGameId !== "chickens" && mOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">مغناطيس</span>');
-  if (hOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-orange-500/25 text-orange-300">موجة حر!</span>');
+  if (bOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-700 dark:text-amber-200">★ +50</span>');
+  if (tOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-700 dark:text-fuchsia-200">2X</span>');
+  if (cTier > 1) badges.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-300">x${cTier}</span>`);
+  if (activeGameId !== "chickens" && fOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-300">❄</span>');
+  if (sOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">🛡</span>');
+  if (activeGameId !== "chickens" && mOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">🧲</span>');
+  if (hOn) badges.push('<span class="px-2 py-0.5 rounded-full bg-orange-500/25 text-orange-700 dark:text-orange-300">🔥</span>');
   if (hudCache.buffs) {
     hudCache.buffs.classList.toggle("hidden", badges.length === 0);
     hudCache.buffs.innerHTML = badges.join("");
@@ -3487,63 +3805,28 @@ function renderGameOverOverlay(ctx) {
   ctx.fillStyle = "#f8fafc";
   ctx.font = "900 20px Cairo, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("ملخص الجولة", 170, 82);
+  ctx.fillText("★", 170, 82);
 
-  if (gameState.newBestAchieved) {
-    drawRoundedRect(ctx, 104, 92, 132, 22, 10);
-    ctx.fillStyle = "rgba(234, 179, 8, 0.22)";
-    ctx.fill();
-    ctx.fillStyle = "#fde047";
-    ctx.font = "900 10.5px Cairo, sans-serif";
-    ctx.fillText("★ رقم قياسي جديد!", 170, 103);
-  }
-
-  const statY = gameState.newBestAchieved ? 132 : 118;
   ctx.fillStyle = "#94a3b8";
   ctx.font = "bold 11.5px Cairo, sans-serif";
-  ctx.fillText("النقاط المكتسبة", 232, statY);
+  ctx.fillText(I18N[currentLang]?.hudScore || "النقاط", 232, 124);
   ctx.fillStyle = "#38bdf8";
   ctx.font = "900 17px Cairo, sans-serif";
-  ctx.fillText(String(gameState.score), 232, statY + 20);
+  ctx.fillText(String(gameState.score), 232, 144);
 
   ctx.fillStyle = "#94a3b8";
   ctx.font = "bold 11.5px Cairo, sans-serif";
-  ctx.fillText("أعلى نتيجة", 108, statY);
+  ctx.fillText(I18N[currentLang]?.bestShort || "أعلى", 108, 124);
   ctx.fillStyle = "#fbbf24";
   ctx.font = "900 17px Cairo, sans-serif";
-  ctx.fillText(String(gameState.best), 108, statY + 20);
+  ctx.fillText(String(gameState.best), 108, 144);
 
-  const detailY = statY + 52;
-  const secondaryLabel = activeGameId === "rescue" ? "منازل تم تبريدها" : "هدايا مكتسبة";
-  const secondaryVal = activeGameId === "rescue" ? (gameState.fixesCompleted || 0) : (gameState.giftsCollected || 0);
-
-  drawRoundedRect(ctx, 44, detailY, 122, 46, 12);
-  ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
-  ctx.fill();
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "bold 10px Cairo, sans-serif";
-  ctx.fillText("المرحلة", 105, detailY + 15);
-  ctx.fillStyle = "#6ee7b7";
-  ctx.font = "900 13px Cairo, sans-serif";
-  ctx.fillText(String(gameState.level), 105, detailY + 33);
-
-  drawRoundedRect(ctx, 174, detailY, 122, 46, 12);
-  ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
-  ctx.fill();
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "bold 10px Cairo, sans-serif";
-  ctx.fillText(secondaryLabel, 235, detailY + 15);
-  ctx.fillStyle = "#67e8f9";
-  ctx.font = "900 13px Cairo, sans-serif";
-  ctx.fillText(String(secondaryVal), 235, detailY + 33);
-
-  const btnY = detailY + 62;
-  drawRoundedRect(ctx, 92, btnY, 156, 38, 12);
+  drawRoundedRect(ctx, 92, 220, 156, 38, 12);
   ctx.fillStyle = "#0891b2";
   ctx.fill();
   ctx.fillStyle = "#ffffff";
   ctx.font = "900 13px Cairo, sans-serif";
-  ctx.fillText("العب مرة أخرى", 170, btnY + 19);
+  ctx.fillText(I18N[currentLang]?.playNow || "العب الآن", 170, 239);
   ctx.restore();
 }
 
@@ -3580,7 +3863,7 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
     gameState.heatwaveUntil = 0;
     commitScoreAndLevel(40);
     playWaveClearSound();
-    addFloatingText(170, 110, "نجاة من الموجة +40", "#fb923c");
+    addFloatingText(170, 110, "+40", "#fb923c");
   }
 
   const py = 324;
@@ -3607,7 +3890,7 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
           gameState.combo = 0;
           gameState.shakeTime = 0.25;
           spawnParticles(it.x, it.y, "#f97316", 14);
-          addFloatingText(it.x, it.y - 10, "-1 روح", "#f43f5e");
+          addFloatingText(it.x, it.y - 10, "-1", "#f43f5e");
           navigator.vibrate?.(70);
           playBeep(140, 0.18, "sawtooth", 0.08, 0, 85);
           if (gameState.lives <= 0) {
@@ -3637,51 +3920,38 @@ function stepAndDrawTurbo(ctx, dt, ts, animClock) {
           commitScoreAndLevel(pts);
           gameState.bonusBannerTimer = gameState.bonusBannerDuration;
           gameState.shockwave = { x: it.x, y: it.y, r: 10, maxR: 340 };
-          let clearedFlames = 0;
-          gameState.items = gameState.items.filter((other) => {
-            if (other.kind === "flame" && Math.abs(other.y - it.y) < 165) {
-              clearedFlames++;
-              spawnParticles(other.x, other.y, "#fbbf24", 7);
-              return false;
-            }
-            return true;
-          });
+          gameState.items = gameState.items.filter((other) => !(other.kind === "flame" && Math.abs(other.y - it.y) < 165));
           spawnParticles(it.x, it.y, "#fbbf24", 22);
-          addFloatingText(
-            it.x,
-            it.y - 14,
-            clearedFlames > 0 ? `+${pts} (أبعد ${clearedFlames} لهب)` : `+${pts}`,
-            "#fde047"
-          );
+          addFloatingText(it.x, it.y - 14, `+${pts} ★`, "#fde047");
           playBonusBurstSound();
         } else if (it.kind === "turbo2x") {
           gameState.turbo2xUntil = ts + 7000;
           commitScoreAndLevel(20);
           spawnParticles(it.x, it.y, "#e879f9", 12);
-          addFloatingText(it.x, it.y - 10, "مضاعف 2X!", "#f0abfc");
+          addFloatingText(it.x, it.y - 10, "2X!", "#f0abfc");
           playPowerupSound("turbo2x");
         } else if (it.kind === "freeze") {
           gameState.freezeUntil = ts + 5000;
           commitScoreAndLevel(15 * turboMult);
           spawnParticles(it.x, it.y, "#06b6d4", 10);
-          addFloatingText(it.x, it.y - 10, "تجميد!", "#ffffff");
+          addFloatingText(it.x, it.y - 10, "❄", "#ffffff");
           playPowerupSound("freeze");
         } else if (it.kind === "shield") {
           gameState.shieldUntil = ts + 6000;
           commitScoreAndLevel(15 * turboMult);
           spawnParticles(it.x, it.y, "#10b981", 10);
-          addFloatingText(it.x, it.y - 10, "درع!", "#6ee7b7");
+          addFloatingText(it.x, it.y - 10, "🛡", "#6ee7b7");
           playPowerupSound("shield");
         } else if (it.kind === "magnet") {
           gameState.magnetUntil = ts + 6000;
           commitScoreAndLevel(15 * turboMult);
           spawnParticles(it.x, it.y, "#6366f1", 10);
-          addFloatingText(it.x, it.y - 10, "مغناطيس!", "#c7d2fe");
+          addFloatingText(it.x, it.y - 10, "🧲", "#c7d2fe");
           playPowerupSound("magnet");
         } else if (it.kind === "life") {
           gameState.lives = Math.min(4, gameState.lives + 1);
           spawnParticles(it.x, it.y, "#ec4899", 10);
-          addFloatingText(it.x, it.y - 10, "+1 روح", "#f472b6");
+          addFloatingText(it.x, it.y - 10, "+1 ♥", "#f472b6");
           playPowerupSound("life");
         }
       }
@@ -3758,7 +4028,7 @@ function stepAndDrawRescue(ctx, dt, ts, animClock) {
       gameState.lives -= 1;
       gameState.shakeTime = 0.25;
       playBeep(140, 0.18, "sawtooth", 0.08, 0, 80);
-      addFloatingText(58 + i * 112, 130, "ارتفاع حرارة!", "#f43f5e");
+      addFloatingText(58 + i * 112, 130, "-1", "#f43f5e");
       if (gameState.lives <= 0) {
         gameState.over = true;
         persistBestScore();
@@ -3783,7 +4053,6 @@ function stepAndDrawRescue(ctx, dt, ts, animClock) {
       ctx.translate(-(boxX + boxW / 2), -(boxY + boxH / 2));
     }
 
-    // سقف بيت ريفي فوق كل وحدة
     ctx.fillStyle = danger ? "#991b1b" : "#b91c1c";
     ctx.beginPath();
     ctx.moveTo(boxX - 4, boxY + 8);
@@ -3802,7 +4071,7 @@ function stepAndDrawRescue(ctx, dt, ts, animClock) {
     ctx.fillStyle = "#f8fafc";
     ctx.font = "900 11px Cairo, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(u.name, boxX + boxW / 2, boxY + 21);
+    ctx.fillText(`#${u.name}`, boxX + boxW / 2, boxY + 21);
 
     ctx.fillStyle = danger ? "#fca5a5" : "#67e8f9";
     ctx.font = "900 17px Cairo, sans-serif";
@@ -3844,19 +4113,19 @@ function stepAndDrawRescue(ctx, dt, ts, animClock) {
     if (u.fault > 0) {
       draw3DFlame(ctx, boxX + boxW / 2, boxY + 202, 13, animClock * 2.2 + i);
       ctx.fillStyle = "#fef08a";
-      ctx.font = "900 10px Cairo, sans-serif";
-      ctx.fillText("اضغط للتبريد", boxX + boxW / 2, boxY + 219);
+      ctx.font = "900 11px Cairo, sans-serif";
+      ctx.fillText("❄", boxX + boxW / 2, boxY + 219);
     } else {
       ctx.fillStyle = "#6ee7b7";
       ctx.font = "bold 10px Cairo, sans-serif";
-      ctx.fillText("درجة مثالية", boxX + boxW / 2, boxY + 206);
+      ctx.fillText("OK", boxX + boxW / 2, boxY + 206);
     }
     ctx.restore();
   }
 
   if (gameState.level >= 2 && Math.random() < 0.14 * dt) {
     gameState.freezeUntil = ts + 3500;
-    addFloatingText(170, 42, "نسيم بارد تلقائي!", "#ffffff");
+    addFloatingText(170, 42, "❄", "#ffffff");
     playPowerupSound("freeze");
   }
 }
@@ -3873,7 +4142,7 @@ function stepAndDrawPipes(ctx, dt, animClock) {
     commitScoreAndLevel(bonus, null, true);
     gameState.shockwave = { x: 266, y: 272, r: 8, maxR: 220 };
     spawnParticles(285, 295, "#38bdf8", 18);
-    addFloatingText(170, 175, `وصلت المياه +${bonus}`, "#ffffff");
+    addFloatingText(170, 175, `+${bonus}`, "#ffffff");
     gameState.pipeBoard = generatePipeBoard(gameState.level);
     return;
   }
@@ -3882,7 +4151,7 @@ function stepAndDrawPipes(ctx, dt, animClock) {
     gameState.lives -= 1;
     gameState.shakeTime = 0.25;
     playBeep(150, 0.2, "sawtooth", 0.08, 0, 85);
-    addFloatingText(170, 175, "انتهى وقت التدفق!", "#f43f5e");
+    addFloatingText(170, 175, "-1", "#f43f5e");
     if (gameState.lives <= 0) {
       gameState.over = true;
       persistBestScore();
@@ -3897,10 +4166,10 @@ function stepAndDrawPipes(ctx, dt, animClock) {
   ctx.fillStyle = "#082f49";
   ctx.font = "900 11px Cairo, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("نبع المياه", startX + size / 2, startY - 10);
+  ctx.fillText("💧", startX + size / 2, startY - 10);
 
   ctx.fillStyle = "#ffffff";
-  ctx.fillText("المزرعة", startX + 3 * size + size / 2, startY + 4 * size + 16);
+  ctx.fillText("★", startX + 3 * size + size / 2, startY + 4 * size + 16);
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -4023,7 +4292,7 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
       if (Math.random() < 0.18) {
         recordGameAction("gift", 1);
         gameState.turbo2xUntil = ts + 5000;
-        addFloatingText(e.x, e.y - 14, "مضاعف 2X!", "#f0abfc");
+        addFloatingText(e.x, e.y - 14, "2X!", "#f0abfc");
         playPowerupSound("turbo2x");
       }
       continue;
@@ -4034,7 +4303,7 @@ function stepAndDrawBlaster(ctx, dt, ts, animClock) {
       gameState.lives -= 1;
       gameState.shakeTime = 0.25;
       playBeep(140, 0.18, "sawtooth", 0.08, 0, 80);
-      addFloatingText(e.x, 290, "-1 روح", "#f43f5e");
+      addFloatingText(e.x, 290, "-1", "#f43f5e");
       if (gameState.lives <= 0) {
         gameState.over = true;
         persistBestScore();
@@ -4215,19 +4484,20 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
   for (const ch of wave.chickens) {
     ch.hitFlash = Math.max(0, (ch.hitFlash || 0) - dt);
     ch.x += wave.dir * wave.speedX * swarmSlow * dt;
-    if (ch.x < 22 || ch.x > 318) hitEdge = true;
-    if (ch.y + ch.r >= 292) breachedBottom = true;
+    if (ch.x < ch.r + 12 || ch.x > 328 - ch.r) hitEdge = true;
+    if (ch.y + ch.r >= 298) breachedBottom = true;
   }
   if (hitEdge) {
     wave.dir *= -1;
     for (const ch of wave.chickens) {
-      ch.x = Math.max(22, Math.min(318, ch.x));
-      ch.y += wave.dropY;
+      ch.x = Math.max(ch.r + 12, Math.min(328 - ch.r, ch.x));
+      ch.y += wave.dropY * swarmSlow;
+      if (ch.y + ch.r >= 298) breachedBottom = true;
     }
   }
+
   if (breachedBottom) {
     gameState.lives -= 1;
-    gameState.weaponTier = Math.max(1, gameState.weaponTier - 1);
     gameState.shakeTime = 0.25;
     playBeep(140, 0.2, "sawtooth", 0.08, 0, 80);
     if (gameState.lives <= 0) {
@@ -4235,41 +4505,34 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
       persistBestScore();
       return;
     }
-    gameState.chickenWave = spawnChickenWave(gameState.level);
-    return;
+    wave.chickens = spawnChickenWave(gameState.level).chickens;
+    gameState.chickenEggs = [];
   }
 
   gameState.spawnAcc += dt;
-  const hasBoss = wave.chickens.some((c) => c.isBoss);
-  const eggInterval = Math.max(0.55, (hasBoss ? 1.05 : 1.35) - gameState.level * 0.09);
-  if (gameState.spawnAcc >= eggInterval && wave.chickens.length > 0 && gameState.chickenEggs.length < 11) {
+  const eggEvery = Math.max(0.72, 1.48 - gameState.level * 0.08);
+  if (wave.chickens.length > 0 && gameState.spawnAcc >= eggEvery) {
     gameState.spawnAcc = 0;
-    const shooters = wave.chickens.filter((c) => c.isBoss);
-    const shooter = shooters.length > 0 && Math.random() < 0.6
-      ? shooters[0]
-      : wave.chickens[Math.floor(Math.random() * wave.chickens.length)];
-    const eggSpd = (140 + gameState.level * 14) * swarmSlow;
-    if (shooter.isBoss && Math.random() < 0.45) {
-      gameState.chickenEggs.push({ x: shooter.x - 12, y: shooter.y + 14, vy: eggSpd, r: 8 });
-      gameState.chickenEggs.push({ x: shooter.x + 12, y: shooter.y + 14, vy: eggSpd, r: 8 });
-    } else {
-      gameState.chickenEggs.push({
-        x: shooter.x,
-        y: shooter.y + 14,
-        vy: eggSpd,
-        r: shooter.isBoss ? 8.5 : 7
-      });
-    }
+    const shooter = wave.chickens[Math.floor(Math.random() * wave.chickens.length)];
+    gameState.chickenEggs.push({
+      x: shooter.x,
+      y: shooter.y + shooter.r,
+      vy: (138 + gameState.level * 12) * swarmSlow,
+      r: 7
+    });
   }
 
   const nextBullets = [];
   for (const b of gameState.blasterBullets) {
     if (b.kind === "gift_rocket" && b.target && b.target.hp > 0) {
-      const desiredVx = (b.target.x - b.x) * 3.4;
-      b.vx = Math.max(-190, Math.min(190, desiredVx));
+      const dx = b.target.x - b.x;
+      const dy = b.target.y - b.y;
+      const len = Math.hypot(dx, dy) || 1;
+      b.vx += (dx / len) * 620 * dt;
+      b.vy = Math.min(-240, b.vy + (dy / len) * 260 * dt);
     }
-    b.y += b.vy * dt;
     b.x += (b.vx || 0) * dt;
+    b.y += b.vy * dt;
     if (b.y < -16 || b.x < -16 || b.x > 356) continue;
 
     if (wave.bonusTarget && wave.bonusTarget.active) {
@@ -4277,137 +4540,130 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
       if (Math.hypot(b.x - bt.x, b.y - bt.y) <= b.r + bt.r) {
         bt.active = false;
         recordGameAction("gift", 1);
+        gameState.bonusBannerTimer = gameState.bonusBannerDuration;
         commitScoreAndLevel(50, gameState.level);
-        playPowerupSound("upgrade");
-        spawnParticles(bt.x, bt.y, "#fde047", 16);
-        addFloatingText(bt.x, bt.y + 14, `${gtxt.bonusHit} +50`, "#fde047");
-        gameState.chickenDrops.push({ x: bt.x, y: bt.y, vy: 95, r: 12, kind: "rocket" });
+        gameState.shockwave = { x: bt.x, y: bt.y, r: 8, maxR: 260 };
+        gameState.chickenDrops.push({ x: bt.x, y: bt.y, vy: 88, r: 12, kind: "rocket" });
+        gameState.chickenDrops.push({ x: bt.x + 18, y: bt.y, vy: 88, r: 12, kind: "cannon" });
+        spawnParticles(bt.x, bt.y, "#fde047", 20);
+        addFloatingText(bt.x, bt.y - 8, `+50 ${gtxt.bonusHit}`, "#fde047");
+        playBonusBurstSound();
         continue;
       }
     }
 
-    let hit = false;
+    let hitEnemy = null;
     for (const ch of wave.chickens) {
-      if (ch.hp <= 0) continue;
       if (Math.hypot(b.x - ch.x, b.y - ch.y) <= b.r + ch.r) {
-        ch.hp -= (b.dmg || 1);
-        ch.hitFlash = 0.12;
-        hit = true;
-        spawnParticles(b.x, b.y, b.kind === "gift_rocket" ? "#fde047" : "#bae6fd", b.kind === "gift_rocket" ? 14 : 6);
-        if (b.kind === "gift_rocket") {
-          triggerGiftExplosion(b.x, b.y, 68, "+25", "#fde047");
-          commitScoreAndLevel(25, gameState.level);
-        }
-        if (ch.hp <= 0) {
-          const pts = ch.isBoss ? 150 : 15;
-          commitScoreAndLevel(pts, gameState.level);
-          playGameScoreSound("chickens", ch.isBoss ? 4 : 1, false);
-          spawnParticles(ch.x, ch.y, ch.isBoss ? "#f59e0b" : "#67e8f9", ch.isBoss ? 20 : 11);
-          addFloatingText(ch.x, ch.y, ch.isBoss ? `${gtxt.bossKilled} +${pts}` : `+${pts}`, "#fde047");
-          if ((ch.isBoss || Math.random() < 0.34) && gameState.chickenDrops.length < 6) {
-            const roll = Math.random();
-            const dropKind = ch.isBoss
-              ? "rocket"
-              : (roll < 0.24 ? "rocket" : (roll < 0.44 ? "cannon" : (roll < 0.62 ? "upgrade" : (roll < 0.76 ? "magnet" : (roll < 0.88 ? "freeze" : (roll < 0.94 ? "shield" : "drum"))))));
-            gameState.chickenDrops.push({
-              x: ch.x,
-              y: ch.y,
-              vy: 96,
-              r: 12,
-              kind: dropKind
-            });
-          }
-        }
+        hitEnemy = ch;
         break;
       }
     }
-    if (!hit) nextBullets.push(b);
-  }
-  gameState.blasterBullets = nextBullets;
-  wave.chickens = wave.chickens.filter((ch) => ch.hp > 0);
 
-  if (wave.chickens.length === 0) {
-    const nextWave = gameState.level + 1;
-    commitScoreAndLevel(75, nextWave, true);
-    gameState.giftRocketCharges = Math.min(5, gameState.giftRocketCharges + 2);
-    addFloatingText(170, 140, `${gtxt.waveClear} ${gameState.level}! +75`, "#ffffff");
-    gameState.chickenWave = spawnChickenWave(nextWave);
-  }
+    if (hitEnemy) {
+      hitEnemy.hp -= (b.dmg || 1);
+      hitEnemy.hitFlash = 0.14;
+      spawnParticles(b.x, b.y, b.kind === "gift_rocket" ? "#fde047" : "#67e8f9", 7);
 
-  const py = 326;
-  const nextDrops = [];
-  for (const d of gameState.chickenDrops) {
-    d.y += d.vy * dt;
-    if (hasMagnet) {
-      d.x += (gameState.px - d.x) * 4.8 * dt;
-    }
-    const hitPlayer = Math.abs(d.x - gameState.px) < gameState.pw / 2 + d.r && Math.abs(d.y - py) < 22;
-    if (hitPlayer) {
-      gameState.catchPulse = 1;
-      recordGameAction("gift", 1);
-      if (d.kind === "rocket") {
-        gameState.giftRocketCharges = Math.min(5, gameState.giftRocketCharges + 2);
-        commitScoreAndLevel(35, gameState.level);
-        launchGiftRocketVolley(2);
-        playPowerupSound("rocket");
-      } else if (d.kind === "cannon") {
-        gameState.giftCannonUntil = ts + 9000;
-        commitScoreAndLevel(30, gameState.level);
-        addFloatingText(d.x, d.y - 10, `${gtxt.giftCannon} +30`, "#fde047");
-        playPowerupSound("cannon");
-      } else if (d.kind === "upgrade") {
-        if (gameState.weaponTier < 3) {
-          gameState.weaponTier += 1;
-          addFloatingText(d.x, d.y - 10, `${gtxt.weaponUp} ${gameState.weaponTier}X!`, "#f0abfc");
-        } else {
-          gameState.turbo2xUntil = ts + 7000;
-          addFloatingText(d.x, d.y - 10, "مضاعف 2X!", "#f0abfc");
+      if (b.kind === "gift_rocket") {
+        triggerGiftExplosion(b.x, b.y, 76, gtxt.giftRocket, "#fde047");
+        playBonusBurstSound();
+      } else if (b.kind === "gift_orb") {
+        triggerGiftExplosion(b.x, b.y, 46, "+15", "#67e8f9");
+        playGameScoreSound("chickens", gameState.combo + 1, false);
+      }
+
+      if (hitEnemy.hp <= 0) {
+        gameState.combo += 1;
+        const pts = hitEnemy.isBoss ? 150 : 15;
+        commitScoreAndLevel(pts, gameState.level);
+        playGameScoreSound("chickens", gameState.combo, hitEnemy.isBoss);
+        spawnParticles(hitEnemy.x, hitEnemy.y, hitEnemy.isBoss ? "#fde047" : "#38bdf8", hitEnemy.isBoss ? 24 : 12);
+        addFloatingText(hitEnemy.x, hitEnemy.y, hitEnemy.isBoss ? `${gtxt.bossKilled} +150` : `+${pts}`, "#ffffff");
+
+        if (hitEnemy.isBoss || Math.random() < 0.24) {
+          const dropPool = ["drum", "weapon", "cannon", "rocket", "shield", "magnet", "freeze"];
+          const dKind = hitEnemy.isBoss ? "rocket" : dropPool[Math.floor(Math.random() * dropPool.length)];
+          gameState.chickenDrops.push({
+            x: hitEnemy.x,
+            y: hitEnemy.y,
+            vy: 92,
+            r: 12,
+            kind: dKind
+          });
         }
-        commitScoreAndLevel(25, gameState.level);
-        playPowerupSound("upgrade");
-      } else if (d.kind === "magnet") {
-        gameState.magnetUntil = ts + 7500;
-        commitScoreAndLevel(25, gameState.level);
-        addFloatingText(d.x, d.y - 10, `${gtxt.magnetUp}!`, "#c7d2fe");
-        playPowerupSound("magnet");
-      } else if (d.kind === "freeze") {
-        gameState.freezeUntil = ts + 5500;
-        commitScoreAndLevel(25, gameState.level);
-        addFloatingText(d.x, d.y - 10, `${gtxt.freezeUp}!`, "#ffffff");
-        playPowerupSound("freeze");
-      } else if (d.kind === "shield") {
-        gameState.shieldUntil = ts + 6500;
-        commitScoreAndLevel(25, gameState.level);
-        addFloatingText(d.x, d.y - 10, `${gtxt.shieldUp}!`, "#6ee7b7");
-        playPowerupSound("shield");
-      } else {
-        gameState.gunHeat = 0;
-        gameState.overheated = false;
-        commitScoreAndLevel(25, gameState.level);
-        addFloatingText(d.x, d.y - 10, `${gtxt.iceDrum} +25`, "#ffffff");
-        playPowerupSound("drum");
       }
       continue;
     }
-    if (d.y < 380) nextDrops.push(d);
+    nextBullets.push(b);
+  }
+  gameState.blasterBullets = nextBullets;
+
+  const py = 324;
+  const nextDrops = [];
+  for (const dr of gameState.chickenDrops) {
+    dr.y += dr.vy * dt;
+    if (hasMagnet) {
+      dr.x += (gameState.px - dr.x) * 4.8 * dt;
+      dr.y += (py - dr.y) * 1.4 * dt;
+    }
+    if (Math.abs(dr.x - gameState.px) <= gameState.pw / 2 + dr.r && Math.abs(dr.y - py) <= 18) {
+      gameState.catchPulse = 1;
+      recordGameAction("gift", 1);
+      if (dr.kind === "drum") {
+        commitScoreAndLevel(25, gameState.level);
+        addFloatingText(dr.x, dr.y - 10, `${gtxt.iceDrum} +25`, "#67e8f9");
+        playPowerupSound("drum");
+      } else if (dr.kind === "weapon") {
+        gameState.weaponTier = Math.min(3, gameState.weaponTier + 1);
+        commitScoreAndLevel(20, gameState.level);
+        addFloatingText(dr.x, dr.y - 10, `${gtxt.weaponUp} ${gameState.weaponTier}X`, "#fde047");
+        playPowerupSound("upgrade");
+      } else if (dr.kind === "cannon") {
+        gameState.giftCannonUntil = ts + 8500;
+        commitScoreAndLevel(25, gameState.level);
+        addFloatingText(dr.x, dr.y - 10, gtxt.giftCannon, "#fde047");
+        playPowerupSound("cannon");
+      } else if (dr.kind === "rocket") {
+        gameState.giftRocketCharges = Math.min(5, (gameState.giftRocketCharges || 0) + 2);
+        commitScoreAndLevel(25, gameState.level);
+        launchGiftRocketVolley(2);
+        playPowerupSound("rocket");
+      } else if (dr.kind === "shield") {
+        gameState.shieldUntil = ts + 7500;
+        addFloatingText(dr.x, dr.y - 10, gtxt.shieldUp, "#6ee7b7");
+        playPowerupSound("shield");
+      } else if (dr.kind === "magnet") {
+        gameState.magnetUntil = ts + 8000;
+        addFloatingText(dr.x, dr.y - 10, gtxt.magnetUp, "#c7d2fe");
+        playPowerupSound("magnet");
+      } else if (dr.kind === "freeze") {
+        gameState.freezeUntil = ts + 5500;
+        addFloatingText(dr.x, dr.y - 10, gtxt.freezeUp, "#67e8f9");
+        playPowerupSound("freeze");
+      }
+      spawnParticles(dr.x, dr.y, "#fde047", 12);
+      continue;
+    }
+    if (dr.y < 375) nextDrops.push(dr);
   }
   gameState.chickenDrops = nextDrops;
 
   const nextEggs = [];
   for (const eg of gameState.chickenEggs) {
     eg.y += eg.vy * dt;
-    const hitPlayer = Math.abs(eg.x - gameState.px) < gameState.pw / 2 * 0.8 && Math.abs(eg.y - py) < 16;
-    if (hitPlayer) {
+    if (Math.abs(eg.x - gameState.px) <= gameState.pw / 2 + eg.r && Math.abs(eg.y - py) <= 15) {
       if (gameState.shieldUntil > ts) {
-        spawnParticles(eg.x, eg.y, "#10b981", 8);
+        spawnParticles(eg.x, eg.y, "#10b981", 10);
+        playBeep(360, 0.08);
       } else {
         gameState.lives -= 1;
-        gameState.weaponTier = Math.max(1, gameState.weaponTier - 1);
+        gameState.combo = 0;
         gameState.shakeTime = 0.25;
-        spawnParticles(eg.x, eg.y, "#fb923c", 12);
+        spawnParticles(eg.x, eg.y, "#fb923c", 14);
         addFloatingText(eg.x, eg.y - 10, "-1", "#f43f5e");
         navigator.vibrate?.(70);
-        playBeep(150, 0.18, "sawtooth", 0.08, 0, 85);
+        playBeep(140, 0.18, "sawtooth", 0.08, 0, 85);
         if (gameState.lives <= 0) {
           gameState.over = true;
           persistBestScore();
@@ -4416,48 +4672,49 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
       }
       continue;
     }
-    if (eg.y < 380) nextEggs.push(eg);
+    if (eg.y < 375) nextEggs.push(eg);
   }
   gameState.chickenEggs = nextEggs;
 
-  if (gameState.shockwave) {
-    const sw = gameState.shockwave;
-    sw.r += 340 * dt;
-    const alpha = Math.max(0, 1 - sw.r / sw.maxR);
-    ctx.save();
-    ctx.strokeStyle = `rgba(253, 224, 71, ${alpha})`;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-    if (sw.r >= sw.maxR) gameState.shockwave = null;
+  if (wave.chickens.length === 0) {
+    const nextWave = gameState.level + 1;
+    recordGameAction("fix", 1);
+    gameState.giftRocketCharges = Math.min(5, (gameState.giftRocketCharges || 0) + 1);
+    commitScoreAndLevel(60, nextWave, true);
+    addFloatingText(170, 155, `${gtxt.waveClear} ${nextWave} +60`, "#fde047");
+    wave.chickens = spawnChickenWave(nextWave).chickens;
+    wave.bonusTarget = spawnChickenWave(nextWave).bonusTarget;
+    wave.speedX = 35 + nextWave * 6.5;
+    gameState.chickenEggs = [];
   }
 
-  if (gameState.chickenWave.bonusTarget && gameState.chickenWave.bonusTarget.active) {
-    const bt = gameState.chickenWave.bonusTarget;
-    drawBonusTargetOrb(ctx, bt.x, bt.y, bt.r, animClock * 2.4);
+  if (wave.bonusTarget && wave.bonusTarget.active) {
+    drawBonusTargetOrb(ctx, wave.bonusTarget.x, wave.bonusTarget.y, wave.bonusTarget.r, animClock * 3);
   }
-  for (const ch of gameState.chickenWave.chickens) {
-    draw3DCoolingInvader(ctx, ch.x, ch.y, ch.r, ch.hp, animClock * 3 + ch.x * 0.05, ch.isBoss, isFrozen, ch.hitFlash || 0);
+
+  for (const ch of wave.chickens) {
+    draw3DCoolingInvader(ctx, ch.x, ch.y, ch.r, ch.hp, animClock * 2.2, ch.isBoss, isFrozen, ch.hitFlash);
   }
+
+  for (const dr of gameState.chickenDrops) {
+    if (dr.kind === "drum") drawIceDrumGift(ctx, dr.x, dr.y, dr.r, gtxt.iceDrum, animClock * 2.5);
+    else if (dr.kind === "weapon") draw3DOrb(ctx, dr.x, dr.y, dr.r, "W", "#fef08a", "#d97706", animClock * 3);
+    else if (dr.kind === "cannon") draw3DOrb(ctx, dr.x, dr.y, dr.r, "C", "#fde047", "#ea580c", animClock * 3);
+    else if (dr.kind === "rocket") draw3DOrb(ctx, dr.x, dr.y, dr.r, "R", "#fda4af", "#e11d48", animClock * 3);
+    else if (dr.kind === "shield") draw3DOrb(ctx, dr.x, dr.y, dr.r, "S", "#6ee7b7", "#059669", animClock * 3);
+    else if (dr.kind === "magnet") draw3DOrb(ctx, dr.x, dr.y, dr.r, "M", "#a5b4fc", "#4f46e5", animClock * 3);
+    else draw3DOrb(ctx, dr.x, dr.y, dr.r, "F", "#67e8f9", "#0891b2", animClock * 3);
+  }
+
   for (const eg of gameState.chickenEggs) {
-    draw3DHeatSpark(ctx, eg.x, eg.y, eg.r, animClock * 3);
+    draw3DHeatSpark(ctx, eg.x, eg.y, eg.r, animClock * 2);
   }
-  for (const d of gameState.chickenDrops) {
-    if (d.kind === "rocket") draw3DOrb(ctx, d.x, d.y, d.r, "صاروخ", "#fde047", "#e11d48", animClock * 3);
-    else if (d.kind === "cannon") draw3DOrb(ctx, d.x, d.y, d.r, "هدايا", "#fef08a", "#d97706", animClock * 3);
-    else if (d.kind === "upgrade") draw3DOrb(ctx, d.x, d.y, d.r, gameState.weaponTier >= 3 ? "أقصى" : "3X", "#f0abfc", "#c026d3", animClock * 3);
-    else if (d.kind === "magnet") draw3DOrb(ctx, d.x, d.y, d.r, "جذب", "#a5b4fc", "#4f46e5", animClock * 3);
-    else if (d.kind === "freeze") draw3DOrb(ctx, d.x, d.y, d.r, "نسيم", "#67e8f9", "#0891b2", animClock * 3);
-    else if (d.kind === "shield") draw3DOrb(ctx, d.x, d.y, d.r, "درع", "#6ee7b7", "#059669", animClock * 3);
-    else drawIceDrumGift(ctx, d.x, d.y, d.r, "ثلج", animClock * 2.5);
-  }
+
   for (const b of gameState.blasterBullets) {
-    if (b.kind === "gift_rocket") drawGiftRocketProjectile(ctx, b.x, b.y, animClock);
-    else if (b.kind === "gift_orb") {
-      drawMotionTrail(ctx, b.x, b.y, 18, b.r * 0.85, "rgba(254, 240, 138, 0.7)", "rgba(245, 158, 11, 0)");
-      draw3DOrb(ctx, b.x, b.y, b.r, "★", "#fef08a", "#f59e0b", animClock * 4);
+    if (b.kind === "gift_rocket") {
+      drawGiftRocketProjectile(ctx, b.x, b.y, animClock);
+    } else if (b.kind === "gift_orb") {
+      draw3DOrb(ctx, b.x, b.y, b.r, "", "#fef08a", "#f59e0b", animClock * 5);
     } else {
       drawMotionTrail(ctx, b.x, b.y, 14, b.r * 0.7, "rgba(224, 242, 254, 0.7)", "rgba(2, 132, 199, 0)");
       draw3DOrb(ctx, b.x, b.y, b.r, "", "#ffffff", "#0284c7", animClock * 4);
@@ -4480,248 +4737,102 @@ function stepAndDrawChickens(ctx, dt, ts, animClock) {
     gameState.catchPulse,
     gameState.recoilOffset
   );
-
   drawChickenCanvasHud(ctx, ts, hasGiftCannon, hasMagnet, isFrozen);
 }
 
-function stepAndDrawParticlesAndPopups(ctx, dt) {
-  const nextParticles = [];
+function drawParticlesAndPopups(ctx, dt) {
+  if (!gameState) return;
+  const nextP = [];
   for (const p of gameState.particles) {
+    p.life -= dt;
+    if (p.life <= 0) continue;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
-    p.vy += 240 * dt;
-    p.life -= dt;
-    if (p.life > 0) {
-      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-      nextParticles.push(p);
-    }
-  }
-  gameState.particles = nextParticles;
-
-  const nextPopups = [];
-  ctx.font = "900 13px Cairo, sans-serif";
-  ctx.textAlign = "center";
-  for (const pop of gameState.popups) {
-    pop.y -= 36 * dt;
-    pop.life -= dt;
-    if (pop.life > 0) {
-      ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
-      ctx.fillStyle = pop.color;
-      ctx.fillText(pop.text, pop.x, pop.y);
-      nextPopups.push(pop);
-    }
+    p.vy += 260 * dt;
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    nextP.push(p);
   }
   ctx.globalAlpha = 1;
-  gameState.popups = nextPopups;
+  gameState.particles = nextP;
 
-  if (gameState.transitionTimer > 0) {
-    gameState.transitionTimer = Math.max(0, gameState.transitionTimer - dt);
-    const dur = gameState.transitionDuration || 0.85;
-    const progress = 1 - gameState.transitionTimer / dur;
-    const ease = 1 - Math.pow(1 - progress, 3);
-    const curtainAlpha = Math.sin(progress * Math.PI) * 0.42;
-
-    ctx.save();
-    ctx.fillStyle = `rgba(14, 165, 233, ${curtainAlpha})`;
-    ctx.fillRect(0, 0, 340, 360);
-
-    const beamY = -30 + ease * 420;
-    const beamGrad = ctx.createLinearGradient(0, beamY - 22, 0, beamY + 22);
-    beamGrad.addColorStop(0, "rgba(254, 240, 138, 0)");
-    beamGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.78)");
-    beamGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
-    ctx.fillStyle = beamGrad;
-    ctx.fillRect(0, beamY - 22, 340, 44);
-    ctx.restore();
-  }
-
-  if (gameState.levelBannerTimer > 0) {
-    gameState.levelBannerTimer = Math.max(0, gameState.levelBannerTimer - dt);
-    const alpha = Math.min(1, gameState.levelBannerTimer * 2.2);
-    const slideY = 18 - (1 - alpha) * 14;
-    const label = gameState.transitionLabel || `المرحلة ${gameState.level}`;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    drawRoundedRect(ctx, 42, slideY, 256, 30, 12);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(254, 240, 138, 0.65)";
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-
-    ctx.fillStyle = "#fef08a";
-    ctx.font = "900 11.5px Cairo, sans-serif";
+  const nextPop = [];
+  for (const pop of gameState.popups) {
+    pop.life -= dt;
+    if (pop.life <= 0) continue;
+    pop.y -= 32 * dt;
+    ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+    ctx.fillStyle = pop.color;
+    ctx.font = "900 12px Cairo, sans-serif";
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, 170, slideY + 15);
-    ctx.restore();
+    ctx.fillText(pop.text, pop.x, pop.y);
+    nextPop.push(pop);
   }
+  ctx.globalAlpha = 1;
+  gameState.popups = nextPop;
 }
 
-function gameLoop(ts) {
-  if (!activeGameId || !gameState || !gameCtx) return;
-  if (gamePaused) return;
+function gameLoop(now) {
+  if (!activeGameId || !gameState || gamePaused) {
+    gameAnimId = null;
+    return;
+  }
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+  lastFrameTime = now;
+  const animClock = now * 0.002;
 
-  const dt = Math.min(0.05, lastFrameTime ? (ts - lastFrameTime) / 1000 : 0.016);
-  lastFrameTime = ts;
-  const ctx = gameCtx;
-  const animClock = ts * 0.002;
+  const ctx = gameCtx || initGameCanvas();
+  if (!ctx) return;
 
   ctx.save();
   if (gameState.shakeTime > 0) {
     gameState.shakeTime = Math.max(0, gameState.shakeTime - dt);
-    ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+    const mag = gameState.shakeTime * 22;
+    ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
   }
 
-  // رسم المشهد الطبيعي المخزن + طبقة الغيوم والطيور الحية
-  const cachedScene = gameSceneCache[activeGameId] || gameSceneCache.turbo;
-  if (cachedScene) {
-    ctx.drawImage(cachedScene, 0, 0, 340, 360);
+  const bgCache = gameSceneCache[activeGameId] || gameSceneCache.turbo;
+  if (bgCache) {
+    ctx.drawImage(bgCache, 0, 0, 340, 360);
+  } else {
+    ctx.fillStyle = "#0ea5e9";
+    ctx.fillRect(0, 0, 340, 360);
   }
+
   drawLivingNatureLayer(ctx, dt, animClock);
+
+  if (!gameState.over) {
+    if (activeGameId === "turbo") stepAndDrawTurbo(ctx, dt, now, animClock);
+    else if (activeGameId === "rescue") stepAndDrawRescue(ctx, dt, now, animClock);
+    else if (activeGameId === "pipes") stepAndDrawPipes(ctx, dt, animClock);
+    else if (activeGameId === "blaster") stepAndDrawBlaster(ctx, dt, now, animClock);
+    else if (activeGameId === "chickens") stepAndDrawChickens(ctx, dt, now, animClock);
+  }
+
+  drawParticlesAndPopups(ctx, dt);
 
   if (gameState.over) {
     renderGameOverOverlay(ctx);
-    ctx.restore();
-    updateGameHud(true, ts);
-    gameAnimId = null;
-    return;
   }
 
-  if (activeGameId === "turbo") stepAndDrawTurbo(ctx, dt, ts, animClock);
-  else if (activeGameId === "rescue") stepAndDrawRescue(ctx, dt, ts, animClock);
-  else if (activeGameId === "pipes") stepAndDrawPipes(ctx, dt, animClock);
-  else if (activeGameId === "blaster") stepAndDrawBlaster(ctx, dt, ts, animClock);
-  else if (activeGameId === "chickens") stepAndDrawChickens(ctx, dt, ts, animClock);
-
-  stepAndDrawParticlesAndPopups(ctx, dt);
   ctx.restore();
+  updateGameHud(false, now);
 
-  updateGameHud(false, ts);
+  if (!gameState.over) {
+    gameAnimId = requestAnimationFrame(gameLoop);
+  } else {
+    gameAnimId = null;
+  }
+}
+
+function startGameLoop() {
+  if (gameAnimId) cancelAnimationFrame(gameAnimId);
+  gamePaused = false;
+  lastFrameTime = performance.now();
   gameAnimId = requestAnimationFrame(gameLoop);
-}
-
-function handleGameCanvasClick(clientX, clientY) {
-  if (!activeGameId || !gameState || gamePaused) return;
-  const canvas = document.getElementById("offline-game-canvas");
-  if (!canvas) return;
-  const rect = canvas.getBoundingClientRect();
-  const x = ((clientX - rect.left) / rect.width) * 340;
-  const y = ((clientY - rect.top) / rect.height) * 360;
-
-  if (gameState.over) {
-    restartOfflineGame();
-    return;
-  }
-
-  if (activeGameId === "rescue") {
-    for (let i = 0; i < gameState.units.length; i++) {
-      const boxX = 18 + i * 106;
-      const boxY = 66;
-      if (x >= boxX && x <= boxX + 92 && y >= boxY && y <= boxY + 225) {
-        const u = gameState.units[i];
-        u.coolPulse = 1;
-        recordGameAction("fix", 1);
-        if (u.fault > 0) {
-          u.fault = 0;
-          u.temp = Math.max(16, u.temp - 24);
-          commitScoreAndLevel(25);
-          playGameScoreSound("rescue", 2, false);
-          spawnParticles(boxX + 46, boxY + 175, "#67e8f9", 10);
-          addFloatingText(boxX + 46, boxY + 150, "+25 تبريد!", "#ffffff");
-        } else {
-          u.temp = Math.max(16, u.temp - 15);
-          commitScoreAndLevel(10);
-          playGameScoreSound("rescue", 1, false);
-          spawnParticles(boxX + 46, boxY + 95, "#6ee7b7", 6);
-          addFloatingText(boxX + 46, boxY + 80, "+10", "#6ee7b7");
-        }
-        return;
-      }
-    }
-  } else if (activeGameId === "pipes") {
-    const b = gameState.pipeBoard;
-    if (!b) return;
-    const { rows, cols, size, startX, startY } = PIPE_GRID_LAYOUT;
-    const c = Math.floor((x - startX) / size);
-    const r = Math.floor((y - startY) / size);
-    if (r >= 0 && r < rows && c >= 0 && c < cols) {
-      b.grid[r][c].rot = (b.grid[r][c].rot + 1) % 4;
-      playGameScoreSound("pipes", 1, false);
-      spawnParticles(startX + c * size + size / 2, startY + r * size + size / 2, "#38bdf8", 5);
-    }
-  }
-}
-
-function setupGameControls() {
-  const canvas = document.getElementById("offline-game-canvas");
-  if (!canvas) return;
-  const moveToPointer = (clientX, clientY = null) => {
-    if (!gameState || gameState.over || gamePaused) return;
-    const rect = canvas.getBoundingClientRect();
-    const normX = (clientX - rect.left) / rect.width;
-    const normY = clientY !== null ? (clientY - rect.top) / rect.height : 0.5;
-    updateStage3DTilt((normX - 0.5) * 2, (normY - 0.5) * 2);
-    if (!GAME_META[activeGameId]?.usesPaddle) return;
-    const x = normX * 340;
-    const half = activeGameId === "turbo" ? gameState.pw / 2 : 24;
-    gameState.px = Math.max(half, Math.min(340 - half, x));
-  };
-
-  canvas.addEventListener("pointerdown", (e) => {
-    unlockAudio();
-    if (!GAME_META[activeGameId]?.usesPaddle || gameState?.over) {
-      handleGameCanvasClick(e.clientX, e.clientY);
-      return;
-    }
-    pointerDraggingPaddle = true;
-    gameMoveDir = 0;
-    canvas.setPointerCapture?.(e.pointerId);
-    moveToPointer(e.clientX, e.clientY);
-  });
-
-  canvas.addEventListener("pointermove", (e) => {
-    if (pointerDraggingPaddle || e.pointerType === "mouse") {
-      moveToPointer(e.clientX, e.clientY);
-    }
-  });
-
-  const endDrag = (e) => {
-    pointerDraggingPaddle = false;
-    if (e?.pointerId !== undefined) {
-      try { canvas.releasePointerCapture?.(e.pointerId); } catch (_) {}
-    }
-  };
-  canvas.addEventListener("pointerup", endDrag);
-  canvas.addEventListener("pointercancel", endDrag);
-
-  window.addEventListener("keydown", (e) => {
-    const modal = document.getElementById("offline-game-modal");
-    if (!modal || modal.classList.contains("hidden")) return;
-    if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      setGameMove(-1);
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault();
-      setGameMove(1);
-    } else if (e.key === " " && activeGameId === "chickens") {
-      e.preventDefault();
-      triggerManualGiftRocket();
-    } else if (e.key === "p" || e.key === "P" || e.key === "Escape") {
-      if (activeGameId && gameState && !gameState.over) {
-        toggleGamePause();
-      } else {
-        closeOfflineGame();
-      }
-    }
-  });
-  window.addEventListener("keyup", (e) => {
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") setGameMove(0);
-  });
 }
 
 function showGameLobby() {
@@ -4730,61 +4841,65 @@ function showGameLobby() {
     gameAnimId = null;
   }
   activeGameId = null;
+  gameState = null;
   gamePaused = false;
+  gameMoveDir = 0;
+  pointerDraggingPaddle = false;
+  updateStage3DTilt(0, 0);
   refreshLobbyBests();
-  document.getElementById("game-lobby")?.classList.remove("hidden");
-  document.getElementById("game-play-area")?.classList.add("hidden");
+
+  const dict = I18N[currentLang] || I18N.ar;
+  const titleEl = document.getElementById("game-modal-title");
+  if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-mountain-sun text-cyan-500"></i> <span>${escapeHtml(dict.gameLoungeTitle)}</span>`;
+  const subEl = document.getElementById("game-stage-subtitle");
+  if (subEl) subEl.textContent = dict.gameLoungeSub;
+
+  document.getElementById("game-class-pill")?.classList.add("hidden");
   document.getElementById("game-hub-btn")?.classList.add("hidden");
   document.getElementById("game-pause-btn")?.classList.add("hidden");
-  document.getElementById("game-class-pill")?.classList.add("hidden");
-
-  const titleEl = document.getElementById("game-modal-title");
-  if (titleEl) {
-    titleEl.innerHTML = '<i class="fa-solid fa-mountain-sun text-cyan-400"></i> <span>استراحة الطبيعة والألعاب</span>';
-  }
-  const sub = document.getElementById("game-stage-subtitle");
-  if (sub) sub.textContent = "اختر عالمك الطبيعي المفضل لبدء المغامرة";
+  document.getElementById("game-pause-overlay")?.classList.add("hidden");
+  document.getElementById("game-play-area")?.classList.add("hidden");
+  document.getElementById("game-lobby")?.classList.remove("hidden");
 }
 
 function launchGame(id) {
-  const meta = GAME_META[id];
-  if (!meta) return;
+  if (!GAME_META[id]) return;
   unlockAudio();
   activeGameId = id;
-  if (!gameCtx) initGameCanvas();
+  const meta = GAME_META[id];
+  const dict = I18N[currentLang] || I18N.ar;
+  const idx = ["turbo","rescue","pipes","blaster","chickens"].indexOf(id) + 1;
+  const shownTitle = id === "chickens"
+    ? (GLOBAL_CHICKEN_TEXT[currentLang]?.title || meta.title)
+    : (dict[`g${idx}Title`] || meta.title);
+  const shownCat = dict[`g${idx}Cat`] || meta.category;
+  const shownMood = dict[`g${idx}Mood`] || meta.impression;
 
   document.getElementById("game-lobby")?.classList.add("hidden");
   document.getElementById("game-play-area")?.classList.remove("hidden");
   document.getElementById("game-hub-btn")?.classList.remove("hidden");
   document.getElementById("game-pause-btn")?.classList.remove("hidden");
-  document.getElementById("game-move-controls")?.classList.toggle("hidden", !meta.usesPaddle);
   document.getElementById("game-rocket-btn")?.classList.toggle("hidden", id !== "chickens");
 
   const titleEl = document.getElementById("game-modal-title");
-  if (titleEl) {
-    const gtxt = id === "chickens" ? (GLOBAL_CHICKEN_TEXT[currentLang] || GLOBAL_CHICKEN_TEXT.en) : null;
-    const shownTitle = gtxt ? gtxt.title : meta.title;
-    titleEl.innerHTML = `<i class="fa-solid fa-mountain-sun text-cyan-400"></i> <span>${escapeHtml(shownTitle)}</span>`;
+  if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-mountain-sun text-cyan-500"></i> <span>${escapeHtml(shownTitle)}</span>`;
+
+  const pillEl = document.getElementById("game-class-pill");
+  if (pillEl) {
+    pillEl.textContent = `${shownCat} • ${shownMood}`;
+    pillEl.classList.remove("hidden");
   }
 
-  const classPill = document.getElementById("game-class-pill");
-  if (classPill) {
-    classPill.textContent = `${meta.category} • انطباع: ${meta.impression}`;
-    classPill.classList.remove("hidden");
-  }
-
+  document.getElementById("game-move-controls")?.classList.toggle("hidden", !meta.usesPaddle);
+  initGameCanvas();
   resetGameState(id);
-  lastFrameTime = performance.now();
-  if (gameAnimId) cancelAnimationFrame(gameAnimId);
-  gameAnimId = requestAnimationFrame(gameLoop);
+  startGameLoop();
 }
 
 function openOfflineGame() {
-  const modal = document.getElementById("offline-game-modal");
-  if (!modal) return;
-  modal.classList.remove("hidden");
-  const mIcon = document.getElementById("game-mute-icon");
-  if (mIcon) mIcon.className = gameMuted ? "fa-solid fa-volume-xmark text-rose-400" : "fa-solid fa-volume-high";
+  document.getElementById("offline-game-modal")?.classList.remove("hidden");
+  const icon = document.getElementById("game-mute-icon");
+  if (icon) icon.className = gameMuted ? "fa-solid fa-volume-xmark text-rose-400" : "fa-solid fa-volume-high";
   showGameLobby();
 }
 
@@ -4795,118 +4910,229 @@ function closeOfflineGame() {
     gameAnimId = null;
   }
   activeGameId = null;
+  gameState = null;
   gamePaused = false;
   gameMoveDir = 0;
   pointerDraggingPaddle = false;
+  updateStage3DTilt(0, 0);
 }
 
 function restartOfflineGame() {
   if (!activeGameId) return;
+  unlockAudio();
   resetGameState(activeGameId);
-  lastFrameTime = performance.now();
-  if (!gameAnimId) gameAnimId = requestAnimationFrame(gameLoop);
+  startGameLoop();
 }
 
-function updateOnlineBanner() {
-  const banner = document.getElementById("offline-banner");
-  const textEl = document.getElementById("offline-banner-text");
-  const syncBtn = document.getElementById("sync-now-btn");
-  if (!banner) return;
-  const pendingCount = RSC_DB.getPendingQueue().length;
-  updatePendingBadge();
+function getCanvasCoords(clientX, clientY) {
+  const canvas = document.getElementById("offline-game-canvas");
+  if (!canvas) return { x: 170, y: 180 };
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = 340 / (rect.width || 340);
+  const scaleY = 360 / (rect.height || 360);
+  return {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top) * scaleY
+  };
+}
 
-  if (!navigator.onLine) {
-    banner.classList.remove("hidden");
-    if (syncBtn) syncBtn.classList.add("hidden");
-    if (textEl) textEl.textContent = I18N[currentLang]?.offlineNotice || I18N.ar.offlineNotice;
-  } else if (pendingCount > 0) {
-    banner.classList.remove("hidden");
-    if (syncBtn) syncBtn.classList.remove("hidden");
-    if (textEl) textEl.textContent = `لديك ${pendingCount} طلب بانتظار الإرسال.`;
-    runOnceGuard("syncPendingOnline", () => syncPendingOrders(false));
-  } else {
-    banner.classList.add("hidden");
-    if (syncBtn) syncBtn.classList.add("hidden");
+function handleGameCanvasTap(pt) {
+  if (!activeGameId || !gameState) return;
+  unlockAudio();
+
+  if (gameState.over) {
+    restartOfflineGame();
+    return;
+  }
+
+  if (activeGameId === "rescue") {
+    for (let i = 0; i < gameState.units.length; i++) {
+      const boxX = 18 + i * 106;
+      const boxY = 66;
+      const boxW = 92;
+      const boxH = 225;
+      if (pt.x >= boxX - 6 && pt.x <= boxX + boxW + 6 && pt.y >= boxY - 12 && pt.y <= boxY + boxH + 12) {
+        const u = gameState.units[i];
+        u.temp = Math.max(16, u.temp - 24);
+        u.fault = 0;
+        u.coolPulse = 1;
+        recordGameAction("fix", 1);
+        commitScoreAndLevel(15);
+        playGameScoreSound("rescue", 1, false);
+        spawnParticles(boxX + boxW / 2, boxY + 90, "#67e8f9", 10);
+        addFloatingText(boxX + boxW / 2, boxY + 55, "-24°", "#67e8f9");
+        return;
+      }
+    }
+  } else if (activeGameId === "pipes" && gameState.pipeBoard) {
+    const b = gameState.pipeBoard;
+    const { rows, cols, size, startX, startY } = PIPE_GRID_LAYOUT;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x0 = startX + c * size;
+        const y0 = startY + r * size;
+        if (pt.x >= x0 && pt.x <= x0 + size && pt.y >= y0 && pt.y <= y0 + size) {
+          b.grid[r][c].rot = (b.grid[r][c].rot + 1) % 4;
+          commitScoreAndLevel(5);
+          playGameScoreSound("pipes", 1, false);
+          spawnParticles(x0 + size / 2, y0 + size / 2, "#38bdf8", 6);
+          return;
+        }
+      }
+    }
+  } else if (activeGameId === "chickens") {
+    gameState.px = Math.max(24, Math.min(316, pt.x));
+    if (gameState.giftRocketCharges > 0 && pt.y < 235) {
+      gameState.giftRocketCharges -= 1;
+      gameState.rocketAcc = 0;
+      launchGiftRocketVolley(1);
+    } else if (!gameState.overheated) {
+      fireChickenVolley(Math.min(3, gameState.weaponTier + (gameState.turbo2xUntil > performance.now() ? 1 : 0)), gameState.giftCannonUntil > performance.now());
+      playShotSound("chickens", gameState.weaponTier, false);
+    }
   }
 }
 
-async function loadPublicSettings() {
+(function bindGameControls() {
+  const canvas = document.getElementById("offline-game-canvas");
+  if (!canvas) return;
+  let downPt = null;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!activeGameId || !gameState || gamePaused) return;
+    unlockAudio();
+    const pt = getCanvasCoords(e.clientX, e.clientY);
+    downPt = pt;
+    const nx = (pt.x - 170) / 170;
+    const ny = (pt.y - 180) / 180;
+    updateStage3DTilt(nx, ny);
+
+    if (!gameState.over && GAME_META[activeGameId]?.usesPaddle) {
+      pointerDraggingPaddle = true;
+      gameMoveDir = 0;
+      gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, pt.x));
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!activeGameId || !gameState || gamePaused || gameState.over) return;
+    const pt = getCanvasCoords(e.clientX, e.clientY);
+    updateStage3DTilt((pt.x - 170) / 170, (pt.y - 180) / 180);
+    if (pointerDraggingPaddle && GAME_META[activeGameId]?.usesPaddle) {
+      gameState.px = Math.max(gameState.pw / 2, Math.min(340 - gameState.pw / 2, pt.x));
+    }
+  });
+
+  const finishPointer = (e) => {
+    pointerDraggingPaddle = false;
+    updateStage3DTilt(0, 0);
+    if (!downPt || !activeGameId || !gameState || gamePaused) {
+      downPt = null;
+      return;
+    }
+    const pt = getCanvasCoords(e.clientX, e.clientY);
+    const moved = Math.hypot(pt.x - downPt.x, pt.y - downPt.y);
+    downPt = null;
+    if (moved < 14 || gameState.over || !GAME_META[activeGameId]?.usesPaddle) {
+      handleGameCanvasTap(pt);
+    }
+  };
+
+  canvas.addEventListener("pointerup", finishPointer);
+  canvas.addEventListener("pointercancel", () => {
+    pointerDraggingPaddle = false;
+    downPt = null;
+    updateStage3DTilt(0, 0);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (!activeGameId || !gameState) return;
+    if (e.key === "Escape" || e.key === "p" || e.key === "P") {
+      toggleGamePause();
+      return;
+    }
+    if (gamePaused) return;
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+      gameMoveDir = -1;
+      updateStage3DTilt(-0.85, 0.15);
+    } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      gameMoveDir = 1;
+      updateStage3DTilt(0.85, 0.15);
+    } else if ((e.key === " " || e.key === "Enter") && gameState.over) {
+      e.preventDefault();
+      restartOfflineGame();
+    } else if ((e.key === "r" || e.key === "R") && activeGameId === "chickens") {
+      triggerManualGiftRocket();
+    }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      gameMoveDir = 0;
+      updateStage3DTilt(0, 0);
+    }
+  });
+})();
+
+function updateOnlineBanner() {
+  const banner = document.getElementById("offline-banner");
+  const syncBtn = document.getElementById("sync-now-btn");
+  if (!banner) return;
+  const pendingCount = RSC_DB.getPendingQueue().length;
+  banner.classList.toggle("hidden", navigator.onLine && pendingCount === 0);
+  if (syncBtn) syncBtn.classList.toggle("hidden", !navigator.onLine || pendingCount === 0);
+  setDbStatusPill(Boolean(window.__dbConnected));
+}
+
+async function initPublicSettings() {
   try {
+    await RSC_DB.ensureAuth();
     const wa = await RSC_DB.fetchPublicWhatsapp();
     if (wa) {
       publicWhatsapp = wa;
-      const num = formatWhatsappIntl(publicWhatsapp);
-      document.getElementById("whatsapp-header-btn").href = `https://wa.me/${num}`;
+      const hdrBtn = document.getElementById("whatsapp-header-btn");
+      if (hdrBtn) hdrBtn.href = `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`;
     }
   } catch (_) {}
 }
 
-function handleDbConnected() {
-  if (dbInitHandled) return;
-  dbInitHandled = true;
-  setDbStatusPill(true);
-  loadPublicSettings();
-  runOnceGuard("syncPendingBoot", () => syncPendingOrders(false));
-}
-
-function handleDbDisconnected() {
-  setDbStatusPill(false);
-}
-
 window.ClientAppInit = {
-  dbReady: handleDbConnected,
-  dbError: handleDbDisconnected
+  dbReady() {
+    if (dbInitHandled) return;
+    dbInitHandled = true;
+    setDbStatusPill(true);
+    updateOnlineBanner();
+    initPublicSettings();
+    runOnceGuard("syncOnReady", () => syncPendingOrders(false));
+  },
+  dbError() {
+    setDbStatusPill(false);
+    updateOnlineBanner();
+  }
 };
 
-document.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = storageGet(localStorage, "rsc_theme");
-  if (savedTheme === "light") {
-    document.getElementById("html-root").classList.remove("dark");
-    document.getElementById("theme-icon").className = "fa-solid fa-moon";
-  }
-  const savedLang = storageGet(localStorage, "rsc_lang", "ar");
-  setLanguage(savedLang);
-  loadSavedProfile();
-  renderQuickClientBar();
-  setupGameControls();
+window.addEventListener("online", () => {
   updateOnlineBanner();
-
-  // إضاءة تفاعلية ناعمة على البطاقات
-  document.addEventListener("pointermove", (e) => {
-    const card = e.target.closest?.(".card-surface");
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
-    card.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
-  }, { passive: true });
-
-  const params = new URLSearchParams(window.location.search);
-  const qCode = params.get("code");
-  const qPhone = params.get("phone");
-  if (qCode) {
-    switchTab("track");
-    document.getElementById("track-code-input").value = qCode.toUpperCase();
-    if (qPhone) {
-      document.getElementById("track-phone-input").value = qPhone;
-      trackOrder(qCode, qPhone);
-    }
-  }
-
-  window.addEventListener("online", () => {
-    updateOnlineBanner();
-    setDbStatusPill(Boolean(window.__dbConnected));
-  });
-  window.addEventListener("offline", () => {
-    updateOnlineBanner();
-    setDbStatusPill(false);
-  });
-
-  if (window.__dbConnected === true) {
-    handleDbConnected();
-  } else if (window.__dbConnected === false) {
-    handleDbDisconnected();
-  }
+  runOnceGuard("syncOnOnline", () => syncPendingOrders(false));
 });
+window.addEventListener("offline", updateOnlineBanner);
+window.addEventListener("pagehide", clearActiveListeners);
+
+(function bootstrap() {
+  const savedLang = storageGet(localStorage, "rsc_lang", "ar");
+  const savedTheme = storageGet(localStorage, "rsc_theme");
+  const html = document.getElementById("html-root");
+  const isDark = savedTheme ? savedTheme === "dark" : true;
+  html.classList.toggle("dark", isDark);
+  const tIcon = document.getElementById("theme-icon");
+  if (tIcon) tIcon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+
+  loadSavedProfile();
+  setLanguage(savedLang);
+  updatePendingBadge();
+  updateOnlineBanner();
+  renderMyRecentTickets();
+})();
 </script>
 </body>
 </html>

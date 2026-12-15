@@ -297,15 +297,18 @@ html.dark .brand-gradient-text {
 .toast.info    { background: #0891b2; }
 
 #fun-game-canvas {
-  touch-action: none;
+  touch-action: none !important;
+  -ms-touch-action: none !important;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   border: 2px solid rgba(56, 189, 248, 0.55);
   border-radius: 22px;
   display: block;
   width: 100%;
   max-width: 340px;
-  height: 360px;
+  aspect-ratio: 340 / 360;
+  height: auto;
   margin: 0 auto;
   background: #0f172a;
   box-shadow: 0 22px 48px rgba(2, 132, 199, 0.32), inset 0 0 24px rgba(255, 255, 255, 0.08);
@@ -777,7 +780,7 @@ html.dark .brand-gradient-text {
           </div>
           <div class="min-w-0 space-y-0.5">
             <div class="svc-card-title text-xs sm:text-sm font-black text-white truncate" data-i18n="g2Title">2. بطل ركلات المرمى</div>
-            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g2Desc">سدد الكرة بضربة لولبية تحت أضواء الملعب السينمائية</div>
+            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g2Desc">سدد الكرة بضربة لولبية مع ومضات وأصوات الملعب</div>
           </div>
         </div>
         <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
@@ -793,7 +796,7 @@ html.dark .brand-gradient-text {
           </div>
           <div class="min-w-0 space-y-0.5">
             <div class="svc-card-title text-xs sm:text-sm font-black text-white truncate" data-i18n="g3Title">3. قناص البالونات الطائرة</div>
-            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g3Desc">فجّر البالونات اللامعة في سماء الغروب وتجنب العاصفة</div>
+            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g3Desc">فجّر البالونات اللامعة مع موجات انفجار وأصوات فرقعة</div>
           </div>
         </div>
         <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">
@@ -869,6 +872,10 @@ const PROFILE_KEY = "rsc_client_profile_v1";
 const PENDING_ORDERS_KEY = "rsc_client_pending_orders_v1";
 const FUN_DIFF_KEY = "rsc_fun_diff_v2";
 const FUN_MUTE_KEY = "rsc_fun_muted_v1";
+
+const MAX_PARTICLES = 140;
+const MAX_RINGS = 25;
+const MAX_SPRAY = 90;
 
 const FUN_BEST_KEYS = {
   jetski: "rsc_fun_best_jetski_v1",
@@ -1146,7 +1153,7 @@ function toast(msg, type = "info") {
   el.className = `toast ${type}`;
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(() => el.remove(), 4000);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 4000);
 }
 function setDbStatusPill(connected, labelText) {
   const pill = document.getElementById("db-status-pill");
@@ -1628,7 +1635,7 @@ async function trackOrder(code, inputPhone) {
   const mySession = trackSessionId;
   const card = document.getElementById("track-result-card");
   card.classList.remove("hidden");
-  card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-600 dark:text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> ...</div>`;
+  card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-600 dark:text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث عن الطلب...</div>`;
 
   const pending = RSC_DB.getPendingQueue();
   const localMatch = pending.find((p) => String(p.code || "").toUpperCase() === cleanCode);
@@ -1644,7 +1651,7 @@ async function trackOrder(code, inputPhone) {
       renderOrderDetails(localMatch);
       return;
     }
-    card.innerHTML = `<div class="text-center py-5 text-sm font-bold">WhatsApp: 01030567142</div>`;
+    card.innerHTML = `<div class="text-center py-5 text-sm font-bold">تعذر الاتصال بالخادم حالياً — تواصل عبر واتساب: 01030567142</div>`;
     return;
   }
 
@@ -1657,11 +1664,11 @@ async function trackOrder(code, inputPhone) {
         renderOrderDetails(localMatch);
         return;
       }
-      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-500 font-bold"><span dir="ltr">${escapeHtml(cleanCode)}</span></div>`;
+      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-500 font-bold">لم يتم العثور على طلب بالكود <span dir="ltr">${escapeHtml(cleanCode)}</span></div>`;
       return;
     }
     if (!phoneMatches(found.phone, cleanPhone)) {
-      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-500 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> Phone mismatch</div>`;
+      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-500 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> رقم الهاتف غير مطابق لبيانات الطلب</div>`;
       return;
     }
     currentOrder = found;
@@ -1681,7 +1688,7 @@ async function trackOrder(code, inputPhone) {
     });
   } catch (_) {
     if (mySession !== trackSessionId) return;
-    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-500 font-bold">Error</div>`;
+    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-500 font-bold">حدث خطأ أثناء جلب بيانات الطلب</div>`;
   }
 }
 
@@ -1692,12 +1699,12 @@ function renderOrderDetails(o) {
   const isEditableState = o.status === "new" || o.status === "pending";
   const canModify = isEditableState && o._col === "orders" && o._id && (!o.uid || o.uid === window.auth?.currentUser?.uid);
   const canRate = (o.status === "completed" || o.status === "done") && typeof o.clientRating !== "number" && o._col === "orders" && o._id;
-  const steps = ["1", "2", "3", "4"];
+  const steps = ["استلام", "تعيين فني", "تنفيذ", "إنجاز"];
 
   card.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-4">
       <div>
-        <div class="text-xs text-slate-400">ID</div>
+        <div class="text-xs text-slate-400">رقم الطلب</div>
         <div class="flex items-center gap-2">
           <span class="text-xl font-black text-cyan-600 dark:text-cyan-400" dir="ltr">${escapeHtml(o.code)}</span>
           <button type="button" onclick="copyText('${escapeHtml(o.code)}')" class="ui-ctrl px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition">
@@ -1712,7 +1719,7 @@ function renderOrderDetails(o) {
     </div>
     ${st.step > 0 ? `<div class="grid grid-cols-4 gap-2 pt-1">${steps.map((label, idx) => {
       const active = st.step >= idx + 1;
-      return `<div class="text-center space-y-1"><div class="h-1.5 rounded-full ${active ? "bg-cyan-500" : "bg-slate-300 dark:bg-slate-800"}"></div><div class="text-[10px] font-bold ${active ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400"}">${label}</div></div>`;
+      return `<div class="text-center space-y-1"><div class="h-1.5 rounded-full ${active ? "bg-cyan-500" : "bg-slate-300 dark:bg-slate-800"}"></div><div class="text-[10px] font-bold ${active ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400"}">${escapeHtml(label)}</div></div>`;
     }).join("")}</div>` : ""}
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
       <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(o.name)}</strong></div>
@@ -1721,17 +1728,17 @@ function renderOrderDetails(o) {
       <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(o.device)}</strong></div>
       <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong class="text-cyan-700 dark:text-cyan-300" dir="ltr">${escapeHtml(o.equipmentCode || "—")}</strong></div>
       <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</strong></div>
-      ${o.assignedTech ? `<div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 sm:col-span-2"><strong>${escapeHtml(o.assignedTech)}</strong></div>` : ""}
+      ${o.assignedTech ? `<div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 sm:col-span-2"><strong>الفني: ${escapeHtml(o.assignedTech)}</strong></div>` : ""}
       <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800 sm:col-span-2"><p>${escapeHtml(o.issue)}</p></div>
-      ${typeof o.clientRating === "number" ? `<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 sm:col-span-2"><strong>${escapeHtml(String(o.clientRating))} / 5 ★</strong></div>` : ""}
+      ${typeof o.clientRating === "number" ? `<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 sm:col-span-2"><strong>التقييم: ${escapeHtml(String(o.clientRating))} / 5 ★</strong></div>` : ""}
     </div>
-    ${canRate ? `<div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-bold text-amber-700 dark:text-amber-200">★</span><div class="flex items-center gap-1.5">${[1,2,3,4,5].map((n) => `<button type="button" onclick="rateOrder(${n})" class="px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition">${n} ★</button>`).join("")}</div></div>` : ""}
+    ${canRate ? `<div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-bold text-amber-700 dark:text-amber-200">قيّم الخدمة:</span><div class="flex items-center gap-1.5">${[1,2,3,4,5].map((n) => `<button type="button" onclick="rateOrder(${n})" class="px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition">${n} ★</button>`).join("")}</div></div>` : ""}
     <div class="flex flex-wrap gap-2 pt-2">
-      <a href="${escapeHtml(buildWhatsappOrderUrl(o))}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-brands fa-whatsapp"></i> WhatsApp (01030567142)</a>
+      <a href="${escapeHtml(buildWhatsappOrderUrl(o))}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-brands fa-whatsapp"></i> واتساب: 01030567142</a>
       <button type="button" onclick="printCurrentOrder()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition"><i class="fa-solid fa-print ml-1"></i> ${escapeHtml(I18N[currentLang]?.printReceipt || "طباعة الإيصال")}</button>
       ${canModify ? `
         <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">${escapeHtml(I18N[currentLang]?.editOrderTitle || "تعديل")}</button>
-        <button type="button" onclick="cancelCurrentOrder()" class="px-4 py-2 rounded-xl ${confirmCancelPending ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"} text-white text-xs font-bold transition">${confirmCancelPending ? "✓" : escapeHtml(I18N[currentLang]?.cancelBtn || "إلغاء")}</button>
+        <button type="button" onclick="cancelCurrentOrder()" class="px-4 py-2 rounded-xl ${confirmCancelPending ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"} text-white text-xs font-bold transition">${confirmCancelPending ? "تأكيد الإلغاء" : escapeHtml(I18N[currentLang]?.cancelBtn || "إلغاء")}</button>
       ` : ""}
     </div>
   `;
@@ -1739,7 +1746,12 @@ function renderOrderDetails(o) {
 
 async function rateOrder(stars) {
   if (!currentOrder?._id) return;
-  try { await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { clientRating: stars }); toast("★", "success"); } catch (_) { toast("Error", "error"); }
+  try {
+    await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { clientRating: stars });
+    toast("تم تسجيل تقييمك بنجاح ★", "success");
+  } catch (_) {
+    toast("تعذر تسجيل التقييم", "error");
+  }
 }
 function openEditModal() {
   if (!currentOrder) return;
@@ -1759,33 +1771,40 @@ async function submitOrderEdit(e) {
       issue: document.getElementById("edit-issue").value.trim()
     });
     closeEditModal();
-    toast("✓", "success");
-  } catch (_) { toast("Error", "error"); }
+    toast("تم حفظ التعديلات", "success");
+  } catch (_) {
+    toast("تعذر حفظ التعديلات", "error");
+  }
 }
 async function cancelCurrentOrder() {
   if (!currentOrder?._id) return;
   if (!confirmCancelPending) { confirmCancelPending = true; renderOrderDetails(currentOrder); return; }
   confirmCancelPending = false;
-  try { await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { status: "cancelled" }); toast("✓", "info"); } catch (_) { toast("Error", "error"); }
+  try {
+    await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { status: "cancelled" });
+    toast("تم إلغاء الطلب", "info");
+  } catch (_) {
+    toast("تعذر إلغاء الطلب", "error");
+  }
 }
 function printCurrentOrder() {
   const o = currentOrder || lastCreatedOrder;
   if (!o) return;
   const area = document.getElementById("print-receipt-area");
-  area.innerHTML = `<div style="font-family:Cairo,sans-serif;direction:rtl;max-width:520px;margin:0 auto;"><h2>Red Sea Center</h2><p>Code: <strong>${escapeHtml(o.code)}</strong> | WhatsApp: <strong>01030567142</strong></p><hr/><p><strong>${escapeHtml(o.name)}</strong></p><p><strong dir="ltr">${escapeHtml(o.phone)}</strong></p><p><strong>${escapeHtml(o.location)}</strong></p><p><strong>${escapeHtml(o.device)}</strong></p><p><strong>${escapeHtml(o.urgency || "عادي")}</strong></p><p><strong dir="ltr">${escapeHtml(o.equipmentCode || "—")}</strong></p><p>${escapeHtml(o.issue)}</p><p>${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</p></div>`;
+  area.innerHTML = `<div style="font-family:Cairo,sans-serif;direction:rtl;max-width:520px;margin:0 auto;"><h2>Red Sea Center</h2><p>كود الطلب: <strong>${escapeHtml(o.code)}</strong> | واتساب: <strong>01030567142</strong></p><hr/><p><strong>${escapeHtml(o.name)}</strong></p><p><strong dir="ltr">${escapeHtml(o.phone)}</strong></p><p><strong>${escapeHtml(o.location)}</strong></p><p><strong>${escapeHtml(o.device)}</strong></p><p><strong>${escapeHtml(o.urgency || "عادي")}</strong></p><p><strong dir="ltr">${escapeHtml(o.equipmentCode || "—")}</strong></p><p>${escapeHtml(o.issue)}</p><p>${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</p></div>`;
   area.classList.remove("hidden");
   window.print();
   area.classList.add("hidden");
 }
 function openQrScanner() {
   document.getElementById("qr-modal").classList.remove("hidden");
-  if (typeof Html5Qrcode === "undefined") { toast("Camera unavailable", "error"); return; }
+  if (typeof Html5Qrcode === "undefined") { toast("الكاميرا غير متاحة", "error"); return; }
   qrScanner = new Html5Qrcode("qr-reader");
   qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, (decoded) => {
     document.getElementById("track-code-input").value = decoded.trim().toUpperCase();
     closeQrScanner();
-    toast("✓", "success");
-  }, () => {}).catch(() => { toast("Camera error", "error"); closeQrScanner(); });
+    toast("تم قراءة الرمز بنجاح", "success");
+  }, () => {}).catch(() => { toast("تعذر تشغيل الكاميرا", "error"); closeQrScanner(); });
 }
 function closeQrScanner() {
   document.getElementById("qr-modal").classList.add("hidden");
@@ -2080,7 +2099,9 @@ function disposeThreeScene() {
 
 function spawnThreeWaterSpray(x, y, z, count = 8, upwardBoost = 3.2, spread = 2.4) {
   if (!t3Scene || !t3SprayGeo || !t3SprayMat) return;
-  for (let i = 0; i < count; i++) {
+  const available = Math.max(0, MAX_SPRAY - t3SprayParticles.length);
+  const actualCount = Math.min(count, available);
+  for (let i = 0; i < actualCount; i++) {
     const mesh = new THREE.Mesh(t3SprayGeo, t3SprayMat);
     const ox = (Math.random() - 0.5) * 0.9;
     const oz = (Math.random() - 0.5) * 0.8;
@@ -2378,7 +2399,7 @@ function launchFunGame(id) {
     shakeMag: 0,
     skiLane: 1, skiX: 0, skiY: 0, skiVy: 0, spawnTimer: 0, wakeTimer: 0, wasAirborne: false,
     ballX: 170, ballY: 308, ballVx: 0, ballVy: 0, ballCurve: 0,
-    ballFlying: false, ballScored: false, dragStart: null, dragCurr: null,
+    ballFlying: false, ballScored: false, dragStart: null, dragCurr: null, activePointerId: null,
     keeperX: 170, keeperDir: 1,
     balloons: [], balloonSpawn: 0, clouds: [
       { x: 65, y: 72, s: 1.0 }, { x: 245, y: 112, s: 0.85 }, { x: 145, y: 175, s: 1.15 }
@@ -2410,14 +2431,16 @@ function triggerFlash(color = "rgba(255,255,255,0.45)", alpha = 0.45) {
 }
 
 function spawnShockRing(x, y, color = "#38bdf8", maxR = 46) {
-  if (!funState) return;
+  if (!funState || funState.rings.length >= MAX_RINGS) return;
   funState.rings.push({ x, y, r: 6, maxR, color, life: 0.42, maxLife: 0.42 });
 }
 
 function spawnCinematicBurst(x, y, colors, count = 14) {
   if (!funState) return;
-  for (let i = 0; i < count; i++) {
-    const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+  const available = Math.max(0, MAX_PARTICLES - funState.particles.length);
+  const actualCount = Math.min(count, available);
+  for (let i = 0; i < actualCount; i++) {
+    const ang = (Math.PI * 2 * i) / Math.max(1, actualCount) + Math.random() * 0.4;
     const spd = 60 + Math.random() * 140;
     funState.particles.push({
       x, y,
@@ -2482,6 +2505,7 @@ function apply2DCameraEffects(ctx, dt) {
     const sx = (Math.random() - 0.5) * funState.shakeMag * 2;
     const sy = (Math.random() - 0.5) * funState.shakeMag * 2;
     ctx.translate(sx, sy);
+    if (funState.shakeTime === 0) funState.shakeMag = 0;
   }
   if (funState.flashAlpha > 0) {
     ctx.save();
@@ -2536,7 +2560,8 @@ function showThreeGameOverOverlay() {
 }
 
 function funLoop(ts) {
-  if (!activeFunId || !funState || funPaused) { funAnimId = null; return; }
+  funAnimId = null;
+  if (!activeFunId || !funState || funPaused) return;
   const dt = Math.min(0.05, Math.max(0.001, (ts - (lastFunTs || ts)) / 1000));
   lastFunTs = ts;
   funState.time += dt;
@@ -2545,7 +2570,6 @@ function funLoop(ts) {
     stepThreeJetSki(dt);
     if (funState.over) {
       showThreeGameOverOverlay();
-      funAnimId = null;
       return;
     }
     funAnimId = requestAnimationFrame(funLoop);
@@ -2556,21 +2580,22 @@ function funLoop(ts) {
   if (!ctx) return;
 
   ctx.save();
-  apply2DCameraEffects(ctx, dt);
+  try {
+    apply2DCameraEffects(ctx, dt);
 
-  if (funState.id === "striker") stepStriker(ctx, dt);
-  else stepBalloons(ctx, dt);
+    if (funState.id === "striker") stepStriker(ctx, dt);
+    else stepBalloons(ctx, dt);
 
-  stepRings(ctx, dt);
-  stepParticles(ctx, dt);
+    stepRings(ctx, dt);
+    stepParticles(ctx, dt);
 
-  if (funState.over) {
-    drawFunGameOver2D(ctx);
+    if (funState.over) {
+      drawFunGameOver2D(ctx);
+      return;
+    }
+  } finally {
     ctx.restore();
-    funAnimId = null;
-    return;
   }
-  ctx.restore();
   funAnimId = requestAnimationFrame(funLoop);
 }
 
@@ -2756,6 +2781,9 @@ function stepStriker(ctx, dt) {
     if (!funState.ballScored && funState.ballY <= 165 && funState.ballY >= 96) {
       if (Math.abs(funState.ballX - funState.keeperX) < 26) {
         funState.ballFlying = false;
+        funState.ballVx = 0;
+        funState.ballVy = 0;
+        funState.ballCurve = 0;
         funState.ballX = 170;
         funState.ballY = 308;
         playHitSound();
@@ -2782,6 +2810,9 @@ function stepStriker(ctx, dt) {
       }
       funState.ballFlying = false;
       funState.ballScored = false;
+      funState.ballVx = 0;
+      funState.ballVy = 0;
+      funState.ballCurve = 0;
       funState.ballX = 110 + Math.random() * 120;
       funState.ballY = 308;
     }
@@ -2920,30 +2951,38 @@ function drawFunGameOver2D(ctx) {
 function getCanvasCoords(canvas, clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   return {
-    gx: ((clientX - rect.left) / rect.width) * 340,
-    gy: ((clientY - rect.top) / rect.height) * 360
+    gx: ((clientX - rect.left) / Math.max(1, rect.width)) * 340,
+    gy: ((clientY - rect.top) / Math.max(1, rect.height)) * 360
   };
 }
 
 function onFunPointerDown(e) {
-  if (!funState) return;
+  if (!funState || funPaused) return;
+  if (e.cancelable) e.preventDefault();
+  const canvas = document.getElementById("fun-game-canvas");
+  if (!canvas) return;
+
   if (!isFunMuted && activeFunId === "jetski" && !waveGain) startWaveAmbience();
-  const { gx, gy } = getCanvasCoords(e.currentTarget, e.clientX, e.clientY);
+  const { gx, gy } = getCanvasCoords(canvas, e.clientX, e.clientY);
+
   if (funState.over) {
-    if (funState.id !== "jetski" && gx >= 90 && gx <= 250 && gy >= 200 && gy <= 250) restartFunGame();
+    if (funState.id !== "jetski" && gx >= 85 && gx <= 255 && gy >= 198 && gy <= 256) restartFunGame();
     return;
   }
+
   if (funState.id === "jetski") {
-    if (gy < 210) jumpSki();
+    if (gy < 195) jumpSki();
     else if (gx < 170) shiftSkiLane(-1);
     else shiftSkiLane(1);
   } else if (funState.id === "striker" && !funState.ballFlying) {
+    funState.activePointerId = e.pointerId;
     funState.dragStart = { x: gx, y: gy };
     funState.dragCurr = { x: gx, y: gy };
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   } else if (funState.id === "balloons") {
     for (let i = funState.balloons.length - 1; i >= 0; i--) {
       const b = funState.balloons[i];
-      if (Math.hypot(gx - b.x, gy - b.y) <= b.r + 8) {
+      if (Math.hypot(gx - b.x, gy - b.y) <= b.r + 12) {
         funState.balloons.splice(i, 1);
         if (b.isStorm) {
           playHitSound();
@@ -2965,29 +3004,47 @@ function onFunPointerDown(e) {
 }
 
 function onFunPointerMove(e) {
-  if (!funState || funState.over || funState.id !== "striker" || !funState.dragStart) return;
-  funState.dragCurr = getCanvasCoords(e.currentTarget, e.clientX, e.clientY);
+  if (!funState || funState.over || funPaused || funState.id !== "striker" || !funState.dragStart) return;
+  if (funState.activePointerId !== null && e.pointerId !== funState.activePointerId) return;
+  if (e.cancelable) e.preventDefault();
+  const canvas = document.getElementById("fun-game-canvas");
+  if (!canvas) return;
+  funState.dragCurr = getCanvasCoords(canvas, e.clientX, e.clientY);
 }
 
-function onFunPointerUp() {
-  if (!funState || funState.over || funState.id !== "striker" || !funState.dragStart || !funState.dragCurr) return;
+function onFunPointerUp(e) {
+  if (!funState) return;
+  if (funState.activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== funState.activePointerId) return;
+  const canvas = document.getElementById("fun-game-canvas");
+  if (canvas && funState.activePointerId !== null) {
+    try { canvas.releasePointerCapture(funState.activePointerId); } catch (_) {}
+  }
+  funState.activePointerId = null;
+
+  if (funState.over || funPaused || funState.id !== "striker" || !funState.dragStart || !funState.dragCurr) {
+    funState.dragStart = null;
+    funState.dragCurr = null;
+    return;
+  }
+
   const dx = funState.dragStart.x - funState.dragCurr.x;
   const dy = funState.dragStart.y - funState.dragCurr.y;
   funState.dragStart = null;
   funState.dragCurr = null;
-  if (dy < -22) {
+
+  if (Math.abs(dy) >= 16 && dy < -14) {
     playKickSound();
     spawnShockRing(funState.ballX, funState.ballY, "#38bdf8", 28);
     funState.ballFlying = true;
     funState.ballScored = false;
-    funState.ballVx = Math.max(-240, Math.min(240, dx * 2.1));
-    funState.ballVy = Math.max(-440, Math.min(-240, dy * 2.5));
+    funState.ballVx = Math.max(-250, Math.min(250, dx * 2.2));
+    funState.ballVy = Math.max(-450, Math.min(-240, dy * 2.6));
     funState.ballCurve = -dx * 0.65;
   }
 }
 
 window.addEventListener("keydown", (e) => {
-  if (activeFunId === "jetski" && funState && !funState.over) {
+  if (activeFunId === "jetski" && funState && !funState.over && !funPaused) {
     if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") shiftSkiLane(-1);
     else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") shiftSkiLane(1);
     else if (e.key === "ArrowUp" || e.key === " " || e.key === "w" || e.key === "W") jumpSki();
@@ -3053,10 +3110,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const canvas = document.getElementById("fun-game-canvas");
   if (canvas) {
-    canvas.addEventListener("pointerdown", onFunPointerDown);
-    canvas.addEventListener("pointermove", onFunPointerMove);
-    canvas.addEventListener("pointerup", onFunPointerUp);
-    canvas.addEventListener("pointercancel", onFunPointerUp);
+    canvas.addEventListener("pointerdown", onFunPointerDown, { passive: false });
+    canvas.addEventListener("pointermove", onFunPointerMove, { passive: false });
+    canvas.addEventListener("pointerup", onFunPointerUp, { passive: false });
+    canvas.addEventListener("pointercancel", onFunPointerUp, { passive: false });
   }
 
   document.querySelectorAll(".card-surface").forEach((card) => {

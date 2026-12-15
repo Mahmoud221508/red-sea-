@@ -23,8 +23,6 @@ tailwind.config = {
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <!-- Firebase Auth + Firestore -->
 <script type="module">
@@ -266,7 +264,7 @@ html.dark .brand-gradient-text {
 
 #toasts {
   position: fixed;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(82px + env(safe-area-inset-bottom));
   left: 16px;
   right: 16px;
   z-index: 140;
@@ -331,6 +329,93 @@ html.dark .brand-gradient-text {
     padding: 24px !important;
   }
 }
+
+.hero-orb {
+  position: absolute;
+  top: -90px;
+  left: -70px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.32), transparent 66%);
+  animation: orbFloat 9s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(40px, 26px); }
+}
+
+.hero-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #e0f2fe, transparent),
+    radial-gradient(1.5px 1.5px at 90px 70px, #bae6fd, transparent),
+    radial-gradient(2px 2px at 150px 20px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 60px 120px, #e0f2fe, transparent);
+  background-size: 180px 150px;
+  animation: snowFall 14s linear infinite;
+}
+@keyframes snowFall {
+  to { background-position: -40px 150px; }
+}
+
+.step-card {
+  position: relative;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.step-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(34, 211, 238, 0.6);
+}
+.step-num {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, #06b6d4, #4f46e5);
+  box-shadow: 0 0 14px rgba(6, 182, 212, 0.4);
+}
+
+#wa-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 35;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  color: #fff;
+  background: #059669;
+  box-shadow: 0 10px 26px rgba(5, 150, 105, 0.45);
+  animation: fabPulse 2.6s ease-in-out infinite;
+}
+@keyframes fabPulse {
+  0%, 100% { box-shadow: 0 10px 26px rgba(5, 150, 105, 0.45), 0 0 0 0 rgba(16, 185, 129, 0.5); }
+  50% { box-shadow: 0 10px 26px rgba(5, 150, 105, 0.45), 0 0 0 12px rgba(16, 185, 129, 0); }
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body class="relative">
@@ -356,7 +441,7 @@ html.dark .brand-gradient-text {
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button type="button" onclick="openFunLounge()" title="استراحة الألعاب السينمائية"
+      <button type="button" onclick="openFunLounge()" title="حرب الحرارة: درع التبريد"
         class="ui-ctrl relative w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 transition">
         <i class="fa-solid fa-gamepad"></i>
         <span id="pending-sync-badge" class="hidden -top-1 -right-1 absolute w-2.5 h-2.5 rounded-full bg-amber-400"></span>
@@ -385,6 +470,68 @@ html.dark .brand-gradient-text {
 </header>
 
 <main class="relative z-10 max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-6 space-y-5 sm:space-y-6">
+
+  <!-- قسم الترحيب السريع -->
+  <section class="hero-card glass-card relative overflow-hidden rounded-3xl p-5 sm:p-8">
+    <div class="hero-orb" aria-hidden="true"></div>
+    <div class="hero-snow" aria-hidden="true"></div>
+    <div class="relative z-10 space-y-3">
+      <span class="ui-badge-cyan inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+        <i class="fa-solid fa-snowflake"></i> <span data-i18n="heroBadge">الغردقة والبحر الأحمر</span>
+      </span>
+      <h2 class="text-2xl sm:text-4xl font-black leading-tight brand-gradient-text" data-i18n="heroTitle">التبريد واقف؟ فنيّنا يوصلك بسرعة</h2>
+      <p class="text-xs sm:text-sm text-slate-400 max-w-xl" data-i18n="heroSub">احجز زيارة فني، تابع طلبك لحظة بلحظة، وتواصل معنا على واتساب — كل ده من مكان واحد.</p>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" onclick="selectServiceAndFocus('تكييف سبليت / مركزي','عادي')"
+          class="glow-btn px-5 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-600 to-indigo-600 text-white text-xs sm:text-sm font-black">
+          <i class="fa-solid fa-screwdriver-wrench ml-1"></i> <span data-i18n="heroBookBtn">احجز فني الآن</span>
+        </button>
+        <button type="button" onclick="switchTab('track')"
+          class="ui-ctrl px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 text-xs sm:text-sm font-bold">
+          <i class="fa-solid fa-location-crosshairs ml-1"></i> <span data-i18n="heroTrackBtn">تتبع طلبي</span>
+        </button>
+        <button type="button" onclick="openFunLounge()"
+          class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold">
+          <i class="fa-solid fa-gamepad ml-1"></i> <span data-i18n="heroGameBtn">العب حرب الحرارة</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 pt-2 text-center text-[10px] sm:text-xs font-bold">
+        <div class="ui-ctrl rounded-xl bg-slate-900/70 border border-slate-700/70 py-2">
+          <i class="fa-solid fa-bolt text-amber-400 block mb-0.5"></i><span data-i18n="featFast">استجابة سريعة</span>
+        </div>
+        <div class="ui-ctrl rounded-xl bg-slate-900/70 border border-slate-700/70 py-2">
+          <i class="fa-solid fa-route text-cyan-400 block mb-0.5"></i><span data-i18n="featTrack">تتبع مباشر للطلب</span>
+        </div>
+        <div class="ui-ctrl rounded-xl bg-slate-900/70 border border-slate-700/70 py-2">
+          <i class="fa-brands fa-whatsapp text-emerald-400 block mb-0.5"></i><span data-i18n="featWa">دعم واتساب</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- خطوات الخدمة -->
+  <section aria-label="كيف تعمل الخدمة" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+    <div class="glass-card step-card rounded-2xl p-3 text-center space-y-1">
+      <div class="step-num">1</div>
+      <div class="svc-card-title text-xs font-black text-white" data-i18n="step1T">أرسل طلبك</div>
+      <div class="svc-card-sub text-[10px] text-slate-400" data-i18n="step1S">املأ البيانات في دقيقة</div>
+    </div>
+    <div class="glass-card step-card rounded-2xl p-3 text-center space-y-1">
+      <div class="step-num">2</div>
+      <div class="svc-card-title text-xs font-black text-white" data-i18n="step2T">تعيين الفني</div>
+      <div class="svc-card-sub text-[10px] text-slate-400" data-i18n="step2S">يصلك تحديث بالحالة</div>
+    </div>
+    <div class="glass-card step-card rounded-2xl p-3 text-center space-y-1">
+      <div class="step-num">3</div>
+      <div class="svc-card-title text-xs font-black text-white" data-i18n="step3T">التنفيذ</div>
+      <div class="svc-card-sub text-[10px] text-slate-400" data-i18n="step3S">الفني يعمل في موقعك</div>
+    </div>
+    <div class="glass-card step-card rounded-2xl p-3 text-center space-y-1">
+      <div class="step-num">4</div>
+      <div class="svc-card-title text-xs font-black text-white" data-i18n="step4T">الإنجاز والتقييم</div>
+      <div class="svc-card-sub text-[10px] text-slate-400" data-i18n="step4S">قيّم الخدمة بعد الانتهاء</div>
+    </div>
+  </section>
 
   <!-- بطاقات الخدمات الرئيسية -->
   <section aria-label="خدمات الصيانة" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -475,7 +622,7 @@ html.dark .brand-gradient-text {
       </button>
       <button type="button" onclick="openFunLounge()"
         class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-        <i class="fa-solid fa-gamepad ml-1"></i> <span data-i18n="gamesBtn">الألعاب</span>
+        <i class="fa-solid fa-gamepad ml-1"></i> <span data-i18n="gamesBtn">حرب الحرارة</span>
       </button>
     </div>
   </div>
@@ -608,6 +755,10 @@ html.dark .brand-gradient-text {
           class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
           <i class="fa-solid fa-print ml-1"></i> <span data-i18n="printReceipt">طباعة الإيصال</span>
         </button>
+        <button type="button" onclick="openFunLounge()"
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+          <i class="fa-solid fa-gamepad ml-1"></i> <span data-i18n="playWhileWait">العب أثناء الانتظار</span>
+        </button>
       </div>
     </div>
   </section>
@@ -644,13 +795,9 @@ html.dark .brand-gradient-text {
         </div>
         <div class="sm:col-span-3 flex gap-2">
           <button type="submit"
-            class="flex-1 py-3 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-sm flex items-center justify-center gap-1.5 transition">
+            class="w-full py-3 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-sm flex items-center justify-center gap-1.5 transition">
             <i class="fa-solid fa-search"></i>
             <span data-i18n="btnSearch">بحث</span>
-          </button>
-          <button type="button" onclick="openQrScanner()" title="QR"
-            class="ui-ctrl px-3.5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-600 dark:text-cyan-300 border border-slate-700 transition">
-            <i class="fa-solid fa-qrcode"></i>
           </button>
         </div>
       </form>
@@ -659,20 +806,6 @@ html.dark .brand-gradient-text {
     <div id="track-result-card" class="hidden view-animate glass-card card-surface rounded-3xl p-4 sm:p-7 space-y-5"></div>
   </section>
 </main>
-
-<!-- نافذة مسح الرمز -->
-<div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-  <div class="glass-card rounded-3xl p-5 w-full max-w-sm space-y-4">
-    <div class="flex items-center justify-between">
-      <h3 class="font-black text-white text-sm" data-i18n="qrTitle">مسح رمز الطلب</h3>
-      <button type="button" onclick="closeQrScanner()" class="ui-ctrl w-8 h-8 rounded-xl bg-slate-800 text-slate-300">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-    <div id="qr-reader" class="rounded-2xl overflow-hidden bg-slate-950 min-h-[220px]"></div>
-    <p class="text-[11px] text-slate-400 text-center" data-i18n="qrHint">وجّه الكاميرا نحو الرمز الموجود على إيصال الصيانة</p>
-  </div>
-</div>
 
 <!-- نافذة تعديل الطلب -->
 <div id="edit-order-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
@@ -707,28 +840,24 @@ html.dark .brand-gradient-text {
   </div>
 </div>
 
-<!-- نافذة الألعاب السينمائية الكرتونية للعميل -->
+<!-- نافذة لعبة حرب الحرارة: درع التبريد -->
 <div id="fun-lounge-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-4">
   <div class="glass-card rounded-3xl p-4 sm:p-5 w-full max-w-md space-y-3 border-cyan-500/40 max-h-[92dvh] overflow-y-auto">
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
         <h3 id="fun-modal-title" class="font-black text-white text-sm sm:text-base flex items-center gap-2 truncate">
           <i class="fa-solid fa-gamepad text-cyan-500 shrink-0"></i>
-          <span data-i18n="funTitle">استراحة الألعاب السينمائية</span>
+          <span data-i18n="funTitle">حرب الحرارة: درع التبريد</span>
         </h3>
-        <p id="fun-stage-subtitle" class="text-[11px] text-slate-400 mt-0.5 line-clamp-2" data-i18n="funSub">ألعاب ثلاثية الأبعاد بإضاءة وظلال وصوت ديناميكي</p>
+        <p id="fun-stage-subtitle" class="text-[11px] text-slate-400 mt-0.5 line-clamp-2" data-i18n="funSub">أسقط وحوش الحرارة وحافظ على التبريد</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="fun-mute-btn" type="button" onclick="toggleFunMute()" title="Sound"
           class="ui-ctrl w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-600 dark:text-cyan-300 text-xs transition">
           <i id="fun-mute-icon" class="fa-solid fa-volume-high"></i>
         </button>
-        <button id="fun-hub-btn" type="button" onclick="showFunLobby()" title="Lobby"
-          class="ui-ctrl hidden w-8 h-8 rounded-xl bg-slate-800 hover:bg-cyan-600 text-cyan-600 dark:text-cyan-300 hover:text-white text-xs transition">
-          <i class="fa-solid fa-grid-2"></i>
-        </button>
         <button id="fun-pause-btn" type="button" onclick="toggleFunPause()" title="Pause"
-          class="ui-ctrl hidden w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-500 dark:text-amber-300 text-xs transition">
+          class="ui-ctrl w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-500 dark:text-amber-300 text-xs transition">
           <i id="fun-pause-icon" class="fa-solid fa-pause"></i>
         </button>
         <button type="button" onclick="closeFunLounge()" title="Close"
@@ -754,66 +883,15 @@ html.dark .brand-gradient-text {
       </div>
     </div>
 
-    <!-- قائمة الألعاب الثلاث -->
-    <div id="fun-lobby" class="space-y-2.5 py-1">
-      <button type="button" onclick="launchFunGame('jetski')"
-        class="ui-ctrl w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-cyan-950/70 border border-cyan-500/30 text-right flex items-center justify-between gap-2.5 transition">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white flex items-center justify-center text-base shadow-md shrink-0">
-            <i class="fa-solid fa-cube"></i>
-          </div>
-          <div class="min-w-0 space-y-0.5">
-            <div class="svc-card-title text-xs sm:text-sm font-black text-white truncate" data-i18n="g1Title">1. مغامرة أمواج البحر الأحمر (3D)</div>
-            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g1Desc">مجسمات Three.js مع رذاذ ماء 3D وصوت أمواج</div>
-          </div>
-        </div>
-        <span class="ui-badge-cyan text-[11px] font-extrabold px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 shrink-0">
-          <span data-i18n="bestShort">أعلى</span>: <span id="lobby-best-jetski">0</span>
-        </span>
-      </button>
-
-      <button type="button" onclick="launchFunGame('striker')"
-        class="ui-ctrl w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-emerald-950/70 border border-emerald-500/30 text-right flex items-center justify-between gap-2.5 transition">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-base shadow-md shrink-0">
-            <i class="fa-solid fa-futbol"></i>
-          </div>
-          <div class="min-w-0 space-y-0.5">
-            <div class="svc-card-title text-xs sm:text-sm font-black text-white truncate" data-i18n="g2Title">2. بطل ركلات المرمى</div>
-            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g2Desc">سدد الكرة بضربة لولبية مع ومضات وأصوات الملعب</div>
-          </div>
-        </div>
-        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
-          <span data-i18n="bestShort">أعلى</span>: <span id="lobby-best-striker">0</span>
-        </span>
-      </button>
-
-      <button type="button" onclick="launchFunGame('balloons')"
-        class="ui-ctrl w-full p-3 rounded-2xl bg-slate-900/90 hover:bg-amber-950/70 border border-amber-500/30 text-right flex items-center justify-between gap-2.5 transition">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-white flex items-center justify-center text-base shadow-md shrink-0">
-            <i class="fa-solid fa-sun"></i>
-          </div>
-          <div class="min-w-0 space-y-0.5">
-            <div class="svc-card-title text-xs sm:text-sm font-black text-white truncate" data-i18n="g3Title">3. قناص البالونات الطائرة</div>
-            <div class="svc-card-sub text-[10px] text-slate-400 truncate" data-i18n="g3Desc">فجّر البالونات اللامعة مع موجات انفجار وأصوات فرقعة</div>
-          </div>
-        </div>
-        <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">
-          <span data-i18n="bestShort">أعلى</span>: <span id="lobby-best-balloons">0</span>
-        </span>
-      </button>
-    </div>
-
     <!-- واجهة اللعب النشطة -->
-    <div id="fun-play-area" class="hidden space-y-2.5">
+    <div id="fun-play-area" class="space-y-2.5">
       <div class="grid grid-cols-4 gap-1.5 text-center">
         <div class="ui-ctrl rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
           <div class="text-[10px] text-slate-400" data-i18n="hudScore">النقاط</div>
           <div id="fun-score" class="font-black text-cyan-600 dark:text-cyan-300 text-sm">0</div>
         </div>
         <div class="ui-ctrl rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
-          <div class="text-[10px] text-slate-400" data-i18n="hudLevel">المشهد</div>
+          <div class="text-[10px] text-slate-400" data-i18n="hudLevel">الموجة</div>
           <div id="fun-level" class="font-black text-emerald-600 dark:text-emerald-300 text-sm">1</div>
         </div>
         <div class="ui-ctrl rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
@@ -838,27 +916,16 @@ html.dark .brand-gradient-text {
         </div>
       </div>
 
-      <!-- أزرار تحكم للـ Jet-Ski -->
-      <div id="fun-lane-controls" class="hidden flex items-center justify-center gap-2 pt-0.5 select-none">
-        <button type="button" onclick="shiftSkiLane(1)"
-          class="ui-ctrl flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-xs transition">
-          <i class="fa-solid fa-chevron-right ml-1"></i> <span data-i18n="moveRight">يمين</span>
-        </button>
-        <button type="button" onclick="jumpSki()"
-          class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition">
-          <i class="fa-solid fa-arrow-up"></i>
-        </button>
-        <button type="button" onclick="shiftSkiLane(-1)"
-          class="ui-ctrl flex-1 py-2.5 rounded-xl bg-slate-800 active:bg-cyan-600 text-white font-black text-xs transition">
-          <span data-i18n="moveLeft">يسار</span> <i class="fa-solid fa-chevron-left mr-1"></i>
-        </button>
-      </div>
+      <p class="text-center text-[11px] text-slate-400" data-i18n="funHint">اسحب لتحريك السفينة (النار تلقائية). التقط ❄ فريون و⚡ نار سريعة و🛡 درع، وتجنب الوحوش المنقضّة!</p>
     </div>
   </div>
 </div>
 
 <!-- منطقة الطباعة المخفية -->
 <div id="print-receipt-area" class="hidden"></div>
+
+<!-- زر واتساب عائم -->
+<a id="wa-fab" href="https://wa.me/201030567142" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 
 <!-- إشعارات -->
 <div id="toasts" aria-live="polite"></div>
@@ -872,16 +939,8 @@ const PROFILE_KEY = "rsc_client_profile_v1";
 const PENDING_ORDERS_KEY = "rsc_client_pending_orders_v1";
 const FUN_DIFF_KEY = "rsc_fun_diff_v2";
 const FUN_MUTE_KEY = "rsc_fun_muted_v1";
-
+const FUN_BEST_KEY = "rsc_fun_best_heatwar_v1";
 const MAX_PARTICLES = 140;
-const MAX_RINGS = 25;
-const MAX_SPRAY = 90;
-
-const FUN_BEST_KEYS = {
-  jetski: "rsc_fun_best_jetski_v1",
-  striker: "rsc_fun_best_striker_v1",
-  balloons: "rsc_fun_best_balloons_v1"
-};
 
 const DIFF_CFG = {
   easy:   { speedMult: 0.80, rateMult: 0.82, scoreMult: 0.85, lives: 4 },
@@ -900,10 +959,10 @@ const I18N = {
     syncNow: "مزامنة الآن",
     playNow: "العب الآن",
     retryPlay: "إعادة اللعب",
-    gameOverTitle: "انتهى المشهد",
+    gameOverTitle: "انتهت المعركة",
     lastOrderLabel: "آخر طلب:",
     followOrder: "متابعة الطلب",
-    gamesBtn: "الألعاب",
+    gamesBtn: "حرب الحرارة",
     clearSaved: "مسح البيانات المحفوظة",
     fastResponse: "استجابة سريعة",
     tabBook: "حجز صيانة جديد",
@@ -932,6 +991,7 @@ const I18N = {
     sendWhatsapp: "إرسال الطلب عبر واتساب",
     trackNow: "تتبع الطلب الآن",
     printReceipt: "طباعة الإيصال",
+    playWhileWait: "العب أثناء الانتظار",
     trackTitle: "تتبع حالة طلبك",
     trackSub: "أدخل كود الطلب ورقم الهاتف لعرض حالة الصيانة وتفاصيل الزيارة",
     prevOrders: "طلباتي السابقة:",
@@ -939,23 +999,37 @@ const I18N = {
     phTrackCode: "كود الطلب (RSC-482910)",
     phTrackPhone: "رقم الهاتف المسجل بالطلب",
     btnSearch: "بحث",
-    qrTitle: "مسح رمز الطلب",
-    qrHint: "وجّه الكاميرا نحو الرمز الموجود على إيصال الصيانة",
     editOrderTitle: "تعديل تفاصيل الطلب",
     saveChanges: "حفظ التعديلات",
     cancelBtn: "إلغاء",
-    funTitle: "استراحة الألعاب السينمائية",
-    funSub: "ألعاب ثلاثية الأبعاد بإضاءة وظلال وصوت ديناميكي",
+    funTitle: "حرب الحرارة: درع التبريد",
+    funSub: "أسقط وحوش الحرارة وحافظ على التبريد",
+    funHint: "اسحب لتحريك السفينة (النار تلقائية). التقط ❄ فريون و⚡ نار سريعة و🛡 درع، وتجنب الوحوش المنقضّة!",
     diffLabel: "المستوى:",
     diffEasy: "هادئ",
     diffNormal: "متوسط",
     diffHyper: "سريع",
     bestShort: "أعلى",
     hudScore: "النقاط",
-    hudLevel: "المشهد",
+    hudLevel: "الموجة",
     hudLives: "المحاولات",
-    moveRight: "يمين",
-    moveLeft: "يسار",
+    heroBadge: "الغردقة والبحر الأحمر",
+    heroTitle: "التبريد واقف؟ فنيّنا يوصلك بسرعة",
+    heroSub: "احجز زيارة فني، تابع طلبك لحظة بلحظة، وتواصل معنا على واتساب — كل ده من مكان واحد.",
+    step1T: "أرسل طلبك",
+    step1S: "املأ البيانات في دقيقة",
+    step2T: "تعيين الفني",
+    step2S: "يصلك تحديث بالحالة",
+    step3T: "التنفيذ",
+    step3S: "الفني يعمل في موقعك",
+    step4T: "الإنجاز والتقييم",
+    step4S: "قيّم الخدمة بعد الانتهاء",
+    heroBookBtn: "احجز فني الآن",
+    heroTrackBtn: "تتبع طلبي",
+    heroGameBtn: "العب حرب الحرارة",
+    featFast: "استجابة سريعة",
+    featTrack: "تتبع مباشر للطلب",
+    featWa: "دعم واتساب",
     svcTag1: "تكييف",
     svcTitle1: "تكييف سبليت ومركزي",
     svcSub1: "شحن فريون وصيانة شاملة",
@@ -975,13 +1049,7 @@ const I18N = {
     devIce: "صانعة ثلج",
     devContract: "عقد صيانة دورية",
     urgNormal: "عادي (خلال 24 ساعة)",
-    urgUrgent: "عاجل (توقف تبريد / طوارئ)",
-    g1Title: "1. مغامرة أمواج البحر الأحمر (3D)",
-    g1Desc: "مجسمات Three.js مع رذاذ ماء 3D وصوت أمواج",
-    g2Title: "2. بطل ركلات المرمى",
-    g2Desc: "سدد الكرة بضربة لولبية مع ومضات وأصوات الملعب",
-    g3Title: "3. قناص البالونات الطائرة",
-    g3Desc: "فجّر البالونات اللامعة مع موجات انفجار وأصوات فرقعة"
+    urgUrgent: "عاجل (توقف تبريد / طوارئ)"
   },
   en: {
     onlineNow: "Online",
@@ -993,10 +1061,10 @@ const I18N = {
     syncNow: "Sync Now",
     playNow: "Play Now",
     retryPlay: "Play Again",
-    gameOverTitle: "Scene Ended",
+    gameOverTitle: "Battle Over",
     lastOrderLabel: "Last Order:",
     followOrder: "Follow Order",
-    gamesBtn: "Games",
+    gamesBtn: "Heat Invaders",
     clearSaved: "Clear Saved Data",
     fastResponse: "Fast Response",
     tabBook: "Book Maintenance",
@@ -1025,6 +1093,7 @@ const I18N = {
     sendWhatsapp: "Send via WhatsApp",
     trackNow: "Track Now",
     printReceipt: "Print Receipt",
+    playWhileWait: "Play While Waiting",
     trackTitle: "Track Your Request",
     trackSub: "Enter your order code and phone number to view service status",
     prevOrders: "Recent Orders:",
@@ -1032,23 +1101,37 @@ const I18N = {
     phTrackCode: "Order Code (RSC-482910)",
     phTrackPhone: "Phone number on order",
     btnSearch: "Search",
-    qrTitle: "Scan Order Code",
-    qrHint: "Point camera at the code on your receipt",
     editOrderTitle: "Edit Order Details",
     saveChanges: "Save Changes",
     cancelBtn: "Cancel",
-    funTitle: "Cinematic Stylized Lounge",
-    funSub: "3D games with lighting, spray & dynamic audio",
+    funTitle: "Heat Invaders",
+    funSub: "Blast heat monsters, grab freon cans",
+    funHint: "Drag to move (auto-fire). Grab ❄ freon, ⚡ rapid & 🛡 shield, dodge diving monsters!",
     diffLabel: "Pace:",
     diffEasy: "Chill",
     diffNormal: "Normal",
     diffHyper: "Fast",
     bestShort: "Best",
     hudScore: "Score",
-    hudLevel: "Scene",
+    hudLevel: "Wave",
     hudLives: "Tries",
-    moveRight: "Right",
-    moveLeft: "Left",
+    heroBadge: "Hurghada & Red Sea",
+    heroTitle: "Cooling down? Our tech reaches you fast",
+    heroSub: "Book a technician, track your order live, and reach us on WhatsApp — all in one place.",
+    step1T: "Send Request",
+    step1S: "Fill the form in a minute",
+    step2T: "Tech Assigned",
+    step2S: "You get a status update",
+    step3T: "On-site Work",
+    step3S: "Technician is at your site",
+    step4T: "Done & Rate",
+    step4S: "Rate the service when finished",
+    heroBookBtn: "Book Technician Now",
+    heroTrackBtn: "Track My Order",
+    heroGameBtn: "Play Heat Invaders",
+    featFast: "Fast Response",
+    featTrack: "Live Order Tracking",
+    featWa: "WhatsApp Support",
     svcTag1: "HVAC",
     svcTitle1: "Split & Central AC",
     svcSub1: "Gas recharge & full service",
@@ -1068,17 +1151,11 @@ const I18N = {
     devIce: "Ice Maker",
     devContract: "Periodic Maintenance Contract",
     urgNormal: "Normal (Within 24h)",
-    urgUrgent: "Urgent (Cooling Stop / Emergency)",
-    g1Title: "1. Red Sea Jet-Ski 3D",
-    g1Desc: "Three.js meshes with 3D water spray & dynamic wave audio",
-    g2Title: "2. Cinematic Striker",
-    g2Desc: "Curve the ball with goal flash, shake & stadium SFX",
-    g3Title: "3. Sunset Balloon Pop",
-    g3Desc: "Pop balloons with shockwave rings & crisp pop audio"
+    urgUrgent: "Urgent (Cooling Stop / Emergency)"
   }
 };
-I18N.de = { ...I18N.en, funTitle: "Kino-Cartoon Spiele", gamesBtn: "Spiele" };
-I18N.ru = { ...I18N.en, funTitle: "Кинематографичные игры", gamesBtn: "Игры" };
+I18N.de = { ...I18N.en, funTitle: "Hitze-Invasion", gamesBtn: "Hitze-Invasion" };
+I18N.ru = { ...I18N.en, funTitle: "Тепловое вторжение", gamesBtn: "Тепловое вторжение" };
 
 const STATUS_MAP = {
   new:          { label: "طلب جديد — بانتظار المراجعة", color: "bg-sky-500/15 text-sky-400 border-sky-500/30", step: 1 },
@@ -1099,7 +1176,6 @@ let currentOrder = null;
 let lastCreatedOrder = null;
 let activeOrderUnsub = null;
 let trackSessionId = 0;
-let qrScanner = null;
 const runningGuards = new Set();
 let confirmCancelPending = false;
 let dbInitHandled = false;
@@ -1119,7 +1195,12 @@ function escapeHtml(str) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-function normalizePhone(p) { return String(p || "").replace(/\D/g, ""); }
+function normalizePhone(p) {
+  return String(p || "")
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/\D/g, "");
+}
 function coreMobileDigits(p) {
   let d = normalizePhone(p);
   if (d.startsWith("0020")) d = d.slice(4);
@@ -1497,7 +1578,7 @@ function renderMyRecentTickets() {
   container.innerHTML = list.map((t) => {
     const stInfo = STATUS_MAP[t.status] || STATUS_MAP.new;
     return `
-      <button type="button" onclick="quickTrack('${escapeHtml(t.code)}','${escapeHtml(t.phone)}')"
+      <button type="button" data-code="${escapeHtml(t.code)}" data-phone="${escapeHtml(t.phone)}" onclick="quickTrack(this.dataset.code, this.dataset.phone)"
         class="ui-ctrl px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-cyan-600/30 border border-slate-700 text-xs font-bold text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5 transition">
         <span dir="ltr">${escapeHtml(t.code)}</span>
         <span class="text-[10px] text-slate-500 dark:text-slate-400">(${escapeHtml(t.device || "")})</span>
@@ -1707,7 +1788,7 @@ function renderOrderDetails(o) {
         <div class="text-xs text-slate-400">رقم الطلب</div>
         <div class="flex items-center gap-2">
           <span class="text-xl font-black text-cyan-600 dark:text-cyan-400" dir="ltr">${escapeHtml(o.code)}</span>
-          <button type="button" onclick="copyText('${escapeHtml(o.code)}')" class="ui-ctrl px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition">
+          <button type="button" data-code="${escapeHtml(o.code)}" onclick="copyText(this.dataset.code)" class="ui-ctrl px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition">
             <i class="fa-regular fa-copy"></i>
           </button>
         </div>
@@ -1796,1259 +1877,448 @@ function printCurrentOrder() {
   window.print();
   area.classList.add("hidden");
 }
-function openQrScanner() {
-  document.getElementById("qr-modal").classList.remove("hidden");
-  if (typeof Html5Qrcode === "undefined") { toast("الكاميرا غير متاحة", "error"); return; }
-  qrScanner = new Html5Qrcode("qr-reader");
-  qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, (decoded) => {
-    document.getElementById("track-code-input").value = decoded.trim().toUpperCase();
-    closeQrScanner();
-    toast("تم قراءة الرمز بنجاح", "success");
-  }, () => {}).catch(() => { toast("تعذر تشغيل الكاميرا", "error"); closeQrScanner(); });
-}
-function closeQrScanner() {
-  document.getElementById("qr-modal").classList.add("hidden");
-  if (qrScanner) {
-    qrScanner.stop().catch(() => {}).finally(() => { try { qrScanner.clear(); } catch (_) {} qrScanner = null; });
-  }
-}
 
-/* ===== محرك الصوت الديناميكي (Web Audio API) ===== */
+/* ===== حرب الحرارة: درع التبريد (لعبة فضائية على طريقة حرب الفراخ) ===== */
 let audioCtx = null;
-let waveGain = null;
-let waveFilter = null;
 let isFunMuted = storageGet(localStorage, FUN_MUTE_KEY) === "true";
+let currentFunDiff = DIFF_CFG[storageGet(localStorage, FUN_DIFF_KEY)] ? storageGet(localStorage, FUN_DIFF_KEY) : "normal";
+let funAnimId = null, funCtx = null, funPaused = false, funState = null, lastFunTs = 0, funOpen = false;
+const funKeys = {};
 
 function syncMuteIcon() {
   const icon = document.getElementById("fun-mute-icon");
   if (icon) icon.className = isFunMuted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
 }
-
-function ensureAudioContext() {
-  if (isFunMuted) return null;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return null;
-  if (!audioCtx) audioCtx = new AC();
-  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-  return audioCtx;
-}
-
-function startWaveAmbience() {
-  if (isFunMuted) return;
-  const ctx = ensureAudioContext();
-  if (!ctx || waveGain) return;
-  try {
-    const bufferSize = ctx.sampleRate * 2;
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    let lastOut = 0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      data[i] = (lastOut + 0.035 * white) / 1.035;
-      lastOut = data[i];
-      data[i] *= 2.8;
-    }
-    const source = ctx.createBufferSource();
-    source.buffer = noiseBuffer;
-    source.loop = true;
-
-    waveFilter = ctx.createBiquadFilter();
-    waveFilter.type = "lowpass";
-    waveFilter.frequency.value = 320;
-
-    waveGain = ctx.createGain();
-    waveGain.gain.value = 0.045;
-
-    source.connect(waveFilter);
-    waveFilter.connect(waveGain);
-    waveGain.connect(ctx.destination);
-    source.start();
-    waveGain._source = source;
-  } catch (_) {}
-}
-
-function updateWaveAudio(speedFactor, airborne) {
-  if (!audioCtx || !waveGain || !waveFilter || isFunMuted) return;
-  try {
-    const now = audioCtx.currentTime;
-    const targetFreq = airborne ? 180 : Math.min(820, 260 + speedFactor * 28);
-    const targetGain = airborne ? 0.015 : 0.048;
-    waveFilter.frequency.setTargetAtTime(targetFreq, now, 0.08);
-    waveGain.gain.setTargetAtTime(targetGain, now, 0.08);
-  } catch (_) {}
-}
-
-function stopWaveAmbience() {
-  if (waveGain) {
-    try { waveGain._source?.stop?.(); } catch (_) {}
-    try { waveGain.disconnect(); } catch (_) {}
-    waveGain = null;
-    waveFilter = null;
-  }
-}
-
-function playJumpSound() {
-  if (isFunMuted) return;
-  const ctx = ensureAudioContext();
-  if (!ctx) return;
-  try {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(190, now);
-    osc.frequency.exponentialRampToValueAtTime(520, now + 0.18);
-    gain.gain.setValueAtTime(0.11, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.21);
-  } catch (_) {}
-}
-
-function playPearlSound() {
-  if (isFunMuted) return;
-  const ctx = ensureAudioContext();
-  if (!ctx) return;
-  try {
-    const now = ctx.currentTime;
-    [660, 880, 1174].forEach((f, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      const t0 = now + idx * 0.045;
-      osc.frequency.setValueAtTime(f, t0);
-      gain.gain.setValueAtTime(0.09, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + 0.17);
-    });
-  } catch (_) {}
-}
-
-function playHitSound() {
-  if (isFunMuted) return;
-  const ctx = ensureAudioContext();
-  if (!ctx) return;
-  try {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(145, now);
-    osc.frequency.exponentialRampToValueAtTime(48, now + 0.22);
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.25);
-  } catch (_) {}
-}
-
-function playKickSound() {
-  if (isFunMuted) return;
-  const ctx = ensureAudioContext();
-  if (!ctx) return;
-  try {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(240, now);
-    osc.frequency.exponentialRampToValueAtTime(75, now + 0.12);
-    gain.gain.setValueAtTime(0.16, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.14);
-  } catch (_) {}
-}
-
-function playGoalSound() {
-  if (isFunMuted) return;
-  const ctx = ensureAudioContext();
-  if (!ctx) return;
-  try {
-    const now = ctx.currentTime;
-    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      const t0 = now + idx * 0.055;
-      osc.frequency.setValueAtTime(freq, t0);
-      gain.gain.setValueAtTime(0.11, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + 0.23);
-    });
-  } catch (_) {}
-}
-
-function playPopSound(pitchBase = 420) {
-  if (isFunMuted) return;
-  const ctx = ensureAudioContext();
-  if (!ctx) return;
-  try {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(pitchBase, now);
-    osc.frequency.exponentialRampToValueAtTime(pitchBase * 2.1, now + 0.085);
-    gain.gain.setValueAtTime(0.12, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.1);
-  } catch (_) {}
-}
-
 function toggleFunMute() {
   isFunMuted = !isFunMuted;
   storageSet(localStorage, FUN_MUTE_KEY, String(isFunMuted));
   syncMuteIcon();
-  if (isFunMuted) {
-    stopWaveAmbience();
-  } else if (activeFunId === "jetski" && funState && !funState.over && !funPaused) {
-    startWaveAmbience();
-  }
 }
-
-/* ===== محرك الألعاب: Three.js 3D (مغامرة أمواج البحر الأحمر) + 2D للألعاب الأخرى ===== */
-let currentFunDiff = DIFF_CFG[storageGet(localStorage, FUN_DIFF_KEY)] ? storageGet(localStorage, FUN_DIFF_KEY) : "normal";
-let activeFunId = null;
-let funAnimId = null;
-let funCtx = null;
-let funPaused = false;
-let funState = null;
-let lastFunTs = 0;
-
-let t3Renderer = null, t3Scene = null, t3Camera = null, t3JetSki = null, t3SunLight = null, t3SeaMesh = null;
-let t3Items = [];
-let t3SprayParticles = [];
-let t3SprayGeo = null;
-let t3SprayMat = null;
-
-function getBestFun(id) {
-  return parseInt(storageGet(localStorage, FUN_BEST_KEYS[id] || FUN_BEST_KEYS.jetski, "0"), 10) || 0;
+function tone(freqs, type, dur, vol, gap, slideTo) {
+  if (isFunMuted) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    const now = audioCtx.currentTime;
+    freqs.forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = now + i * gap;
+      o.type = type;
+      o.frequency.setValueAtTime(f, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    });
+  } catch (_) {}
 }
-function saveBestFun(id, val) {
-  if (id && FUN_BEST_KEYS[id]) storageSet(localStorage, FUN_BEST_KEYS[id], String(Math.max(0, val || 0)));
-}
+const sfx = {
+  shoot: () => tone([900], "square", 0.05, 0.015, 0, 500),
+  boom: () => tone([190], "sawtooth", 0.2, 0.1, 0, 40),
+  hit: () => tone([150], "sawtooth", 0.3, 0.14, 0, 40),
+  power: () => tone([523, 659, 784, 1047], "triangle", 0.2, 0.1, 0.05),
+  wave: () => tone([392, 523, 659], "triangle", 0.25, 0.1, 0.1),
+  bomb: () => tone([300], "sawtooth", 0.5, 0.15, 0, 30),
+  dive: () => tone([700], "sine", 0.25, 0.05, 0, 250)
+};
+
+function getBestFun() { return parseInt(storageGet(localStorage, FUN_BEST_KEY, "0"), 10) || 0; }
 function refreshFunBests() {
-  ["jetski", "striker", "balloons"].forEach((id) => {
-    const el = document.getElementById(`lobby-best-${id}`);
-    if (el) el.textContent = String(getBestFun(id));
-  });
+  const el = document.getElementById("fun-best");
+  if (el) el.textContent = String(getBestFun());
 }
 function syncFunDiffButtons() {
-  ["easy", "normal", "hyper"].forEach((k) => {
-    const btn = document.getElementById(`diff-btn-${k}`);
-    if (btn) btn.classList.toggle("diff-pill-active", k === currentFunDiff);
-  });
+  ["easy", "normal", "hyper"].forEach((k) => document.getElementById(`diff-btn-${k}`)?.classList.toggle("diff-pill-active", k === currentFunDiff));
 }
 function setFunDifficulty(diff) {
   if (!DIFF_CFG[diff]) return;
   currentFunDiff = diff;
   storageSet(localStorage, FUN_DIFF_KEY, diff);
   syncFunDiffButtons();
-  if (activeFunId) launchFunGame(activeFunId);
+  if (funOpen) startFun();
 }
-
 function initFunCanvas2D() {
   const canvas = document.getElementById("fun-game-canvas");
   if (!canvas) return null;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = 340 * dpr;
   canvas.height = 360 * dpr;
-  const ctx = canvas.getContext("2d", { alpha: false });
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  funCtx = ctx;
-  return ctx;
+  funCtx = canvas.getContext("2d", { alpha: false });
+  funCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return funCtx;
 }
 
-function disposeThreeScene() {
-  for (const it of t3Items) {
-    if (it.mesh && t3Scene) t3Scene.remove(it.mesh);
-  }
-  t3Items = [];
-  for (const sp of t3SprayParticles) {
-    if (sp.mesh && t3Scene) t3Scene.remove(sp.mesh);
-  }
-  t3SprayParticles = [];
-  if (t3SprayGeo) { try { t3SprayGeo.dispose(); } catch (_) {} t3SprayGeo = null; }
-  if (t3SprayMat) { try { t3SprayMat.dispose(); } catch (_) {} t3SprayMat = null; }
-  if (t3Renderer) {
-    try { t3Renderer.dispose(); } catch (_) {}
-    t3Renderer = null;
-  }
-  t3Scene = null;
-  t3Camera = null;
-  t3JetSki = null;
-  t3SunLight = null;
-  t3SeaMesh = null;
-}
-
-function spawnThreeWaterSpray(x, y, z, count = 8, upwardBoost = 3.2, spread = 2.4) {
-  if (!t3Scene || !t3SprayGeo || !t3SprayMat) return;
-  const available = Math.max(0, MAX_SPRAY - t3SprayParticles.length);
-  const actualCount = Math.min(count, available);
-  for (let i = 0; i < actualCount; i++) {
-    const mesh = new THREE.Mesh(t3SprayGeo, t3SprayMat);
-    const ox = (Math.random() - 0.5) * 0.9;
-    const oz = (Math.random() - 0.5) * 0.8;
-    mesh.position.set(x + ox, Math.max(0.08, y), z + oz);
-    const s = 0.65 + Math.random() * 0.9;
-    mesh.scale.setScalar(s);
-    t3Scene.add(mesh);
-    t3SprayParticles.push({
-      mesh,
-      vx: (Math.random() - 0.5) * spread * 2.2,
-      vy: upwardBoost * (0.65 + Math.random() * 0.75),
-      vz: 2.5 + Math.random() * 5.0,
-      life: 0.35 + Math.random() * 0.25,
-      maxLife: 0.6
-    });
-  }
-}
-
-function stepThreeWaterSpray(dt) {
-  if (!t3Scene) return;
-  const next = [];
-  for (const sp of t3SprayParticles) {
-    sp.life -= dt;
-    if (sp.life <= 0) {
-      t3Scene.remove(sp.mesh);
-      continue;
-    }
-    sp.mesh.position.x += sp.vx * dt;
-    sp.mesh.position.y += sp.vy * dt;
-    sp.mesh.position.z += sp.vz * dt;
-    sp.vy -= 14.5 * dt;
-    const ratio = Math.max(0.05, sp.life / sp.maxLife);
-    sp.mesh.scale.setScalar(ratio);
-    next.push(sp);
-  }
-  t3SprayParticles = next;
-}
-
-function buildJetSkiMesh() {
-  const group = new THREE.Group();
-  const hullMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.25, metalness: 0.35 });
-  const deckMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.2 });
-
-  const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 2.3), hullMat);
-  baseMesh.position.set(0, 0.22, 0);
-  baseMesh.castShadow = true;
-  baseMesh.receiveShadow = true;
-  group.add(baseMesh);
-
-  const noseGeo = new THREE.ConeGeometry(0.75, 1.35, 4);
-  noseGeo.rotateX(-Math.PI / 2);
-  noseGeo.rotateY(Math.PI / 4);
-  const noseMesh = new THREE.Mesh(noseGeo, deckMat);
-  noseMesh.position.set(0, 0.32, -1.65);
-  noseMesh.castShadow = true;
-  group.add(noseMesh);
-
-  const seatMesh = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.22, 1.05), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
-  seatMesh.position.set(0, 0.48, 0.15);
-  seatMesh.castShadow = true;
-  group.add(seatMesh);
-
-  const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.65, 12), new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 }));
-  torsoMesh.position.set(0, 0.85, 0.1);
-  torsoMesh.castShadow = true;
-  group.add(torsoMesh);
-
-  const helmetMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.2, metalness: 0.25 }));
-  helmetMesh.position.set(0, 1.32, 0.08);
-  helmetMesh.castShadow = true;
-  group.add(helmetMesh);
-
-  const visorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.24), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.7 }));
-  visorMesh.position.set(0, 1.33, -0.15);
-  group.add(visorMesh);
-
-  return group;
-}
-
-function createThreeWorldItem(type, lane) {
-  const laneX = [-2.5, 0, 2.5][lane];
-  const zStart = -44;
-  let mesh;
-
-  if (type === "pearl") {
-    mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.55, 20, 20),
-      new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x0ea5e9, emissiveIntensity: 0.45, roughness: 0.12, metalness: 0.65 })
-    );
-    mesh.position.set(laneX, 0.85, zStart);
-    mesh.castShadow = true;
-  } else if (type === "ramp") {
-    mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1.55, 0.45, 2.2),
-      new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.25, roughness: 0.35 })
-    );
-    mesh.rotation.x = -0.22;
-    mesh.position.set(laneX, 0.22, zStart);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-  } else {
-    const g = new THREE.Group();
-    const buoy = new THREE.Mesh(new THREE.SphereGeometry(0.68, 16, 16), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.15 }));
-    buoy.position.y = 0.55;
-    buoy.castShadow = true;
-    g.add(buoy);
-    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.22, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }));
-    stripe.position.y = 0.55;
-    g.add(stripe);
-    g.position.set(laneX, 0, zStart);
-    mesh = g;
-  }
-
-  t3Scene.add(mesh);
-  return { lane, type, mesh, hit: false };
-}
-
-function initThreeJetSkiScene() {
-  disposeThreeScene();
-  const canvas = document.getElementById("fun-game-canvas");
-  if (!canvas || typeof THREE === "undefined") return false;
-
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = 340 * dpr;
-  canvas.height = 360 * dpr;
-
-  t3Renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  t3Renderer.setPixelRatio(dpr);
-  t3Renderer.setSize(340, 360, false);
-  t3Renderer.shadowMap.enabled = true;
-  t3Renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  t3Renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  t3Renderer.toneMappingExposure = 1.15;
-
-  t3Scene = new THREE.Scene();
-  t3Scene.background = new THREE.Color(0x2e1065);
-  t3Scene.fog = new THREE.FogExp2(0x7c2d12, 0.022);
-
-  t3Camera = new THREE.PerspectiveCamera(56, 340 / 360, 0.1, 120);
-  t3Camera.position.set(0, 4.2, 7.2);
-  t3Camera.lookAt(0, 0.9, -8);
-
-  const hemiLight = new THREE.HemisphereLight(0xfdba74, 0x0369a1, 0.95);
-  t3Scene.add(hemiLight);
-
-  t3SunLight = new THREE.DirectionalLight(0xffedd5, 2.2);
-  t3SunLight.position.set(7, 11, -14);
-  t3SunLight.castShadow = true;
-  t3SunLight.shadow.mapSize.width = 1024;
-  t3SunLight.shadow.mapSize.height = 1024;
-  t3SunLight.shadow.camera.near = 1;
-  t3SunLight.shadow.camera.far = 55;
-  const d = 10;
-  t3SunLight.shadow.camera.left = -d;
-  t3SunLight.shadow.camera.right = d;
-  t3SunLight.shadow.camera.top = d;
-  t3SunLight.shadow.camera.bottom = -d;
-  t3SunLight.shadow.bias = -0.0005;
-  t3Scene.add(t3SunLight);
-
-  const rimLight = new THREE.SpotLight(0x38bdf8, 1.6, 35, Math.PI / 4, 0.5);
-  rimLight.position.set(-6, 7, 5);
-  t3Scene.add(rimLight);
-
-  const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(4.5, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
-  sunDisc.position.set(0, 5.5, -58);
-  t3Scene.add(sunDisc);
-
-  const seaGeo = new THREE.PlaneGeometry(36, 90, 48, 80);
-  seaGeo.rotateX(-Math.PI / 2);
-  const posAttr = seaGeo.attributes.position;
-  for (let i = 0; i < posAttr.count; i++) {
-    posAttr.setY(i, Math.sin(posAttr.getX(i) * 0.65) * 0.14 + Math.cos(posAttr.getZ(i) * 0.45) * 0.16);
-  }
-  seaGeo.computeVertexNormals();
-
-  const seaMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x082f49, emissiveIntensity: 0.35, roughness: 0.18, metalness: 0.55 });
-  t3SeaMesh = new THREE.Mesh(seaGeo, seaMat);
-  t3SeaMesh.position.set(0, 0, -24);
-  t3SeaMesh.receiveShadow = true;
-  t3Scene.add(t3SeaMesh);
-
-  t3SprayGeo = new THREE.DodecahedronGeometry(0.14, 0);
-  t3SprayMat = new THREE.MeshStandardMaterial({
-    color: 0xe0f2fe,
-    emissive: 0x38bdf8,
-    emissiveIntensity: 0.35,
-    roughness: 0.15
-  });
-
-  t3JetSki = buildJetSkiMesh();
-  t3JetSki.position.set(0, 0, 2.2);
-  t3Scene.add(t3JetSki);
-
-  return true;
-}
-
-function openFunLounge() {
-  document.getElementById("fun-lounge-modal").classList.remove("hidden");
-  showFunLobby();
-}
-function closeFunLounge() {
-  if (funAnimId) { cancelAnimationFrame(funAnimId); funAnimId = null; }
-  stopWaveAmbience();
-  disposeThreeScene();
+function startFun() {
+  if (funAnimId) cancelAnimationFrame(funAnimId);
+  funAnimId = null;
   document.getElementById("fun-3d-overlay")?.classList.add("hidden");
-  activeFunId = null;
-  funState = null;
-  funPaused = false;
-  document.getElementById("fun-lounge-modal").classList.add("hidden");
-  refreshFunBests();
-}
-function showFunLobby() {
-  if (funAnimId) { cancelAnimationFrame(funAnimId); funAnimId = null; }
-  stopWaveAmbience();
-  disposeThreeScene();
-  document.getElementById("fun-3d-overlay")?.classList.add("hidden");
-  activeFunId = null;
-  funState = null;
-  funPaused = false;
-  refreshFunBests();
-  const dict = I18N[currentLang] || I18N.ar;
-  document.getElementById("fun-modal-title").innerHTML = `<i class="fa-solid fa-gamepad text-cyan-500"></i> <span>${escapeHtml(dict.funTitle)}</span>`;
-  document.getElementById("fun-stage-subtitle").textContent = dict.funSub;
-  document.getElementById("fun-hub-btn").classList.add("hidden");
-  document.getElementById("fun-pause-btn").classList.add("hidden");
-  document.getElementById("fun-play-area").classList.add("hidden");
-  document.getElementById("fun-lobby").classList.remove("hidden");
-}
-function toggleFunPause() {
-  if (!activeFunId || !funState || funState.over) return;
-  funPaused = !funPaused;
-  document.getElementById("fun-pause-icon").className = funPaused ? "fa-solid fa-play" : "fa-solid fa-pause";
-  if (funPaused) {
-    stopWaveAmbience();
-  } else {
-    if (activeFunId === "jetski") startWaveAmbience();
-    if (!funAnimId) {
-      lastFunTs = performance.now();
-      funAnimId = requestAnimationFrame(funLoop);
-    }
-  }
-}
-function restartFunGame() {
-  if (activeFunId) launchFunGame(activeFunId);
-}
-function shiftSkiLane(dir) {
-  if (activeFunId !== "jetski" || !funState || funState.over || funPaused) return;
-  funState.skiLane = Math.max(0, Math.min(2, funState.skiLane + dir));
-  spawnThreeWaterSpray(funState.skiX, 0.1, 2.2, 5, 2.0, 2.6);
-}
-function jumpSki() {
-  if (activeFunId !== "jetski" || !funState || funState.over || funPaused) return;
-  if (funState.skiY <= 0.02) {
-    funState.skiVy = 7.6;
-    playJumpSound();
-    spawnThreeWaterSpray(funState.skiX, 0.12, 2.4, 14, 4.2, 3.2);
-  }
-}
-
-function launchFunGame(id) {
-  if (funAnimId) { cancelAnimationFrame(funAnimId); funAnimId = null; }
-  stopWaveAmbience();
-  disposeThreeScene();
-  document.getElementById("fun-3d-overlay")?.classList.add("hidden");
-
-  activeFunId = id;
   funPaused = false;
   document.getElementById("fun-pause-icon").className = "fa-solid fa-pause";
-
-  const dict = I18N[currentLang] || I18N.ar;
-  const idx = id === "jetski" ? 1 : (id === "striker" ? 2 : 3);
-  document.getElementById("fun-modal-title").innerHTML = `<i class="fa-solid fa-gamepad text-cyan-500"></i> <span>${escapeHtml(dict[`g${idx}Title`])}</span>`;
-  document.getElementById("fun-stage-subtitle").textContent = dict[`g${idx}Desc`];
-  document.getElementById("fun-lobby").classList.add("hidden");
-  document.getElementById("fun-play-area").classList.remove("hidden");
-  document.getElementById("fun-hub-btn").classList.remove("hidden");
-  document.getElementById("fun-pause-btn").classList.remove("hidden");
-  document.getElementById("fun-lane-controls").classList.toggle("hidden", id !== "jetski");
-
   const cfg = DIFF_CFG[currentFunDiff] || DIFF_CFG.normal;
   funState = {
-    id,
-    score: 0,
-    best: getBestFun(id),
-    level: 1,
-    lives: cfg.lives,
-    over: false,
-    time: 0,
-    particles: [],
-    rings: [],
-    flashAlpha: 0,
-    flashColor: "rgba(255,255,255,0.45)",
-    shakeTime: 0,
-    shakeMag: 0,
-    skiLane: 1, skiX: 0, skiY: 0, skiVy: 0, spawnTimer: 0, wakeTimer: 0, wasAirborne: false,
-    ballX: 170, ballY: 308, ballVx: 0, ballVy: 0, ballCurve: 0,
-    ballFlying: false, ballScored: false, dragStart: null, dragCurr: null, activePointerId: null,
-    keeperX: 170, keeperDir: 1,
-    balloons: [], balloonSpawn: 0, clouds: [
-      { x: 65, y: 72, s: 1.0 }, { x: 245, y: 112, s: 0.85 }, { x: 145, y: 175, s: 1.15 }
-    ]
+    score: 0, best: getBestFun(), level: 1, lives: cfg.lives, over: false, time: 0,
+    x: 170, tx: 170, cd: 0, weapon: 1, shield: 0, rapid: 0, inv: 0, wave: 0, wait: 0.6, fx: 0, fy: 0, fdir: 1,
+    combo: 0, comboT: 0, diveT: 4, banner: null, drag: false, pointerId: null,
+    bullets: [], enemies: [], eb: [], drops: [], particles: [], floaters: [], shake: 0, flash: 0, flashColor: "#ef4444",
+    stars: Array.from({ length: 40 }, () => ({ x: Math.random() * 340, y: Math.random() * 360, s: 10 + Math.random() * 50, r: 0.4 + Math.random() * 1.6 }))
   };
-
-  if (id === "jetski") {
-    initThreeJetSkiScene();
-    startWaveAmbience();
-  } else {
-    initFunCanvas2D();
-  }
-
+  initFunCanvas2D();
   updateFunHud();
   lastFunTs = performance.now();
   funAnimId = requestAnimationFrame(funLoop);
 }
-
-function triggerScreenShake(duration = 0.18, mag = 5) {
-  if (!funState) return;
-  funState.shakeTime = Math.max(funState.shakeTime, duration);
-  funState.shakeMag = Math.max(funState.shakeMag, mag);
+function restartFunGame() { startFun(); }
+function openFunLounge() {
+  document.getElementById("fun-lounge-modal").classList.remove("hidden");
+  funOpen = true;
+  startFun();
 }
-
-function triggerFlash(color = "rgba(255,255,255,0.45)", alpha = 0.45) {
-  if (!funState) return;
-  funState.flashColor = color;
-  funState.flashAlpha = Math.max(funState.flashAlpha, alpha);
+function closeFunLounge() {
+  if (funAnimId) cancelAnimationFrame(funAnimId);
+  funAnimId = null; funOpen = false; funState = null; funPaused = false;
+  document.getElementById("fun-3d-overlay")?.classList.add("hidden");
+  document.getElementById("fun-lounge-modal").classList.add("hidden");
+  refreshFunBests();
 }
-
-function spawnShockRing(x, y, color = "#38bdf8", maxR = 46) {
-  if (!funState || funState.rings.length >= MAX_RINGS) return;
-  funState.rings.push({ x, y, r: 6, maxR, color, life: 0.42, maxLife: 0.42 });
-}
-
-function spawnCinematicBurst(x, y, colors, count = 14) {
-  if (!funState) return;
-  const available = Math.max(0, MAX_PARTICLES - funState.particles.length);
-  const actualCount = Math.min(count, available);
-  for (let i = 0; i < actualCount; i++) {
-    const ang = (Math.PI * 2 * i) / Math.max(1, actualCount) + Math.random() * 0.4;
-    const spd = 60 + Math.random() * 140;
-    funState.particles.push({
-      x, y,
-      vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd - 30,
-      r: 3 + Math.random() * 4,
-      life: 0.55 + Math.random() * 0.25,
-      maxLife: 0.8,
-      color: colors[i % colors.length]
-    });
-  }
-}
-
-function stepRings(ctx, dt) {
-  if (!funState) return;
-  const next = [];
-  for (const rg of funState.rings) {
-    rg.life -= dt;
-    if (rg.life <= 0) continue;
-    const prog = 1 - rg.life / rg.maxLife;
-    rg.r = 6 + (rg.maxR - 6) * prog;
-    next.push(rg);
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, rg.life / rg.maxLife);
-    ctx.strokeStyle = rg.color;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-  funState.rings = next;
-}
-
-function stepParticles(ctx, dt) {
-  if (!funState) return;
-  const next = [];
-  for (const p of funState.particles) {
-    p.life -= dt;
-    if (p.life <= 0) continue;
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.vy += 180 * dt;
-    next.push(p);
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-    ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 10;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-  funState.particles = next;
-}
-
-function apply2DCameraEffects(ctx, dt) {
-  if (!funState) return;
-  if (funState.shakeTime > 0) {
-    funState.shakeTime = Math.max(0, funState.shakeTime - dt);
-    const sx = (Math.random() - 0.5) * funState.shakeMag * 2;
-    const sy = (Math.random() - 0.5) * funState.shakeMag * 2;
-    ctx.translate(sx, sy);
-    if (funState.shakeTime === 0) funState.shakeMag = 0;
-  }
-  if (funState.flashAlpha > 0) {
-    ctx.save();
-    ctx.fillStyle = funState.flashColor;
-    ctx.globalAlpha = Math.min(0.65, funState.flashAlpha);
-    ctx.fillRect(-10, -10, 360, 380);
-    ctx.restore();
-    funState.flashAlpha = Math.max(0, funState.flashAlpha - dt * 2.2);
-  }
-}
-
-function addFunScore(pts) {
+function toggleFunPause() {
   if (!funState || funState.over) return;
-  const cfg = DIFF_CFG[currentFunDiff] || DIFF_CFG.normal;
-  funState.score += Math.max(1, Math.round(pts * cfg.scoreMult));
-  if (funState.score > funState.best) {
-    funState.best = funState.score;
-    saveBestFun(funState.id, funState.best);
+  funPaused = !funPaused;
+  document.getElementById("fun-pause-icon").className = funPaused ? "fa-solid fa-play" : "fa-solid fa-pause";
+  if (funPaused) {
+    if (funCtx) {
+      funCtx.fillStyle = "rgba(2,6,23,0.55)"; funCtx.fillRect(0, 0, 340, 360);
+      funCtx.fillStyle = "#fff"; funCtx.font = "900 22px Cairo, sans-serif"; funCtx.textAlign = "center";
+      funCtx.fillText("⏸", 170, 185);
+    }
+  } else if (!funAnimId) {
+    lastFunTs = performance.now();
+    funAnimId = requestAnimationFrame(funLoop);
   }
-  funState.level = 1 + Math.floor(funState.score / 85);
-  updateFunHud();
 }
-
-function damageFun() {
-  if (!funState || funState.over) return;
-  funState.lives -= 1;
-  if (funState.lives <= 0) {
-    funState.lives = 0;
-    funState.over = true;
-    stopWaveAmbience();
-  }
-  updateFunHud();
-}
-
 function updateFunHud() {
   if (!funState) return;
   document.getElementById("fun-score").textContent = String(funState.score);
   document.getElementById("fun-level").textContent = String(funState.level);
   document.getElementById("fun-best").textContent = String(funState.best);
-  let hearts = "";
-  for (let i = 0; i < funState.lives; i++) hearts += '<i class="fa-solid fa-heart mx-0.5"></i>';
-  document.getElementById("fun-lives").innerHTML = hearts || "0";
+  document.getElementById("fun-lives").innerHTML = '<i class="fa-solid fa-heart mx-0.5"></i>'.repeat(funState.lives) || "0";
 }
-
-function showThreeGameOverOverlay() {
-  const dict = I18N[currentLang] || I18N.ar;
-  const ov = document.getElementById("fun-3d-overlay");
-  if (!ov) return;
-  document.getElementById("fun-3d-over-title").textContent = dict.gameOverTitle;
-  document.getElementById("fun-3d-over-stats").textContent = `${dict.hudScore}: ${funState.score}  |  ${dict.bestShort}: ${funState.best}`;
-  ov.classList.remove("hidden");
-}
-
-function funLoop(ts) {
-  funAnimId = null;
-  if (!activeFunId || !funState || funPaused) return;
-  const dt = Math.min(0.05, Math.max(0.001, (ts - (lastFunTs || ts)) / 1000));
-  lastFunTs = ts;
-  funState.time += dt;
-
-  if (funState.id === "jetski") {
-    stepThreeJetSki(dt);
-    if (funState.over) {
-      showThreeGameOverOverlay();
-      return;
-    }
-    funAnimId = requestAnimationFrame(funLoop);
-    return;
-  }
-
-  const ctx = funCtx || initFunCanvas2D();
-  if (!ctx) return;
-
-  ctx.save();
-  try {
-    apply2DCameraEffects(ctx, dt);
-
-    if (funState.id === "striker") stepStriker(ctx, dt);
-    else stepBalloons(ctx, dt);
-
-    stepRings(ctx, dt);
-    stepParticles(ctx, dt);
-
-    if (funState.over) {
-      drawFunGameOver2D(ctx);
-      return;
-    }
-  } finally {
-    ctx.restore();
-  }
-  funAnimId = requestAnimationFrame(funLoop);
-}
-
-/* 1. مغامرة أمواج البحر الأحمر بمجسمات Three.js 3D ورذاذ ماء وصوت ديناميكي */
-function stepThreeJetSki(dt) {
-  if (!t3Renderer || !t3Scene || !t3Camera || !t3JetSki) return;
+function addFunScore(base) {
   const cfg = DIFF_CFG[currentFunDiff] || DIFF_CFG.normal;
-  const forwardSpeed = (16 + funState.level * 2.2) * cfg.speedMult;
-
-  if (t3SeaMesh) {
-    t3SeaMesh.position.z = -24 + ((funState.time * forwardSpeed * 0.45) % 4.5);
+  const pts = Math.max(1, Math.round(base * cfg.scoreMult));
+  funState.score += pts;
+  if (funState.score > funState.best) { funState.best = funState.score; storageSet(localStorage, FUN_BEST_KEY, String(funState.best)); }
+  updateFunHud();
+  return pts;
+}
+function burst(x, y, colors, n = 12) {
+  for (let i = 0; i < n && funState.particles.length < MAX_PARTICLES; i++) {
+    const a = Math.random() * 6.28, sp = 40 + Math.random() * 130;
+    funState.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 1.5 + Math.random() * 3, life: 0.55, color: colors[i % colors.length] });
   }
+}
+function floater(x, y, text, color) { funState.floaters.push({ x, y, text, color, life: 1.3 }); }
 
-  funState.spawnTimer += dt * cfg.rateMult;
-  if (funState.spawnTimer >= Math.max(0.55, 1.15 - funState.level * 0.04)) {
-    funState.spawnTimer = 0;
-    const lane = Math.floor(Math.random() * 3);
-    const r = Math.random();
-    const type = r < 0.45 ? "pearl" : (r < 0.72 ? "ramp" : "buoy");
-    t3Items.push(createThreeWorldItem(type, lane));
-  }
-
-  let landedNow = false;
-  if (funState.skiY > 0 || funState.skiVy !== 0) {
-    funState.skiY += funState.skiVy * dt;
-    funState.skiVy -= 19.5 * dt;
-    if (funState.skiY <= 0) {
-      funState.skiY = 0;
-      funState.skiVy = 0;
-      if (funState.wasAirborne) landedNow = true;
+function spawnWave() {
+  const s = funState;
+  s.wave++; s.level = s.wave; s.fx = 0; s.fy = 0; s.fdir = 1; s.diveT = 3;
+  const hp = 1 + Math.floor(s.wave / 4);
+  if (s.wave % 5 === 0) {
+    const m = 30 + s.wave * 5;
+    s.enemies.push({ type: "boss", x: 170, y: 78, bx: 170, by: 78, r: 34, hp: m, max: m, cd: 1.2, cd2: 0.5, ang: 0 });
+    s.banner = { text: "⚠ الضاغط المعطّل!", life: 2, color: "#fca5a5" };
+  } else {
+    const rows = Math.min(4, 2 + Math.floor(s.wave / 2)), pat = s.wave % 3;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < 6; c++) {
+      const by = 40 + r * 36 + (pat === 1 ? Math.abs(c - 2.5) * 12 : pat === 2 ? Math.sin(c * 1.3) * 12 : 0);
+      s.enemies.push({ type: "grunt", bx: 45 + c * 50, by, x: 0, y: 0, r: 13, hp, max: hp, dive: false });
     }
+    s.banner = { text: "الموجة " + s.wave, life: 1.6, color: "#7dd3fc" };
   }
-  funState.wasAirborne = funState.skiY > 0.04;
+  sfx.wave();
+}
+function hurt() {
+  const s = funState;
+  if (s.inv > 0 || s.over) return;
+  s.inv = 1.4; s.combo = 0; s.comboT = 0;
+  if (s.shield > 0) { s.shield = 0; sfx.power(); burst(s.x, 306, ["#7dd3fc", "#fff"], 14); return; }
+  s.lives--; s.weapon = Math.max(1, s.weapon - 1); s.shake = 0.3; s.flash = 0.4; s.flashColor = "#ef4444";
+  sfx.hit(); burst(s.x, 306, ["#ef4444", "#fbbf24"], 18);
+  if (s.lives <= 0) { s.lives = 0; s.over = true; }
+  updateFunHud();
+}
+function removeEnemy(e) {
+  const s = funState;
+  const i = s.enemies.indexOf(e);
+  if (i >= 0) s.enemies.splice(i, 1);
+  if (!s.enemies.length) s.wait = 1.6;
+}
+function killEnemy(e, silent) {
+  const s = funState;
+  removeEnemy(e);
+  burst(e.x, e.y, ["#fde047", "#f97316", "#ef4444"], e.type === "boss" ? 40 : silent ? 8 : 14);
+  sfx.boom();
+  if (silent) return;
+  s.combo = s.comboT > 0 ? s.combo + 1 : 1; s.comboT = 1.6;
+  const mult = Math.min(4, 1 + Math.floor(s.combo / 4));
+  const pts = addFunScore((e.type === "boss" ? 200 : e.dive ? 20 : 10) * mult);
+  floater(e.x, e.y, "+" + pts, "#fde047");
+  if (e.type === "boss") { s.shake = 0.4; s.lives = Math.min(5, s.lives + 1); updateFunHud(); }
+  const r = Math.random();
+  if (e.type === "boss" || r < 0.09) s.drops.push({ type: "freon", x: e.x, y: e.y });
+  else if (r < 0.13) s.drops.push({ type: "shield", x: e.x, y: e.y });
+  else if (r < 0.17) s.drops.push({ type: "rapid", x: e.x, y: e.y });
+  else if (r < 0.2) s.drops.push({ type: "bomb", x: e.x, y: e.y });
+  if (!s.enemies.length) floater(170, 120, "مكافأة +" + addFunScore(30 * s.wave), "#fde047");
+}
+function freezeBlast() {
+  const s = funState;
+  sfx.bomb(); s.eb = []; s.flash = 0.6; s.flashColor = "#bae6fd"; s.shake = 0.35;
+  for (const e of s.enemies.slice()) { e.hp -= 3; burst(e.x, e.y, ["#e0f2fe", "#38bdf8"], 8); if (e.hp <= 0) killEnemy(e); }
+}
 
-  const targetX = [-2.5, 0, 2.5][funState.skiLane];
-  const prevX = funState.skiX;
-  funState.skiX += (targetX - funState.skiX) * Math.min(1, 12 * dt);
-
-  if (landedNow) {
-    spawnThreeWaterSpray(funState.skiX, 0.12, 2.2, 18, 4.5, 3.6);
-  } else if (funState.skiY <= 0.04) {
-    funState.wakeTimer += dt;
-    if (funState.wakeTimer >= 0.065) {
-      funState.wakeTimer = 0;
-      spawnThreeWaterSpray(funState.skiX, 0.08, 3.1, 2, 1.8, 1.5);
-    }
+function stepFun(dt) {
+  const s = funState, cfg = DIFF_CFG[currentFunDiff] || DIFF_CFG.normal;
+  s.time += dt;
+  const dir = (funKeys.right ? 1 : 0) - (funKeys.left ? 1 : 0);
+  if (dir) s.tx = Math.max(20, Math.min(320, s.tx + dir * 290 * dt));
+  s.x += (s.tx - s.x) * Math.min(1, 18 * dt);
+  s.inv = Math.max(0, s.inv - dt); s.rapid = Math.max(0, s.rapid - dt); s.comboT -= dt;
+  if (s.comboT <= 0) s.combo = 0;
+  if (s.banner && (s.banner.life -= dt) <= 0) s.banner = null;
+  s.cd -= dt;
+  if (s.cd <= 0) {
+    s.cd = s.rapid > 0 ? 0.11 : 0.2;
+    const offs = s.weapon === 1 ? [[0, 0]] : s.weapon === 2 ? [[-7, 0], [7, 0]] : [[-8, -45], [0, 0], [8, 45]];
+    for (const [ox, vx] of offs) s.bullets.push({ x: s.x + ox, y: 290, vx });
+    sfx.shoot();
   }
+  s.bullets = s.bullets.filter((b) => { b.y -= 430 * dt; b.x += b.vx * dt; return b.y > -12; });
 
-  stepThreeWaterSpray(dt);
-  updateWaveAudio(forwardSpeed, funState.skiY > 0.15);
-
-  t3JetSki.position.set(funState.skiX, funState.skiY + Math.sin(funState.time * 11) * 0.05, 2.2);
-  t3JetSki.rotation.z = (prevX - funState.skiX) * 2.4;
-  t3JetSki.rotation.x = funState.skiVy > 0 ? 0.22 : (funState.skiY > 0 ? -0.14 : Math.sin(funState.time * 9) * 0.04);
-
-  t3Camera.position.x += (funState.skiX * 0.35 - t3Camera.position.x) * Math.min(1, 5 * dt);
-  t3Camera.lookAt(funState.skiX * 0.2, 0.9, -8);
-
-  const kept = [];
-  for (const it of t3Items) {
-    it.mesh.position.z += forwardSpeed * dt;
-    if (it.type === "pearl") {
-      it.mesh.rotation.y += 2.6 * dt;
-      it.mesh.position.y = 0.85 + Math.sin(funState.time * 4 + it.mesh.position.z) * 0.14;
-    }
-
-    const zDist = Math.abs(it.mesh.position.z - 2.2);
-    const xDist = Math.abs(it.mesh.position.x - funState.skiX);
-
-    if (!it.hit && zDist < 1.15 && xDist < 1.05) {
-      if (it.type === "pearl") {
-        it.hit = true;
-        addFunScore(20);
-        playPearlSound();
-        spawnThreeWaterSpray(it.mesh.position.x, 0.6, it.mesh.position.z, 10, 3.4, 2.5);
-        t3Scene.remove(it.mesh);
-        continue;
-      } else if (it.type === "ramp") {
-        it.hit = true;
-        funState.skiVy = 9.2;
-        addFunScore(30);
-        playJumpSound();
-        spawnThreeWaterSpray(funState.skiX, 0.15, 2.2, 16, 4.8, 3.4);
-      } else if (it.type === "buoy" && funState.skiY < 0.75) {
-        it.hit = true;
-        playHitSound();
-        spawnThreeWaterSpray(funState.skiX, 0.25, 2.2, 20, 4.2, 3.8);
-        damageFun();
-        t3Scene.remove(it.mesh);
-        continue;
+  if (!s.enemies.length) { s.wait -= dt; if (s.wait <= 0) spawnWave(); }
+  const grunts = s.enemies.filter((e) => e.type === "grunt");
+  const forming = grunts.filter((e) => !e.dive);
+  if (forming.length) {
+    s.fx += s.fdir * (34 + s.wave * 4) * cfg.speedMult * dt;
+    const minx = Math.min(...forming.map((e) => e.bx)) + s.fx, maxx = Math.max(...forming.map((e) => e.bx)) + s.fx;
+    if (maxx > 322) { s.fdir = -1; s.fy += 10; } else if (minx < 18) { s.fdir = 1; s.fy += 10; }
+  }
+  s.diveT -= dt;
+  if (s.diveT <= 0 && s.wave >= 2 && forming.length > 2) {
+    const e = forming[Math.floor(Math.random() * forming.length)];
+    e.dive = true; e.x0 = e.x; e.y0 = e.y; e.tx = s.x; e.t = 0;
+    s.diveT = Math.max(1.6, 5.5 - s.wave * 0.3) / cfg.rateMult;
+    sfx.dive();
+  }
+  for (const e of s.enemies) {
+    if (e.type === "boss") {
+      e.x = 170 + Math.sin(s.time * 0.9) * 105; e.y = 78 + Math.sin(s.time * 1.7) * 8;
+      e.cd -= dt;
+      if (e.cd <= 0) { e.cd = 1.0 / cfg.rateMult; for (const vx of [-70, 0, 70]) s.eb.push({ x: e.x, y: e.y + 30, vx, vy: 150 * cfg.speedMult }); }
+      if (e.hp < e.max / 2) {
+        e.cd2 -= dt;
+        if (e.cd2 <= 0) { e.cd2 = 0.2 / cfg.rateMult; e.ang += 0.55; s.eb.push({ x: e.x, y: e.y + 28, vx: Math.cos(e.ang) * 110, vy: 95 + Math.abs(Math.sin(e.ang)) * 55 }); }
       }
-    }
-
-    if (it.mesh.position.z < 9) {
-      kept.push(it);
+    } else if (e.dive) {
+      e.t += dt * 0.55 * cfg.speedMult;
+      e.x = e.x0 + (e.tx - e.x0) * e.t + Math.sin(e.t * 12) * 14;
+      e.y = e.y0 + (350 - e.y0) * e.t;
     } else {
-      t3Scene.remove(it.mesh);
+      e.x = e.bx + s.fx; e.y = e.by + s.fy + Math.sin(s.time * 2 + e.bx * 0.05) * 3;
     }
   }
-  t3Items = kept;
-
-  t3Renderer.render(t3Scene, t3Camera);
-}
-
-/* 2. بطل ركلات المرمى */
-function stepStriker(ctx, dt) {
-  const cfg = DIFF_CFG[currentFunDiff] || DIFF_CFG.normal;
-  const bg = ctx.createLinearGradient(0, 0, 0, 210);
-  bg.addColorStop(0, "#020617");
-  bg.addColorStop(1, "#0f172a");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 340, 210);
-
-  ctx.save();
-  const beam1 = ctx.createLinearGradient(40, 0, 170, 210);
-  beam1.addColorStop(0, "rgba(186, 230, 253, 0.24)");
-  beam1.addColorStop(1, "rgba(186, 230, 253, 0)");
-  ctx.fillStyle = beam1;
-  ctx.beginPath();
-  ctx.moveTo(20, 0); ctx.lineTo(75, 0); ctx.lineTo(240, 210); ctx.lineTo(80, 210);
-  ctx.fill();
-  ctx.restore();
-
-  const turf = ctx.createLinearGradient(0, 175, 0, 360);
-  turf.addColorStop(0, "#15803d");
-  turf.addColorStop(1, "#052e16");
-  ctx.fillStyle = turf;
-  ctx.fillRect(0, 175, 340, 185);
-
-  ctx.strokeStyle = "rgba(255,255,255,0.22)";
-  ctx.lineWidth = 1;
-  for (let gx = 78; gx <= 262; gx += 16) {
-    ctx.beginPath(); ctx.moveTo(gx, 92); ctx.lineTo(gx, 178); ctx.stroke();
+  if (forming.length && Math.random() < (0.55 + s.wave * 0.1) * cfg.rateMult * dt * 3) {
+    const e = forming[Math.floor(Math.random() * forming.length)];
+    s.eb.push({ x: e.x, y: e.y + 12, vx: 0, vy: (130 + s.wave * 6) * cfg.speedMult });
   }
-  for (let gy = 92; gy <= 178; gy += 14) {
-    ctx.beginPath(); ctx.moveTo(74, gy); ctx.lineTo(266, gy); ctx.stroke();
-  }
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 5;
-  ctx.strokeRect(74, 92, 192, 86);
-
-  const keeperSpd = (95 + funState.level * 22) * cfg.speedMult;
-  funState.keeperX += funState.keeperDir * keeperSpd * dt;
-  if (funState.keeperX > 236) { funState.keeperX = 236; funState.keeperDir = -1; }
-  if (funState.keeperX < 104) { funState.keeperX = 104; funState.keeperDir = 1; }
-
-  ctx.save();
-  ctx.translate(funState.keeperX, 152);
-  ctx.fillStyle = "#f97316";
-  ctx.beginPath();
-  ctx.roundRect(-14, -12, 28, 30, 8);
-  ctx.fill();
-  ctx.fillStyle = "#fde68a";
-  ctx.beginPath();
-  ctx.arc(0, -21, 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#38bdf8";
-  ctx.beginPath();
-  ctx.arc(-20, -4 + Math.sin(funState.time * 8) * 4, 7, 0, Math.PI * 2);
-  ctx.arc(20, -4 - Math.sin(funState.time * 8) * 4, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  if (funState.dragStart && funState.dragCurr && !funState.ballFlying) {
-    const dx = funState.dragStart.x - funState.dragCurr.x;
-    const dy = funState.dragStart.y - funState.dragCurr.y;
-    ctx.strokeStyle = "#fde047";
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([6, 5]);
-    ctx.beginPath();
-    ctx.moveTo(funState.ballX, funState.ballY);
-    ctx.quadraticCurveTo(funState.ballX + dx * 0.4, funState.ballY + dy * 0.5, funState.ballX + dx * 0.95, funState.ballY + dy * 0.95);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  if (funState.ballFlying) {
-    funState.ballVx += funState.ballCurve * dt;
-    funState.ballX += funState.ballVx * dt;
-    funState.ballY += funState.ballVy * dt;
-    spawnCinematicBurst(funState.ballX, funState.ballY, ["#38bdf8", "#fde047"], 2);
-
-    if (!funState.ballScored && funState.ballY <= 165 && funState.ballY >= 96) {
-      if (Math.abs(funState.ballX - funState.keeperX) < 26) {
-        funState.ballFlying = false;
-        funState.ballVx = 0;
-        funState.ballVy = 0;
-        funState.ballCurve = 0;
-        funState.ballX = 170;
-        funState.ballY = 308;
-        playHitSound();
-        triggerScreenShake(0.22, 6);
-        triggerFlash("rgba(239, 68, 68, 0.35)", 0.35);
-        spawnShockRing(funState.keeperX, 148, "#ef4444", 44);
-        spawnCinematicBurst(funState.keeperX, 148, ["#ef4444", "#ffffff"], 16);
-        damageFun();
-      } else if (funState.ballX > 80 && funState.ballX < 260) {
-        funState.ballScored = true;
-        addFunScore(30);
-        playGoalSound();
-        triggerFlash("rgba(250, 204, 21, 0.45)", 0.45);
-        spawnShockRing(funState.ballX, funState.ballY, "#fde047", 54);
-        spawnCinematicBurst(funState.ballX, funState.ballY, ["#fde047", "#34d399", "#38bdf8"], 24);
-      }
-    }
-
-    if (funState.ballY < 70 || funState.ballX < 10 || funState.ballX > 330) {
-      if (!funState.ballScored) {
-        playHitSound();
-        triggerScreenShake(0.16, 4);
-        damageFun();
-      }
-      funState.ballFlying = false;
-      funState.ballScored = false;
-      funState.ballVx = 0;
-      funState.ballVy = 0;
-      funState.ballCurve = 0;
-      funState.ballX = 110 + Math.random() * 120;
-      funState.ballY = 308;
-    }
-  }
-
-  const r = funState.ballFlying ? Math.max(11, 20 - (308 - funState.ballY) * 0.045) : 20;
-  ctx.fillStyle = "rgba(0,0,0,0.35)";
-  ctx.beginPath();
-  ctx.ellipse(funState.ballX, funState.ballY + r + 3, r * 0.9, r * 0.35, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  const bgBall = ctx.createRadialGradient(funState.ballX - 5, funState.ballY - 6, 2, funState.ballX, funState.ballY, r);
-  bgBall.addColorStop(0, "#ffffff");
-  bgBall.addColorStop(0.75, "#e2e8f0");
-  bgBall.addColorStop(1, "#64748b");
-  ctx.fillStyle = bgBall;
-  ctx.beginPath();
-  ctx.arc(funState.ballX, funState.ballY, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#0f172a";
-  ctx.beginPath();
-  ctx.arc(funState.ballX, funState.ballY, r * 0.38, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-/* 3. قناص البالونات الطائرة */
-function stepBalloons(ctx, dt) {
-  const cfg = DIFF_CFG[currentFunDiff] || DIFF_CFG.normal;
-  const sky = ctx.createLinearGradient(0, 0, 0, 360);
-  sky.addColorStop(0, "#1d4ed8");
-  sky.addColorStop(0.55, "#7c3aed");
-  sky.addColorStop(1, "#f97316");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 340, 360);
-
-  for (const cl of funState.clouds) {
-    cl.x += 12 * cl.s * dt;
-    if (cl.x > 390) cl.x = -50;
-    ctx.save();
-    ctx.translate(cl.x, cl.y);
-    ctx.scale(cl.s, cl.s);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
-    ctx.beginPath();
-    ctx.arc(0, 0, 22, 0, Math.PI * 2);
-    ctx.arc(20, -4, 26, 0, Math.PI * 2);
-    ctx.arc(42, 2, 18, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  funState.balloonSpawn += dt * cfg.rateMult;
-  if (funState.balloonSpawn >= Math.max(0.48, 0.95 - funState.level * 0.04)) {
-    funState.balloonSpawn = 0;
-    const isStorm = Math.random() < 0.26;
-    const palettes = [
-      ["#67e8f9", "#0284c7"],
-      ["#fde047", "#ea580c"],
-      ["#f472b6", "#be185d"],
-      ["#6ee7b7", "#059669"]
-    ];
-    const pal = isStorm ? ["#475569", "#0f172a"] : palettes[Math.floor(Math.random() * palettes.length)];
-    funState.balloons.push({
-      x: 42 + Math.random() * 256,
-      y: 385,
-      r: isStorm ? 22 : 24,
-      vy: (78 + funState.level * 12) * cfg.speedMult,
-      phase: Math.random() * Math.PI * 2,
-      isStorm,
-      pal
-    });
-  }
-
-  const next = [];
-  for (const b of funState.balloons) {
-    b.y -= b.vy * dt;
-    b.x += Math.sin(funState.time * 3 + b.phase) * 28 * dt;
-    if (b.y < -35) {
-      if (!b.isStorm) {
-        playHitSound();
-        damageFun();
-      }
-      continue;
-    }
-    next.push(b);
-
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(b.x, b.y + b.r);
-    ctx.quadraticCurveTo(b.x + 6, b.y + b.r + 14, b.x - 2, b.y + b.r + 26);
-    ctx.stroke();
-
-    const bg = ctx.createRadialGradient(b.x - 7, b.y - 8, 3, b.x, b.y, b.r);
-    bg.addColorStop(0, b.pal[0]);
-    bg.addColorStop(1, b.pal[1]);
-    ctx.fillStyle = bg;
-    ctx.beginPath();
-    ctx.ellipse(b.x, b.y, b.r * 0.88, b.r * 1.06, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
-    ctx.beginPath();
-    ctx.ellipse(b.x - 7, b.y - 8, 4.5, 8, -0.4, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (b.isStorm) {
-      ctx.fillStyle = "#facc15";
-      ctx.font = "900 14px Cairo, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("⚡", b.x, b.y + 5);
-    }
-  }
-  funState.balloons = next;
-}
-
-function drawFunGameOver2D(ctx) {
-  const dict = I18N[currentLang] || I18N.ar;
-  ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
-  ctx.fillRect(0, 0, 340, 360);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "900 20px Cairo, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(dict.gameOverTitle, 170, 140);
-  ctx.fillStyle = "#38bdf8";
-  ctx.font = "900 16px Cairo, sans-serif";
-  ctx.fillText(`${dict.hudScore}: ${funState.score}  |  ${dict.bestShort}: ${funState.best}`, 170, 175);
-  ctx.fillStyle = "#0891b2";
-  ctx.beginPath();
-  ctx.roundRect(95, 205, 150, 42, 12);
-  ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "900 13px Cairo, sans-serif";
-  ctx.fillText(dict.retryPlay, 170, 231);
-}
-
-function getCanvasCoords(canvas, clientX, clientY) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    gx: ((clientX - rect.left) / Math.max(1, rect.width)) * 340,
-    gy: ((clientY - rect.top) / Math.max(1, rect.height)) * 360
-  };
-}
-
-function onFunPointerDown(e) {
-  if (!funState || funPaused) return;
-  if (e.cancelable) e.preventDefault();
-  const canvas = document.getElementById("fun-game-canvas");
-  if (!canvas) return;
-
-  if (!isFunMuted && activeFunId === "jetski" && !waveGain) startWaveAmbience();
-  const { gx, gy } = getCanvasCoords(canvas, e.clientX, e.clientY);
-
-  if (funState.over) {
-    if (funState.id !== "jetski" && gx >= 85 && gx <= 255 && gy >= 198 && gy <= 256) restartFunGame();
-    return;
-  }
-
-  if (funState.id === "jetski") {
-    if (gy < 195) jumpSki();
-    else if (gx < 170) shiftSkiLane(-1);
-    else shiftSkiLane(1);
-  } else if (funState.id === "striker" && !funState.ballFlying) {
-    funState.activePointerId = e.pointerId;
-    funState.dragStart = { x: gx, y: gy };
-    funState.dragCurr = { x: gx, y: gy };
-    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-  } else if (funState.id === "balloons") {
-    for (let i = funState.balloons.length - 1; i >= 0; i--) {
-      const b = funState.balloons[i];
-      if (Math.hypot(gx - b.x, gy - b.y) <= b.r + 12) {
-        funState.balloons.splice(i, 1);
-        if (b.isStorm) {
-          playHitSound();
-          triggerScreenShake(0.24, 7);
-          triggerFlash("rgba(239, 68, 68, 0.4)", 0.4);
-          spawnShockRing(b.x, b.y, "#ef4444", 46);
-          spawnCinematicBurst(b.x, b.y, ["#ef4444", "#facc15"], 16);
-          damageFun();
-        } else {
-          playPopSound(390 + Math.random() * 140);
-          spawnShockRing(b.x, b.y, b.pal[0], 42);
-          spawnCinematicBurst(b.x, b.y, [b.pal[0], "#ffffff"], 14);
-          addFunScore(20);
-        }
+  for (const b of s.bullets.slice()) {
+    for (const e of s.enemies) {
+      if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 4) {
+        s.bullets.splice(s.bullets.indexOf(b), 1);
+        e.hp--; burst(b.x, b.y, ["#67e8f9", "#fff"], 3);
+        if (e.hp <= 0) killEnemy(e);
         break;
       }
     }
   }
-}
-
-function onFunPointerMove(e) {
-  if (!funState || funState.over || funPaused || funState.id !== "striker" || !funState.dragStart) return;
-  if (funState.activePointerId !== null && e.pointerId !== funState.activePointerId) return;
-  if (e.cancelable) e.preventDefault();
-  const canvas = document.getElementById("fun-game-canvas");
-  if (!canvas) return;
-  funState.dragCurr = getCanvasCoords(canvas, e.clientX, e.clientY);
-}
-
-function onFunPointerUp(e) {
-  if (!funState) return;
-  if (funState.activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== funState.activePointerId) return;
-  const canvas = document.getElementById("fun-game-canvas");
-  if (canvas && funState.activePointerId !== null) {
-    try { canvas.releasePointerCapture(funState.activePointerId); } catch (_) {}
+  s.eb = s.eb.filter((b) => {
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (Math.hypot(b.x - s.x, b.y - 306) < 13) { hurt(); return false; }
+    return b.y < 372 && b.x > -10 && b.x < 350;
+  });
+  for (const e of s.enemies.slice()) {
+    if (e.type === "boss") continue;
+    if (Math.hypot(e.x - s.x, e.y - 306) < e.r + 10) { killEnemy(e, true); hurt(); }
+    else if (e.dive && e.y > 355) removeEnemy(e);
+    else if (!e.dive && e.y > 292) { killEnemy(e, true); hurt(); }
   }
-  funState.activePointerId = null;
+  s.drops = s.drops.filter((d) => {
+    d.y += 85 * dt;
+    if (Math.hypot(d.x - s.x, d.y - 306) < 22) {
+      sfx.power();
+      if (d.type === "shield") { s.shield = 1; floater(d.x, d.y, "🛡 درع", "#7dd3fc"); }
+      else if (d.type === "rapid") { s.rapid = 8; floater(d.x, d.y, "⚡ نار سريعة", "#fde047"); }
+      else if (d.type === "bomb") { freezeBlast(); floater(d.x, d.y, "❄ انفجار تجميد", "#e0f2fe"); }
+      else if (s.weapon < 3) { s.weapon++; floater(d.x, d.y, "❄ سلاح x" + s.weapon, "#67e8f9"); }
+      else addFunScore(50);
+      return false;
+    }
+    return d.y < 380;
+  });
+  s.particles = s.particles.filter((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.life > 0; });
+  s.floaters = s.floaters.filter((f) => { f.life -= dt; f.y -= 24 * dt; return f.life > 0; });
+  for (const st of s.stars) { st.y += st.s * dt; if (st.y > 362) { st.y = -4; st.x = Math.random() * 340; } }
+  s.shake = Math.max(0, s.shake - dt);
+  s.flash = Math.max(0, s.flash - dt * 1.6);
+}
 
-  if (funState.over || funPaused || funState.id !== "striker" || !funState.dragStart || !funState.dragCurr) {
-    funState.dragStart = null;
-    funState.dragCurr = null;
+function drawEnemy(c, e, t) {
+  c.save(); c.translate(e.x, e.y);
+  if (e.type === "boss") {
+    const g = c.createLinearGradient(-36, -26, 36, 26);
+    g.addColorStop(0, "#94a3b8"); g.addColorStop(1, e.hp < e.max / 2 ? "#7f1d1d" : "#334155");
+    c.fillStyle = g; c.fillRect(-36, -26, 72, 52);
+    c.strokeStyle = "#0f172a"; c.lineWidth = 3; c.strokeRect(-36, -26, 72, 52);
+    c.fillStyle = "#475569"; c.beginPath(); c.arc(0, 4, 17, 0, 7); c.fill();
+    c.strokeStyle = "#cbd5e1";
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + t * 6; c.beginPath(); c.moveTo(0, 4); c.lineTo(Math.cos(a) * 15, 4 + Math.sin(a) * 15); c.stroke(); }
+    c.fillStyle = "#ef4444"; c.shadowColor = "#ef4444"; c.shadowBlur = 10;
+    c.beginPath(); c.arc(-20, -15, 4, 0, 7); c.arc(20, -15, 4, 0, 7); c.fill();
+  } else {
+    c.shadowColor = e.dive ? "#ef4444" : "#f97316"; c.shadowBlur = 12; c.fillStyle = e.dive ? "#fb923c" : "#f59e0b";
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4 + Math.sin(t * 4 + e.bx) * 0.15;
+      c.beginPath(); c.moveTo(Math.cos(a - 0.35) * 10, Math.sin(a - 0.35) * 10);
+      c.lineTo(Math.cos(a) * (e.r + 6), Math.sin(a) * (e.r + 6)); c.lineTo(Math.cos(a + 0.35) * 10, Math.sin(a + 0.35) * 10); c.fill();
+    }
+    const g = c.createRadialGradient(-3, -3, 2, 0, 0, e.r);
+    g.addColorStop(0, "#fde047"); g.addColorStop(1, e.max > 1 ? "#7f1d1d" : "#dc2626");
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, e.r, 0, 7); c.fill();
+    c.shadowBlur = 0; c.fillStyle = "#fff"; c.beginPath(); c.arc(-4, -2, 3.2, 0, 7); c.arc(4, -2, 3.2, 0, 7); c.fill();
+    c.fillStyle = "#111"; c.beginPath(); c.arc(-4, -1, 1.5, 0, 7); c.arc(4, -1, 1.5, 0, 7); c.fill();
+    c.strokeStyle = "#7f1d1d"; c.lineWidth = 2; c.beginPath(); c.moveTo(-8, -7); c.lineTo(-2, -4); c.moveTo(8, -7); c.lineTo(2, -4); c.stroke();
+  }
+  c.restore();
+}
+
+const DROP_STYLE = { freon: "#0ea5e9", rapid: "#facc15", bomb: "#e0f2fe", shield: "#7dd3fc" };
+function drawFun() {
+  const c = funCtx, s = funState, t = s.time;
+  if (!c) return;
+  c.save();
+  if (s.shake > 0) c.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+  const bg = c.createLinearGradient(0, 0, 0, 360);
+  bg.addColorStop(0, "#020617"); bg.addColorStop(1, "#0c4a6e");
+  c.fillStyle = bg; c.fillRect(-10, -10, 360, 380);
+  c.fillStyle = "rgba(224,242,254,0.8)";
+  for (const st of s.stars) { c.globalAlpha = 0.25 + st.r / 3; c.beginPath(); c.arc(st.x, st.y, st.r, 0, 7); c.fill(); }
+  c.globalAlpha = 1;
+  for (const e of s.enemies) {
+    drawEnemy(c, e, t);
+    if (e.type === "boss") { c.fillStyle = "#0f172a"; c.fillRect(60, 14, 220, 8); c.fillStyle = "#ef4444"; c.fillRect(60, 14, 220 * Math.max(0, e.hp / e.max), 8); }
+  }
+  c.save(); c.fillStyle = "#67e8f9"; c.shadowColor = "#22d3ee"; c.shadowBlur = 8;
+  for (const b of s.bullets) c.fillRect(b.x - 2, b.y - 7, 4, 14);
+  c.restore();
+  c.save(); c.shadowColor = "#f97316"; c.shadowBlur = 10; c.fillStyle = "#fb923c";
+  for (const b of s.eb) { c.beginPath(); c.arc(b.x, b.y, 5, 0, 7); c.fill(); }
+  c.restore();
+  c.textAlign = "center";
+  for (const d of s.drops) {
+    c.save(); c.translate(d.x, d.y + Math.sin(t * 6 + d.x) * 2);
+    c.shadowColor = DROP_STYLE[d.type]; c.shadowBlur = 10; c.fillStyle = DROP_STYLE[d.type];
+    if (d.type === "freon") { c.fillRect(-7, -10, 14, 20); c.fillStyle = "#e0f2fe"; c.fillRect(-7, -3, 14, 7); }
+    else { c.globalAlpha = 0.85; c.beginPath(); c.arc(0, 0, 11, 0, 7); c.fill(); c.globalAlpha = 1; c.shadowBlur = 0; c.fillStyle = "#0f172a"; c.font = "900 12px Cairo, sans-serif"; c.fillText(d.type === "rapid" ? "⚡" : d.type === "bomb" ? "❄" : "🛡", 0, 4); }
+    c.restore();
+  }
+  c.save(); c.translate(s.x, 306);
+  if (s.inv > 0 && Math.floor(t * 20) % 2) c.globalAlpha = 0.4;
+  c.fillStyle = "#38bdf8"; c.beginPath(); c.moveTo(-5, 14); c.lineTo(0, 22 + Math.random() * 9); c.lineTo(5, 14); c.fill();
+  c.fillStyle = "#0ea5e9"; c.beginPath(); c.moveTo(0, -20); c.lineTo(17, 14); c.lineTo(0, 8); c.lineTo(-17, 14); c.closePath(); c.fill();
+  c.fillStyle = "#e0f2fe"; c.beginPath(); c.moveTo(0, -20); c.lineTo(6, 10); c.lineTo(-6, 10); c.closePath(); c.fill();
+  c.fillStyle = "#1e3a8a"; c.beginPath(); c.arc(0, -2, 3, 0, 7); c.fill();
+  if (s.shield > 0) { c.strokeStyle = `rgba(125,211,252,${0.6 + Math.sin(t * 8) * 0.3})`; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 27, 0, 7); c.stroke(); }
+  c.restore();
+  for (const p of s.particles) { c.globalAlpha = Math.max(0, p.life / 0.55); c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
+  c.globalAlpha = 1; c.font = "900 15px Cairo, sans-serif";
+  for (const f of s.floaters) { c.globalAlpha = Math.min(1, f.life * 1.5); c.fillStyle = f.color; c.fillText(f.text, f.x, f.y); }
+  c.globalAlpha = 1;
+  if (s.banner) {
+    c.globalAlpha = Math.min(1, s.banner.life * 2); c.fillStyle = s.banner.color; c.font = "900 26px Cairo, sans-serif";
+    c.fillText(s.banner.text, 170, 175); c.globalAlpha = 1;
+  }
+  c.font = "900 12px Cairo, sans-serif"; c.textAlign = "left"; c.fillStyle = "#67e8f9";
+  c.fillText("❄ x" + s.weapon + (s.rapid > 0 ? "  ⚡" + Math.ceil(s.rapid) : ""), 8, 350);
+  if (s.combo >= 4) { c.textAlign = "right"; c.fillStyle = "#fde047"; c.fillText("🔥 x" + Math.min(4, 1 + Math.floor(s.combo / 4)) + " (" + s.combo + ")", 332, 350); }
+  if (s.flash > 0) { c.globalAlpha = Math.min(0.4, s.flash); c.fillStyle = s.flashColor; c.fillRect(-10, -10, 360, 380); }
+  c.restore();
+}
+
+function showFunOver() {
+  const dict = I18N[currentLang] || I18N.ar;
+  document.getElementById("fun-3d-over-title").textContent = dict.gameOverTitle;
+  document.getElementById("fun-3d-over-stats").textContent = `${dict.hudScore}: ${funState.score}  |  ${dict.hudLevel}: ${funState.wave}  |  ${dict.bestShort}: ${funState.best}`;
+  document.getElementById("fun-3d-overlay").classList.remove("hidden");
+}
+function funLoop(ts) {
+  funAnimId = null;
+  if (!funOpen || !funState || funPaused) return;
+  const dt = Math.min(0.05, Math.max(0.001, (ts - (lastFunTs || ts)) / 1000));
+  lastFunTs = ts;
+  stepFun(dt);
+  drawFun();
+  if (funState.over) { showFunOver(); return; }
+  funAnimId = requestAnimationFrame(funLoop);
+}
+
+function funCoordX(e) {
+  const canvas = document.getElementById("fun-game-canvas");
+  if (!canvas) return 170;
+  const rect = canvas.getBoundingClientRect();
+  return ((e.clientX - rect.left) / Math.max(1, rect.width)) * 340;
+}
+function onFunPointerDown(e) {
+  if (!funState || funState.over || funPaused) return;
+  if (e.cancelable) e.preventDefault();
+  tone([200], "sine", 0.01, 0.0001, 0);
+  funState.drag = true;
+  funState.pointerId = e.pointerId;
+  funState.tx = Math.max(20, Math.min(320, funCoordX(e)));
+  const canvas = document.getElementById("fun-game-canvas");
+  if (canvas) { try { canvas.setPointerCapture(e.pointerId); } catch (_) {} }
+}
+function onFunPointerMove(e) {
+  if (!funState || funState.over || funPaused) return;
+  if (!funState.drag) {
+    if (e.pointerType === "mouse") funState.tx = Math.max(20, Math.min(320, funCoordX(e)));
     return;
   }
-
-  const dx = funState.dragStart.x - funState.dragCurr.x;
-  const dy = funState.dragStart.y - funState.dragCurr.y;
-  funState.dragStart = null;
-  funState.dragCurr = null;
-
-  if (Math.abs(dy) >= 16 && dy < -14) {
-    playKickSound();
-    spawnShockRing(funState.ballX, funState.ballY, "#38bdf8", 28);
-    funState.ballFlying = true;
-    funState.ballScored = false;
-    funState.ballVx = Math.max(-250, Math.min(250, dx * 2.2));
-    funState.ballVy = Math.max(-450, Math.min(-240, dy * 2.6));
-    funState.ballCurve = -dx * 0.65;
-  }
+  if (funState.pointerId !== null && e.pointerId !== undefined && e.pointerId !== funState.pointerId) return;
+  if (e.cancelable) e.preventDefault();
+  funState.tx = Math.max(20, Math.min(320, funCoordX(e)));
+}
+function onFunPointerUp(e) {
+  if (!funState) return;
+  if (funState.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== funState.pointerId) return;
+  const canvas = document.getElementById("fun-game-canvas");
+  if (canvas && funState.pointerId !== null) { try { canvas.releasePointerCapture(funState.pointerId); } catch (_) {} }
+  funState.drag = false;
+  funState.pointerId = null;
 }
 
 window.addEventListener("keydown", (e) => {
-  if (activeFunId === "jetski" && funState && !funState.over && !funPaused) {
-    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") shiftSkiLane(-1);
-    else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") shiftSkiLane(1);
-    else if (e.key === "ArrowUp" || e.key === " " || e.key === "w" || e.key === "W") jumpSki();
-  }
+  if (!funOpen) return;
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { funKeys.left = true; e.preventDefault(); }
+  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { funKeys.right = true; e.preventDefault(); }
+  else if (e.key === " " || e.key === "p" || e.key === "P" || e.key === "Escape") { e.preventDefault(); toggleFunPause(); }
+});
+window.addEventListener("keyup", (e) => {
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") funKeys.left = false;
+  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") funKeys.right = false;
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && funOpen && funState && !funState.over && !funPaused) toggleFunPause();
 });
 
 function updateOnlineBanner() {
@@ -3078,6 +2348,8 @@ async function loadPublicSettings() {
       publicWhatsapp = wa;
       const hBtn = document.getElementById("whatsapp-header-btn");
       if (hBtn) hBtn.href = `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`;
+      const fab = document.getElementById("wa-fab");
+      if (fab) fab.href = `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`;
     }
   } catch (_) {}
 }

@@ -262,6 +262,16 @@ html.dark .brand-gradient-text {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* شاشة الترحيب المؤقتة (5 ثواني) */
+#welcome-splash {
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#welcome-splash.splash-hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 #toasts {
   position: fixed;
   bottom: calc(82px + env(safe-area-inset-bottom));
@@ -419,6 +429,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </style>
 </head>
 <body class="relative">
+
+<!-- رسالة ترحيبية لمدة 5 ثوانٍ عند فتح التطبيق -->
+<div id="welcome-splash" role="dialog" aria-modal="true" aria-label="رسالة ترحيبية"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-md">
+  <div class="glass-card relative w-full max-w-sm rounded-3xl p-6 sm:p-7 text-center space-y-4 border-cyan-400/40">
+    <button type="button" onclick="dismissWelcomeSplash()" aria-label="إغلاق"
+      class="ui-ctrl absolute top-3.5 left-3.5 w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs flex items-center justify-center transition">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-cyan-500/30">
+      <i class="fa-solid fa-baby"></i>
+    </div>
+    <p class="text-lg sm:text-xl font-black leading-relaxed brand-gradient-text">
+      الف مبروك علي المولود الجديد
+    </p>
+    <p class="text-sm sm:text-base font-extrabold text-amber-500 dark:text-amber-300">
+      كوكي العرص
+    </p>
+  </div>
+</div>
 
 <div class="cloud-sky" aria-hidden="true"></div>
 
@@ -932,6 +962,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 <script>
 "use strict";
+
+function dismissWelcomeSplash() {
+  const splash = document.getElementById("welcome-splash");
+  if (!splash || splash.classList.contains("splash-hide")) return;
+  splash.classList.add("splash-hide");
+  setTimeout(() => { splash.style.display = "none"; }, 480);
+}
+setTimeout(dismissWelcomeSplash, 5000);
 
 const DEFAULT_WHATSAPP = "201030567142";
 const MY_TICKETS_KEY = "rsc_client_my_tickets_v1";
@@ -2308,6 +2346,10 @@ function onFunPointerUp(e) {
 }
 
 window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.getElementById("welcome-splash") && !document.getElementById("welcome-splash").classList.contains("splash-hide")) {
+    dismissWelcomeSplash();
+    return;
+  }
   if (!funOpen) return;
   if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { funKeys.left = true; e.preventDefault(); }
   else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { funKeys.right = true; e.preventDefault(); }

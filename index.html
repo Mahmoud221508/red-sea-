@@ -565,13 +565,13 @@ html:not(.dark) #dx button[aria-pressed=true],html:not(.dark) #dx .go{background
 #meter{height:5px;border-radius:9px;background:rgba(100,116,139,.25);overflow:hidden}
 #meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#34d399);transition:width .3s}
 
-#mic.listening {
+#mic.listening, #rec-audio-btn.recording {
   border-color: #ef4444 !important;
   color: #fca5a5 !important;
   background-color: rgba(239, 68, 68, 0.14) !important;
   animation: micPulse 1.1s ease-in-out infinite;
 }
-html:not(.dark) #mic.listening {
+html:not(.dark) #mic.listening, html:not(.dark) #rec-audio-btn.recording {
   color: #991b1b !important;
   background-color: rgba(239, 68, 68, 0.14) !important;
 }
@@ -1218,10 +1218,13 @@ const I18N = {
     urgUrgent: "عاجل (توقف تبريد / طوارئ)",
     micBtn: "🎙️ احكي العطل بصوتك",
     micListening: "🔴 بسمعك... (اضغط للإيقاف)",
-    micUnsupported: "الكتابة الصوتية غير مدعومة في هذا المتصفح، اكتب العطل مباشرة",
-    micDenied: "يرجى السماح بالوصول للميكروفون من إعدادات المتصفح",
-    micNoSpeech: "لم يتم التقاط صوت واضح، حاول مرة أخرى",
-    micNetwork: "تعذر الاتصال بخدمة التعرف الصوتي، تحقق من الشبكة"
+    recAudioBtn: "🎧 تسجيل مقطع صوتي",
+    recAudioStop: "⏹ إيقاف التسجيل",
+    recAudioSaved: "تم تسجيل المقطع الصوتي — يمكنك سماعه أو حذفه",
+    recAudioDelete: "حذف المقطع",
+    recAudioNote: "[تم تسجيل ملاحظة صوتية للعطل]",
+    micNoSpeech: "لم يتم التقاط صوت واضح، يمكنك استخدام التسجيل الصوتي أو الكتابة",
+    micNetwork: "تعذر الاتصال بخدمة الكتابة الصوتية، جرّب تسجيل مقطع صوتي أو اكتب العطل"
   },
   en: {
     onlineNow: "Online",
@@ -1326,10 +1329,13 @@ const I18N = {
     urgUrgent: "Urgent (Cooling Stop / Emergency)",
     micBtn: "🎙️ Dictate Issue",
     micListening: "🔴 Listening... (Tap to stop)",
-    micUnsupported: "Voice input isn't supported here; please type the issue.",
-    micDenied: "Please allow microphone permission in browser settings.",
-    micNoSpeech: "No clear speech detected, please try again.",
-    micNetwork: "Voice service network error, check connection."
+    recAudioBtn: "🎧 Record Voice Memo",
+    recAudioStop: "⏹ Stop Recording",
+    recAudioSaved: "Voice memo recorded — listen or delete",
+    recAudioDelete: "Delete Memo",
+    recAudioNote: "[Voice memo recorded for issue]",
+    micNoSpeech: "No clear speech detected, try voice memo or type instead",
+    micNetwork: "Dictation network error, try voice memo or type instead"
   }
 };
 I18N.de = { ...I18N.en, funTitle: "Hitze-Invasion", gamesBtn: "Hitze-Invasion" };
@@ -1359,6 +1365,7 @@ let confirmCancelPending = false;
 let dbInitHandled = false;
 let syncInFlight = false;
 let syncMicButtonLabel = null;
+let hasVoiceMemoAttached = false;
 
 let weatherState = {
   temp: HURGHADA_TEMP_C,
@@ -1646,6 +1653,7 @@ const RSC_DB = {
       urgency: raw.urgency === "عاجل" ? "عاجل" : "عادي",
       equipmentCode: raw.equipmentCode ? String(raw.equipmentCode).trim().toUpperCase() : "بدون كود",
       issue: String(raw.issue || "").trim(),
+      hasVoiceMemo: Boolean(raw.hasVoiceMemo),
       status: "new",
       source: "client_portal_web",
       createdAtClient: raw.createdAtClient || new Date().toISOString()
@@ -1879,6 +1887,7 @@ function buildWhatsappOrderUrl(order) {
     `كود المعدة: ${order.equipmentCode || "بدون كود"}`,
     `العطل: ${order.issue || "—"}`
   ];
+  if (order.hasVoiceMemo) lines.push("ملاحظة صوتية: مسجلة لدى العميل");
   if (hasGeo(order)) lines.push(`الموقع: ${mapUrl(order)}`);
   return `https://wa.me/${num}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
@@ -2031,7 +2040,10 @@ async function handleBookingSubmit(e) {
 
   let result;
   try {
-    result = await RSC_DB.createOrder({ name, phone, location, device, urgency, equipmentCode, issue });
+    result = await RSC_DB.createOrder({
+      name, phone, location, device, urgency, equipmentCode, issue,
+      hasVoiceMemo: hasVoiceMemoAttached
+    });
     toast(result.queued ? "تم حفظ طلبك محلياً وسيُرسل تلقائياً فور توفر الشبكة" : "تم إرسال طلب الصيانة بنجاح!", "success");
   } catch (_) {
     toast("تعذر تسجيل الطلب حالياً", "error");
@@ -3082,7 +3094,7 @@ function initEnhancements() {
   renderWelcomeCard();
 }
 
-/* ===== ترقية التمرير ومساعد التشخيص والعداد والصوت (محسّن) ===== */
+/* ===== ترقية التمرير ومساعد التشخيص والعداد والصوت + المسجّل الصوتي البديل ===== */
 function initUpgradeSuite() {
   const $ = (id) => document.getElementById(id);
   const form = $("booking-form"), issue = $("book-issue");
@@ -3149,97 +3161,122 @@ function initUpgradeSuite() {
 
   form.addEventListener("input", progress);
   form.addEventListener("click", () => setTimeout(progress));
-  form.addEventListener("reset", () => {
-    try { sessionStorage.removeItem(DRAFT_ISSUE_KEY); } catch (_) {}
-    setTimeout(progress);
-  });
 
-  try {
-    const draft = sessionStorage.getItem(DRAFT_ISSUE_KEY);
-    if (draft && !issue.value) issue.value = draft;
-  } catch (_) {}
-  setTimeout(progress);
-
-  /* === إصلاح وتحسين الكتابة الصوتية (المايك) === */
+  /* === الكتابة الصوتية + المسجّل الصوتي البديل === */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!$("mic")) {
+  if (!$("voice-box")) {
     const tipAnchor = $("smart-tip") || issue;
     tipAnchor.insertAdjacentHTML(
       "afterend",
-      `<div class="mt-2 flex flex-wrap items-center gap-2">
-        <button type="button" id="mic" aria-pressed="false" class="ui-ctrl px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold transition"></button>
+      `<div id="voice-box" class="mt-2 space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="mic" aria-pressed="false" class="ui-ctrl px-3.5 py-2 rounded-xl border border-slate-700 text-xs font-bold transition"></button>
+          <button type="button" id="rec-audio-btn" aria-pressed="false" class="ui-ctrl px-3.5 py-2 rounded-xl border border-slate-700 text-xs font-bold transition"></button>
+        </div>
+        <div id="audio-memo-wrap" class="hidden flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-slate-900/80 border border-cyan-500/30">
+          <span id="audio-memo-label" class="text-xs font-bold text-cyan-300 w-full"></span>
+          <audio id="audio-memo-player" controls class="h-9 max-w-full flex-1"></audio>
+          <button type="button" id="audio-memo-del" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold transition"></button>
+        </div>
       </div>`
     );
   }
 
   const micBtn = $("mic");
-  if (micBtn && !micBtn.dataset.bound) {
-    micBtn.dataset.bound = "1";
-    let activeRec = null;
-    let isListening = false;
-    let baseBeforeSpeech = "";
-    let finalTranscript = "";
+  const recAudioBtn = $("rec-audio-btn");
+  const memoWrap = $("audio-memo-wrap");
+  const memoLabel = $("audio-memo-label");
+  const memoPlayer = $("audio-memo-player");
+  const memoDelBtn = $("audio-memo-del");
 
-    const getSpeechLang = () => {
-      if (currentLang === "en") return "en-US";
-      if (currentLang === "de") return "de-DE";
-      if (currentLang === "ru") return "ru-RU";
-      return "ar-EG";
-    };
+  let activeRec = null;
+  let isListening = false;
+  let baseBeforeSpeech = "";
+  let finalTranscript = "";
 
-    syncMicButtonLabel = () => {
-      const dict = I18N[currentLang] || I18N.ar;
+  let mediaRecorder = null;
+  let isRecordingAudio = false;
+  let audioChunks = [];
+  let currentAudioUrl = "";
+
+  const getSpeechLang = () => {
+    if (currentLang === "en") return "en-US";
+    if (currentLang === "de") return "de-DE";
+    if (currentLang === "ru") return "ru-RU";
+    return "ar-EG";
+  };
+
+  const clearAudioMemo = () => {
+    if (mediaRecorder && isRecordingAudio) {
+      try { mediaRecorder.stop(); } catch (_) {}
+    }
+    isRecordingAudio = false;
+    hasVoiceMemoAttached = false;
+    if (currentAudioUrl) {
+      try { URL.revokeObjectURL(currentAudioUrl); } catch (_) {}
+      currentAudioUrl = "";
+    }
+    if (memoPlayer) {
+      memoPlayer.pause();
+      memoPlayer.removeAttribute("src");
+    }
+    if (memoWrap) {
+      memoWrap.classList.add("hidden");
+      memoWrap.classList.remove("flex");
+    }
+    if (typeof syncMicButtonLabel === "function") syncMicButtonLabel();
+  };
+
+  syncMicButtonLabel = () => {
+    const dict = I18N[currentLang] || I18N.ar;
+    if (micBtn) {
+      micBtn.style.display = SR ? "" : "none";
       micBtn.textContent = isListening ? dict.micListening : dict.micBtn;
       micBtn.classList.toggle("listening", isListening);
       micBtn.setAttribute("aria-pressed", String(isListening));
-    };
-    syncMicButtonLabel();
+    }
+    if (recAudioBtn) {
+      const canRec = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+      recAudioBtn.style.display = canRec ? "" : "none";
+      recAudioBtn.textContent = isRecordingAudio ? dict.recAudioStop : dict.recAudioBtn;
+      recAudioBtn.classList.toggle("recording", isRecordingAudio);
+      recAudioBtn.setAttribute("aria-pressed", String(isRecordingAudio));
+    }
+    if (memoLabel) memoLabel.textContent = dict.recAudioSaved;
+    if (memoDelBtn) memoDelBtn.textContent = dict.recAudioDelete;
+  };
+  syncMicButtonLabel();
 
-    const stopListening = (abort = false) => {
-      if (activeRec) {
-        try {
-          if (abort && typeof activeRec.abort === "function") activeRec.abort();
-          else activeRec.stop();
-        } catch (_) {}
-      }
-      isListening = false;
-      activeRec = null;
-      syncMicButtonLabel();
-    };
+  form.addEventListener("reset", () => {
+    clearAudioMemo();
+    try { sessionStorage.removeItem(DRAFT_ISSUE_KEY); } catch (_) {}
+    setTimeout(progress);
+  });
 
-    const requestMicStreamIfNeeded = async () => {
-      if (!navigator.mediaDevices?.getUserMedia) return true;
+  const stopSpeech = (abort = false) => {
+    if (activeRec) {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach((tr) => tr.stop());
-        return true;
-      } catch (err) {
-        const dict = I18N[currentLang] || I18N.ar;
-        if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
-          toast(dict.micDenied, "error");
-        } else {
-          toast(dict.micUnsupported, "info");
-        }
-        return false;
-      }
-    };
+        if (abort && typeof activeRec.abort === "function") activeRec.abort();
+        else activeRec.stop();
+      } catch (_) {}
+    }
+    isListening = false;
+    activeRec = null;
+    syncMicButtonLabel();
+  };
 
-    micBtn.addEventListener("click", async () => {
+  if (micBtn && !micBtn.dataset.bound) {
+    micBtn.dataset.bound = "1";
+    micBtn.addEventListener("click", () => {
       const dict = I18N[currentLang] || I18N.ar;
       if (isListening) {
-        stopListening(false);
+        stopSpeech(false);
         return;
       }
-
       if (!SR) {
-        toast(dict.micUnsupported, "info");
         issue.focus();
         return;
       }
-
-      const okPerm = await requestMicStreamIfNeeded();
-      if (!okPerm) return;
-
       try {
         const rec = new SR();
         rec.lang = getSpeechLang();
@@ -3265,8 +3302,7 @@ function initUpgradeSuite() {
             else interimTranscript += (interimTranscript ? " " : "") + txt.trim();
           }
           const spoken = (finalTranscript + (interimTranscript ? (finalTranscript ? " " : "") + interimTranscript : "")).trim();
-          const combined = (baseBeforeSpeech ? baseBeforeSpeech + (spoken ? " " + spoken : "") : spoken).trim().slice(0, 500);
-          issue.value = combined;
+          issue.value = (baseBeforeSpeech ? baseBeforeSpeech + (spoken ? " " + spoken : "") : spoken).trim().slice(0, 500);
           issue.dispatchEvent(new Event("input", { bubbles: true }));
           progress();
         };
@@ -3274,16 +3310,12 @@ function initUpgradeSuite() {
         rec.onerror = (event) => {
           handledError = true;
           const code = event?.error || "";
-          if (code === "not-allowed" || code === "service-not-allowed") {
-            toast(dict.micDenied, "error");
-          } else if (code === "no-speech") {
+          if (code === "no-speech") {
             toast(dict.micNoSpeech, "info");
           } else if (code === "network") {
             toast(dict.micNetwork, "error");
-          } else if (code === "audio-capture") {
-            toast(dict.micDenied, "error");
           } else if (code !== "aborted") {
-            toast(dict.micUnsupported, "info");
+            toast(dict.micNetwork, "info");
           }
         };
 
@@ -3291,9 +3323,7 @@ function initUpgradeSuite() {
           isListening = false;
           activeRec = null;
           syncMicButtonLabel();
-          if (!handledError && issue.value.trim()) {
-            progress();
-          }
+          if (!handledError && issue.value.trim()) progress();
         };
 
         activeRec = rec;
@@ -3304,10 +3334,90 @@ function initUpgradeSuite() {
         isListening = false;
         activeRec = null;
         syncMicButtonLabel();
-        toast(dict.micUnsupported, "info");
+        toast(dict.micNetwork, "info");
       }
     });
   }
+
+  if (recAudioBtn && !recAudioBtn.dataset.bound) {
+    recAudioBtn.dataset.bound = "1";
+    recAudioBtn.addEventListener("click", async () => {
+      const dict = I18N[currentLang] || I18N.ar;
+      if (isRecordingAudio && mediaRecorder) {
+        try { mediaRecorder.stop(); } catch (_) {}
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        issue.focus();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        const mr = new MediaRecorder(stream);
+        mediaRecorder = mr;
+
+        mr.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+        };
+
+        mr.onstop = () => {
+          stream.getTracks().forEach((tr) => tr.stop());
+          isRecordingAudio = false;
+          mediaRecorder = null;
+          syncMicButtonLabel();
+
+          if (!audioChunks.length) return;
+          const blob = new Blob(audioChunks, { type: mr.mimeType || "audio/webm" });
+          if (currentAudioUrl) {
+            try { URL.revokeObjectURL(currentAudioUrl); } catch (_) {}
+          }
+          currentAudioUrl = URL.createObjectURL(blob);
+          hasVoiceMemoAttached = true;
+
+          if (memoPlayer) memoPlayer.src = currentAudioUrl;
+          if (memoWrap) {
+            memoWrap.classList.remove("hidden");
+            memoWrap.classList.add("flex");
+          }
+
+          if (!issue.value.trim()) {
+            issue.value = dict.recAudioNote;
+            issue.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          progress();
+          toast(dict.recAudioSaved, "success");
+        };
+
+        mr.start();
+        isRecordingAudio = true;
+        syncMicButtonLabel();
+      } catch (_) {
+        isRecordingAudio = false;
+        syncMicButtonLabel();
+        toast(dict.micNetwork, "error");
+      }
+    });
+  }
+
+  if (memoDelBtn && !memoDelBtn.dataset.bound) {
+    memoDelBtn.dataset.bound = "1";
+    memoDelBtn.addEventListener("click", () => {
+      const dict = I18N[currentLang] || I18N.ar;
+      clearAudioMemo();
+      if (issue.value.trim() === dict.recAudioNote) {
+        issue.value = "";
+        issue.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      progress();
+    });
+  }
+
+  try {
+    const draft = sessionStorage.getItem(DRAFT_ISSUE_KEY);
+    if (draft && !issue.value) issue.value = draft;
+  } catch (_) {}
+  setTimeout(progress);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

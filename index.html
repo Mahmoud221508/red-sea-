@@ -125,6 +125,17 @@ button, a, select {
   input, select, textarea {
     font-size: 16px !important;
   }
+  body {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  #wa-fab {
+    display: none;
+  }
+}
+@media (min-width: 769px) {
+  #dock {
+    display: none;
+  }
 }
 
 .cloud-sky {
@@ -386,6 +397,73 @@ html.dark .brand-gradient-text {
   color: #fff;
   background: linear-gradient(135deg, #06b6d4, #4f46e5);
   box-shadow: 0 0 14px rgba(6, 182, 212, 0.4);
+}
+
+section[aria-label="خدمات الصيانة"] > button {
+  text-align: center;
+  padding: 18px 8px;
+}
+section[aria-label="خدمات الصيانة"] > button > div:first-child {
+  flex-direction: column;
+  gap: 6px;
+}
+section[aria-label="خدمات الصيانة"] > button > div:first-child > span:first-child {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  font-size: 24px;
+  background: linear-gradient(145deg, #0891b2, #4338ca);
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(8, 145, 178, .4);
+  transition: transform .25s;
+}
+section[aria-label="خدمات الصيانة"] > button:active > div:first-child > span:first-child {
+  transform: scale(.88) rotate(-8deg);
+}
+#quick-issues button i {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 6px;
+  color: #22d3ee;
+}
+
+#dock {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 36;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px;
+  border-radius: 22px;
+}
+#dock button {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 6px 0;
+  border-radius: 14px;
+}
+#dock i {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 3px;
+}
+#dock button.on {
+  background: #0891b2;
+  color: #fff;
+}
+
+.flake {
+  position: fixed;
+  top: -20px;
+  z-index: 150;
+  pointer-events: none;
+  color: #7dd3fc;
+  animation: fall 2.4s linear forwards;
+}
+@keyframes fall {
+  to { transform: translateY(105vh) rotate(360deg); }
 }
 
 #wa-fab {
@@ -1465,6 +1543,12 @@ function toggleTheme() {
   document.getElementById("theme-icon").className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
 }
 
+function markDock(action) {
+  const dock = document.getElementById("dock");
+  if (!dock) return;
+  [...dock.children].forEach((b) => b.classList.toggle("on", b.dataset.a === action));
+}
+
 function switchTab(tab) {
   const bookBtn = document.getElementById("tab-book");
   const trackBtn = document.getElementById("tab-track");
@@ -1475,6 +1559,7 @@ function switchTab(tab) {
     trackView.classList.remove("hidden");
     trackBtn.className = TAB_ACTIVE_CLS;
     bookBtn.className = TAB_IDLE_CLS;
+    markDock("track");
     renderMyRecentTickets();
     runOnceGuard("syncPendingTrack", () => syncPendingOrders(false));
   } else {
@@ -1483,6 +1568,7 @@ function switchTab(tab) {
     bookView.classList.remove("hidden");
     bookBtn.className = TAB_ACTIVE_CLS;
     trackBtn.className = TAB_IDLE_CLS;
+    markDock("book");
   }
 }
 
@@ -1653,6 +1739,9 @@ function quickTrack(code, phone) {
 
 async function handleBookingSubmit(e) {
   e.preventDefault();
+  const okBox = document.getElementById("booking-success-box");
+  if (okBox) okBox.classList.add("hidden");
+
   const btn = document.getElementById("book-submit-btn");
   btn.disabled = true;
   btn.classList.add("opacity-60");
@@ -1696,7 +1785,7 @@ async function handleBookingSubmit(e) {
   document.getElementById("success-banner-text").textContent = result.queued ? "تم حفظ طلبك بانتظار المزامنة!" : (I18N[currentLang]?.successBanner || "تم استلام طلب الصيانة بنجاح!");
   document.getElementById("success-order-code").textContent = payload.code;
   document.getElementById("whatsapp-order-btn").href = buildWhatsappOrderUrl(payload);
-  document.getElementById("booking-success-box").classList.remove("hidden");
+  okBox.classList.remove("hidden");
   document.getElementById("booking-form").reset();
   toggleNoEquipCode(false);
   loadSavedProfile();
@@ -2451,12 +2540,16 @@ function initClientApp() {
   refreshLastTicketStatus();
 }
 
-/* ===== تحسينات الواجهة والموقع الجغرافي ===== */
+/* ===== تحسينات الواجهة والموقع الجغرافي + v4 ===== */
 function initEnhancements() {
   const mainEl = document.querySelector("main");
   const bookingForm = document.getElementById("booking-form");
   const locInput = document.getElementById("book-location");
-  if (!mainEl || !bookingForm || !locInput) return;
+  const issueInput = document.getElementById("book-issue");
+  const heroInner = document.querySelector(".hero-card > div.relative");
+  if (!mainEl || !bookingForm || !locInput || !issueInput) return;
+
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const welcomeSec = document.createElement("section");
   welcomeSec.id = "client-welcome-card";
@@ -2495,6 +2588,7 @@ function initEnhancements() {
     ["🍽️", "ثلاجة المطعم مش بتبرد", "ثلاجة عرض / مطبخ تجاري", "عاجل"],
     ["💨", "الهود مش بيسحب", "هود مطابخ وشفاطات", "عادي"]
   ];
+  const icons = ["fa-temperature-high", "fa-droplet", "fa-thermometer", "fa-cubes", "fa-utensils", "fa-fan"];
 
   bookingForm.insertAdjacentHTML("afterbegin", `
     <div>
@@ -2502,7 +2596,7 @@ function initEnhancements() {
       <div id="quick-issues" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
         ${QUICK.map((q, i) => `
           <button type="button" data-i="${i}" class="ui-ctrl rounded-xl border border-slate-700 bg-slate-900/70 px-2 py-3 text-xs font-bold">
-            ${q[0]} ${q[1]}
+            <i class="fa-solid ${icons[i]}" aria-hidden="true"></i>${escapeHtml(q[1])}
           </button>
         `).join("")}
       </div>
@@ -2517,8 +2611,59 @@ function initEnhancements() {
     if (!item) return;
     const [, text, device, urgency] = item;
     selectServiceAndFocus(device, urgency);
-    document.getElementById("book-issue").value = text;
+    issueInput.value = text;
+    issueInput.dispatchEvent(new Event("input"));
     [...quickBox.children].forEach((x) => x.classList.toggle("diff-pill-active", x === b));
+  });
+
+  if (heroInner) {
+    heroInner.insertAdjacentHTML("afterbegin", `
+      <div aria-hidden="true" class="mx-auto flex items-center justify-center rounded-full" id="gauge" style="width:128px;height:128px">
+        <div class="rounded-full flex items-center justify-center text-3xl font-black" style="width:104px;height:104px;background:#0f172a;color:#fff" dir="ltr" id="deg"></div>
+      </div>
+    `);
+    const degEl = document.getElementById("deg");
+    const gaugeEl = document.getElementById("gauge");
+    const paint = (p) => {
+      if (degEl) degEl.textContent = Math.round(38 - 16 * p) + "°";
+      if (gaugeEl) gaugeEl.style.background = `conic-gradient(hsl(${20 + 170 * p} 90% 52%) ${25 + 75 * p}%, rgba(148,163,184,.25) 0)`;
+    };
+    if (calm) {
+      paint(1);
+    } else {
+      const t0 = performance.now();
+      const step = (t) => {
+        const p = Math.max(0, Math.min(1, (t - t0) / 2200));
+        paint(p);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+  }
+
+  issueInput.insertAdjacentHTML("afterend", `<p id="smart-tip" class="text-xs font-bold mt-1 text-cyan-500" aria-live="polite"></p>`);
+  const rules = [
+    [/هود|شفاط/, "هود مطابخ وشفاطات"],
+    [/صانعة|مكعبات/, "صانعة ثلج"],
+    [/غرفة|تجميد|فريزر/, "غرفة تبريد / تجميد"],
+    [/ثلاجة|مطعم/, "ثلاجة عرض / مطبخ تجاري"],
+    [/تكييف|مكيف/, "تكييف سبليت / مركزي"]
+  ];
+  const smartTip = document.getElementById("smart-tip");
+  issueInput.addEventListener("input", (e) => {
+    const v = e.target.value;
+    const hit = rules.find(([re]) => re.test(v));
+    const urgent = /واقف|وقف|حريق|دخان|ريحة|شرار/.test(v);
+    if (hit) document.getElementById("book-device").value = hit[1];
+    if (urgent) document.getElementById("book-urgency").value = "عاجل";
+    if (!smartTip) return;
+    if (/حريق|دخان|شرار/.test(v)) {
+      smartTip.textContent = "⚠️ افصل الكهرباء عن الجهاز فوراً واتصل بينا.";
+    } else if (hit || urgent) {
+      smartTip.textContent = `اخترنا لك: ${document.getElementById("book-device").value} (${document.getElementById("book-urgency").value})`;
+    } else {
+      smartTip.textContent = "";
+    }
   });
 
   locInput.parentElement.insertAdjacentHTML("beforeend", `
@@ -2589,6 +2734,7 @@ function initEnhancements() {
 
   bookingForm.addEventListener("reset", () => {
     setGeo(null);
+    if (smartTip) smartTip.textContent = "";
     [...quickBox.children].forEach((x) => x.classList.remove("diff-pill-active"));
   });
 
@@ -2597,6 +2743,53 @@ function initEnhancements() {
     const p = baseBuildPayload(raw);
     return geo ? { ...p, ...geo, mapUrl: mapUrl(geo) } : p;
   };
+
+  const dock = document.createElement("nav");
+  dock.id = "dock";
+  dock.className = "glass-card";
+  dock.innerHTML = [
+    ["home", "fa-house", "الرئيسية"],
+    ["book", "fa-calendar-plus", "احجز"],
+    ["track", "fa-location-crosshairs", "تتبع"],
+    ["game", "fa-gamepad", "اللعبة"],
+    ["wa", "fa-comment-dots", "واتساب"]
+  ].map(([a, i, t]) => `<button type="button" data-a="${a}"><i class="fa-solid ${i}" aria-hidden="true"></i>${t}</button>`).join("");
+  document.body.appendChild(dock);
+
+  dock.addEventListener("click", (e) => {
+    const a = e.target.closest("button")?.dataset.a;
+    if (!a) return;
+    if (a === "game") return openFunLounge();
+    if (a === "wa") {
+      const href = document.getElementById("wa-fab")?.href || `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`;
+      return window.open(href, "_blank", "noopener");
+    }
+    if (a === "home") {
+      markDock("home");
+      return window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    switchTab(a);
+    document.getElementById("view-" + a)?.scrollIntoView({ behavior: "smooth" });
+  });
+  markDock("home");
+
+  const ok = document.getElementById("booking-success-box");
+  if (ok) {
+    new MutationObserver(() => {
+      if (ok.classList.contains("hidden")) return;
+      if (!calm) {
+        for (let i = 0; i < 28; i++) {
+          const f = document.createElement("span");
+          f.className = "flake";
+          f.textContent = "❄";
+          f.style.cssText = `left:${Math.random() * 98}%;font-size:${12 + Math.random() * 18}px;animation-delay:${Math.random()}s`;
+          document.body.appendChild(f);
+          setTimeout(() => f.remove(), 3600);
+        }
+      }
+      ok.scrollIntoView({ behavior: "smooth", block: "center" });
+    }).observe(ok, { attributes: true, attributeFilter: ["class"] });
+  }
 
   renderWelcomeCard();
 }
@@ -2629,6 +2822,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".card-surface").forEach((card) => {
     card.addEventListener("pointermove", (e) => {
+      if (e.target?.closest?.("#map-box, .leaflet-container")) return;
       const rect = card.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       card.style.setProperty("--mx", `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);

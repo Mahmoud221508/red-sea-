@@ -376,7 +376,6 @@ html.dark .brand-gradient-text {
   to { background-position: -40px 150px; }
 }
 
-/* مؤثرات الطقس البصرية الذكية */
 .weather-fx-layer {
   position: absolute;
   inset: 0;
@@ -554,7 +553,6 @@ section[aria-label="خدمات الصيانة"] > button:active > div:first-chil
   50% { box-shadow: 0 10px 26px rgba(5, 150, 105, 0.45), 0 0 0 12px rgba(16, 185, 129, 0); }
 }
 
-/* ترقية التصفح والتشخيص والحقول */
 #sp{position:fixed;top:0;right:0;left:0;height:3px;z-index:160;transform-origin:right;transform:scaleX(0);background:linear-gradient(90deg,#22d3ee,#818cf8,#fb923c)}
 html[dir=ltr] #sp{transform-origin:left}
 #dx{border-radius:28px;padding:18px;border:1px solid rgba(34,211,238,.35);background:radial-gradient(120% 90% at 100% 0,#0e7490,transparent 60%),#082f49;color:#fff}
@@ -566,6 +564,21 @@ html:not(.dark) #dx button[aria-pressed=true],html:not(.dark) #dx .go{background
 #dx li{display:flex;gap:10px;align-items:center;font-size:13px;padding:8px 0;cursor:pointer}
 #meter{height:5px;border-radius:9px;background:rgba(100,116,139,.25);overflow:hidden}
 #meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#34d399);transition:width .3s}
+
+#mic.listening {
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+  background-color: rgba(239, 68, 68, 0.14) !important;
+  animation: micPulse 1.1s ease-in-out infinite;
+}
+html:not(.dark) #mic.listening {
+  color: #991b1b !important;
+  background-color: rgba(239, 68, 68, 0.14) !important;
+}
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+  50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+}
 
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid #22d3ee;
@@ -1019,7 +1032,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </div>
     </div>
 
-    <!-- اختيار مستوى السرعة -->
     <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-2xl bg-slate-900/80 border border-cyan-500/20">
       <span class="text-[11px] font-extrabold text-cyan-600 dark:text-cyan-300 flex items-center gap-1">
         <i class="fa-solid fa-gauge-high"></i>
@@ -1035,7 +1047,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </div>
     </div>
 
-    <!-- واجهة اللعب النشطة -->
     <div id="fun-play-area" class="space-y-2.5">
       <div class="grid grid-cols-4 gap-1.5 text-center">
         <div class="ui-ctrl rounded-xl bg-slate-900/90 border border-slate-700/80 py-1.5">
@@ -1204,7 +1215,13 @@ const I18N = {
     devIce: "صانعة ثلج",
     devContract: "عقد صيانة دورية",
     urgNormal: "عادي (خلال 24 ساعة)",
-    urgUrgent: "عاجل (توقف تبريد / طوارئ)"
+    urgUrgent: "عاجل (توقف تبريد / طوارئ)",
+    micBtn: "🎙️ احكي العطل بصوتك",
+    micListening: "🔴 بسمعك... (اضغط للإيقاف)",
+    micUnsupported: "الكتابة الصوتية غير مدعومة في هذا المتصفح، اكتب العطل مباشرة",
+    micDenied: "يرجى السماح بالوصول للميكروفون من إعدادات المتصفح",
+    micNoSpeech: "لم يتم التقاط صوت واضح، حاول مرة أخرى",
+    micNetwork: "تعذر الاتصال بخدمة التعرف الصوتي، تحقق من الشبكة"
   },
   en: {
     onlineNow: "Online",
@@ -1306,7 +1323,13 @@ const I18N = {
     devIce: "Ice Maker",
     devContract: "Periodic Maintenance Contract",
     urgNormal: "Normal (Within 24h)",
-    urgUrgent: "Urgent (Cooling Stop / Emergency)"
+    urgUrgent: "Urgent (Cooling Stop / Emergency)",
+    micBtn: "🎙️ Dictate Issue",
+    micListening: "🔴 Listening... (Tap to stop)",
+    micUnsupported: "Voice input isn't supported here; please type the issue.",
+    micDenied: "Please allow microphone permission in browser settings.",
+    micNoSpeech: "No clear speech detected, please try again.",
+    micNetwork: "Voice service network error, check connection."
   }
 };
 I18N.de = { ...I18N.en, funTitle: "Hitze-Invasion", gamesBtn: "Hitze-Invasion" };
@@ -1335,6 +1358,7 @@ const runningGuards = new Set();
 let confirmCancelPending = false;
 let dbInitHandled = false;
 let syncInFlight = false;
+let syncMicButtonLabel = null;
 
 let weatherState = {
   temp: HURGHADA_TEMP_C,
@@ -1459,9 +1483,7 @@ function applyWeatherVisuals(info) {
   const tempNum = Number.isFinite(Number(weatherState.temp)) ? Math.round(Number(weatherState.temp)) : HURGHADA_TEMP_C;
 
   if (badgeText) {
-    badgeText.textContent = isEn
-      ? `${placeLabel} • ${tempNum}° • ${condLabel}`
-      : `${placeLabel} • ${tempNum}° • ${condLabel}`;
+    badgeText.textContent = `${placeLabel} • ${tempNum}° • ${condLabel}`;
   }
   if (condIcon) {
     condIcon.className = `fa-solid ${meta.icon}`;
@@ -1789,6 +1811,7 @@ function setLanguage(lang) {
     if (el && dict[key]) el.placeholder = dict[key];
   });
 
+  if (typeof syncMicButtonLabel === "function") syncMicButtonLabel();
   setDbStatusPill(Boolean(window.__dbConnected));
   updateOnlineBanner();
   renderWelcomeCard();
@@ -2811,15 +2834,17 @@ function initEnhancements() {
     document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth" });
   });
 
-  mainEl.insertAdjacentHTML("afterbegin", `
-    <section class="rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-white" style="background:linear-gradient(120deg,#9f1239,#c2410c)">
-      <div>
-        <div class="font-black text-sm">التبريد وقف تماماً؟</div>
-        <div class="text-xs">كلّمنا مباشرة لطلبات الطوارئ</div>
-      </div>
-      <a href="tel:+201030567142" class="px-5 py-3 rounded-xl bg-white text-rose-800 text-sm font-black">📞 اتصل الآن</a>
-    </section>
-  `);
+  if (!document.getElementById("emergency-call-banner")) {
+    mainEl.insertAdjacentHTML("afterbegin", `
+      <section id="emergency-call-banner" class="rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-white" style="background:linear-gradient(120deg,#9f1239,#c2410c)">
+        <div>
+          <div class="font-black text-sm">التبريد وقف تماماً؟</div>
+          <div class="text-xs">كلّمنا مباشرة لطلبات الطوارئ</div>
+        </div>
+        <a href="tel:+201030567142" class="px-5 py-3 rounded-xl bg-white text-rose-800 text-sm font-black">📞 اتصل الآن</a>
+      </section>
+    `);
+  }
 
   const QUICK = [
     ["❄️", "التكييف مش بيبرد", "تكييف سبليت / مركزي", "عادي"],
@@ -2831,21 +2856,23 @@ function initEnhancements() {
   ];
   const icons = ["fa-temperature-high", "fa-droplet", "fa-thermometer", "fa-cubes", "fa-utensils", "fa-fan"];
 
-  bookingForm.insertAdjacentHTML("afterbegin", `
-    <div>
-      <div class="text-xs font-bold text-slate-400 mb-2">إيه المشكلة؟ اضغط للاختيار السريع</div>
-      <div id="quick-issues" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        ${QUICK.map((q, i) => `
-          <button type="button" data-i="${i}" class="ui-ctrl rounded-xl border border-slate-700 bg-slate-900/70 px-2 py-3 text-xs font-bold">
-            <i class="fa-solid ${icons[i]}" aria-hidden="true"></i>${escapeHtml(q[1])}
-          </button>
-        `).join("")}
+  if (!document.getElementById("quick-issues")) {
+    bookingForm.insertAdjacentHTML("afterbegin", `
+      <div>
+        <div class="text-xs font-bold text-slate-400 mb-2">إيه المشكلة؟ اضغط للاختيار السريع</div>
+        <div id="quick-issues" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          ${QUICK.map((q, i) => `
+            <button type="button" data-i="${i}" class="ui-ctrl rounded-xl border border-slate-700 bg-slate-900/70 px-2 py-3 text-xs font-bold">
+              <i class="fa-solid ${icons[i]}" aria-hidden="true"></i>${escapeHtml(q[1])}
+            </button>
+          `).join("")}
+        </div>
       </div>
-    </div>
-  `);
+    `);
+  }
 
   const quickBox = document.getElementById("quick-issues");
-  quickBox.addEventListener("click", (e) => {
+  quickBox?.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     const item = QUICK[Number(b.dataset.i)];
@@ -2857,7 +2884,7 @@ function initEnhancements() {
     [...quickBox.children].forEach((x) => x.classList.toggle("diff-pill-active", x === b));
   });
 
-  if (heroInner) {
+  if (heroInner && !document.getElementById("gauge")) {
     heroInner.insertAdjacentHTML("afterbegin", `
       <div aria-hidden="true" class="mx-auto flex items-center justify-center temp-gauge-shell wx-sunny" id="gauge" style="width:132px;height:132px">
         <div class="rounded-full flex flex-col items-center justify-center" style="width:112px;height:112px;background:#0f172a;color:#fff" dir="ltr">
@@ -2894,7 +2921,9 @@ function initEnhancements() {
     }
   }
 
-  issueInput.insertAdjacentHTML("afterend", `<p id="smart-tip" class="text-xs font-bold mt-1 text-cyan-500" aria-live="polite"></p>`);
+  if (!document.getElementById("smart-tip")) {
+    issueInput.insertAdjacentHTML("afterend", `<p id="smart-tip" class="text-xs font-bold mt-1 text-cyan-500" aria-live="polite"></p>`);
+  }
   const rules = [
     [/هود|شفاط/, "هود مطابخ وشفاطات"],
     [/صانعة|مكعبات/, "صانعة ثلج"],
@@ -2919,14 +2948,16 @@ function initEnhancements() {
     }
   });
 
-  locInput.parentElement.insertAdjacentHTML("beforeend", `
-    <div class="flex flex-wrap gap-2 mt-2">
-      <button type="button" id="geo-me" class="px-3 py-2 rounded-xl bg-cyan-600 text-white text-xs font-black">📍 موقعي الحالي</button>
-      <button type="button" id="geo-map" class="ui-ctrl px-3 py-2 rounded-xl border border-slate-700 text-xs font-bold">🗺️ الخريطة</button>
-    </div>
-    <div id="map-box" class="hidden rounded-2xl mt-2" style="height:240px"></div>
-    <p id="geo-status" class="text-xs text-slate-400 mt-1" aria-live="polite"></p>
-  `);
+  if (!document.getElementById("geo-me")) {
+    locInput.parentElement.insertAdjacentHTML("beforeend", `
+      <div class="flex flex-wrap gap-2 mt-2">
+        <button type="button" id="geo-me" class="px-3 py-2 rounded-xl bg-cyan-600 text-white text-xs font-black">📍 موقعي الحالي</button>
+        <button type="button" id="geo-map" class="ui-ctrl px-3 py-2 rounded-xl border border-slate-700 text-xs font-bold">🗺️ الخريطة</button>
+      </div>
+      <div id="map-box" class="hidden rounded-2xl mt-2" style="height:240px"></div>
+      <p id="geo-status" class="text-xs text-slate-400 mt-1" aria-live="polite"></p>
+    `);
+  }
 
   let geo = null;
   let map = null;
@@ -2965,8 +2996,8 @@ function initEnhancements() {
     setTimeout(() => map.invalidateSize(), 50);
   }
 
-  document.getElementById("geo-map").addEventListener("click", openMap);
-  document.getElementById("geo-me").addEventListener("click", () => {
+  document.getElementById("geo-map")?.addEventListener("click", openMap);
+  document.getElementById("geo-me")?.addEventListener("click", () => {
     if (!navigator.geolocation) {
       openMap();
       return sayGeo("اضغط على مكانك في الخريطة.");
@@ -2989,7 +3020,7 @@ function initEnhancements() {
   bookingForm.addEventListener("reset", () => {
     setGeo(null);
     if (smartTip) smartTip.textContent = "";
-    [...quickBox.children].forEach((x) => x.classList.remove("diff-pill-active"));
+    if (quickBox) [...quickBox.children].forEach((x) => x.classList.remove("diff-pill-active"));
   });
 
   const baseBuildPayload = RSC_DB.buildPayload.bind(RSC_DB);
@@ -2998,37 +3029,40 @@ function initEnhancements() {
     return geo ? { ...p, ...geo, mapUrl: mapUrl(geo) } : p;
   };
 
-  const dock = document.createElement("nav");
-  dock.id = "dock";
-  dock.className = "glass-card";
-  dock.innerHTML = [
-    ["home", "fa-house", "الرئيسية"],
-    ["book", "fa-calendar-plus", "احجز"],
-    ["track", "fa-location-crosshairs", "تتبع"],
-    ["game", "fa-gamepad", "اللعبة"],
-    ["wa", "fa-comment-dots", "واتساب"]
-  ].map(([a, i, t]) => `<button type="button" data-a="${a}"><i class="fa-solid ${i}" aria-hidden="true"></i>${t}</button>`).join("");
-  document.body.appendChild(dock);
+  if (!document.getElementById("dock")) {
+    const dock = document.createElement("nav");
+    dock.id = "dock";
+    dock.className = "glass-card";
+    dock.innerHTML = [
+      ["home", "fa-house", "الرئيسية"],
+      ["book", "fa-calendar-plus", "احجز"],
+      ["track", "fa-location-crosshairs", "تتبع"],
+      ["game", "fa-gamepad", "اللعبة"],
+      ["wa", "fa-comment-dots", "واتساب"]
+    ].map(([a, i, t]) => `<button type="button" data-a="${a}"><i class="fa-solid ${i}" aria-hidden="true"></i>${t}</button>`).join("");
+    document.body.appendChild(dock);
 
-  dock.addEventListener("click", (e) => {
-    const a = e.target.closest("button")?.dataset.a;
-    if (!a) return;
-    if (a === "game") return openFunLounge();
-    if (a === "wa") {
-      const href = document.getElementById("wa-fab")?.href || `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`;
-      return window.open(href, "_blank", "noopener");
-    }
-    if (a === "home") {
-      markDock("home");
-      return window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    switchTab(a);
-    document.getElementById("view-" + a)?.scrollIntoView({ behavior: "smooth" });
-  });
-  markDock("home");
+    dock.addEventListener("click", (e) => {
+      const a = e.target.closest("button")?.dataset.a;
+      if (!a) return;
+      if (a === "game") return openFunLounge();
+      if (a === "wa") {
+        const href = document.getElementById("wa-fab")?.href || `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`;
+        return window.open(href, "_blank", "noopener");
+      }
+      if (a === "home") {
+        markDock("home");
+        return window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      switchTab(a);
+      document.getElementById("view-" + a)?.scrollIntoView({ behavior: "smooth" });
+    });
+    markDock("home");
+  }
 
   const ok = document.getElementById("booking-success-box");
-  if (ok) {
+  if (ok && !ok.dataset.obsBound) {
+    ok.dataset.obsBound = "1";
     new MutationObserver(() => {
       if (ok.classList.contains("hidden")) return;
       if (!calm) {
@@ -3048,7 +3082,7 @@ function initEnhancements() {
   renderWelcomeCard();
 }
 
-/* ===== ترقية التمرير ومساعد التشخيص والعداد والصوت ===== */
+/* ===== ترقية التمرير ومساعد التشخيص والعداد والصوت (محسّن) ===== */
 function initUpgradeSuite() {
   const $ = (id) => document.getElementById(id);
   const form = $("booking-form"), issue = $("book-issue");
@@ -3126,23 +3160,153 @@ function initUpgradeSuite() {
   } catch (_) {}
   setTimeout(progress);
 
+  /* === إصلاح وتحسين الكتابة الصوتية (المايك) === */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SR && !$("mic")) {
-    issue.insertAdjacentHTML("afterend", '<button type="button" id="mic" class="ui-ctrl mt-2 px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold">🎙️ احكي العطل بصوتك</button>');
-    let on = false;
-    $("mic").onclick = () => {
-      if (on) return;
-      const r = new SR();
-      r.lang = "ar-EG";
-      r.onresult = (e) => {
-        issue.value = (issue.value + " " + e.results[0][0].transcript).trim().slice(0, 500);
-        issue.dispatchEvent(new Event("input", { bubbles: true }));
-        progress();
-      };
-      r.onerror = () => toast("المايك مش متاح، اكتب العطل", "info");
-      r.onend = () => { on = false; $("mic").textContent = "🎙️ احكي العطل بصوتك"; };
-      r.start(); on = true; $("mic").textContent = "🔴 بسمعك...";
+  if (!$("mic")) {
+    const tipAnchor = $("smart-tip") || issue;
+    tipAnchor.insertAdjacentHTML(
+      "afterend",
+      `<div class="mt-2 flex flex-wrap items-center gap-2">
+        <button type="button" id="mic" aria-pressed="false" class="ui-ctrl px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold transition"></button>
+      </div>`
+    );
+  }
+
+  const micBtn = $("mic");
+  if (micBtn && !micBtn.dataset.bound) {
+    micBtn.dataset.bound = "1";
+    let activeRec = null;
+    let isListening = false;
+    let baseBeforeSpeech = "";
+    let finalTranscript = "";
+
+    const getSpeechLang = () => {
+      if (currentLang === "en") return "en-US";
+      if (currentLang === "de") return "de-DE";
+      if (currentLang === "ru") return "ru-RU";
+      return "ar-EG";
     };
+
+    syncMicButtonLabel = () => {
+      const dict = I18N[currentLang] || I18N.ar;
+      micBtn.textContent = isListening ? dict.micListening : dict.micBtn;
+      micBtn.classList.toggle("listening", isListening);
+      micBtn.setAttribute("aria-pressed", String(isListening));
+    };
+    syncMicButtonLabel();
+
+    const stopListening = (abort = false) => {
+      if (activeRec) {
+        try {
+          if (abort && typeof activeRec.abort === "function") activeRec.abort();
+          else activeRec.stop();
+        } catch (_) {}
+      }
+      isListening = false;
+      activeRec = null;
+      syncMicButtonLabel();
+    };
+
+    const requestMicStreamIfNeeded = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) return true;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((tr) => tr.stop());
+        return true;
+      } catch (err) {
+        const dict = I18N[currentLang] || I18N.ar;
+        if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
+          toast(dict.micDenied, "error");
+        } else {
+          toast(dict.micUnsupported, "info");
+        }
+        return false;
+      }
+    };
+
+    micBtn.addEventListener("click", async () => {
+      const dict = I18N[currentLang] || I18N.ar;
+      if (isListening) {
+        stopListening(false);
+        return;
+      }
+
+      if (!SR) {
+        toast(dict.micUnsupported, "info");
+        issue.focus();
+        return;
+      }
+
+      const okPerm = await requestMicStreamIfNeeded();
+      if (!okPerm) return;
+
+      try {
+        const rec = new SR();
+        rec.lang = getSpeechLang();
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        rec.continuous = false;
+
+        baseBeforeSpeech = issue.value.trim();
+        finalTranscript = "";
+        let handledError = false;
+
+        rec.onstart = () => {
+          isListening = true;
+          syncMicButtonLabel();
+        };
+
+        rec.onresult = (event) => {
+          let interimTranscript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            const txt = res[0]?.transcript || "";
+            if (res.isFinal) finalTranscript += (finalTranscript ? " " : "") + txt.trim();
+            else interimTranscript += (interimTranscript ? " " : "") + txt.trim();
+          }
+          const spoken = (finalTranscript + (interimTranscript ? (finalTranscript ? " " : "") + interimTranscript : "")).trim();
+          const combined = (baseBeforeSpeech ? baseBeforeSpeech + (spoken ? " " + spoken : "") : spoken).trim().slice(0, 500);
+          issue.value = combined;
+          issue.dispatchEvent(new Event("input", { bubbles: true }));
+          progress();
+        };
+
+        rec.onerror = (event) => {
+          handledError = true;
+          const code = event?.error || "";
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            toast(dict.micDenied, "error");
+          } else if (code === "no-speech") {
+            toast(dict.micNoSpeech, "info");
+          } else if (code === "network") {
+            toast(dict.micNetwork, "error");
+          } else if (code === "audio-capture") {
+            toast(dict.micDenied, "error");
+          } else if (code !== "aborted") {
+            toast(dict.micUnsupported, "info");
+          }
+        };
+
+        rec.onend = () => {
+          isListening = false;
+          activeRec = null;
+          syncMicButtonLabel();
+          if (!handledError && issue.value.trim()) {
+            progress();
+          }
+        };
+
+        activeRec = rec;
+        isListening = true;
+        syncMicButtonLabel();
+        rec.start();
+      } catch (_) {
+        isListening = false;
+        activeRec = null;
+        syncMicButtonLabel();
+        toast(dict.micUnsupported, "info");
+      }
+    });
   }
 }
 

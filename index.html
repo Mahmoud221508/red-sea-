@@ -376,6 +376,72 @@ html.dark .brand-gradient-text {
   to { background-position: -40px 150px; }
 }
 
+/* مؤثرات الطقس البصرية الذكية */
+.weather-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+  transition: opacity 0.4s ease;
+}
+.wx-sun-glow {
+  position: absolute;
+  top: -45px;
+  right: -45px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.42), rgba(245, 158, 11, 0.14) 52%, transparent 72%);
+  animation: sunPulse 4.2s ease-in-out infinite;
+}
+@keyframes sunPulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.14); opacity: 1; }
+}
+.wx-cloud-puff {
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(226, 232, 240, 0.22);
+  filter: blur(2px);
+  animation: cloudDrift 16s linear infinite;
+}
+.wx-cloud-puff.c1 { width: 140px; height: 42px; top: 18px; left: -150px; animation-duration: 18s; }
+.wx-cloud-puff.c2 { width: 110px; height: 34px; top: 58px; left: -120px; animation-duration: 24s; animation-delay: -7s; opacity: 0.75; }
+@keyframes cloudDrift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(620px); }
+}
+.wx-rain-drop {
+  position: absolute;
+  top: -18px;
+  width: 2px;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, transparent, rgba(125, 211, 252, 0.85));
+  animation: rainFall 0.78s linear infinite;
+}
+@keyframes rainFall {
+  0% { transform: translateY(0) translateX(0); opacity: 0.9; }
+  100% { transform: translateY(340px) translateX(-18px); opacity: 0.1; }
+}
+
+.temp-gauge-shell {
+  position: relative;
+  border-radius: 999px;
+  padding: 5px;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.temp-gauge-shell.wx-sunny {
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.34);
+}
+.temp-gauge-shell.wx-rainy {
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.38);
+}
+.temp-gauge-shell.wx-cloudy {
+  box-shadow: 0 0 24px rgba(148, 163, 184, 0.28);
+}
+
 .step-card {
   position: relative;
   transition: transform 0.2s ease, border-color 0.2s ease;
@@ -488,6 +554,19 @@ section[aria-label="خدمات الصيانة"] > button:active > div:first-chil
   50% { box-shadow: 0 10px 26px rgba(5, 150, 105, 0.45), 0 0 0 12px rgba(16, 185, 129, 0); }
 }
 
+/* ترقية التصفح والتشخيص والحقول */
+#sp{position:fixed;top:0;right:0;left:0;height:3px;z-index:160;transform-origin:right;transform:scaleX(0);background:linear-gradient(90deg,#22d3ee,#818cf8,#fb923c)}
+html[dir=ltr] #sp{transform-origin:left}
+#dx{border-radius:28px;padding:18px;border:1px solid rgba(34,211,238,.35);background:radial-gradient(120% 90% at 100% 0,#0e7490,transparent 60%),#082f49;color:#fff}
+html:not(.dark) #dx{background:radial-gradient(120% 90% at 100% 0,#e0f2fe,transparent 65%),#ffffff;color:#0f172a;border-color:#cbd5e1}
+#dx button{min-height:44px;border-radius:14px;padding:8px 12px;font-size:12px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+html:not(.dark) #dx button{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a}
+#dx button[aria-pressed=true],#dx .go{background:#fff !important;color:#082f49 !important;border-color:#fff !important}
+html:not(.dark) #dx button[aria-pressed=true],html:not(.dark) #dx .go{background:#0284c7 !important;color:#fff !important;border-color:#0284c7 !important}
+#dx li{display:flex;gap:10px;align-items:center;font-size:13px;padding:8px 0;cursor:pointer}
+#meter{height:5px;border-radius:9px;background:rgba(100,116,139,.25);overflow:hidden}
+#meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#34d399);transition:width .3s}
+
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid #22d3ee;
   outline-offset: 2px;
@@ -504,31 +583,31 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 <!-- الهيدر -->
 <header class="sticky top-0 z-40 glass-card border-b border-cyan-500/20">
-  <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/30 shrink-0">
-        <i class="fa-solid fa-snowflake text-lg sm:text-xl"></i>
+  <div class="max-w-5xl mx-auto px-2.5 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/30 shrink-0">
+        <i class="fa-solid fa-snowflake text-base sm:text-xl"></i>
       </div>
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-1.5">
-          <h1 class="text-base sm:text-xl font-black brand-gradient-text truncate">Red Sea Center</h1>
-          <span id="db-status-pill" class="ui-status-ok text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          <h1 class="text-sm sm:text-xl font-black brand-gradient-text truncate">Red Sea Center</h1>
+          <span id="db-status-pill" class="ui-status-ok text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
             متاح الآن
           </span>
         </div>
-        <p class="text-[11px] sm:text-xs text-slate-400 truncate" data-i18n="subtitle">حجز وتتبع خدمات التكييف والتبريد</p>
+        <p class="text-[10.5px] sm:text-xs text-slate-400 truncate" data-i18n="subtitle">حجز وتتبع خدمات التكييف والتبريد</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
       <button type="button" onclick="openFunLounge()" title="حرب الحرارة: درع التبريد"
-        class="ui-ctrl relative w-9 h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 transition">
-        <i class="fa-solid fa-gamepad"></i>
+        class="ui-ctrl relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 transition">
+        <i class="fa-solid fa-gamepad text-xs sm:text-sm"></i>
         <span id="pending-sync-badge" class="hidden -top-1 -right-1 absolute w-2.5 h-2.5 rounded-full bg-amber-400"></span>
       </button>
 
       <select id="lang-select" onchange="setLanguage(this.value)" aria-label="Language"
-        class="ui-ctrl text-xs font-bold rounded-xl px-2 py-2 bg-slate-900/80 border border-slate-700 text-slate-200 outline-none">
+        class="ui-ctrl text-[11px] sm:text-xs font-bold rounded-xl px-1.5 sm:px-2 py-1.5 sm:py-2 bg-slate-900/80 border border-slate-700 text-slate-200 outline-none">
         <option value="ar">عربي</option>
         <option value="en">EN</option>
         <option value="de">DE</option>
@@ -536,12 +615,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </select>
 
       <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Toggle Theme"
-        class="ui-ctrl w-9 h-9 rounded-xl bg-slate-900/80 border border-slate-700 flex items-center justify-center text-amber-500 dark:text-cyan-400 hover:border-cyan-400 transition">
-        <i id="theme-icon" class="fa-solid fa-sun"></i>
+        class="ui-ctrl w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-900/80 border border-slate-700 flex items-center justify-center text-amber-500 dark:text-cyan-400 hover:border-cyan-400 transition">
+        <i id="theme-icon" class="fa-solid fa-sun text-xs sm:text-sm"></i>
       </button>
 
       <a id="whatsapp-header-btn" href="https://wa.me/201030567142" target="_blank" rel="noopener noreferrer"
-        class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/25 transition">
+        class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/25 transition">
         <i class="fa-brands fa-whatsapp text-sm"></i>
         <span class="hidden md:inline" data-i18n="whatsappSupport">واتساب: 01030567142</span>
       </a>
@@ -551,14 +630,32 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 <main class="relative z-10 max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-6 space-y-5 sm:space-y-6">
 
-  <!-- قسم الترحيب السريع -->
+  <!-- قسم الترحيب السريع والوصول المباشر -->
   <section class="hero-card glass-card relative overflow-hidden rounded-3xl p-5 sm:p-8">
     <div class="hero-orb" aria-hidden="true"></div>
     <div class="hero-snow" aria-hidden="true"></div>
+    <div id="weather-fx-layer" class="weather-fx-layer" aria-hidden="true"></div>
+
     <div class="relative z-10 space-y-3">
-      <span class="ui-badge-cyan inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-        <i class="fa-solid fa-snowflake"></i> <span data-i18n="heroBadge">الغردقة والبحر الأحمر</span>
-      </span>
+      <div id="client-welcome-inline" class="rounded-2xl bg-slate-900/65 border border-cyan-500/20 px-4 py-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm sm:text-base font-black text-white" id="welcome-greeting-line">أهلاً بك 👋</div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="weather-loc-badge" class="ui-badge-cyan inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <i id="weather-cond-icon" class="fa-solid fa-cloud-sun"></i>
+              <span id="weather-badge-text" data-i18n="heroBadge">الغردقة • 16° الآن</span>
+            </span>
+            <button id="refresh-weather-btn" type="button" onclick="refreshAutoWeather(true)" title="تحديث الموقع والطقس"
+              class="ui-ctrl px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[10.5px] font-bold text-cyan-300 transition">
+              <i class="fa-solid fa-location-crosshairs"></i>
+            </button>
+          </div>
+        </div>
+        <p id="welcome-status-line" class="text-xs text-slate-300">احجز في ٣ خطوات: اختار المشكلة، حدد موقعك، وأكد الطلب.</p>
+        <p id="weather-smart-note" class="text-[11px] font-bold text-cyan-300/90"></p>
+        <div id="welcome-actions-row" class="flex flex-wrap gap-2 pt-0.5"></div>
+      </div>
+
       <h2 class="text-2xl sm:text-4xl font-black leading-tight brand-gradient-text" data-i18n="heroTitle">التبريد واقف؟ فنيّنا يوصلك بسرعة</h2>
       <p class="text-xs sm:text-sm text-slate-400 max-w-xl" data-i18n="heroSub">احجز زيارة فني، تابع طلبك لحظة بلحظة، وتواصل معنا على واتساب — كل ده من مكان واحد.</p>
       <div class="flex flex-wrap gap-2 pt-1">
@@ -678,31 +775,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <button type="button" onclick="openFunLounge()"
         class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black transition">
         <span data-i18n="playNow">العب الآن</span> <i class="fa-solid fa-gamepad mr-1"></i>
-      </button>
-    </div>
-  </div>
-
-  <!-- شريط الوصول السريع لآخر طلب -->
-  <div id="client-quick-bar" class="hidden glass-card rounded-2xl px-4 py-3 border-cyan-500/25 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-clipboard-check text-xs"></i>
-      </div>
-      <div class="text-xs min-w-0 flex flex-wrap items-center gap-1.5">
-        <span class="text-slate-400" data-i18n="lastOrderLabel">آخر طلب:</span>
-        <strong id="quick-last-code" class="text-cyan-700 dark:text-cyan-300" dir="ltr"></strong>
-        <span id="quick-last-device" class="text-slate-600 dark:text-slate-300 truncate"></span>
-        <span id="quick-last-status" class="ui-badge-cyan px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-200 border border-cyan-400/25"></span>
-      </div>
-    </div>
-    <div class="flex items-center gap-2 shrink-0">
-      <button type="button" onclick="openLastSavedTicket()"
-        class="ui-badge-cyan px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-400/30 text-cyan-200 text-xs font-bold transition" data-i18n="followOrder">
-        متابعة الطلب
-      </button>
-      <button type="button" onclick="openFunLounge()"
-        class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-        <i class="fa-solid fa-gamepad ml-1"></i> <span data-i18n="gamesBtn">حرب الحرارة</span>
       </button>
     </div>
   </div>
@@ -1020,7 +1092,10 @@ const PENDING_ORDERS_KEY = "rsc_client_pending_orders_v1";
 const FUN_DIFF_KEY = "rsc_fun_diff_v2";
 const FUN_MUTE_KEY = "rsc_fun_muted_v1";
 const FUN_BEST_KEY = "rsc_fun_best_heatwar_v1";
+const WEATHER_CACHE_KEY = "rsc_weather_cache_v1";
+const DRAFT_ISSUE_KEY = "rsc_draft";
 const MAX_PARTICLES = 140;
+const HURGHADA_TEMP_C = 16;
 
 const DIFF_CFG = {
   easy:   { speedMult: 0.80, rateMult: 0.82, scoreMult: 0.85, lives: 4 },
@@ -1093,7 +1168,7 @@ const I18N = {
     hudScore: "النقاط",
     hudLevel: "الموجة",
     hudLives: "المحاولات",
-    heroBadge: "الغردقة والبحر الأحمر",
+    heroBadge: "الغردقة • 16° الآن",
     heroTitle: "التبريد واقف؟ فنيّنا يوصلك بسرعة",
     heroSub: "احجز زيارة فني، تابع طلبك لحظة بلحظة، وتواصل معنا على واتساب — كل ده من مكان واحد.",
     step1T: "أرسل طلبك",
@@ -1195,7 +1270,7 @@ const I18N = {
     hudScore: "Score",
     hudLevel: "Wave",
     hudLives: "Tries",
-    heroBadge: "Hurghada & Red Sea",
+    heroBadge: "Hurghada • 16° Now",
     heroTitle: "Cooling down? Our tech reaches you fast",
     heroSub: "Book a technician, track your order live, and reach us on WhatsApp — all in one place.",
     step1T: "Send Request",
@@ -1261,6 +1336,16 @@ let confirmCancelPending = false;
 let dbInitHandled = false;
 let syncInFlight = false;
 
+let weatherState = {
+  temp: HURGHADA_TEMP_C,
+  code: 1,
+  kind: "sunny",
+  label: "مشمس جزئياً",
+  place: "الغردقة",
+  isAuto: false
+};
+let gaugePaintFn = null;
+
 function storageGet(store, key, fallback = null) {
   try { const v = store.getItem(key); return v === null ? fallback : v; } catch (_) { return fallback; }
 }
@@ -1292,15 +1377,11 @@ function isValidPhoneInput(p) {
   const digits = normalizePhone(p);
   return digits.length >= 7 && digits.length <= 16 && coreMobileDigits(digits).length >= 7;
 }
-function phoneMatches(storedPhone, inputPhone) {
-  const a = normalizePhone(storedPhone);
-  const b = normalizePhone(inputPhone);
-  if (!a || !b || b.length < 4) return false;
-  const ca = coreMobileDigits(a);
-  const cb = coreMobileDigits(b);
-  if (ca.length >= 9 && cb.length >= 9) return ca === cb;
-  return a === b || a.endsWith(b) || b.endsWith(a);
-}
+window.phoneMatches = function phoneMatches(storedPhone, inputPhone) {
+  const x = coreMobileDigits(storedPhone);
+  const y = coreMobileDigits(inputPhone);
+  return x.length >= 7 && x === y;
+};
 function formatDate(ts) {
   if (!ts) return "—";
   const d = ts?.toDate ? ts.toDate() : new Date(ts);
@@ -1334,6 +1415,185 @@ function withTimeout(promise, ms = 12000) {
     new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
   ]);
 }
+
+/* ===== نظام الطقس التلقائي والمؤثرات الذكية ===== */
+function classifyWeatherCode(code) {
+  const c = Number(code);
+  if (c >= 51) {
+    return {
+      kind: "rainy",
+      icon: "fa-cloud-showers-heavy",
+      labelAr: c >= 95 ? "عاصفة رعدية" : (c >= 71 ? "تساقط" : "هطول أمطار"),
+      labelEn: c >= 95 ? "Storm" : (c >= 71 ? "Snow/Precip" : "Rain")
+    };
+  }
+  if (c >= 2) {
+    return {
+      kind: "cloudy",
+      icon: c === 3 ? "fa-cloud" : "fa-cloud-sun",
+      labelAr: c === 3 ? "غائم كلياً" : "غائم جزئياً",
+      labelEn: c === 3 ? "Cloudy" : "Partly Cloudy"
+    };
+  }
+  return {
+    kind: "sunny",
+    icon: "fa-sun",
+    labelAr: "مشمس وصافٍ",
+    labelEn: "Sunny"
+  };
+}
+
+function applyWeatherVisuals(info) {
+  weatherState = { ...weatherState, ...info };
+  const fx = document.getElementById("weather-fx-layer");
+  const badgeText = document.getElementById("weather-badge-text");
+  const condIcon = document.getElementById("weather-cond-icon");
+  const gaugeEl = document.getElementById("gauge");
+  const smartNote = document.getElementById("weather-smart-note");
+
+  const meta = classifyWeatherCode(weatherState.code);
+  weatherState.kind = meta.kind;
+  const isEn = currentLang !== "ar";
+  const condLabel = isEn ? meta.labelEn : meta.labelAr;
+  const placeLabel = weatherState.place || (isEn ? "Hurghada" : "الغردقة");
+  const tempNum = Number.isFinite(Number(weatherState.temp)) ? Math.round(Number(weatherState.temp)) : HURGHADA_TEMP_C;
+
+  if (badgeText) {
+    badgeText.textContent = isEn
+      ? `${placeLabel} • ${tempNum}° • ${condLabel}`
+      : `${placeLabel} • ${tempNum}° • ${condLabel}`;
+  }
+  if (condIcon) {
+    condIcon.className = `fa-solid ${meta.icon}`;
+  }
+
+  if (gaugeEl) {
+    gaugeEl.classList.remove("wx-sunny", "wx-cloudy", "wx-rainy");
+    gaugeEl.classList.add(`wx-${meta.kind}`);
+  }
+
+  if (fx) {
+    if (meta.kind === "rainy") {
+      const drops = Array.from({ length: 18 }, (_, i) => {
+        const left = (i * 5.6 + 2) % 98;
+        const delay = ((i * 0.13) % 0.8).toFixed(2);
+        return `<span class="wx-rain-drop" style="left:${left}%;animation-delay:${delay}s"></span>`;
+      }).join("");
+      fx.innerHTML = `<div class="wx-cloud-puff c1"></div>${drops}`;
+    } else if (meta.kind === "cloudy") {
+      fx.innerHTML = `<div class="wx-cloud-puff c1"></div><div class="wx-cloud-puff c2"></div>`;
+    } else {
+      fx.innerHTML = `<div class="wx-sun-glow"></div>`;
+    }
+  }
+
+  if (smartNote) {
+    if (meta.kind === "rainy") {
+      smartNote.textContent = isEn
+        ? "🌧 Rainy weather: check outdoor units & drainage."
+        : "🌧 أجواء ممطرة: يُنصح بالاطمئنان على صرف المياه والوحدات الخارجية.";
+    } else if (tempNum >= 31) {
+      smartNote.textContent = isEn
+        ? `🔥 High heat (${tempNum}°): cooling loads are elevated.`
+        : `🔥 حرارة مرتفعة (${tempNum}°): ضغط التبريد عالٍ—يفضل اختيار أولوية عاجلة عند تعطل التبريد.`;
+      const urgSel = document.getElementById("book-urgency");
+      const issueVal = document.getElementById("book-issue")?.value || "";
+      if (urgSel && urgSel.value === "عادي" && /واقف|وقف|حرارة|بيبرد/.test(issueVal)) {
+        urgSel.value = "عاجل";
+      }
+    } else if (meta.kind === "cloudy") {
+      smartNote.textContent = isEn
+        ? `☁ ${condLabel} (${tempNum}°): ideal time for preventive maintenance.`
+        : `☁ ${condLabel} (${tempNum}°): توقيت مناسب للصيانة الدورية والوقائية.`;
+    } else {
+      smartNote.textContent = isEn
+        ? `☀ ${condLabel} (${tempNum}°): steady cooling check recommended.`
+        : `☀ ${condLabel} (${tempNum}°): متابعة كفاءة التكييف والتبريد متاحة على مدار اليوم.`;
+    }
+  }
+
+  if (typeof gaugePaintFn === "function") {
+    gaugePaintFn(1);
+  }
+}
+
+async function fetchWeatherByCoords(lat, lng, fallbackPlace = "موقعك الحالي") {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,weather_code&timezone=auto`;
+  const res = await withTimeout(fetch(url), 8000);
+  if (!res.ok) throw new Error("weather_http");
+  const data = await res.json();
+  const temp = data?.current?.temperature_2m;
+  const code = data?.current?.weather_code ?? 1;
+  let place = fallbackPlace;
+  try {
+    const geoRes = await withTimeout(
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=ar`),
+      5000
+    );
+    if (geoRes.ok) {
+      const g = await geoRes.json();
+      place = g?.address?.city || g?.address?.town || g?.address?.state || g?.address?.suburb || fallbackPlace;
+    }
+  } catch (_) {}
+
+  const payload = {
+    temp: typeof temp === "number" ? Math.round(temp) : HURGHADA_TEMP_C,
+    code,
+    place,
+    isAuto: true,
+    savedAt: Date.now()
+  };
+  storageSet(localStorage, WEATHER_CACHE_KEY, JSON.stringify(payload));
+  applyWeatherVisuals(payload);
+  const locInput = document.getElementById("book-location");
+  if (locInput && !locInput.value.trim() && place) {
+    locInput.placeholder = `${place} - المنطقة`;
+  }
+}
+
+function runGeolocationWeather(showFeedback = false) {
+  if (!navigator.geolocation) {
+    applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, place: "الغردقة", isAuto: false });
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, "موقعك الحالي")
+        .then(() => {
+          if (showFeedback) toast("تم تحديث الموقع ودرجة الحرارة تلقائياً", "success");
+        })
+        .catch(() => {
+          applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, place: "الغردقة", isAuto: false });
+          if (showFeedback) toast("تعذر جلب حالة الطقس الآن، تم الإبقاء على الغردقة", "info");
+        });
+    },
+    () => {
+      applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, place: "الغردقة", isAuto: false });
+      if (showFeedback) toast("لم يتم منح إذن الموقع، نعرض طقس الغردقة", "info");
+    },
+    { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+  );
+}
+
+window.refreshAutoWeather = function refreshAutoWeather(manual = false) {
+  try {
+    const cached = JSON.parse(storageGet(localStorage, WEATHER_CACHE_KEY, "null") || "null");
+    if (cached && cached.savedAt && (Date.now() - cached.savedAt) < 20 * 60 * 1000 && !manual) {
+      applyWeatherVisuals(cached);
+    }
+  } catch (_) {}
+
+  if (manual) {
+    runGeolocationWeather(true);
+    return;
+  }
+
+  navigator.permissions?.query({ name: "geolocation" })
+    .then((s) => {
+      if (s.state === "granted") runGeolocationWeather(false);
+    })
+    .catch(() => {});
+};
 
 /* ===== طبقة قاعدة البيانات ===== */
 const RSC_DB = {
@@ -1531,9 +1791,10 @@ function setLanguage(lang) {
 
   setDbStatusPill(Boolean(window.__dbConnected));
   updateOnlineBanner();
-  renderQuickClientBar();
+  renderWelcomeCard();
   renderMyRecentTickets();
   syncFunDiffButtons();
+  applyWeatherVisuals(weatherState);
 }
 
 function toggleTheme() {
@@ -1638,57 +1899,39 @@ function saveMyTicket(code, phone, device, status = "new") {
   list = list.filter((t) => t.code !== code);
   list.unshift({ code, phone, device, status: status || existing?.status || "new", at: Date.now() });
   storageSet(localStorage, MY_TICKETS_KEY, JSON.stringify(list.slice(0, 6)));
-  renderQuickClientBar();
+  renderWelcomeCard();
 }
 
 function renderWelcomeCard() {
-  const box = document.getElementById("client-welcome-card");
-  if (!box) return;
+  const greetEl = document.getElementById("welcome-greeting-line");
+  const statusEl = document.getElementById("welcome-status-line");
+  const actionsEl = document.getElementById("welcome-actions-row");
+  if (!greetEl || !statusEl || !actionsEl) return;
+
   let profile = {};
   let tickets = [];
   try { profile = JSON.parse(storageGet(localStorage, PROFILE_KEY, "{}") || "{}"); } catch (_) {}
   try { tickets = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]") || "[]"); } catch (_) {}
+
   const name = profile?.name || "";
   const last = Array.isArray(tickets) ? tickets[0] : null;
   const hello = new Date().getHours() < 12 ? "صباح الخير" : "مساء الخير";
-  const st = last ? (STATUS_MAP[last.status] || STATUS_MAP.new) : null;
-  const done = last && (last.status === "completed" || last.status === "done");
+  greetEl.textContent = `${hello}${name ? " يا " + name : ""} 👋`;
 
-  box.innerHTML = `
-    <h2 class="text-xl font-black">${hello}${name ? " يا " + escapeHtml(name) : ""} 👋</h2>
-    ${last ? `
-      <p class="text-sm">طلبك <b dir="ltr">${escapeHtml(last.code)}</b>: ${escapeHtml(st.label)}</p>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" data-a="track" class="px-4 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-black">${done ? "⭐ قيّم الخدمة" : "تابع الطلب"}</button>
-        <button type="button" data-a="again" class="ui-ctrl px-4 py-2.5 rounded-xl border border-slate-700 text-xs font-bold">🔁 احجز لنفس الجهاز</button>
-      </div>
-    ` : `
-      <p class="text-sm">احجز في ٣ خطوات: اختار المشكلة، حدد موقعك، وأكد الطلب.</p>
-      <button type="button" data-a="start" class="px-4 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-black">ابدأ الحجز</button>
-    `}
-  `;
-}
-
-function renderQuickClientBar() {
-  const bar = document.getElementById("client-quick-bar");
-  const codeEl = document.getElementById("quick-last-code");
-  const devEl = document.getElementById("quick-last-device");
-  const stEl = document.getElementById("quick-last-status");
-  if (!bar || !codeEl || !devEl) return;
-  let list = [];
-  try { list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
-  if (!Array.isArray(list) || !list.length) {
-    bar.classList.add("hidden");
-    renderWelcomeCard();
-    return;
+  if (last) {
+    const st = STATUS_MAP[last.status] || STATUS_MAP.new;
+    const done = last.status === "completed" || last.status === "done";
+    statusEl.innerHTML = `آخر طلب: <b class="text-cyan-300" dir="ltr">${escapeHtml(last.code)}</b> ${last.device ? `(${escapeHtml(last.device)})` : ""} — ${escapeHtml(st.label)}`;
+    actionsEl.innerHTML = `
+      <button type="button" data-a="track" class="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black transition">${done ? "⭐ قيّم الخدمة" : "تابع الطلب"}</button>
+      <button type="button" data-a="again" class="ui-ctrl px-3.5 py-1.5 rounded-xl border border-slate-700 text-xs font-bold transition">🔁 احجز لنفس الجهاز</button>
+    `;
+  } else {
+    statusEl.textContent = "احجز في ٣ خطوات: اختار المشكلة، حدد موقعك، وأكد الطلب.";
+    actionsEl.innerHTML = `
+      <button type="button" data-a="start" class="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black transition">ابدأ الحجز</button>
+    `;
   }
-  const latest = list[0];
-  const stInfo = STATUS_MAP[latest.status] || STATUS_MAP.new;
-  codeEl.textContent = latest.code || "";
-  devEl.textContent = latest.device ? `— ${latest.device}` : "";
-  if (stEl) stEl.textContent = stInfo.label;
-  bar.classList.remove("hidden");
-  renderWelcomeCard();
 }
 
 function openLastSavedTicket() {
@@ -1713,7 +1956,7 @@ function renderMyRecentTickets() {
   if (!Array.isArray(list) || !list.length) {
     wrap.classList.add("hidden");
     container.innerHTML = "";
-    renderQuickClientBar();
+    renderWelcomeCard();
     return;
   }
   wrap.classList.remove("hidden");
@@ -1728,7 +1971,7 @@ function renderMyRecentTickets() {
       </button>
     `;
   }).join("");
-  renderQuickClientBar();
+  renderWelcomeCard();
 }
 
 function quickTrack(code, phone) {
@@ -1786,6 +2029,7 @@ async function handleBookingSubmit(e) {
   document.getElementById("success-order-code").textContent = payload.code;
   document.getElementById("whatsapp-order-btn").href = buildWhatsappOrderUrl(payload);
   okBox.classList.remove("hidden");
+  storageRemove(sessionStorage, DRAFT_ISSUE_KEY);
   document.getElementById("booking-form").reset();
   toggleNoEquipCode(false);
   loadSavedProfile();
@@ -1867,7 +2111,7 @@ async function trackOrder(code, inputPhone) {
     setDbStatusPill(true);
   } catch (_) {
     if (mySession !== trackSessionId) return;
-    if (localMatch && phoneMatches(localMatch.phone, cleanPhone)) {
+    if (localMatch && window.phoneMatches(localMatch.phone, cleanPhone)) {
       currentOrder = localMatch;
       renderOrderDetails(localMatch);
       return;
@@ -1880,7 +2124,7 @@ async function trackOrder(code, inputPhone) {
     const found = await RSC_DB.findOrderByCode(cleanCode);
     if (mySession !== trackSessionId) return;
     if (!found) {
-      if (localMatch && phoneMatches(localMatch.phone, cleanPhone)) {
+      if (localMatch && window.phoneMatches(localMatch.phone, cleanPhone)) {
         currentOrder = localMatch;
         renderOrderDetails(localMatch);
         return;
@@ -1888,7 +2132,7 @@ async function trackOrder(code, inputPhone) {
       card.innerHTML = `<div class="text-center py-6 text-sm text-rose-500 font-bold">لم يتم العثور على طلب بالكود <span dir="ltr">${escapeHtml(cleanCode)}</span></div>`;
       return;
     }
-    if (!phoneMatches(found.phone, cleanPhone)) {
+    if (!window.phoneMatches(found.phone, cleanPhone)) {
       card.innerHTML = `<div class="text-center py-6 text-sm text-rose-500 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> رقم الهاتف غير مطابق لبيانات الطلب</div>`;
       return;
     }
@@ -1899,7 +2143,7 @@ async function trackOrder(code, inputPhone) {
 
     activeOrderUnsub = RSC_DB.subscribeOrder(found._col, found._id, (updated) => {
       if (mySession !== trackSessionId) return;
-      if (phoneMatches(updated.phone, cleanPhone)) {
+      if (window.phoneMatches(updated.phone, cleanPhone)) {
         currentOrder = updated;
         confirmCancelPending = false;
         saveMyTicket(updated.code, updated.phone, updated.device, updated.status);
@@ -2497,6 +2741,7 @@ window.addEventListener("online", () => {
   setDbStatusPill(Boolean(window.__dbConnected));
   updateOnlineBanner();
   runOnceGuard("syncPendingOnline", () => syncPendingOrders(true));
+  window.refreshAutoWeather(false);
 });
 window.addEventListener("offline", () => {
   setDbStatusPill(false);
@@ -2524,7 +2769,7 @@ async function refreshLastTicketStatus() {
   if (!last || !window.__dbConnected || !navigator.onLine) return;
   try {
     const o = await RSC_DB.strictFindOrderByCode(last.code);
-    if (o && phoneMatches(o.phone, last.phone)) {
+    if (o && window.phoneMatches(o.phone, last.phone)) {
       saveMyTicket(o.code, o.phone, o.device, o.status);
     }
   } catch (_) {}
@@ -2540,7 +2785,7 @@ function initClientApp() {
   refreshLastTicketStatus();
 }
 
-/* ===== تحسينات الواجهة والموقع الجغرافي + v4 ===== */
+/* ===== تحسينات الواجهة والموقع الجغرافي + الطقس الذكي ===== */
 function initEnhancements() {
   const mainEl = document.querySelector("main");
   const bookingForm = document.getElementById("booking-form");
@@ -2551,12 +2796,8 @@ function initEnhancements() {
 
   const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const welcomeSec = document.createElement("section");
-  welcomeSec.id = "client-welcome-card";
-  welcomeSec.className = "glass-card rounded-3xl p-5 space-y-3 view-animate";
-  mainEl.prepend(welcomeSec);
-
-  welcomeSec.addEventListener("click", (e) => {
+  const actionsRow = document.getElementById("welcome-actions-row");
+  actionsRow?.addEventListener("click", (e) => {
     const action = e.target.closest("button")?.dataset.a;
     if (!action) return;
     if (action === "track") return openLastSavedTicket();
@@ -2618,23 +2859,35 @@ function initEnhancements() {
 
   if (heroInner) {
     heroInner.insertAdjacentHTML("afterbegin", `
-      <div aria-hidden="true" class="mx-auto flex items-center justify-center rounded-full" id="gauge" style="width:128px;height:128px">
-        <div class="rounded-full flex items-center justify-center text-3xl font-black" style="width:104px;height:104px;background:#0f172a;color:#fff" dir="ltr" id="deg"></div>
+      <div aria-hidden="true" class="mx-auto flex items-center justify-center temp-gauge-shell wx-sunny" id="gauge" style="width:132px;height:132px">
+        <div class="rounded-full flex flex-col items-center justify-center" style="width:112px;height:112px;background:#0f172a;color:#fff" dir="ltr">
+          <span class="text-3xl font-black leading-none" id="deg">16°</span>
+          <span class="text-[10px] font-bold text-cyan-300 mt-1" id="gauge-sub">الغردقة</span>
+        </div>
       </div>
     `);
     const degEl = document.getElementById("deg");
+    const subEl = document.getElementById("gauge-sub");
     const gaugeEl = document.getElementById("gauge");
-    const paint = (p) => {
-      if (degEl) degEl.textContent = Math.round(38 - 16 * p) + "°";
-      if (gaugeEl) gaugeEl.style.background = `conic-gradient(hsl(${20 + 170 * p} 90% 52%) ${25 + 75 * p}%, rgba(148,163,184,.25) 0)`;
+
+    gaugePaintFn = (p) => {
+      const targetTemp = Number.isFinite(Number(weatherState.temp)) ? Math.round(Number(weatherState.temp)) : HURGHADA_TEMP_C;
+      const shownTemp = Math.round(26 - (26 - targetTemp) * p);
+      if (degEl) degEl.textContent = shownTemp + "°";
+      if (subEl) subEl.textContent = weatherState.place || "الغردقة";
+      if (gaugeEl) {
+        const hue = weatherState.kind === "rainy" ? 205 : (weatherState.kind === "cloudy" ? 195 : (targetTemp >= 30 ? 22 : 188));
+        gaugeEl.style.background = `conic-gradient(hsl(${hue} 90% 54%) ${25 + 75 * p}%, rgba(148,163,184,.25) 0)`;
+      }
     };
+
     if (calm) {
-      paint(1);
+      gaugePaintFn(1);
     } else {
       const t0 = performance.now();
       const step = (t) => {
-        const p = Math.max(0, Math.min(1, (t - t0) / 2200));
-        paint(p);
+        const p = Math.max(0, Math.min(1, (t - t0) / 1400));
+        gaugePaintFn(p);
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -2723,6 +2976,7 @@ function initEnhancements() {
       (p) => {
         openMap();
         setGeo({ lat: p.coords.latitude, lng: p.coords.longitude });
+        fetchWeatherByCoords(p.coords.latitude, p.coords.longitude, "موقعك الحالي").catch(() => {});
       },
       () => {
         openMap();
@@ -2794,6 +3048,104 @@ function initEnhancements() {
   renderWelcomeCard();
 }
 
+/* ===== ترقية التمرير ومساعد التشخيص والعداد والصوت ===== */
+function initUpgradeSuite() {
+  const $ = (id) => document.getElementById(id);
+  const form = $("booking-form"), issue = $("book-issue");
+  if (!form || !issue) return;
+
+  if (!$("sp")) {
+    document.body.insertAdjacentHTML("afterbegin", '<div id="sp" aria-hidden="true"></div>');
+    addEventListener("scroll", () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      $("sp").style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    }, { passive: true });
+  }
+
+  const D = [
+    { t: "التكييف مش بيبرد", d: "تكييف سبليت / مركزي", c: ["الريموت على وضع التبريد ❄ ودرجة 24", "فلتر الوحدة الداخلية نضيف", "مروحة الوحدة الخارجية شغالة ومفيش حاجة سادة الهوا"] },
+    { t: "تنقيط مياه", d: "تكييف سبليت / مركزي", c: ["فلتر الوحدة الداخلية نضيف", "ماسورة الصرف من برة مش مسدودة أو مثنية"] },
+    { t: "غرفة التبريد سخنة", d: "غرفة تبريد / تجميد", u: 1, c: ["الباب بيقفل كويس والجوان سليم", "مفيش ثلج متراكم على المبخر", "مفيش إنذار على لوحة التحكم"] },
+    { t: "صانعة الثلج واقفة", d: "صانعة ثلج", u: 1, c: ["محبس المياه مفتوح", "صندوق الثلج مش مليان", "مكان الماكينة متهوي"] },
+    { t: "الهود مش بيسحب", d: "هود مطابخ وشفاطات", c: ["الفلاتر مش مسدودة بالدهون", "مفتاح الشفاط على السرعة العالية"] }
+  ];
+
+  if (!$("dx")) {
+    form.closest("section").insertAdjacentHTML("beforebegin", `<section id="dx" aria-label="مساعد التشخيص">
+      <h2 class="text-lg font-black">شخّص العطل في دقيقة</h2>
+      <p class="text-xs opacity-80 mb-3">اختار المشكلة وجرّب الخطوات الآمنة. من غير ما تفك أي غطا أو تلمس كهربا.</p>
+      <div class="flex flex-wrap gap-2">${D.map((x, i) => `<button type="button" aria-pressed="false" data-i="${i}">${escapeHtml(x.t)}</button>`).join("")}</div>
+      <div id="dx-out" aria-live="polite"></div></section>`);
+
+    let cur;
+    $("dx").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.i !== undefined) {
+        cur = D[Number(b.dataset.i)];
+        if (!cur) return;
+        $("dx").querySelectorAll("[data-i]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        $("dx-out").innerHTML = `<ul class="my-3">${cur.c.map((c) => `<li><label class="flex gap-2 items-center"><input type="checkbox" class="w-5 h-5"><span>${escapeHtml(c)}</span></label></li>`).join("")}</ul>
+          <p class="text-xs mb-3">⚠️ لو فيه دخان أو ريحة حرق: افصل الكهربا من المفتاح العمومي لو آمن، وابعد، واتصل فوراً.</p>
+          <button type="button" class="go">لسه العطل موجود، احجز فني</button>`;
+      } else if (b.classList.contains("go") && cur) {
+        const done = [...$("dx-out").querySelectorAll("input:checked")].map((x) => x.parentElement.textContent.trim());
+        selectServiceAndFocus(cur.d, cur.u ? "عاجل" : "عادي");
+        issue.value = (cur.t + (done.length ? " — تم التأكد من: " + done.join("، ") : "")).slice(0, 500);
+        issue.dispatchEvent(new Event("input", { bubbles: true }));
+        progress();
+        form.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  }
+
+  const req = ["book-name", "book-phone", "book-location", "book-issue"];
+  if (!$("meter")) {
+    form.insertAdjacentHTML("afterbegin", '<div><div id="meter"><i></i></div><p id="meter-t" class="text-xs mt-1 text-slate-400"></p></div>');
+  }
+
+  function progress() {
+    const meter = $("meter"), meterT = $("meter-t");
+    if (!meter || !meterT) return;
+    const n = req.filter((id) => $(id)?.value?.trim()).length;
+    meter.firstChild.style.width = n * 25 + "%";
+    meterT.textContent = n === 4 ? "جاهز للإرسال ✓" : `فاضل ${4 - n} من 4 خانات مطلوبة`;
+    try { sessionStorage.setItem(DRAFT_ISSUE_KEY, issue.value); } catch (_) {}
+  }
+
+  form.addEventListener("input", progress);
+  form.addEventListener("click", () => setTimeout(progress));
+  form.addEventListener("reset", () => {
+    try { sessionStorage.removeItem(DRAFT_ISSUE_KEY); } catch (_) {}
+    setTimeout(progress);
+  });
+
+  try {
+    const draft = sessionStorage.getItem(DRAFT_ISSUE_KEY);
+    if (draft && !issue.value) issue.value = draft;
+  } catch (_) {}
+  setTimeout(progress);
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR && !$("mic")) {
+    issue.insertAdjacentHTML("afterend", '<button type="button" id="mic" class="ui-ctrl mt-2 px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold">🎙️ احكي العطل بصوتك</button>');
+    let on = false;
+    $("mic").onclick = () => {
+      if (on) return;
+      const r = new SR();
+      r.lang = "ar-EG";
+      r.onresult = (e) => {
+        issue.value = (issue.value + " " + e.results[0][0].transcript).trim().slice(0, 500);
+        issue.dispatchEvent(new Event("input", { bubbles: true }));
+        progress();
+      };
+      r.onerror = () => toast("المايك مش متاح، اكتب العطل", "info");
+      r.onend = () => { on = false; $("mic").textContent = "🎙️ احكي العطل بصوتك"; };
+      r.start(); on = true; $("mic").textContent = "🔴 بسمعك...";
+    };
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const savedTheme = storageGet(localStorage, "rsc_theme");
   const isDark = savedTheme ? savedTheme === "dark" : true;
@@ -2803,10 +3155,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   syncMuteIcon();
   initEnhancements();
+  initUpgradeSuite();
   setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
+  applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, place: "الغردقة", isAuto: false });
+  window.refreshAutoWeather(false);
   syncFunDiffButtons();
   loadSavedProfile();
-  renderQuickClientBar();
+  renderWelcomeCard();
   renderMyRecentTickets();
   refreshFunBests();
   updatePendingBadge();

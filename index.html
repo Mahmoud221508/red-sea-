@@ -22,7 +22,9 @@ tailwind.config = {
 };
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
 <!-- Firebase Auth + Firestore -->
 <script type="module">
@@ -262,16 +264,6 @@ html.dark .brand-gradient-text {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* شاشة الترحيب المؤقتة (5 ثواني) */
-#welcome-splash {
-  transition: opacity 0.45s ease, visibility 0.45s ease;
-}
-#welcome-splash.splash-hide {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
 #toasts {
   position: fixed;
   bottom: calc(82px + env(safe-area-inset-bottom));
@@ -429,26 +421,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 </style>
 </head>
 <body class="relative">
-
-<!-- رسالة ترحيبية لمدة 5 ثوانٍ عند فتح التطبيق -->
-<div id="welcome-splash" role="dialog" aria-modal="true" aria-label="رسالة ترحيبية"
-  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 dark:bg-slate-950/90 backdrop-blur-md">
-  <div class="glass-card relative w-full max-w-sm rounded-3xl p-6 sm:p-7 text-center space-y-4 border-cyan-400/40">
-    <button type="button" onclick="dismissWelcomeSplash()" aria-label="إغلاق"
-      class="ui-ctrl absolute top-3.5 left-3.5 w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs flex items-center justify-center transition">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-    <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-cyan-500/30">
-      <i class="fa-solid fa-baby"></i>
-    </div>
-    <p class="text-lg sm:text-xl font-black leading-relaxed brand-gradient-text">
-      الف مبروك علي المولود الجديد
-    </p>
-    <p class="text-sm sm:text-base font-extrabold text-amber-500 dark:text-amber-300">
-      كوكي العرص
-    </p>
-  </div>
-</div>
 
 <div class="cloud-sky" aria-hidden="true"></div>
 
@@ -963,14 +935,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <script>
 "use strict";
 
-function dismissWelcomeSplash() {
-  const splash = document.getElementById("welcome-splash");
-  if (!splash || splash.classList.contains("splash-hide")) return;
-  splash.classList.add("splash-hide");
-  setTimeout(() => { splash.style.display = "none"; }, 480);
-}
-setTimeout(dismissWelcomeSplash, 5000);
-
 const DEFAULT_WHATSAPP = "201030567142";
 const MY_TICKETS_KEY = "rsc_client_my_tickets_v1";
 const PROFILE_KEY = "rsc_client_profile_v1";
@@ -1286,6 +1250,12 @@ function setDbStatusPill(connected, labelText) {
     pill.textContent = labelText || (navigator.onLine ? dict.localMode : dict.offlineStatus);
   }
 }
+function withTimeout(promise, ms = 12000) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+  ]);
+}
 
 /* ===== طبقة قاعدة البيانات ===== */
 const RSC_DB = {
@@ -1346,12 +1316,12 @@ const RSC_DB = {
       return { order: payload, queued: true };
     }
     try {
-      const user = await this.ensureAuth();
-      const ref = await window.addDoc(window.collection(window.db, this.collections.orders), {
+      const user = await withTimeout(this.ensureAuth());
+      const ref = await withTimeout(window.addDoc(window.collection(window.db, this.collections.orders), {
         ...payload,
         uid: user?.uid || null,
         createdAt: window.serverTimestamp()
-      });
+      }));
       setDbStatusPill(true);
       return { order: { ...payload, _id: ref.id, _col: this.collections.orders, uid: user?.uid || null }, queued: false };
     } catch (_) {
@@ -1359,21 +1329,32 @@ const RSC_DB = {
       return { order: payload, queued: true };
     }
   },
-  async findOrderByCode(cleanCode) {
-    const snaps = await Promise.all(
-      this.collections.searchCols.map((col) =>
-        window.getDocs(window.query(window.collection(window.db, col), window.where("code", "==", cleanCode), window.limit(1)))
-          .then((s) => ({ col, snap: s }))
-          .catch(() => ({ col, snap: null }))
-      )
-    );
-    for (const item of snaps) {
-      if (item.snap && !item.snap.empty) {
-        const d = item.snap.docs[0];
-        return { _id: d.id, _col: item.col, ...d.data() };
+  async strictFindOrderByCode(cleanCode) {
+    let mainError = null;
+    for (const col of this.collections.searchCols) {
+      try {
+        const snap = await withTimeout(
+          window.getDocs(window.query(window.collection(window.db, col), window.where("code", "==", cleanCode), window.limit(1)))
+        );
+        if (snap && !snap.empty) {
+          const d = snap.docs[0];
+          return { _id: d.id, _col: col, ...d.data() };
+        }
+      } catch (e) {
+        if (col === "orders") mainError = e;
       }
     }
+    if (mainError) throw mainError;
     return null;
+  },
+  async findOrderByCode(cleanCode) {
+    const queued = this.getPendingQueue().some((x) => x.code === cleanCode);
+    try {
+      return await this.strictFindOrderByCode(cleanCode);
+    } catch (e) {
+      if (queued) return null;
+      throw e;
+    }
   },
   subscribeOrder(col, docId, onUpdate) {
     if (!window.db || !col || !docId) return null;
@@ -1384,13 +1365,13 @@ const RSC_DB = {
     );
   },
   async updateOrderFields(col, docId, fields) {
-    await this.ensureAuth();
-    await window.updateDoc(window.doc(window.db, col, docId), fields);
+    await withTimeout(this.ensureAuth());
+    await withTimeout(window.updateDoc(window.doc(window.db, col, docId), fields));
   },
   async fetchPublicWhatsapp() {
     if (!window.db || !window.getDoc || !window.doc) return null;
     const [col, id] = this.collections.publicSettings;
-    const snap = await window.getDoc(window.doc(window.db, col, id));
+    const snap = await withTimeout(window.getDoc(window.doc(window.db, col, id)));
     return snap.exists() ? snap.data()?.whatsapp : null;
   }
 };
@@ -1512,6 +1493,9 @@ function formatWhatsappIntl(num) {
   return d || DEFAULT_WHATSAPP;
 }
 
+const mapUrl = (g) => `https://maps.google.com/?q=${Number(g.lat)},${Number(g.lng)}`;
+const hasGeo = (o) => typeof o?.lat === "number" && typeof o?.lng === "number";
+
 function buildWhatsappOrderUrl(order) {
   const num = formatWhatsappIntl(publicWhatsapp || DEFAULT_WHATSAPP);
   const lines = [
@@ -1525,6 +1509,7 @@ function buildWhatsappOrderUrl(order) {
     `كود المعدة: ${order.equipmentCode || "بدون كود"}`,
     `العطل: ${order.issue || "—"}`
   ];
+  if (hasGeo(order)) lines.push(`الموقع: ${mapUrl(order)}`);
   return `https://wa.me/${num}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
@@ -1570,6 +1555,34 @@ function saveMyTicket(code, phone, device, status = "new") {
   renderQuickClientBar();
 }
 
+function renderWelcomeCard() {
+  const box = document.getElementById("client-welcome-card");
+  if (!box) return;
+  let profile = {};
+  let tickets = [];
+  try { profile = JSON.parse(storageGet(localStorage, PROFILE_KEY, "{}") || "{}"); } catch (_) {}
+  try { tickets = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]") || "[]"); } catch (_) {}
+  const name = profile?.name || "";
+  const last = Array.isArray(tickets) ? tickets[0] : null;
+  const hello = new Date().getHours() < 12 ? "صباح الخير" : "مساء الخير";
+  const st = last ? (STATUS_MAP[last.status] || STATUS_MAP.new) : null;
+  const done = last && (last.status === "completed" || last.status === "done");
+
+  box.innerHTML = `
+    <h2 class="text-xl font-black">${hello}${name ? " يا " + escapeHtml(name) : ""} 👋</h2>
+    ${last ? `
+      <p class="text-sm">طلبك <b dir="ltr">${escapeHtml(last.code)}</b>: ${escapeHtml(st.label)}</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-a="track" class="px-4 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-black">${done ? "⭐ قيّم الخدمة" : "تابع الطلب"}</button>
+        <button type="button" data-a="again" class="ui-ctrl px-4 py-2.5 rounded-xl border border-slate-700 text-xs font-bold">🔁 احجز لنفس الجهاز</button>
+      </div>
+    ` : `
+      <p class="text-sm">احجز في ٣ خطوات: اختار المشكلة، حدد موقعك، وأكد الطلب.</p>
+      <button type="button" data-a="start" class="px-4 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-black">ابدأ الحجز</button>
+    `}
+  `;
+}
+
 function renderQuickClientBar() {
   const bar = document.getElementById("client-quick-bar");
   const codeEl = document.getElementById("quick-last-code");
@@ -1578,13 +1591,18 @@ function renderQuickClientBar() {
   if (!bar || !codeEl || !devEl) return;
   let list = [];
   try { list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
-  if (!Array.isArray(list) || !list.length) { bar.classList.add("hidden"); return; }
+  if (!Array.isArray(list) || !list.length) {
+    bar.classList.add("hidden");
+    renderWelcomeCard();
+    return;
+  }
   const latest = list[0];
   const stInfo = STATUS_MAP[latest.status] || STATUS_MAP.new;
   codeEl.textContent = latest.code || "";
   devEl.textContent = latest.device ? `— ${latest.device}` : "";
   if (stEl) stEl.textContent = stInfo.label;
   bar.classList.remove("hidden");
+  renderWelcomeCard();
 }
 
 function openLastSavedTicket() {
@@ -1694,46 +1712,41 @@ function trackJustCreated() {
 async function syncPendingOrders(notifyIfEmpty = false) {
   if (syncInFlight) return;
   const pending = RSC_DB.getPendingQueue();
-  if (!pending.length) {
+  if (!pending.length || !navigator.onLine) {
     updatePendingBadge();
     updateOnlineBanner();
-    if (notifyIfEmpty) toast("لا توجد طلبات بانتظار الإرسال", "info");
-    return;
-  }
-  if (!navigator.onLine) {
-    if (notifyIfEmpty) toast("يرجى التحقق من اتصال الإنترنت", "info");
+    if (notifyIfEmpty) toast(pending.length ? "يرجى التحقق من الإنترنت" : "لا توجد طلبات بانتظار الإرسال", "info");
     return;
   }
   syncInFlight = true;
+  const sentCodes = new Set();
   try {
-    const user = await RSC_DB.ensureAuth();
-    const stillPending = [];
-    for (let i = 0; i < pending.length; i++) {
-      const item = pending[i];
+    const user = await withTimeout(RSC_DB.ensureAuth());
+    for (const item of pending) {
       try {
-        const existing = await RSC_DB.findOrderByCode(item.code);
+        const existing = await RSC_DB.strictFindOrderByCode(item.code);
         if (!existing) {
-          await window.addDoc(window.collection(window.db, RSC_DB.collections.orders), {
+          await withTimeout(window.addDoc(window.collection(window.db, RSC_DB.collections.orders), {
             ...item,
             uid: item.uid || user?.uid || null,
             createdAt: window.serverTimestamp()
-          });
+          }));
         }
+        sentCodes.add(item.code);
         saveMyTicket(item.code, item.phone, item.device, existing?.status || "new");
-      } catch (err) {
-        if (err?.code === "permission-denied" || err?.code === "auth/operation-not-allowed") {
-          stillPending.push(...pending.slice(i));
-          break;
-        }
-        stillPending.push(item);
-      }
+      } catch (_) {}
     }
-    RSC_DB.setPendingQueue(stillPending);
-    renderMyRecentTickets();
-    if (stillPending.length < pending.length && notifyIfEmpty) toast("تمت مزامنة طلباتك بنجاح", "success");
   } catch (_) {
   } finally {
+    RSC_DB.setPendingQueue(RSC_DB.getPendingQueue().filter((x) => !sentCodes.has(x.code)));
     syncInFlight = false;
+    renderMyRecentTickets();
+    if (notifyIfEmpty) {
+      toast(
+        sentCodes.size ? "تمت مزامنة طلباتك" : "تعذرت المزامنة، هنحاول تاني",
+        sentCodes.size ? "success" : "error"
+      );
+    }
   }
 }
 
@@ -1760,7 +1773,7 @@ async function trackOrder(code, inputPhone) {
   const localMatch = pending.find((p) => String(p.code || "").toUpperCase() === cleanCode);
 
   try {
-    await RSC_DB.ensureAuth();
+    await withTimeout(RSC_DB.ensureAuth());
     if (mySession !== trackSessionId) return;
     setDbStatusPill(true);
   } catch (_) {
@@ -1850,6 +1863,7 @@ function renderOrderDetails(o) {
       ${o.assignedTech ? `<div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 sm:col-span-2"><strong>الفني: ${escapeHtml(o.assignedTech)}</strong></div>` : ""}
       <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800 sm:col-span-2"><p>${escapeHtml(o.issue)}</p></div>
       ${typeof o.clientRating === "number" ? `<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 sm:col-span-2"><strong>التقييم: ${escapeHtml(String(o.clientRating))} / 5 ★</strong></div>` : ""}
+      ${hasGeo(o) ? `<a class="block p-3 rounded-2xl border border-cyan-500/40 text-xs font-bold sm:col-span-2" target="_blank" rel="noopener noreferrer" href="${escapeHtml(mapUrl(o))}">📍 فتح الموقع على الخريطة</a>` : ""}
     </div>
     ${canRate ? `<div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-bold text-amber-700 dark:text-amber-200">قيّم الخدمة:</span><div class="flex items-center gap-1.5">${[1,2,3,4,5].map((n) => `<button type="button" onclick="rateOrder(${n})" class="px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition">${n} ★</button>`).join("")}</div></div>` : ""}
     <div class="flex flex-wrap gap-2 pt-2">
@@ -1916,12 +1930,20 @@ function printCurrentOrder() {
   area.classList.add("hidden");
 }
 
-/* ===== حرب الحرارة: درع التبريد (لعبة فضائية على طريقة حرب الفراخ) ===== */
+/* ===== حرب الحرارة: درع التبريد ===== */
 let audioCtx = null;
 let isFunMuted = storageGet(localStorage, FUN_MUTE_KEY) === "true";
 let currentFunDiff = DIFF_CFG[storageGet(localStorage, FUN_DIFF_KEY)] ? storageGet(localStorage, FUN_DIFF_KEY) : "normal";
 let funAnimId = null, funCtx = null, funPaused = false, funState = null, lastFunTs = 0, funOpen = false;
 const funKeys = {};
+
+const STAGES = [
+  { n: "المطبخ الساخن", boss: "الفرن المتمرد", tint: "#ea580c", sil: "#431407" },
+  { n: "غرفة التبريد", boss: "الضاغط المعطّل", tint: "#22d3ee", sil: "#0e3a4a" },
+  { n: "سطح الفندق", boss: "المكثف المحترق", tint: "#a855f7", sil: "#1f1235" },
+  { n: "ليل البحر الأحمر", boss: "ملك موجة الحر", tint: "#10b981", sil: "#022c22" }
+];
+const stageOf = (w) => STAGES[Math.floor(Math.max(0, w - 1) / 5) % STAGES.length];
 
 function syncMuteIcon() {
   const icon = document.getElementById("fun-mute-icon");
@@ -2062,17 +2084,18 @@ function spawnWave() {
   const s = funState;
   s.wave++; s.level = s.wave; s.fx = 0; s.fy = 0; s.fdir = 1; s.diveT = 3;
   const hp = 1 + Math.floor(s.wave / 4);
+  const st = stageOf(s.wave);
   if (s.wave % 5 === 0) {
     const m = 30 + s.wave * 5;
     s.enemies.push({ type: "boss", x: 170, y: 78, bx: 170, by: 78, r: 34, hp: m, max: m, cd: 1.2, cd2: 0.5, ang: 0 });
-    s.banner = { text: "⚠ الضاغط المعطّل!", life: 2, color: "#fca5a5" };
+    s.banner = { text: "⚠ " + st.boss, life: 2, color: "#fca5a5" };
   } else {
     const rows = Math.min(4, 2 + Math.floor(s.wave / 2)), pat = s.wave % 3;
     for (let r = 0; r < rows; r++) for (let c = 0; c < 6; c++) {
       const by = 40 + r * 36 + (pat === 1 ? Math.abs(c - 2.5) * 12 : pat === 2 ? Math.sin(c * 1.3) * 12 : 0);
       s.enemies.push({ type: "grunt", bx: 45 + c * 50, by, x: 0, y: 0, r: 13, hp, max: hp, dive: false });
     }
-    s.banner = { text: "الموجة " + s.wave, life: 1.6, color: "#7dd3fc" };
+    s.banner = { text: s.wave % 5 === 1 ? st.n : "الموجة " + s.wave, life: 1.6, color: "#7dd3fc" };
   }
   sfx.wave();
 }
@@ -2094,6 +2117,9 @@ function removeEnemy(e) {
 }
 function killEnemy(e, silent) {
   const s = funState;
+  for (let i = 0; i < 6 && s.particles.length < MAX_PARTICLES; i++) {
+    s.particles.push({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 40, r: 5 + Math.random() * 6, life: 0.55, color: "rgba(148,163,184,.45)" });
+  }
   removeEnemy(e);
   burst(e.x, e.y, ["#fde047", "#f97316", "#ef4444"], e.type === "boss" ? 40 : silent ? 8 : 14);
   sfx.boom();
@@ -2244,14 +2270,24 @@ const DROP_STYLE = { freon: "#0ea5e9", rapid: "#facc15", bomb: "#e0f2fe", shield
 function drawFun() {
   const c = funCtx, s = funState, t = s.time;
   if (!c) return;
+  const st = stageOf(s.wave);
   c.save();
   if (s.shake > 0) c.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
   const bg = c.createLinearGradient(0, 0, 0, 360);
   bg.addColorStop(0, "#020617"); bg.addColorStop(1, "#0c4a6e");
   c.fillStyle = bg; c.fillRect(-10, -10, 360, 380);
   c.fillStyle = "rgba(224,242,254,0.8)";
-  for (const st of s.stars) { c.globalAlpha = 0.25 + st.r / 3; c.beginPath(); c.arc(st.x, st.y, st.r, 0, 7); c.fill(); }
+  for (const stStar of s.stars) { c.globalAlpha = 0.25 + stStar.r / 3; c.beginPath(); c.arc(stStar.x, stStar.y, stStar.r, 0, 7); c.fill(); }
   c.globalAlpha = 1;
+
+  c.save();
+  c.globalAlpha = 0.14; c.fillStyle = st.tint; c.fillRect(0, 0, 340, 360);
+  c.globalAlpha = 0.45; c.fillStyle = st.sil;
+  for (let i = 0; i < 8; i++) { const h = 20 + (i * 37) % 45; c.fillRect(i * 46, 360 - h, 38, h); }
+  c.globalAlpha = 0.06; c.fillStyle = "#fff";
+  for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(40 + i * 65 + Math.sin(t + i) * 12, 360 - ((t * 25 + i * 80) % 380), 18 + i * 3, 0, 7); c.fill(); }
+  c.restore();
+
   for (const e of s.enemies) {
     drawEnemy(c, e, t);
     if (e.type === "boss") { c.fillStyle = "#0f172a"; c.fillRect(60, 14, 220, 8); c.fillStyle = "#ef4444"; c.fillRect(60, 14, 220 * Math.max(0, e.hp / e.max), 8); }
@@ -2346,10 +2382,6 @@ function onFunPointerUp(e) {
 }
 
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && document.getElementById("welcome-splash") && !document.getElementById("welcome-splash").classList.contains("splash-hide")) {
-    dismissWelcomeSplash();
-    return;
-  }
   if (!funOpen) return;
   if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { funKeys.left = true; e.preventDefault(); }
   else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { funKeys.right = true; e.preventDefault(); }
@@ -2384,7 +2416,7 @@ window.addEventListener("offline", () => {
 
 async function loadPublicSettings() {
   try {
-    await RSC_DB.ensureAuth();
+    await withTimeout(RSC_DB.ensureAuth());
     const wa = await RSC_DB.fetchPublicWhatsapp();
     if (wa && normalizePhone(wa).length >= 8) {
       publicWhatsapp = wa;
@@ -2396,6 +2428,19 @@ async function loadPublicSettings() {
   } catch (_) {}
 }
 
+async function refreshLastTicketStatus() {
+  let list = [];
+  try { list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
+  const last = Array.isArray(list) ? list[0] : null;
+  if (!last || !window.__dbConnected || !navigator.onLine) return;
+  try {
+    const o = await RSC_DB.strictFindOrderByCode(last.code);
+    if (o && phoneMatches(o.phone, last.phone)) {
+      saveMyTicket(o.code, o.phone, o.device, o.status);
+    }
+  } catch (_) {}
+}
+
 function initClientApp() {
   if (dbInitHandled) return;
   dbInitHandled = true;
@@ -2403,6 +2448,157 @@ function initClientApp() {
   updateOnlineBanner();
   runOnceGuard("syncPendingInit", () => syncPendingOrders(false));
   loadPublicSettings();
+  refreshLastTicketStatus();
+}
+
+/* ===== تحسينات الواجهة والموقع الجغرافي ===== */
+function initEnhancements() {
+  const mainEl = document.querySelector("main");
+  const bookingForm = document.getElementById("booking-form");
+  const locInput = document.getElementById("book-location");
+  if (!mainEl || !bookingForm || !locInput) return;
+
+  const welcomeSec = document.createElement("section");
+  welcomeSec.id = "client-welcome-card";
+  welcomeSec.className = "glass-card rounded-3xl p-5 space-y-3 view-animate";
+  mainEl.prepend(welcomeSec);
+
+  welcomeSec.addEventListener("click", (e) => {
+    const action = e.target.closest("button")?.dataset.a;
+    if (!action) return;
+    if (action === "track") return openLastSavedTicket();
+    if (action === "again") {
+      let tickets = [];
+      try { tickets = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
+      selectServiceAndFocus(tickets?.[0]?.device || "تكييف سبليت / مركزي", "عادي");
+    } else {
+      switchTab("book");
+    }
+    document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  mainEl.insertAdjacentHTML("afterbegin", `
+    <section class="rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-white" style="background:linear-gradient(120deg,#9f1239,#c2410c)">
+      <div>
+        <div class="font-black text-sm">التبريد وقف تماماً؟</div>
+        <div class="text-xs">كلّمنا مباشرة لطلبات الطوارئ</div>
+      </div>
+      <a href="tel:+201030567142" class="px-5 py-3 rounded-xl bg-white text-rose-800 text-sm font-black">📞 اتصل الآن</a>
+    </section>
+  `);
+
+  const QUICK = [
+    ["❄️", "التكييف مش بيبرد", "تكييف سبليت / مركزي", "عادي"],
+    ["💧", "التكييف بينقط مياه", "تكييف سبليت / مركزي", "عادي"],
+    ["🌡️", "غرفة التبريد حرارتها عالية", "غرفة تبريد / تجميد", "عاجل"],
+    ["🧊", "صانعة الثلج واقفة", "صانعة ثلج", "عاجل"],
+    ["🍽️", "ثلاجة المطعم مش بتبرد", "ثلاجة عرض / مطبخ تجاري", "عاجل"],
+    ["💨", "الهود مش بيسحب", "هود مطابخ وشفاطات", "عادي"]
+  ];
+
+  bookingForm.insertAdjacentHTML("afterbegin", `
+    <div>
+      <div class="text-xs font-bold text-slate-400 mb-2">إيه المشكلة؟ اضغط للاختيار السريع</div>
+      <div id="quick-issues" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        ${QUICK.map((q, i) => `
+          <button type="button" data-i="${i}" class="ui-ctrl rounded-xl border border-slate-700 bg-slate-900/70 px-2 py-3 text-xs font-bold">
+            ${q[0]} ${q[1]}
+          </button>
+        `).join("")}
+      </div>
+    </div>
+  `);
+
+  const quickBox = document.getElementById("quick-issues");
+  quickBox.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const item = QUICK[Number(b.dataset.i)];
+    if (!item) return;
+    const [, text, device, urgency] = item;
+    selectServiceAndFocus(device, urgency);
+    document.getElementById("book-issue").value = text;
+    [...quickBox.children].forEach((x) => x.classList.toggle("diff-pill-active", x === b));
+  });
+
+  locInput.parentElement.insertAdjacentHTML("beforeend", `
+    <div class="flex flex-wrap gap-2 mt-2">
+      <button type="button" id="geo-me" class="px-3 py-2 rounded-xl bg-cyan-600 text-white text-xs font-black">📍 موقعي الحالي</button>
+      <button type="button" id="geo-map" class="ui-ctrl px-3 py-2 rounded-xl border border-slate-700 text-xs font-bold">🗺️ الخريطة</button>
+    </div>
+    <div id="map-box" class="hidden rounded-2xl mt-2" style="height:240px"></div>
+    <p id="geo-status" class="text-xs text-slate-400 mt-1" aria-live="polite"></p>
+  `);
+
+  let geo = null;
+  let map = null;
+  let pin = null;
+  const sayGeo = (t) => {
+    const el = document.getElementById("geo-status");
+    if (el) el.textContent = t;
+  };
+
+  function setGeo(g) {
+    geo = g ? { lat: Number(Number(g.lat).toFixed(6)), lng: Number(Number(g.lng).toFixed(6)) } : null;
+    sayGeo(geo ? "✅ تم تحديد الموقع. تقدر تسحب العلامة لضبطه." : "");
+    if (geo && !locInput.value.trim()) locInput.value = "موقع محدد على الخريطة";
+    if (!map) return;
+    if (geo) {
+      pin.setLatLng(geo).addTo(map);
+      map.setView(geo, 16);
+    } else {
+      pin.remove();
+    }
+  }
+
+  function openMap() {
+    if (!window.L) return sayGeo("الخريطة محتاجة إنترنت. استخدم «موقعي الحالي» أو اكتب العنوان.");
+    const mapBox = document.getElementById("map-box");
+    mapBox.classList.remove("hidden");
+    if (!map) {
+      const start = geo || { lat: 27.2579, lng: 33.8116 };
+      map = L.map("map-box").setView(start, 13);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+      pin = L.marker(start, { draggable: true });
+      if (geo) pin.addTo(map);
+      map.on("click", (e) => setGeo(e.latlng));
+      pin.on("dragend", () => setGeo(pin.getLatLng()));
+    }
+    setTimeout(() => map.invalidateSize(), 50);
+  }
+
+  document.getElementById("geo-map").addEventListener("click", openMap);
+  document.getElementById("geo-me").addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      openMap();
+      return sayGeo("اضغط على مكانك في الخريطة.");
+    }
+    sayGeo("جاري تحديد موقعك...");
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        openMap();
+        setGeo({ lat: p.coords.latitude, lng: p.coords.longitude });
+      },
+      () => {
+        openMap();
+        sayGeo("تعذر تحديد الموقع. اسمح بالإذن أو اضغط على مكانك في الخريطة.");
+      },
+      { enableHighAccuracy: true, timeout: 12000 }
+    );
+  });
+
+  bookingForm.addEventListener("reset", () => {
+    setGeo(null);
+    [...quickBox.children].forEach((x) => x.classList.remove("diff-pill-active"));
+  });
+
+  const baseBuildPayload = RSC_DB.buildPayload.bind(RSC_DB);
+  RSC_DB.buildPayload = function (raw) {
+    const p = baseBuildPayload(raw);
+    return geo ? { ...p, ...geo, mapUrl: mapUrl(geo) } : p;
+  };
+
+  renderWelcomeCard();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -2413,6 +2609,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (tIcon) tIcon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
 
   syncMuteIcon();
+  initEnhancements();
   setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
   syncFunDiffButtons();
   loadSavedProfile();
@@ -2444,8 +2641,15 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 window.ClientAppInit = {
-  dbReady: () => { setDbStatusPill(true); initClientApp(); },
-  dbError: () => { setDbStatusPill(false); initClientApp(); }
+  dbReady: () => {
+    setDbStatusPill(true);
+    initClientApp();
+    refreshLastTicketStatus();
+  },
+  dbError: () => {
+    setDbStatusPill(false);
+    initClientApp();
+  }
 };
 </script>
 </body>

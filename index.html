@@ -31,7 +31,7 @@ tailwind.config = {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import {
-  getFirestore, collection, addDoc, getDoc, getDocs, doc, updateDoc,
+  getFirestore, collection, addDoc, getDoc, getDocs, doc, updateDoc, deleteDoc,
   onSnapshot, query, where, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
@@ -83,7 +83,7 @@ function waitForAnonUser() {
 
 Object.assign(window, {
   auth, db, signInAnonymously, onAuthStateChanged, waitForAnonUser,
-  collection, addDoc, getDoc, getDocs, doc, updateDoc,
+  collection, addDoc, getDoc, getDocs, doc, updateDoc, deleteDoc,
   onSnapshot, query, where, limit, serverTimestamp
 });
 
@@ -579,6 +579,30 @@ html:not(.dark) #mic.listening, html:not(.dark) #rec-audio-btn.recording {
   0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
   50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
 }
+
+/* أنماط بوابة الدخول واللعب الجماعي والـ 1000 مرحلة */
+#gate{position:fixed;inset:0;z-index:200;overflow-y:auto;display:flex;padding:24px 16px calc(24px + env(safe-area-inset-bottom));color:#fff;text-align:center;background:radial-gradient(90% 55% at 50% 100%,#f59e0b55,transparent),linear-gradient(180deg,#04122b,#075985 60%,#0e7490);transition:opacity .45s,transform .45s}
+#gate.bye{opacity:0;transform:scale(1.08);pointer-events:none}
+#gate .in{margin:auto;width:100%;max-width:420px}
+#gate h2{font-size:30px;font-weight:900;line-height:1.35;margin:8px 0}
+#gate .grid-s{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 14px}
+#gate .svc{min-height:112px;border-radius:28px;background:#ffffff1a;border:1px solid #ffffff45;color:#fff;font-weight:800;font-size:14px;transition:transform .15s,background .15s;cursor:pointer}
+#gate .svc b{display:block;font-size:36px;margin-bottom:4px}
+#gate .svc:active{transform:scale(.93);background:#ffffff3d}
+#gate .link{min-height:44px;padding:0 16px;color:#fff;background:transparent;border:0;font-weight:800;text-decoration:underline;cursor:pointer}
+#frost{position:fixed;inset:0;width:100%;height:100%;z-index:201;touch-action:none;cursor:grab;transition:opacity .6s}
+#frost-ui{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:202;display:flex;justify-content:center}
+#frost-ui button{min-height:48px;padding:0 24px;border-radius:999px;background:#082f49;color:#fff;border:1px solid #ffffff33;font-weight:900;font-size:13px;cursor:pointer}
+
+#coop-bar{width:100%;max-width:340px;margin:0 auto 8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;color:#fff}
+#coop-bar>*{min-height:44px;min-width:0;border-radius:12px;font-size:13px;font-weight:900;text-align:center;border:1px solid #38bdf8;background:#0c4a6e;color:#fff}
+#coop-bar input{background:#fff;color:#0f172a}
+#coop-info{grid-column:1/-1;border:0;background:none;min-height:0;color:#22d3ee}
+
+#saga{width:100%;max-width:340px;margin:8px auto 0;display:flex;gap:6px}
+#saga select,#saga button{min-height:44px;border-radius:12px;font-weight:900;font-size:13px}
+#saga select{flex:1;min-width:0;background:#fff;color:#0f172a;text-align:center}
+#saga button{padding:0 16px;background:#c2410c;color:#fff;border:0;cursor:pointer}
 
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid #22d3ee;
@@ -2303,6 +2327,7 @@ let audioCtx = null;
 let isFunMuted = storageGet(localStorage, FUN_MUTE_KEY) === "true";
 let currentFunDiff = DIFF_CFG[storageGet(localStorage, FUN_DIFF_KEY)] ? storageGet(localStorage, FUN_DIFF_KEY) : "normal";
 let funAnimId = null, funCtx = null, funPaused = false, funState = null, lastFunTs = 0, funOpen = false;
+let funDpr = 1;
 const funKeys = {};
 
 const STAGES = [
@@ -2370,11 +2395,11 @@ function setFunDifficulty(diff) {
 function initFunCanvas2D() {
   const canvas = document.getElementById("fun-game-canvas");
   if (!canvas) return null;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = 340 * dpr;
-  canvas.height = 360 * dpr;
+  funDpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = 340 * funDpr;
+  canvas.height = 360 * funDpr;
   funCtx = canvas.getContext("2d", { alpha: false });
-  funCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  funCtx.setTransform(funDpr, 0, 0, funDpr, 0, 0);
   return funCtx;
 }
 
@@ -2401,6 +2426,7 @@ function restartFunGame() { startFun(); }
 function openFunLounge() {
   document.getElementById("fun-lounge-modal").classList.remove("hidden");
   funOpen = true;
+  window.mountFunExtras?.();
   startFun();
 }
 function closeFunLounge() {
@@ -2974,9 +3000,9 @@ function initEnhancements() {
   let geo = null;
   let map = null;
   let pin = null;
-  const sayGeo = (t) => {
+  const sayGeo = (txt) => {
     const el = document.getElementById("geo-status");
-    if (el) el.textContent = t;
+    if (el) el.textContent = txt;
   };
 
   function setGeo(g) {
@@ -3051,7 +3077,7 @@ function initEnhancements() {
       ["track", "fa-location-crosshairs", "تتبع"],
       ["game", "fa-gamepad", "اللعبة"],
       ["wa", "fa-comment-dots", "واتساب"]
-    ].map(([a, i, t]) => `<button type="button" data-a="${a}"><i class="fa-solid ${i}" aria-hidden="true"></i>${t}</button>`).join("");
+    ].map(([a, ic, lbl]) => `<button type="button" data-a="${a}"><i class="fa-solid ${ic}" aria-hidden="true"></i>${lbl}</button>`).join("");
     document.body.appendChild(dock);
 
     dock.addEventListener("click", (e) => {
@@ -3420,6 +3446,527 @@ function initUpgradeSuite() {
   setTimeout(progress);
 }
 
+/* ===== 1. بوابة الدخول (RSC Entrance Gate) ===== */
+(() => {
+  const SEEN = "rsc_gate_seen";
+  const SERVICES = [
+    ["❄️", "تكييف", "Air conditioning", "تكييف سبليت / مركزي", "عادي"],
+    ["🧊", "غرفة تبريد", "Cold room", "غرفة تبريد / تجميد", "عاجل"],
+    ["🍽️", "ثلاجة مطعم", "Restaurant fridge", "ثلاجة عرض / مطبخ تجاري", "عاجل"],
+    ["💨", "هود مطبخ", "Kitchen hood", "هود مطابخ وشفاطات", "عادي"]
+  ];
+  const tr = (ar, en) => (currentLang === "ar" ? ar : en);
+
+  function openGate() {
+    try {
+      if (sessionStorage.getItem(SEEN)) return;
+      sessionStorage.setItem(SEEN, "1");
+    } catch (_) {}
+
+    let name = "";
+    try {
+      name = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null")?.name || "";
+    } catch (_) {}
+
+    const h = new Date().getHours();
+    const greeting = (h < 12 ? tr("صباح الخير", "Good morning") : tr("مساء الخير", "Good evening")) + (name ? " " + name : "");
+
+    const gate = document.createElement("div");
+    gate.id = "gate";
+    gate.setAttribute("role", "dialog");
+    gate.setAttribute("aria-modal", "true");
+    gate.innerHTML = `<div class="in">
+      <div>${escapeHtml(greeting)} 👋</div>
+      <h2>${tr("إيه اللي محتاج يبرد النهارده؟", "What needs cooling today?")}</h2>
+      <div class="grid-s">${SERVICES.map((s, i) => `<button type="button" class="svc" data-i="${i}"><b aria-hidden="true">${s[0]}</b>${tr(s[1], s[2])}</button>`).join("")}</div>
+      <button type="button" class="link" data-go="track">${tr("تتبع طلبي", "Track my order")}</button>
+      <button type="button" class="link" data-go="home">${tr("دخول المنصة", "Enter the portal")}</button>
+    </div>`;
+
+    document.body.appendChild(gate);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const behind = [...document.body.children].filter((el) => el !== gate && !el.inert);
+    behind.forEach((el) => { try { el.inert = true; } catch (_) {} });
+
+    let frost, ui, closed = false;
+    const unfrost = () => {
+      if (!frost) return;
+      const f = frost;
+      frost = null;
+      if (ui) { ui.remove(); ui = null; }
+      f.style.opacity = "0";
+      f.style.pointerEvents = "none";
+      setTimeout(() => f.remove(), 600);
+      gate.querySelector(".svc")?.focus({ preventScroll: true });
+    };
+
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      unfrost();
+      behind.forEach((el) => { try { el.inert = false; } catch (_) {} });
+      document.body.style.overflow = prevOverflow;
+      removeEventListener("keydown", onKey);
+      gate.classList.add("bye");
+      setTimeout(() => gate.remove(), 450);
+    };
+
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    addEventListener("keydown", onKey);
+
+    gate.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b || b.closest("#frost-ui")) return;
+      try { navigator.vibrate?.(20); } catch (_) {}
+      close();
+      if (b.dataset.go === "track") return switchTab("track");
+      if (b.dataset.i !== undefined) {
+        const s = SERVICES[Number(b.dataset.i)];
+        if (s) setTimeout(() => selectServiceAndFocus(s[3], s[4]), 100);
+      }
+    });
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    frost = document.createElement("canvas");
+    frost.id = "frost";
+    const W = Math.max(1, innerWidth), H = Math.max(1, innerHeight);
+    frost.width = W; frost.height = H;
+    const c = frost.getContext("2d");
+    if (!c) return;
+
+    const g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#e0f2fe"); g.addColorStop(0.5, "#bae6fd"); g.addColorStop(1, "#f0f9ff");
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+    c.strokeStyle = "#ffffffcc";
+    for (let i = 0; i < 90; i++) {
+      const x = Math.random() * W, y = Math.random() * H, r = 5 + Math.random() * 18;
+      c.beginPath();
+      for (let a = 0; a < 6; a++) {
+        c.moveTo(x, y);
+        c.lineTo(x + Math.cos(a * Math.PI / 3) * r, y + Math.sin(a * Math.PI / 3) * r);
+      }
+      c.stroke();
+    }
+
+    c.fillStyle = "#075985"; c.textAlign = "center"; c.direction = currentLang === "ar" ? "rtl" : "ltr";
+    c.font = "900 26px Cairo, sans-serif";
+    c.fillText("Red Sea Center", W / 2, H * 0.36);
+    c.font = "800 17px Cairo, sans-serif";
+    c.fillText(tr("امسح الثلج بصباعك 👆", "Wipe away the frost 👆"), W / 2, H * 0.36 + 42);
+
+    const COLS = 8, ROWS = 12, wiped = new Set();
+    let last = null;
+    frost.addEventListener("pointermove", (e) => {
+      if (!frost || (e.pointerType === "mouse" && !e.buttons)) return;
+      const p = { x: e.clientX, y: e.clientY };
+      c.globalCompositeOperation = "destination-out";
+      c.lineWidth = 90; c.lineCap = "round"; c.strokeStyle = "#000";
+      c.beginPath(); c.moveTo((last || p).x, (last || p).y); c.lineTo(p.x + 0.1, p.y); c.stroke();
+      last = p;
+      wiped.add(Math.floor(p.x / W * COLS) + "," + Math.floor(p.y / H * ROWS));
+      if (wiped.size > COLS * ROWS * 0.28) { try { navigator.vibrate?.(40); } catch (_) {} unfrost(); }
+    });
+    const lift = () => (last = null);
+    frost.addEventListener("pointerup", lift);
+    frost.addEventListener("pointercancel", lift);
+
+    ui = document.createElement("div");
+    ui.id = "frost-ui";
+    ui.innerHTML = `<button type="button">${tr("افتح مباشرة", "Open now")}</button>`;
+    ui.firstChild.onclick = unfrost;
+    gate.append(frost, ui);
+    ui.firstChild.focus({ preventScroll: true });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", openGate);
+  else openGate();
+})();
+
+/* ===== 2. Firestore Co-op + 1000-Stage Saga ===== */
+(() => {
+  STAGES.push(
+    { n: "ميناء سفاجا", boss: "رافعة اللهب", tint: "#06b6d4", sil: "#083344", fx: "rain" },
+    { n: "جزيرة الجفتون", boss: "أخطبوط البخار", tint: "#34d399", sil: "#064e3b", fx: "bubble" },
+    { n: "محطة الكهرباء", boss: "صاعقة الصيف", tint: "#facc15", sil: "#422006", fx: "spark" },
+    { n: "مخزن التجميد", boss: "ذوبان الأعظم", tint: "#a5b4fc", sil: "#1e1b4b", fx: "snow" },
+    { n: "عين الشمس", boss: "الشمس الغاضبة", tint: "#f97316", sil: "#7c2d12", fx: "sand" }
+  );
+
+  const COL = "game_signals", MAX_GUESTS = 3;
+  const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+  const COLORS = ["#f472b6", "#a3e635", "#fbbf24"];
+  let role = null, peers = [], unsub = null, hostLink = null, snap = null, myId = 0, myX = 170, lastSend = 0, goal = null;
+
+  const MAX_STAGE = 1000, SAGA_KEY = "rsc_saga_v1";
+  const ICONS = { zig: "〰️", sniper: "🎯", healer: "💚", ghost: "👻", bomber: "💣" };
+  const TYPES = Object.keys(ICONS);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reached = () => Math.min(MAX_STAGE, Number(storageGet(localStorage, SAGA_KEY, "1")) || 1);
+  let pending = 0, rings = [];
+
+  function setControlsDisabled(disabled) {
+    document.querySelectorAll("#coop-bar button, #coop-bar input, #saga select, #saga button").forEach((el) => {
+      if (role === "guest") el.disabled = disabled;
+      else el.disabled = false;
+    });
+  }
+
+  function fillSelect() {
+    const sel = document.querySelector("#saga select");
+    if (!sel) return;
+    const points = [1];
+    for (let n = 10; n <= reached(); n += 10) points.push(n);
+    sel.innerHTML = points.reverse().map((n) => `<option value="${n}">ابدأ من المرحلة ${n}</option>`).join("");
+  }
+
+  const say = (msg) => { const el = document.getElementById("coop-info"); if (el) el.textContent = msg; };
+  const gathered = (pc) => new Promise((ok) => {
+    if (pc.iceGatheringState === "complete") return ok();
+    pc.addEventListener("icegatheringstatechange", () => pc.iceGatheringState === "complete" && ok());
+    setTimeout(ok, 3000);
+  });
+  const send = (ch, data) => { if (ch?.readyState === "open" && ch.bufferedAmount < 65536) ch.send(JSON.stringify(data)); };
+
+  function leave(msg = "") {
+    unsub?.(); unsub = null;
+    peers.forEach((p) => p.pc.close()); peers = [];
+    hostLink?.pc.close(); hostLink = null;
+    role = null; snap = null;
+    setControlsDisabled(false);
+    say(msg);
+  }
+
+  async function host() {
+    leave();
+    role = "host";
+    say("جاري ربط الغرفة بقاعدة البيانات...");
+    await withTimeout(RSC_DB.ensureAuth());
+    const code = String(1000 + Math.floor(Math.random() * 9000));
+    const seen = new Set(), since = Date.now();
+
+    unsub = window.onSnapshot(
+      window.query(window.collection(window.db, COL), window.where("room", "==", code), window.limit(20)),
+      (qs) => {
+        qs.docs.forEach(async (d) => {
+          const x = d.data();
+          if (!x || seen.has(d.id) || x.answer || !x.offer || x.at < since - 600000 || peers.length >= MAX_GUESTS) return;
+          seen.add(d.id);
+          const pc = new RTCPeerConnection(ICE);
+          const p = { pc, id: [0, 1, 2].find((i) => !peers.some((q) => q.id === i)), x: 170, cd: 0, down: 0, ch: null };
+          peers.push(p);
+
+          const drop = () => {
+            peers = peers.filter((q) => q !== p);
+            pc.close();
+            say(`غرفة ${code} | اللاعبين: ${peers.length + 1}`);
+          };
+
+          pc.onconnectionstatechange = () => { if (["failed", "closed"].includes(pc.connectionState)) drop(); };
+          pc.ondatachannel = ({ channel }) => {
+            p.ch = channel;
+            channel.onopen = async () => {
+              send(channel, { id: p.id });
+              say(`غرفة ${code} | اللاعبين: ${peers.length + 1}`);
+              if (window.deleteDoc) {
+                try { await window.deleteDoc(window.doc(window.db, COL, d.id)); } catch (_) {}
+              }
+              window.startFun();
+            };
+            channel.onmessage = (e) => {
+              const v = Number(JSON.parse(e.data).x);
+              if (Number.isFinite(v)) p.x = Math.max(20, Math.min(320, v));
+            };
+            channel.onclose = drop;
+          };
+
+          try {
+            await pc.setRemoteDescription(JSON.parse(x.offer));
+            await pc.setLocalDescription(await pc.createAnswer());
+            await gathered(pc);
+            await window.updateDoc(window.doc(window.db, COL, d.id), {
+              answer: JSON.stringify(pc.localDescription),
+              answeredAt: Date.now()
+            });
+          } catch (_) {
+            drop();
+          }
+        });
+      },
+      () => leave("تعذر فتح الغرفة — راجع صلاحيات Firestore لمجموعة game_signals")
+    );
+
+    say(`رقم الغرفة: ${code} — ابعته لأصحابك`);
+  }
+
+  async function join(code) {
+    if (!/^\d{4}$/.test(code)) return say("اكتب رقم الغرفة (٤ أرقام)");
+    leave();
+    role = "guest";
+    setControlsDisabled(true);
+    say("جاري الاتصال عبر قاعدة البيانات...");
+    await withTimeout(RSC_DB.ensureAuth());
+    const pc = new RTCPeerConnection(ICE), ch = pc.createDataChannel("game");
+    hostLink = { pc, ch };
+
+    ch.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.id !== undefined) { myId = m.id; return say("متصل ✅ حاربوا مع بعض!"); }
+      snap = m;
+      if (funState?.over && !m.over) window.startFun();
+    };
+    ch.onclose = () => { if (hostLink?.ch === ch) { leave("انتهت الغرفة"); window.startFun(); } };
+
+    await pc.setLocalDescription(await pc.createOffer());
+    await gathered(pc);
+    const ref = await window.addDoc(window.collection(window.db, COL), {
+      room: code,
+      offer: JSON.stringify(pc.localDescription),
+      at: Date.now()
+    });
+
+    unsub = window.onSnapshot(window.doc(window.db, COL, ref.id), (d) => {
+      const answer = d.data()?.answer;
+      if (answer && !pc.remoteDescription) pc.setRemoteDescription(JSON.parse(answer));
+    });
+
+    window.startFun();
+    setTimeout(() => {
+      if (hostLink?.pc === pc && ch.readyState !== "open") {
+        leave("الاتصال فشل: اتأكد من الرقم أو راجع النت وقواعد Firestore");
+      }
+    }, 20000);
+  }
+
+  const baseStart = startFun, baseStep = stepFun, baseSpawn = spawnWave, baseKill = killEnemy,
+    baseDraw = drawFun, baseClose = closeFunLounge, basePause = toggleFunPause;
+
+  window.startFun = () => {
+    goal = null;
+    rings = [];
+    baseStart();
+    if (pending > 1 && funState) {
+      funState.wave = pending - 1;
+      funState.weapon = 2;
+    }
+    pending = 0;
+  };
+
+  window.closeFunLounge = () => { leave(); baseClose(); };
+  window.toggleFunPause = () => { if (role !== "guest") basePause(); };
+
+  window.spawnWave = () => {
+    const s = funState;
+    if (!s) return baseSpawn();
+    const before = s.wave;
+    if (before >= MAX_STAGE) {
+      s.over = true;
+      toast("🏆 ختمت الـ ١٠٠٠ مرحلة!", "success");
+      return;
+    }
+    baseSpawn();
+    const w = s.wave;
+    if (w === before) return;
+
+    if (role === "host") {
+      s.enemies.forEach((e) => { e.hp = e.max = Math.ceil(e.hp * (1 + 0.5 * peers.length)); });
+    }
+    goal = w % 2 === 0 && w % 5 !== 0 ? { left: 8 + peers.length * 3, time: 14 } : null;
+
+    const hpBase = 1 + Math.floor(w / 4), hpMax = 3 + Math.floor(w / 250);
+    s.enemies.forEach((e, i) => {
+      const ratio = e.type === "boss" ? Math.min(1, (90 + w * 0.15) / (30 + w * 5)) : Math.min(1, hpMax / hpBase);
+      e.hp = e.max = Math.max(1, Math.ceil(e.hp * ratio));
+      if (e.type !== "grunt" || e.kind || w < 3) return;
+      const unlocked = Math.min(TYPES.length, 1 + Math.floor((w - 3) / 4));
+      if ((i * 7 + w) % Math.max(4, 9 - Math.floor(w / 100)) === 0) {
+        e.kind = TYPES[(i + w) % unlocked];
+        e.ph = (i % 6) * 0.5;
+      }
+    });
+
+    if (w % 5) s.banner = { text: `المرحلة ${w}`, life: 1.6, color: "#fde047" };
+    if (w % 10 === 0 && w > reached()) {
+      storageSet(localStorage, SAGA_KEY, String(w));
+      fillSelect();
+    }
+  };
+
+  window.stepFun = (dt) => {
+    const s = funState;
+    if (!s) return baseStep(dt);
+
+    if (role === "guest") {
+      myX += (s.tx - myX) * Math.min(1, 18 * dt);
+      if (performance.now() - lastSend > 50) { lastSend = performance.now(); send(hostLink.ch, { x: Math.round(myX) }); }
+      if (snap) {
+        const { allies, ...state } = snap;
+        Object.assign(s, state);
+        s.allies = allies;
+        updateFunHud();
+      }
+      return;
+    }
+
+    const ghosts = s.enemies.filter((e) => e.kind === "ghost" && e.hidden).map((e) => [e, e.hp]);
+    const real = s.wave, capped = s.enemies.length > 0 && real > 12;
+    if (capped) s.wave = 12 + Math.min(6, Math.floor(real / 100));
+    baseStep(dt);
+    if (capped) s.wave = real;
+    for (const [e, hp] of ghosts) e.hp = hp;
+
+    for (const e of s.enemies) {
+      if (!e.kind || e.dive) continue;
+      e.ph = (e.ph || 0) + dt;
+      if (e.kind === "zig") e.x += Math.sin(e.ph * 4) * 16;
+      if (e.kind === "ghost") e.hidden = e.ph % 3 > 2;
+      if (e.kind === "sniper" && e.ph > 3.5) {
+        e.ph = 0;
+        const d = Math.hypot(s.x - e.x, 306 - e.y) || 1;
+        s.eb.push({ x: e.x, y: e.y, vx: (s.x - e.x) / d * 170, vy: (306 - e.y) / d * 170 });
+      }
+      if (e.kind === "healer" && e.ph > 3) {
+        e.ph = 0;
+        for (const o of s.enemies) if (o !== e && Math.hypot(o.x - e.x, o.y - e.y) < 70) o.hp = Math.min(o.max, o.hp + 1);
+      }
+    }
+
+    if (goal && (goal.time -= dt) <= 0) goal = null;
+    for (const p of peers) {
+      if (p.ch?.readyState !== "open") continue;
+      p.down = Math.max(0, p.down - dt);
+      if (p.down) continue;
+      if ((p.cd -= dt) <= 0) { p.cd = 0.28; s.bullets.push({ x: p.x, y: 296, vx: 0 }); }
+      const hit = s.eb.findIndex((b) => Math.hypot(b.x - p.x, b.y - 318) < 12);
+      if (hit >= 0) { s.eb.splice(hit, 1); p.down = 4; burst(p.x, 318, [COLORS[p.id], "#fff"], 12); }
+      for (const d of s.drops) if (Math.hypot(d.x - p.x, d.y - 318) < 20) { d.x = s.x; d.y = 306; }
+    }
+
+    s.allies = peers.filter((p) => p.ch?.readyState === "open").map((p) => ({ id: p.id, x: p.x, down: p.down > 0 }));
+    if (role === "host" && (s.over || performance.now() - lastSend > 66)) {
+      lastSend = performance.now();
+      const keys = ["x", "time", "wave", "level", "lives", "score", "over", "weapon", "shield", "rapid", "combo", "event", "banner", "enemies", "bullets", "eb", "drops", "floaters", "allies"];
+      const state = Object.fromEntries(keys.map((k) => [k, s[k]]));
+      peers.forEach((p) => send(p.ch, state));
+    }
+  };
+
+  window.killEnemy = (e, silent) => {
+    const s = funState;
+    if (!s || !s.enemies.includes(e)) return baseKill(e, silent);
+    if (!silent && e.kind === "ghost" && e.hidden) { e.hp = Math.max(1, e.hp); return; }
+
+    const had = s.enemies.includes(e);
+    baseKill(e, silent);
+    if (!had || s.enemies.includes(e)) return;
+
+    if (rings.length < 12) rings.push({ x: e.x, y: e.y, at: s.time, big: e.type === "boss" });
+    if (!silent && e.kind === "bomber") {
+      for (const vx of [-90, -45, 0, 45, 90]) s.eb.push({ x: e.x, y: e.y, vx, vy: 110 });
+    }
+    if (!silent && goal && --goal.left <= 0) {
+      goal = null;
+      s.lives = Math.min(5, s.lives + 1);
+      updateFunHud();
+      floater(170, 190, "🤝 تحدي الفريق: قلب إضافي", "#86efac");
+    }
+  };
+
+  window.drawFun = () => {
+    baseDraw();
+    const s = funState, c = funCtx;
+    if (!s || !c) return;
+
+    const tNow = s.time, hue = (s.wave * 37) % 360;
+    c.save();
+    c.setTransform(funDpr, 0, 0, funDpr, 0, 0);
+    c.globalCompositeOperation = "lighter";
+    if (!calm) {
+      c.lineWidth = 18;
+      for (let k = 0; k < 3; k++) {
+        c.strokeStyle = `hsla(${hue + k * 40},90%,55%,.07)`;
+        c.beginPath();
+        for (let x = 0; x <= 340; x += 20) c.lineTo(x, 60 + k * 45 + Math.sin(x / 55 + tNow + k) * 18);
+        c.stroke();
+      }
+    }
+    c.fillStyle = "rgba(34,211,238,.18)";
+    for (const b of s.bullets) { c.beginPath(); c.arc(b.x, b.y + 5, 7, 0, 7); c.fill(); }
+    rings = rings.filter((r) => tNow - r.at < 0.45);
+    for (const r of rings) {
+      const p = (tNow - r.at) / 0.45;
+      c.strokeStyle = `hsla(${hue},100%,70%,${1 - p})`;
+      c.lineWidth = 4 * (1 - p) + 1;
+      c.beginPath(); c.arc(r.x, r.y, 8 + p * (r.big ? 130 : 36), 0, 7); c.stroke();
+    }
+
+    c.globalCompositeOperation = "source-over";
+    c.textAlign = "center";
+    c.font = "13px sans-serif";
+    for (const e of s.enemies) {
+      if (!e.kind || !ICONS[e.kind]) continue;
+      if (e.hidden) { c.fillStyle = "rgba(2,6,23,.75)"; c.beginPath(); c.arc(e.x, e.y, 20, 0, 7); c.fill(); }
+      c.fillStyle = "#fff"; c.fillText(ICONS[e.kind], e.x, e.y - 15);
+    }
+
+    c.font = "900 11px Cairo, sans-serif";
+    for (const a of s.allies || []) {
+      const mine = role === "guest" && a.id === myId, x = mine ? myX : a.x;
+      c.globalAlpha = a.down ? 0.3 : 1;
+      c.fillStyle = COLORS[a.id] || "#38bdf8";
+      c.beginPath(); c.moveTo(x, 304); c.lineTo(x + 13, 330); c.lineTo(x - 13, 330); c.fill();
+      c.fillText(mine ? "أنت" : "صاحبك", x, 342);
+    }
+
+    if (goal) {
+      c.globalAlpha = 1;
+      c.fillStyle = "#86efac";
+      c.fillText(`🤝 اقتلوا ${goal.left} في ${Math.ceil(goal.time)} ث`, 170, 34);
+    }
+
+    c.globalAlpha = 1;
+    c.fillStyle = "#fff";
+    c.textAlign = "right";
+    c.fillText(`${Math.max(1, s.wave)} / ${MAX_STAGE}`, 332, 12);
+    c.restore();
+  };
+
+  window.mountFunExtras = () => {
+    const area = document.getElementById("fun-play-area");
+    if (!area) return;
+
+    if (!document.getElementById("coop-bar")) {
+      const bar = document.createElement("div");
+      bar.id = "coop-bar";
+      bar.innerHTML = `<button type="button">🎮 افتح غرفة</button><input inputmode="numeric" maxlength="4" placeholder="رقم الغرفة"><button type="button">ادخل</button><div id="coop-info" aria-live="polite"></div>`;
+      const [open, enter] = bar.querySelectorAll("button");
+      const fail = () => leave("تعذر الاتصال، راجع النت وقواعد Firestore");
+      open.onclick = () => host().catch(fail);
+      enter.onclick = () => join(normalizePhone(bar.querySelector("input").value)).catch(fail);
+      area.prepend(bar);
+    }
+
+    if (!document.getElementById("saga")) {
+      const saga = document.createElement("div");
+      saga.id = "saga";
+      saga.innerHTML = `<select aria-label="مرحلة البداية"></select><button type="button">ابدأ</button>`;
+      saga.querySelector("button").onclick = () => {
+        pending = Number(saga.querySelector("select").value);
+        setFunDifficulty(currentFunDiff);
+      };
+      area.appendChild(saga);
+      fillSelect();
+    }
+    setControlsDisabled(role === "guest");
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", window.mountFunExtras);
+  else window.mountFunExtras();
+})();
+
+/* ===== تهيئة التطبيق الرئيسية ===== */
 document.addEventListener("DOMContentLoaded", () => {
   const savedTheme = storageGet(localStorage, "rsc_theme");
   const isDark = savedTheme ? savedTheme === "dark" : true;
@@ -3430,6 +3977,7 @@ document.addEventListener("DOMContentLoaded", () => {
   syncMuteIcon();
   initEnhancements();
   initUpgradeSuite();
+  window.mountFunExtras?.();
   setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
   applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, place: "الغردقة", isAuto: false });
   window.refreshAutoWeather(false);

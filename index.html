@@ -53,28 +53,30 @@ function waitForAnonUser() {
   if (!authReadyPromise) {
     authReadyPromise = new Promise((resolve, reject) => {
       let settled = false;
-      const unsub = onAuthStateChanged(auth, (user) => {
-        if (user && !settled) {
-          settled = true;
-          unsub();
-          resolve(user);
-        }
+      let unsub = () => {};
+      const finishOk = (user) => {
+        if (settled) return;
+        settled = true;
+        try { unsub(); } catch (_) {}
+        resolve(user);
+      };
+      const finishErr = (err) => {
+        if (settled) return;
+        settled = true;
+        authReadyPromise = null;
+        try { unsub(); } catch (_) {}
+        reject(err);
+      };
+      unsub = onAuthStateChanged(auth, (user) => {
+        if (user) finishOk(user);
       });
       signInAnonymously(auth)
         .then((cred) => {
-          if (!settled) {
-            settled = true;
-            unsub();
-            resolve(cred.user);
-          }
+          if (cred?.user) finishOk(cred.user);
+          else if (auth.currentUser) finishOk(auth.currentUser);
         })
         .catch((err) => {
-          authReadyPromise = null;
-          if (!settled) {
-            settled = true;
-            unsub();
-            reject(err);
-          }
+          if (!auth.currentUser) finishErr(err);
         });
     });
   }
@@ -90,6 +92,7 @@ Object.assign(window, {
 waitForAnonUser()
   .then(() => {
     window.__dbConnected = true;
+    window.__firebaseAuthError = null;
     window.ClientAppInit?.dbReady?.();
   })
   .catch((e) => {
@@ -1467,7 +1470,7 @@ function setDbStatusPill(connected, labelText) {
 function withTimeout(promise, ms = 12000) {
   return Promise.race([
     promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+    new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error("timeout"), { code: "timeout" })), ms))
   ]);
 }
 
@@ -1659,9 +1662,17 @@ const RSC_DB = {
     if (!window.auth || !window.db) {
       throw Object.assign(new Error("Database not initialized"), { code: "db/not-ready" });
     }
-    if (window.auth.currentUser) return window.auth.currentUser;
-    if (typeof window.waitForAnonUser === "function") return await window.waitForAnonUser();
+    if (window.auth.currentUser) {
+      window.__dbConnected = true;
+      return window.auth.currentUser;
+    }
+    if (typeof window.waitForAnonUser === "function") {
+      const user = await window.waitForAnonUser();
+      window.__dbConnected = Boolean(user);
+      return user;
+    }
     const cred = await window.signInAnonymously(window.auth);
+    window.__dbConnected = Boolean(cred?.user);
     return cred.user;
   },
   generateOrderCode() {
@@ -3596,7 +3607,26 @@ function initUpgradeSuite() {
   );
 
   const COL = "game_signals", MAX_GUESTS = 3;
-  const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+
+  // إعداد خادم TURN للشبكات المقيدة (اتركه فارغاً أو ضع بيانات خادم TURN الخاص بك)
+  const TURN_URL = ""; // مثال: "turn:relay.example.com:3478" أو "turns:relay.example.com:5349"
+  const TURN_USERNAME = "";
+  const TURN_CREDENTIAL = "";
+
+  const ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" }
+  ];
+
+  if (TURN_URL.trim()) {
+    const turnServer = { urls: TURN_URL.trim() };
+    if (TURN_USERNAME.trim()) turnServer.username = TURN_USERNAME.trim();
+    if (TURN_CREDENTIAL.trim()) turnServer.credential = TURN_CREDENTIAL.trim();
+    ICE_SERVERS.push(turnServer);
+  }
+
+  const ICE = { iceServers: ICE_SERVERS };
   const COLORS = ["#f472b6", "#a3e635", "#fbbf24"];
   let role = null, peers = [], unsub = null, hostLink = null, snap = null, myId = 0, myX = 170, lastSend = 0, goal = null;
 
@@ -3625,15 +3655,25 @@ function initUpgradeSuite() {
   const say = (msg) => { const el = document.getElementById("coop-info"); if (el) el.textContent = msg; };
   const gathered = (pc) => new Promise((ok) => {
     if (pc.iceGatheringState === "complete") return ok();
-    pc.addEventListener("icegatheringstatechange", () => pc.iceGatheringState === "complete" && ok());
-    setTimeout(ok, 3000);
+    const onState = () => {
+      if (pc.iceGatheringState === "complete") {
+        pc.removeEventListener("icegatheringstatechange", onState);
+        ok();
+      }
+    };
+    pc.addEventListener("icegatheringstatechange", onState);
+    setTimeout(() => {
+      pc.removeEventListener("icegatheringstatechange", onState);
+      ok();
+    }, 3500);
   });
   const send = (ch, data) => { if (ch?.readyState === "open" && ch.bufferedAmount < 65536) ch.send(JSON.stringify(data)); };
 
   function leave(msg = "") {
     unsub?.(); unsub = null;
-    peers.forEach((p) => p.pc.close()); peers = [];
-    hostLink?.pc.close(); hostLink = null;
+    peers.forEach((p) => { try { p.pc.close(); } catch (_) {} }); peers = [];
+    if (hostLink?.pc) { try { hostLink.pc.close(); } catch (_) {} }
+    hostLink = null;
     role = null; snap = null;
     setControlsDisabled(false);
     say(msg);
@@ -3643,7 +3683,13 @@ function initUpgradeSuite() {
     leave();
     role = "host";
     say("جاري ربط الغرفة بقاعدة البيانات...");
-    await withTimeout(RSC_DB.ensureAuth());
+    try {
+      await withTimeout(RSC_DB.ensureAuth());
+      setDbStatusPill(true);
+    } catch (_) {
+      leave("فشل تسجيل الدخول لقاعدة البيانات — راجع Anonymous Auth أو الشبكة");
+      return;
+    }
     const code = String(1000 + Math.floor(Math.random() * 9000));
     const seen = new Set(), since = Date.now();
 
@@ -3655,16 +3701,20 @@ function initUpgradeSuite() {
           if (!x || seen.has(d.id) || x.answer || !x.offer || x.at < since - 600000 || peers.length >= MAX_GUESTS) return;
           seen.add(d.id);
           const pc = new RTCPeerConnection(ICE);
-          const p = { pc, id: [0, 1, 2].find((i) => !peers.some((q) => q.id === i)), x: 170, cd: 0, down: 0, ch: null };
+          const slot = [0, 1, 2].find((i) => !peers.some((q) => q.id === i));
+          const p = { pc, id: slot ?? peers.length, x: 170, cd: 0, down: 0, ch: null };
           peers.push(p);
 
-          const drop = () => {
+          const drop = (reason = "") => {
             peers = peers.filter((q) => q !== p);
-            pc.close();
-            say(`غرفة ${code} | اللاعبين: ${peers.length + 1}`);
+            try { pc.close(); } catch (_) {}
+            say(reason || `غرفة ${code} | اللاعبين: ${peers.length + 1}`);
           };
 
-          pc.onconnectionstatechange = () => { if (["failed", "closed"].includes(pc.connectionState)) drop(); };
+          pc.onconnectionstatechange = () => {
+            if (pc.connectionState === "failed") drop("فشل اتصال WebRTC مع أحد اللاعبين — قد تحتاج شبكة أفتح أو خادم TURN");
+            else if (pc.connectionState === "closed") drop();
+          };
           pc.ondatachannel = ({ channel }) => {
             p.ch = channel;
             channel.onopen = async () => {
@@ -3679,7 +3729,7 @@ function initUpgradeSuite() {
               const v = Number(JSON.parse(e.data).x);
               if (Number.isFinite(v)) p.x = Math.max(20, Math.min(320, v));
             };
-            channel.onclose = drop;
+            channel.onclose = () => drop();
           };
 
           try {
@@ -3691,11 +3741,11 @@ function initUpgradeSuite() {
               answeredAt: Date.now()
             });
           } catch (_) {
-            drop();
+            drop("تعذر إرسال رد الاتصال عبر Firestore — راجع القواعد والنت");
           }
         });
       },
-      () => leave("تعذر فتح الغرفة — راجع صلاحيات Firestore لمجموعة game_signals")
+      (err) => leave(`تعذر فتح الغرفة (${err?.code || "firestore"}) — راجع قواعد game_signals`)
     );
 
     say(`رقم الغرفة: ${code} — ابعته لأصحابك`);
@@ -3706,10 +3756,24 @@ function initUpgradeSuite() {
     leave();
     role = "guest";
     setControlsDisabled(true);
-    say("جاري الاتصال عبر قاعدة البيانات...");
-    await withTimeout(RSC_DB.ensureAuth());
+    say("جاري تسجيل الدخول وإرسال طلب الغرفة...");
+    try {
+      await withTimeout(RSC_DB.ensureAuth());
+      setDbStatusPill(true);
+    } catch (_) {
+      leave("فشل تسجيل الدخول لقاعدة البيانات — راجع Anonymous Auth أو الشبكة");
+      return;
+    }
+
     const pc = new RTCPeerConnection(ICE), ch = pc.createDataChannel("game");
     hostLink = { pc, ch };
+    let signalDocId = null;
+
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === "failed" && hostLink?.pc === pc) {
+        leave("فشل اتصال WebRTC المباشر بين الجهازين — جرب شبكة أخرى أو أضف خادم TURN");
+      }
+    };
 
     ch.onmessage = (e) => {
       const m = JSON.parse(e.data);
@@ -3719,23 +3783,41 @@ function initUpgradeSuite() {
     };
     ch.onclose = () => { if (hostLink?.ch === ch) { leave("انتهت الغرفة"); window.startFun(); } };
 
-    await pc.setLocalDescription(await pc.createOffer());
-    await gathered(pc);
-    const ref = await window.addDoc(window.collection(window.db, COL), {
-      room: code,
-      offer: JSON.stringify(pc.localDescription),
-      at: Date.now()
-    });
+    try {
+      say("جاري تجهيز اتصال WebRTC...");
+      await pc.setLocalDescription(await pc.createOffer());
+      await gathered(pc);
+      say("جاري إرسال الطلب إلى Firestore...");
+      const ref = await window.addDoc(window.collection(window.db, COL), {
+        room: code,
+        offer: JSON.stringify(pc.localDescription),
+        at: Date.now()
+      });
+      signalDocId = ref.id;
+    } catch (err) {
+      leave(`تعذر إرسال الطلب لقاعدة البيانات (${err?.code || "error"}) — راجع النت وقواعد Firestore`);
+      return;
+    }
 
-    unsub = window.onSnapshot(window.doc(window.db, COL, ref.id), (d) => {
-      const answer = d.data()?.answer;
-      if (answer && !pc.remoteDescription) pc.setRemoteDescription(JSON.parse(answer));
-    });
+    say("تم إرسال الطلب — بانتظار رد المضيف واكتمال القناة...");
+    unsub = window.onSnapshot(
+      window.doc(window.db, COL, signalDocId),
+      (d) => {
+        const answer = d.data()?.answer;
+        if (answer && !pc.remoteDescription) {
+          say("تم استلام رد المضيف — جاري فتح القناة...");
+          pc.setRemoteDescription(JSON.parse(answer)).catch(() => {
+            leave("تعذر قراءة رد المضيف");
+          });
+        }
+      },
+      (err) => leave(`انقطعت متابعة الغرفة (${err?.code || "firestore"})`)
+    );
 
     window.startFun();
     setTimeout(() => {
       if (hostLink?.pc === pc && ch.readyState !== "open") {
-        leave("الاتصال فشل: اتأكد من الرقم أو راجع النت وقواعد Firestore");
+        leave("انتهت المهلة: لم يكتمل اتصال WebRTC (تأكد من فتح الغرفة على جهاز المضيف ومن عدم حجب الشبكة للاتصال المباشر)");
       }
     }, 20000);
   }
@@ -3847,7 +3929,7 @@ function initUpgradeSuite() {
     s.allies = peers.filter((p) => p.ch?.readyState === "open").map((p) => ({ id: p.id, x: p.x, down: p.down > 0 }));
     if (role === "host" && (s.over || performance.now() - lastSend > 66)) {
       lastSend = performance.now();
-      const keys = ["x", "time", "wave", "level", "lives", "score", "over", "weapon", "shield", "rapid", "combo", "event", "banner", "enemies", "bullets", "eb", "drops", "floaters", "allies"];
+      const keys = ["x", "time", "wave", "level", "lives", "score", "over", "weapon", "shield", "rapid", "inv", "combo", "banner", "enemies", "bullets", "eb", "drops", "floaters", "allies"];
       const state = Object.fromEntries(keys.map((k) => [k, s[k]]));
       peers.forEach((p) => send(p.ch, state));
     }

@@ -1010,7 +1010,7 @@ window.refreshAutoWeather = function refreshAutoWeather(manual = false) {
   navigator.permissions?.query({ name: "geolocation" }).then((s) => { if (s.state === "granted") runGeolocationWeather(false); }).catch(() => {});
 };
 
-/* ===== طبقة قاعدة البيانات + مرآة التتبع المحدّثة ===== */
+/* ===== طبقة قاعدة البيانات + مرآة التتبع ===== */
 const RSC_DB = {
   collections: {
     orders: "orders",
@@ -1057,7 +1057,7 @@ const RSC_DB = {
       const code = String(order.code).trim().toUpperCase();
       const rawStatus = String(order.status || "new");
       const safeStatus = ALLOWED_TRACKING_STATUSES.has(rawStatus) ? rawStatus : "new";
-      const mirrorDoc = {
+      await window.setDoc(window.doc(window.db, this.collections.tracking, code), {
         code,
         phoneDigits: coreMobileDigits(order.phone || order.phoneDigits || ""),
         status: safeStatus,
@@ -1065,9 +1065,7 @@ const RSC_DB = {
         urgency: order.urgency === "عاجل" ? "عاجل" : "عادي",
         assignedTech: String(order.assignedTech || ""),
         updatedAt: window.serverTimestamp ? window.serverTimestamp() : new Date().toISOString()
-      };
-      if (typeof order.clientRating === "number") mirrorDoc.clientRating = order.clientRating;
-      await window.setDoc(window.doc(window.db, this.collections.tracking, code), mirrorDoc, { merge: true });
+      }, { merge: true });
     } catch (_) {}
   },
   getPendingQueue() {
@@ -1138,1159 +1136,1381 @@ const RSC_DB = {
     const snap = await withTimeout(window.getDoc(window.doc(window.db, col, id)));
     return snap?.exists?.() ? snap.data()?.whatsapp : null;
   }
-};/* ===== إرسال الحجز والمزامنة ===== */
-function toggleNoEquipCode(checked) {
-  const input = document.getElementById("book-equip-code");
-  if (!input) return;
-  input.disabled = Boolean(checked);
-  if (checked) input.value = "";
+};
+
+function copyText(text) {
+  const clean = String(text || "").trim();
+  if (!clean) return;
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(clean).then(() => toast("تم النسخ بنجاح", "success")).catch(() => fallbackCopy(clean));
+  else fallbackCopy(clean);
 }
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px;";
+  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, 999999);
+  try { document.execCommand("copy"); toast("تم النسخ بنجاح", "success"); } catch (_) { toast("تعذر النسخ", "error"); }
+  ta.remove();
+}
+function clearActiveListeners() {
+  trackSessionId += 1;
+  if (typeof activeOrderUnsub === "function") { try { activeOrderUnsub(); } catch (_) {} activeOrderUnsub = null; }
+}
+function runOnceGuard(key, fn) {
+  if (runningGuards.has(key)) return Promise.resolve();
+  runningGuards.add(key);
+  return Promise.resolve().then(fn).finally(() => runningGuards.delete(key));
+}
+function toggleNoEquipCode(checked) {
+  const inp = document.getElementById("book-equip-code");
+  if (!inp) return;
+  inp.disabled = !!checked;
+  if (checked) inp.value = "";
+}
+function selectServiceAndFocus(deviceValue, urgencyValue) {
+  switchTab("book");
+  const devEl = document.getElementById("book-device"), urgEl = document.getElementById("book-urgency");
+  if (devEl) devEl.value = deviceValue;
+  if (urgEl && urgencyValue) urgEl.value = urgencyValue;
+  document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function setLanguage(lang) {
+  currentLang = I18N[lang] ? lang : "ar";
+  const html = document.getElementById("html-root");
+  html.lang = currentLang;
+  html.dir = currentLang === "ar" ? "rtl" : "ltr";
+  storageSet(localStorage, "rsc_lang", currentLang);
+  const sel = document.getElementById("lang-select");
+  if (sel) sel.value = currentLang;
+
+  const dict = I18N[currentLang] || I18N.ar;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (dict[k]) el.textContent = dict[k]; });
+  document.querySelectorAll("[data-opt-i18n]").forEach((opt) => { const k = opt.getAttribute("data-opt-i18n"); if (dict[k]) opt.textContent = dict[k]; });
+  const phMap = { "book-name": "phName", "book-phone": "phPhone", "book-location": "phLocation", "book-issue": "phIssue", "track-code-input": "phTrackCode", "track-phone-input": "phTrackPhone" };
+  Object.entries(phMap).forEach(([id, key]) => { const el = document.getElementById(id); if (el && dict[key]) el.placeholder = dict[key]; });
+
+  if (typeof syncMicButtonLabel === "function") syncMicButtonLabel();
+  setDbStatusPill(Boolean(window.__dbConnected));
+  updateOnlineBanner();
+  renderWelcomeCard();
+  renderMyRecentTickets();
+  syncFunDiffButtons();
+  applyWeatherVisuals(weatherState);
+}
+
+function toggleTheme() {
+  const html = document.getElementById("html-root");
+  const isDark = html.classList.toggle("dark");
+  storageSet(localStorage, "rsc_theme", isDark ? "dark" : "light");
+  document.getElementById("theme-icon").className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+}
+function markDock(action) {
+  const dock = document.getElementById("dock");
+  if (!dock) return;
+  [...dock.children].forEach((b) => b.classList.toggle("on", b.dataset.a === action));
+}
+function switchTab(tab) {
+  const bookBtn = document.getElementById("tab-book"), trackBtn = document.getElementById("tab-track"), bookView = document.getElementById("view-book"), trackView = document.getElementById("view-track");
+  if (tab === "track") {
+    bookView.classList.add("hidden"); trackView.classList.remove("hidden");
+    trackBtn.className = TAB_ACTIVE_CLS; bookBtn.className = TAB_IDLE_CLS;
+    markDock("track"); renderMyRecentTickets();
+    runOnceGuard("syncPendingTrack", () => syncPendingOrders(false));
+  } else {
+    clearActiveListeners();
+    trackView.classList.add("hidden"); bookView.classList.remove("hidden");
+    bookBtn.className = TAB_ACTIVE_CLS; trackBtn.className = TAB_IDLE_CLS;
+    markDock("book");
+  }
+}
+
+function formatWhatsappIntl(num) {
+  let d = normalizePhone(num || DEFAULT_WHATSAPP);
+  if (d.startsWith("0020")) d = d.slice(2);
+  else if (d.startsWith("0") && d.length === 11) d = "20" + d.slice(1);
+  return d || DEFAULT_WHATSAPP;
+}
+const mapUrl = (g) => `https://maps.google.com/?q=${Number(g.lat)},${Number(g.lng)}`;
+const hasGeo = (o) => typeof o?.lat === "number" && typeof o?.lng === "number";
+
+function buildWhatsappOrderUrl(order) {
+  const num = formatWhatsappIntl(publicWhatsapp || DEFAULT_WHATSAPP);
+  const lines = [
+    "طلب صيانة جديد - Red Sea Center",
+    `كود الطلب: ${order.code || "—"}`, `العميل: ${order.name || "—"}`, `الهاتف: ${order.phone || "—"}`,
+    `العنوان: ${order.location || "—"}`, `الجهاز: ${order.device || "—"}`, `الأولوية: ${order.urgency || "عادي"}`,
+    `كود المعدة: ${order.equipmentCode || "بدون كود"}`, `العطل: ${order.issue || "—"}`
+  ];
+  if (order.hasVoiceMemo) lines.push("ملاحظة صوتية: مسجلة لدى العميل");
+  if (order.photoCount) lines.push(`صور مرفقة: ${order.photoCount}`);
+  if (hasGeo(order)) lines.push(`الموقع: ${mapUrl(order)}`);
+  return `https://wa.me/${num}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+async function shareLastOrder() {
+  const o = lastPreparedShare || lastCreatedOrder || currentOrder;
+  if (!o) return;
+  const text = `Red Sea Center — كود الطلب: ${o.code} | الجهاز: ${o.device} | الحالة: ${o.status || "new"}`;
+  try {
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ text }))) {
+      await navigator.share({ title: "Red Sea Center", text });
+      return;
+    }
+  } catch (_) {}
+  copyText(text);
+}
+
 function loadSavedProfile() {
   try {
-    const p = JSON.parse(storageGet(localStorage, PROFILE_KEY, "null") || "null");
-    if (!p) return;
-    const nameEl = document.getElementById("book-name"), phoneEl = document.getElementById("book-phone"), locEl = document.getElementById("book-location");
-    if (nameEl && !nameEl.value && p.name) nameEl.value = p.name;
-    if (phoneEl && !phoneEl.value && p.phone) phoneEl.value = p.phone;
-    if (locEl && !locEl.value && p.location) locEl.value = p.location;
-    document.getElementById("clear-profile-btn")?.classList.remove("hidden");
+    const raw = storageGet(localStorage, PROFILE_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p?.name) document.getElementById("book-name").value = p.name;
+    if (p?.phone) { document.getElementById("book-phone").value = p.phone; if (!document.getElementById("track-phone-input").value) document.getElementById("track-phone-input").value = p.phone; }
+    if (p?.location) document.getElementById("book-location").value = p.location;
+    if (p?.name || p?.phone || p?.location) document.getElementById("clear-profile-btn")?.classList.remove("hidden");
   } catch (_) {}
 }
 function saveProfile(name, phone, location) {
   storageSet(localStorage, PROFILE_KEY, JSON.stringify({ name, phone, location }));
   document.getElementById("clear-profile-btn")?.classList.remove("hidden");
 }
-window.clearSavedProfile = function clearSavedProfile() {
-  storageRemove(localStorage, PROFILE_KEY);
+function clearSavedProfile() {
+  storageRemove(localStorage, PROFILE_KEY); storageRemove(localStorage, MY_TICKETS_KEY);
+  document.getElementById("book-name").value = ""; document.getElementById("book-phone").value = ""; document.getElementById("book-location").value = "";
   document.getElementById("clear-profile-btn")?.classList.add("hidden");
-  toast("تم مسح البيانات المحفوظة", "info");
-};
-function getMyTickets() {
-  try { const list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); return Array.isArray(list) ? list : []; } catch (_) { return []; }
+  renderMyRecentTickets(); toast("تم مسح البيانات المحفوظة", "info");
 }
-function saveMyTicket(ticket) {
-  if (!ticket?.code) return;
-  const list = getMyTickets().filter((x) => x.code !== ticket.code);
-  list.unshift({
-    code: ticket.code,
-    phone: ticket.phone || "",
-    device: ticket.device || "",
-    status: ticket.status || "new",
-    assignedTech: ticket.assignedTech || "",
-    savedAt: Date.now()
-  });
-  storageSet(localStorage, MY_TICKETS_KEY, JSON.stringify(list.slice(0, 12)));
-  renderRecentTickets();
+function saveMyTicket(code, phone, device, status = "new") {
+  let list = [];
+  try { list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
+  if (!Array.isArray(list)) list = [];
+  const existing = list.find((t) => t.code === code);
+  list = list.filter((t) => t.code !== code);
+  list.unshift({ code, phone, device, status: status || existing?.status || "new", at: Date.now() });
+  storageSet(localStorage, MY_TICKETS_KEY, JSON.stringify(list.slice(0, 6)));
+  renderWelcomeCard();
 }
-function renderRecentTickets() {
-  const wrap = document.getElementById("my-recent-tickets-wrap"), box = document.getElementById("my-recent-tickets");
-  if (!wrap || !box) return;
-  const pending = RSC_DB.getPendingQueue().map((p) => ({ ...p, _pending: true }));
-  const saved = getMyTickets();
-  const merged = [];
-  const seen = new Set();
-  for (const item of [...pending, ...saved]) {
-    if (!item?.code || seen.has(item.code)) continue;
-    seen.add(item.code);
-    merged.push(item);
+function renderWelcomeCard() {
+  const greetEl = document.getElementById("welcome-greeting-line"), statusEl = document.getElementById("welcome-status-line"), actionsEl = document.getElementById("welcome-actions-row");
+  if (!greetEl || !statusEl || !actionsEl) return;
+  let profile = {}, tickets = [];
+  try { profile = JSON.parse(storageGet(localStorage, PROFILE_KEY, "{}") || "{}"); } catch (_) {}
+  try { tickets = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]") || "[]"); } catch (_) {}
+  const name = profile?.name || "", last = Array.isArray(tickets) ? tickets[0] : null;
+  const hello = new Date().getHours() < 12 ? "صباح الخير" : "مساء الخير";
+  greetEl.textContent = `${hello}${name ? " يا " + name : ""} 👋`;
+  if (last) {
+    const st = STATUS_MAP[last.status] || STATUS_MAP.new;
+    const done = last.status === "completed" || last.status === "done";
+    statusEl.innerHTML = `آخر طلب: <b class="text-cyan-300" dir="ltr">${escapeHtml(last.code)}</b> ${last.device ? `(${escapeHtml(last.device)})` : ""} — ${escapeHtml(st.label)}`;
+    actionsEl.innerHTML = `<button type="button" data-a="track" class="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black transition">${done ? "⭐ قيّم الخدمة" : "تابع الطلب"}</button><button type="button" data-a="again" class="ui-ctrl px-3.5 py-1.5 rounded-xl border border-slate-700 text-xs font-bold transition">🔁 احجز لنفس الجهاز</button>`;
+  } else {
+    statusEl.textContent = "احجز في ٣ خطوات: اختار المشكلة، حدد موقعك، وأكد الطلب.";
+    actionsEl.innerHTML = `<button type="button" data-a="start" class="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black transition">ابدأ الحجز</button>`;
   }
-  if (!merged.length) { wrap.classList.add("hidden"); return; }
+}
+function openLastSavedTicket() {
+  let list = [];
+  try { list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
+  if (!Array.isArray(list) || !list.length) return;
+  switchTab("track"); quickTrack(list[0].code, list[0].phone);
+}
+function updatePendingBadge() { const badge = document.getElementById("pending-sync-badge"); if (badge) badge.classList.toggle("hidden", RSC_DB.getPendingQueue().length === 0); }
+function renderMyRecentTickets() {
+  const wrap = document.getElementById("my-recent-tickets-wrap"), container = document.getElementById("my-recent-tickets");
+  if (!wrap || !container) return;
+  let list = [];
+  try { list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
+  if (!Array.isArray(list) || !list.length) { wrap.classList.add("hidden"); container.innerHTML = ""; renderWelcomeCard(); return; }
   wrap.classList.remove("hidden");
-  box.innerHTML = merged.map((t) => {
-    const st = STATUS_MAP[t.status] || STATUS_MAP.new;
-    return `<button type="button" onclick="quickTrackTicket('${escapeHtml(t.code)}','${escapeHtml(t.phone || "")}')" class="ui-ctrl px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold flex items-center gap-2 transition">
-      <span class="text-cyan-400" dir="ltr">${escapeHtml(t.code)}</span>
-      <span class="text-[10px] px-1.5 py-0.5 rounded-md border ${t._pending ? "bg-amber-500/15 text-amber-300 border-amber-500/30" : st.color}">${t._pending ? "بانتظار الإرسال" : escapeHtml(st.label.split("—")[0].trim())}</span>
-    </button>`;
+  container.innerHTML = list.map((t) => {
+    const stInfo = STATUS_MAP[t.status] || STATUS_MAP.new;
+    return `<button type="button" data-code="${escapeHtml(t.code)}" data-phone="${escapeHtml(t.phone)}" onclick="quickTrack(this.dataset.code, this.dataset.phone)" class="ui-ctrl px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-cyan-600/30 border border-slate-700 text-xs font-bold text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5 transition"><span dir="ltr">${escapeHtml(t.code)}</span><span class="text-[10px] text-slate-500 dark:text-slate-400">(${escapeHtml(t.device || "")})</span><span class="text-[10px] text-cyan-700 dark:text-cyan-200">• ${escapeHtml(stInfo.label)}</span></button>`;
   }).join("");
+  renderWelcomeCard();
 }
-window.quickTrackTicket = function quickTrackTicket(code, phone) {
-  const cEl = document.getElementById("track-code-input"), pEl = document.getElementById("track-phone-input");
-  if (cEl) cEl.value = code || "";
-  if (pEl && phone) pEl.value = phone;
-  switchTab("track");
-  if (code && phone) trackOrder(code, phone);
-};
-function buildWhatsappOrderText(order) {
-  const lines = [
-    "طلب صيانة — Red Sea Center",
-    `كود الطلب: ${order.code}`,
-    `الاسم: ${order.name}`,
-    `الهاتف: ${order.phone}`,
-    `العنوان: ${order.location}`,
-    `الجهاز: ${order.device}`,
-    `الأولوية: ${order.urgency || "عادي"}`,
-    order.equipmentCode && order.equipmentCode !== "بدون كود" ? `كود المعدة: ${order.equipmentCode}` : "",
-    order.mapUrl ? `الموقع: ${order.mapUrl}` : "",
-    order.hasVoiceMemo ? "مرفق: مقطع صوتي للعطل" : "",
-    order.photoCount ? `مرفق: ${order.photoCount} صورة` : "",
-    `العطل: ${order.issue}`
-  ].filter(Boolean);
-  return lines.join("\n");
-}
-function updateSuccessBox(order, queued = false) {
-  lastCreatedOrder = order;
-  lastPreparedShare = order;
-  const box = document.getElementById("booking-success-box"), codeEl = document.getElementById("success-order-code"), bannerEl = document.getElementById("success-banner-text"), waBtn = document.getElementById("whatsapp-order-btn");
-  if (!box) return;
-  box.classList.remove("hidden");
-  if (codeEl) codeEl.textContent = order.code;
-  if (bannerEl) bannerEl.textContent = queued ? "تم حفظ الطلب محلياً وسيُرسل تلقائياً عند توفر الشبكة!" : "تم استلام طلب الصيانة بنجاح!";
-  if (waBtn) waBtn.href = `https://wa.me/${encodeURIComponent(publicWhatsapp || DEFAULT_WHATSAPP)}?text=${encodeURIComponent(buildWhatsappOrderText(order))}`;
-}
+function quickTrack(code, phone) { document.getElementById("track-code-input").value = code; document.getElementById("track-phone-input").value = phone; trackOrder(code, phone); }
 
-window.handleBookingSubmit = async function handleBookingSubmit(event) {
-  event.preventDefault();
-  if (runningGuards.has("booking")) return;
-  const name = (document.getElementById("book-name")?.value || "").trim();
-  const phone = (document.getElementById("book-phone")?.value || "").trim();
-  const location = (document.getElementById("book-location")?.value || "").trim();
-  const device = (document.getElementById("book-device")?.value || "").trim();
-  const urgency = (document.getElementById("book-urgency")?.value || "عادي").trim();
-  const noCode = Boolean(document.getElementById("book-no-equip-code")?.checked);
-  const equipmentCode = noCode ? "بدون كود" : (document.getElementById("book-equip-code")?.value || "").trim();
-  let issue = (document.getElementById("book-issue")?.value || "").trim();
-  if (!issue && hasVoiceMemoAttached) issue = (I18N[currentLang] || I18N.ar).recAudioNote;
-  if (!name || !phone || !location || !issue) return toast("يرجى استكمال جميع الحقول المطلوبة", "error");
-  if (!isValidPhoneInput(phone)) return toast("يرجى إدخال رقم هاتف صحيح", "error");
+async function handleBookingSubmit(e) {
+  e.preventDefault();
+  const okBox = document.getElementById("booking-success-box");
+  if (okBox) okBox.classList.add("hidden");
 
   const btn = document.getElementById("book-submit-btn");
-  runningGuards.add("booking");
-  if (btn) { btn.disabled = true; btn.classList.add("opacity-70"); }
-  try {
-    const geo = window.__rscGeoCoords || null;
-    const raw = {
-      name, phone, location, device, urgency, equipmentCode, issue,
-      hasVoiceMemo: Boolean(hasVoiceMemoAttached),
-      photoCount: Array.isArray(attachedPhotos) ? attachedPhotos.length : 0,
-      lat: geo?.lat, lng: geo?.lng, mapUrl: geo ? mapUrl(geo) : ""
-    };
-    const { order, queued } = await RSC_DB.createOrder(raw);
-    saveProfile(name, phone, location);
-    saveMyTicket(order);
-    updateSuccessBox(order, queued);
-    storageRemove(localStorage, DRAFT_ISSUE_KEY);
-    toast(queued ? `تم حفظ الطلب ${order.code} في الطابور` : `تم إرسال الطلب ${order.code} بنجاح`, queued ? "info" : "success");
-    document.getElementById("booking-success-box")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  } catch (err) {
-    toast("تعذر إرسال الطلب، حاول مرة أخرى", "error");
-  } finally {
-    runningGuards.delete("booking");
-    if (btn) { btn.disabled = false; btn.classList.remove("opacity-70"); }
-  }
-};
+  btn.disabled = true; btn.classList.add("opacity-60");
 
-window.syncPendingOrders = async function syncPendingOrders(manual = false) {
-  if (syncInFlight) return;
-  const queue = RSC_DB.getPendingQueue();
-  if (!queue.length) {
-    if (manual) toast("لا توجد طلبات معلقة للمزامنة", "info");
+  const name = document.getElementById("book-name").value.trim();
+  const phone = document.getElementById("book-phone").value.trim();
+  const location = document.getElementById("book-location").value.trim();
+  const device = document.getElementById("book-device").value;
+  const urgency = document.getElementById("book-urgency").value;
+  const noEquip = document.getElementById("book-no-equip-code").checked;
+  const rawEquip = document.getElementById("book-equip-code").value.trim();
+  const equipmentCode = noEquip || !rawEquip ? "بدون كود" : rawEquip.toUpperCase();
+  const issue = document.getElementById("book-issue").value.trim();
+
+  if (!isValidPhoneInput(phone)) {
+    toast("يرجى إدخال رقم هاتف صحيح", "error");
+    btn.disabled = false; btn.classList.remove("opacity-60");
     return;
   }
-  if (!navigator.onLine) {
-    if (manual) toast("لا يوجد اتصال بالإنترنت حالياً", "error");
+
+  let result;
+  try {
+    result = await RSC_DB.createOrder({
+      name, phone, location, device, urgency, equipmentCode, issue,
+      hasVoiceMemo: hasVoiceMemoAttached, photoCount: attachedPhotos.length
+    });
+    toast(result.queued ? "تم حفظ طلبك محلياً وسيُرسل تلقائياً فور توفر الشبكة" : "تم إرسال طلب الصيانة بنجاح!", "success");
+  } catch (_) {
+    toast("تعذر تسجيل الطلب حالياً", "error");
+    btn.disabled = false; btn.classList.remove("opacity-60");
+    return;
+  }
+
+  btn.disabled = false; btn.classList.remove("opacity-60");
+
+  const payload = result.order;
+  lastPreparedShare = payload;
+  lastCreatedOrder = payload;
+  saveProfile(name, phone, location);
+  saveMyTicket(payload.code, phone, device, "new");
+
+  document.getElementById("success-banner-text").textContent = result.queued ? "تم حفظ طلبك بانتظار المزامنة!" : (I18N[currentLang]?.successBanner || "تم استلام طلب الصيانة بنجاح!");
+  document.getElementById("success-order-code").textContent = payload.code;
+  document.getElementById("whatsapp-order-btn").href = buildWhatsappOrderUrl(payload);
+  okBox.classList.remove("hidden");
+  storageRemove(sessionStorage, DRAFT_ISSUE_KEY);
+  document.getElementById("booking-form").reset();
+  toggleNoEquipCode(false);
+  loadSavedProfile();
+  renderMyRecentTickets();
+}
+
+function trackJustCreated() { if (!lastCreatedOrder) return; switchTab("track"); quickTrack(lastCreatedOrder.code, lastCreatedOrder.phone); }
+
+async function syncPendingOrders(notifyIfEmpty = false) {
+  if (syncInFlight) return;
+  const pending = RSC_DB.getPendingQueue();
+  if (!pending.length || !navigator.onLine) {
+    updatePendingBadge(); updateOnlineBanner();
+    if (notifyIfEmpty) toast(pending.length ? "يرجى التحقق من الإنترنت" : "لا توجد طلبات بانتظار الإرسال", "info");
     return;
   }
   syncInFlight = true;
-  const btn = document.getElementById("sync-now-btn");
-  if (btn) btn.disabled = true;
-  let synced = 0;
-  const remaining = [];
+  const sentCodes = new Set();
   try {
     const user = await withTimeout(RSC_DB.ensureAuth());
-    for (const item of queue) {
+    for (const item of pending) {
       try {
         const existing = await RSC_DB.strictFindOrderByCode(item.code);
         if (!existing) {
-          const ref = await withTimeout(window.addDoc(window.collection(window.db, RSC_DB.collections.orders), { ...item, uid: user.uid, createdAt: window.serverTimestamp() }));
-          await RSC_DB.mirrorTracking({ ...item, _id: ref.id });
-        } else {
-          await RSC_DB.mirrorTracking({ ...existing, ...item });
+          const cleanItem = RSC_DB.buildPayload(item);
+          const ref = await withTimeout(window.addDoc(window.collection(window.db, RSC_DB.collections.orders), { ...cleanItem, uid: user.uid, createdAt: window.serverTimestamp() }));
+          await RSC_DB.mirrorTracking({ ...cleanItem, _id: ref.id });
         }
-        saveMyTicket({ ...item, status: existing?.status || item.status || "new" });
-        synced++;
-      } catch (_) {
-        remaining.push(item);
-      }
+        sentCodes.add(item.code);
+        saveMyTicket(item.code, item.phone, item.device, existing?.status || "new");
+      } catch (_) {}
     }
-    RSC_DB.setPendingQueue(remaining);
-    if (synced > 0) toast(`تمت مزامنة ${synced} طلب بنجاح`, "success");
-    else if (manual) toast("تعذر مزامنة الطلبات الآن", "error");
+  } catch (_) {
   } finally {
+    RSC_DB.setPendingQueue(RSC_DB.getPendingQueue().filter((x) => !sentCodes.has(x.code)));
     syncInFlight = false;
-    if (btn) btn.disabled = false;
+    renderMyRecentTickets();
+    if (notifyIfEmpty) toast(sentCodes.size ? "تمت مزامنة طلباتك" : "تعذرت المزامنة، هنحاول تاني", sentCodes.size ? "success" : "error");
   }
-};
-
-/* ===== البحث والتتبع المباشر ===== */
-window.handleSearchSubmit = function handleSearchSubmit(event) {
-  event.preventDefault();
-  const code = (document.getElementById("track-code-input")?.value || "").trim().toUpperCase();
-  const phone = (document.getElementById("track-phone-input")?.value || "").trim();
-  if (!code || !phone) return toast("أدخل كود الطلب ورقم الهاتف", "error");
-  trackOrder(code, phone);
-};
-window.trackJustCreated = function trackJustCreated() {
-  if (!lastCreatedOrder?.code) return;
-  quickTrackTicket(lastCreatedOrder.code, lastCreatedOrder.phone || document.getElementById("book-phone")?.value || "");
-};
-function cleanupOrderListener() {
-  if (typeof activeOrderUnsub === "function") { try { activeOrderUnsub(); } catch (_) {} }
-  activeOrderUnsub = null;
 }
 
-window.trackOrder = async function trackOrder(rawCode, rawPhone) {
-  const code = String(rawCode || "").trim().toUpperCase();
-  const phone = String(rawPhone || "").trim();
-  const session = ++trackSessionId;
-  cleanupOrderListener();
+function handleSearchSubmit(e) { e.preventDefault(); trackOrder(document.getElementById("track-code-input").value.trim().toUpperCase(), document.getElementById("track-phone-input").value.trim()); }
+
+async function trackOrder(code, inputPhone) {
+  const cleanCode = String(code || "").trim().toUpperCase();
+  const cleanPhone = String(inputPhone || "").trim();
+  if (!cleanCode || normalizePhone(cleanPhone).length < 4) { toast("يرجى إدخال كود الطلب ورقم الهاتف", "error"); return; }
+  confirmCancelPending = false; clearActiveListeners();
+  const mySession = trackSessionId;
+  const card = document.getElementById("track-result-card");
+  card.classList.remove("hidden");
+  card.innerHTML = `<div class="text-center py-6 text-sm text-cyan-600 dark:text-cyan-400 font-bold"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث عن الطلب...</div>`;
+
+  const localMatch = RSC_DB.getPendingQueue().find((p) => String(p.code || "").toUpperCase() === cleanCode);
+  try {
+    await withTimeout(RSC_DB.ensureAuth());
+    if (mySession !== trackSessionId) return;
+    setDbStatusPill(true);
+  } catch (_) {
+    if (mySession !== trackSessionId) return;
+    if (localMatch && window.phoneMatches(localMatch.phone, cleanPhone)) { currentOrder = localMatch; renderOrderDetails(localMatch); return; }
+    card.innerHTML = `<div class="text-center py-5 text-sm font-bold">تعذر الاتصال بالخادم حالياً — تواصل عبر واتساب: 01030567142</div>`;
+    return;
+  }
+
+  try {
+    const found = await RSC_DB.findOrderByCode(cleanCode);
+    if (mySession !== trackSessionId) return;
+    if (!found) {
+      if (localMatch && window.phoneMatches(localMatch.phone, cleanPhone)) { currentOrder = localMatch; renderOrderDetails(localMatch); return; }
+      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-500 font-bold">لم يتم العثور على طلب بالكود <span dir="ltr">${escapeHtml(cleanCode)}</span></div>`;
+      return;
+    }
+    const storedRef = found.phone || found.phoneDigits || "";
+    if (!window.phoneMatches(storedRef, cleanPhone)) {
+      card.innerHTML = `<div class="text-center py-6 text-sm text-rose-500 font-bold"><i class="fa-solid fa-shield-halved ml-1"></i> رقم الهاتف غير مطابق لبيانات الطلب</div>`;
+      return;
+    }
+    currentOrder = { ...found, phone: found.phone || cleanPhone };
+    saveMyTicket(currentOrder.code, currentOrder.phone, currentOrder.device, currentOrder.status);
+    renderMyRecentTickets(); renderOrderDetails(currentOrder);
+
+    activeOrderUnsub = RSC_DB.subscribeOrder(found._col, found._id, (updated) => {
+      if (mySession !== trackSessionId) return;
+      const refPhone = updated.phone || updated.phoneDigits || cleanPhone;
+      if (window.phoneMatches(refPhone, cleanPhone)) {
+        currentOrder = { ...updated, phone: updated.phone || cleanPhone };
+        confirmCancelPending = false;
+        saveMyTicket(currentOrder.code, currentOrder.phone, currentOrder.device, currentOrder.status);
+        renderMyRecentTickets(); renderOrderDetails(currentOrder);
+      }
+    });
+  } catch (_) {
+    if (mySession !== trackSessionId) return;
+    card.innerHTML = `<div class="text-center py-5 text-sm text-rose-500 font-bold">حدث خطأ أثناء جلب بيانات الطلب</div>`;
+  }
+}
+
+function renderOrderDetails(o) {
   const card = document.getElementById("track-result-card");
   if (!card) return;
-  card.classList.remove("hidden");
-  card.innerHTML = `<div class="text-center py-6 text-sm font-bold text-cyan-400"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث عن الطلب...</div>`;
-
-  const pendingMatch = RSC_DB.getPendingQueue().find((x) => x.code === code && (!phone || window.phoneMatches(x.phone, phone)));
-  if (pendingMatch && !navigator.onLine) {
-    currentOrder = { ...pendingMatch, _pending: true };
-    renderOrderDetails(currentOrder);
-    return;
-  }
-
-  try {
-    const found = await RSC_DB.findOrderByCode(code);
-    if (session !== trackSessionId) return;
-    if (!found) {
-      if (pendingMatch) { currentOrder = { ...pendingMatch, _pending: true }; renderOrderDetails(currentOrder); return; }
-      card.innerHTML = `<div class="text-center py-6 space-y-2"><div class="text-rose-400 font-black">لم يتم العثور على طلب بهذا الكود</div><p class="text-xs text-slate-400">تأكد من كتابة الكود مثل RSC-482910.</p></div>`;
-      return;
-    }
-    const storedPhone = found.phone || found.phoneDigits || "";
-    if (phone && storedPhone && !window.phoneMatches(storedPhone, phone)) {
-      card.innerHTML = `<div class="text-center py-6 space-y-2"><div class="text-amber-400 font-black">رقم الهاتف غير مطابق للطلب</div><p class="text-xs text-slate-400">أدخل الرقم المسجل عند إنشاء الطلب.</p></div>`;
-      return;
-    }
-    currentOrder = found;
-    lastPreparedShare = found;
-    saveMyTicket(found);
-    renderOrderDetails(found);
-    if (found._col === RSC_DB.collections.orders && found._id) {
-      activeOrderUnsub = RSC_DB.subscribeOrder(found._col, found._id, (updated) => {
-        if (session !== trackSessionId) return;
-        currentOrder = { ...currentOrder, ...updated };
-        lastPreparedShare = currentOrder;
-        saveMyTicket(currentOrder);
-        renderOrderDetails(currentOrder);
-      });
-    }
-  } catch (err) {
-    if (session !== trackSessionId) return;
-    card.innerHTML = `<div class="text-center py-6 space-y-2"><div class="text-rose-400 font-black">تعذر جلب بيانات الطلب</div><p class="text-xs text-slate-400">تحقق من الاتصال بالإنترنت وحاول مرة أخرى.</p></div>`;
-  }
-};
-
-function renderOrderDetails(order) {
-  const card = document.getElementById("track-result-card");
-  if (!card || !order) return;
-  const st = STATUS_MAP[order.status] || STATUS_MAP.new;
-  const canEdit = !order._pending && (order.status === "new" || order.status === "pending");
-  const canCancel = !order._pending && order.status !== "completed" && order.status !== "done" && order.status !== "cancelled";
-  const canRate = !order._pending && (order.status === "completed" || order.status === "done");
-  const currentRating = Number(order.clientRating || 0);
-  const steps = ["استلام الطلب", "تعيين الفني", "جاري التنفيذ", "تم الإنجاز"];
-
-  const stepHtml = steps.map((label, idx) => {
-    const sNum = idx + 1;
-    const active = st.step >= sNum && order.status !== "cancelled";
-    return `<div class="flex-1 text-center">
-      <div class="h-2 rounded-full mb-1.5 ${active ? "bg-cyan-500" : "bg-slate-800"}"></div>
-      <div class="text-[10px] font-bold ${active ? "text-cyan-300" : "text-slate-500"}">${escapeHtml(label)}</div>
-    </div>`;
-  }).join("");
-
-  const ratingHtml = canRate ? `
-    <div class="rounded-2xl p-4 bg-slate-900/75 border border-amber-500/25 space-y-2">
-      <div class="text-xs font-black text-amber-300">قيّم جودة الخدمة:</div>
-      <div class="flex items-center gap-2">
-        ${[1, 2, 3, 4, 5].map((n) => `<button type="button" onclick="rateOrder(${n})" class="w-9 h-9 rounded-xl border ${currentRating >= n ? "bg-amber-500/25 border-amber-400 text-amber-300" : "bg-slate-800 border-slate-700 text-slate-400"} font-black">${n}★</button>`).join("")}
-        ${currentRating ? `<span class="text-xs font-bold text-emerald-400 mr-1">تقييمك: ${currentRating}/5</span>` : ""}
-      </div>
-    </div>` : "";
+  const st = STATUS_MAP[o.status] || STATUS_MAP.new;
+  const isEditableState = o.status === "new" || o.status === "pending";
+  const canModify = isEditableState && o._col === "orders" && o._id && (!o.uid || o.uid === window.auth?.currentUser?.uid);
+  const canRate = (o.status === "completed" || o.status === "done") && typeof o.clientRating !== "number" && o._col === "orders" && o._id;
+  const steps = ["استلام", "تعيين فني", "تنفيذ", "إنجاز"];
 
   card.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-4">
       <div>
-        <div class="text-xs text-slate-400">كود الطلب</div>
-        <div class="text-xl font-black text-cyan-400" dir="ltr">${escapeHtml(order.code)}</div>
+        <div class="text-xs text-slate-400">رقم الطلب</div>
+        <div class="flex items-center gap-2">
+          <span class="text-xl font-black text-cyan-600 dark:text-cyan-400" dir="ltr">${escapeHtml(o.code)}</span>
+          <button type="button" data-code="${escapeHtml(o.code)}" onclick="copyText(this.dataset.code)" class="ui-ctrl px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition"><i class="fa-regular fa-copy"></i></button>
+        </div>
       </div>
-      <span class="px-3 py-1.5 rounded-full text-xs font-black border ${order._pending ? "bg-amber-500/15 text-amber-300 border-amber-500/30" : st.color}">
-        ${order._pending ? "بانتظار المزامنة" : escapeHtml(st.label)}
-      </span>
+      <div class="flex flex-wrap items-center gap-2">
+        ${o.urgency ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${o.urgency === "عاجل" ? "bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30" : "ui-ctrl bg-slate-800 text-slate-300 border-slate-700"}">${escapeHtml(o.urgency)}</span>` : ""}
+        <span class="px-3 py-1.5 rounded-full text-xs font-extrabold border ${st.color}">${escapeHtml(st.label)}</span>
+      </div>
     </div>
-    <div class="flex items-start gap-2">${stepHtml}</div>
+    ${st.step > 0 ? `<div class="grid grid-cols-4 gap-2 pt-1">${steps.map((label, idx) => `<div class="text-center space-y-1"><div class="h-1.5 rounded-full ${st.step >= idx + 1 ? "bg-cyan-500" : "bg-slate-300 dark:bg-slate-800"}"></div><div class="text-[10px] font-bold ${st.step >= idx + 1 ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400"}">${escapeHtml(label)}</div></div>`).join("")}</div>` : ""}
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-      <div class="ui-ctrl rounded-2xl p-3 bg-slate-900/70 border border-slate-800"><span class="text-slate-400">العميل:</span> <strong class="text-white">${escapeHtml(order.name || "—")}</strong></div>
-      <div class="ui-ctrl rounded-2xl p-3 bg-slate-900/70 border border-slate-800"><span class="text-slate-400">الجهاز:</span> <strong class="text-white">${escapeHtml(order.device || "—")}</strong></div>
-      <div class="ui-ctrl rounded-2xl p-3 bg-slate-900/70 border border-slate-800"><span class="text-slate-400">العنوان:</span> <strong class="text-white">${escapeHtml(order.location || "—")}</strong></div>
-      <div class="ui-ctrl rounded-2xl p-3 bg-slate-900/70 border border-slate-800"><span class="text-slate-400">الفني المعين:</span> <strong class="text-cyan-300">${escapeHtml(order.assignedTech || "لم يُعيّن بعد")}</strong></div>
+      ${o.name ? `<div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(o.name)}</strong></div>` : ""}
+      ${o.phone ? `<div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong dir="ltr">${escapeHtml(o.phone)}</strong></div>` : ""}
+      ${o.location ? `<div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(o.location)}</strong></div>` : ""}
+      <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(o.device || "—")}</strong></div>
+      ${o.equipmentCode ? `<div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong class="text-cyan-700 dark:text-cyan-300" dir="ltr">${escapeHtml(o.equipmentCode)}</strong></div>` : ""}
+      <div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><strong>${escapeHtml(formatDate(o.createdAt || o.updatedAt || o.createdAtClient))}</strong></div>
+      ${o.assignedTech ? `<div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 sm:col-span-2"><strong>الفني: ${escapeHtml(o.assignedTech)}</strong></div>` : ""}
+      ${o.issue ? `<div class="ui-ctrl p-3 rounded-2xl bg-slate-900/70 border border-slate-800 sm:col-span-2"><p>${escapeHtml(o.issue)}</p></div>` : ""}
+      ${typeof o.clientRating === "number" ? `<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 sm:col-span-2"><strong>التقييم: ${escapeHtml(String(o.clientRating))} / 5 ★</strong></div>` : ""}
+      ${hasGeo(o) ? `<a class="block p-3 rounded-2xl border border-cyan-500/40 text-xs font-bold sm:col-span-2" target="_blank" rel="noopener noreferrer" href="${escapeHtml(mapUrl(o))}">📍 فتح الموقع على الخريطة</a>` : ""}
     </div>
-    <div class="ui-ctrl rounded-2xl p-3.5 bg-slate-900/70 border border-slate-800 text-xs space-y-1">
-      <div class="text-slate-400 font-bold">وصف العطل</div>
-      <div class="text-white leading-relaxed">${escapeHtml(order.issue || "—")}</div>
-      <div class="text-[10px] text-slate-500 pt-1">تاريخ الطلب: ${escapeHtml(formatDate(order.createdAt || order.createdAtClient))}</div>
+    ${canRate ? `<div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-bold text-amber-700 dark:text-amber-200">قيّم الخدمة:</span><div class="flex items-center gap-1.5">${[1,2,3,4,5].map((n) => `<button type="button" onclick="rateOrder(${n})" class="px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition">${n} ★</button>`).join("")}</div></div>` : ""}
+    <div class="flex flex-wrap gap-2 pt-2">
+      <a href="${escapeHtml(buildWhatsappOrderUrl(o))}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-brands fa-whatsapp"></i> واتساب: 01030567142</a>
+      <button type="button" onclick="printCurrentOrder()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition"><i class="fa-solid fa-print ml-1"></i> ${escapeHtml(I18N[currentLang]?.printReceipt || "طباعة الإيصال")}</button>
+      ${canModify ? `
+        <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">${escapeHtml(I18N[currentLang]?.editOrderTitle || "تعديل")}</button>
+        <button type="button" onclick="cancelCurrentOrder()" class="px-4 py-2 rounded-xl ${confirmCancelPending ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"} text-white text-xs font-bold transition">${confirmCancelPending ? "تأكيد الإلغاء" : escapeHtml(I18N[currentLang]?.cancelBtn || "إلغاء")}</button>
+      ` : ""}
     </div>
-    ${ratingHtml}
-    <div class="flex flex-wrap gap-2">
-      <button type="button" onclick="printCurrentOrder()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition"><i class="fa-solid fa-print ml-1"></i> طباعة الإيصال</button>
-      ${canEdit ? `<button type="button" onclick="openEditModal()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition"><i class="fa-solid fa-pen ml-1"></i> تعديل الطلب</button>` : ""}
-      ${canCancel ? `<button id="cancel-order-btn" type="button" onclick="cancelCurrentOrder()" class="px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-bold transition"><i class="fa-solid fa-ban ml-1"></i> إلغاء الطلب</button>` : ""}
-      <a href="https://wa.me/${encodeURIComponent(publicWhatsapp || DEFAULT_WHATSAPP)}?text=${encodeURIComponent("استفسار بخصوص طلب الصيانة رقم: " + (order.code || ""))}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"><i class="fa-brands fa-whatsapp ml-1"></i> تواصل واتساب</a>
-    </div>`;
+  `;
 }
 
-window.openEditModal = function openEditModal() {
+async function rateOrder(stars) {
   if (!currentOrder?._id) return;
+  try { await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { clientRating: stars }, currentOrder); toast("تم تسجيل تقييمك بنجاح ★", "success"); } catch (_) { toast("تعذر تسجيل التقييم", "error"); }
+}
+function openEditModal() {
+  if (!currentOrder) return;
   document.getElementById("edit-location").value = currentOrder.location || "";
-  document.getElementById("edit-urgency").value = currentOrder.urgency === "عاجل" ? "عاجل" : "عادي";
+  document.getElementById("edit-urgency").value = currentOrder.urgency || "عادي";
   document.getElementById("edit-issue").value = currentOrder.issue || "";
-  document.getElementById("edit-order-modal")?.classList.remove("hidden");
-};
-window.closeEditModal = function closeEditModal() {
-  document.getElementById("edit-order-modal")?.classList.add("hidden");
-};
-window.submitOrderEdit = async function submitOrderEdit(event) {
-  event.preventDefault();
-  if (!currentOrder?._id || !currentOrder?._col) return;
-  const location = (document.getElementById("edit-location")?.value || "").trim();
-  const urgency = document.getElementById("edit-urgency")?.value === "عاجل" ? "عاجل" : "عادي";
-  const issue = (document.getElementById("edit-issue")?.value || "").trim();
-  if (!location || !issue) return;
+  document.getElementById("edit-order-modal").classList.remove("hidden");
+}
+function closeEditModal() { document.getElementById("edit-order-modal").classList.add("hidden"); }
+async function submitOrderEdit(e) {
+  e.preventDefault();
+  if (!currentOrder?._id) return;
   try {
-    await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { location, urgency, issue }, currentOrder);
-    currentOrder = { ...currentOrder, location, urgency, issue };
-    lastPreparedShare = currentOrder;
-    renderOrderDetails(currentOrder);
-    closeEditModal();
-    toast("تم حفظ التعديلات بنجاح", "success");
-  } catch (_) {
-    toast("تعذر حفظ التعديلات", "error");
-  }
-};
-window.cancelCurrentOrder = async function cancelCurrentOrder() {
-  if (!currentOrder?._id || !currentOrder?._col) return;
-  const btn = document.getElementById("cancel-order-btn");
-  if (!confirmCancelPending) {
-    confirmCancelPending = true;
-    if (btn) btn.textContent = "اضغط مرة أخرى لتأكيد الإلغاء";
-    setTimeout(() => { confirmCancelPending = false; if (btn) btn.innerHTML = `<i class="fa-solid fa-ban ml-1"></i> إلغاء الطلب`; }, 4000);
-    return;
-  }
+    await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, {
+      location: document.getElementById("edit-location").value.trim(),
+      urgency: document.getElementById("edit-urgency").value,
+      issue: document.getElementById("edit-issue").value.trim()
+    }, currentOrder);
+    closeEditModal(); toast("تم حفظ التعديلات", "success");
+  } catch (_) { toast("تعذر حفظ التعديلات", "error"); }
+}
+async function cancelCurrentOrder() {
+  if (!currentOrder?._id) return;
+  if (!confirmCancelPending) { confirmCancelPending = true; renderOrderDetails(currentOrder); return; }
   confirmCancelPending = false;
-  try {
-    await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { status: "cancelled" }, currentOrder);
-    currentOrder = { ...currentOrder, status: "cancelled" };
-    lastPreparedShare = currentOrder;
-    saveMyTicket(currentOrder);
-    renderOrderDetails(currentOrder);
-    toast("تم إلغاء الطلب", "info");
-  } catch (_) {
-    toast("تعذر إلغاء الطلب", "error");
-  }
-};
-window.rateOrder = async function rateOrder(stars) {
-  if (!currentOrder?._id || !currentOrder?._col) return;
-  const rating = Math.max(1, Math.min(5, Number(stars) || 5));
-  try {
-    await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { clientRating: rating }, currentOrder);
-    currentOrder = { ...currentOrder, clientRating: rating };
-    lastPreparedShare = currentOrder;
-    renderOrderDetails(currentOrder);
-    toast(`شكراً لتقييمك (${rating}/5)`, "success");
-  } catch (_) {
-    toast("تعذر تسجيل التقييم", "error");
-  }
-};
-window.printCurrentOrder = function printCurrentOrder() {
-  const target = lastPreparedShare || currentOrder || lastCreatedOrder;
+  try { await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, { status: "cancelled" }, currentOrder); toast("تم إلغاء الطلب", "info"); } catch (_) { toast("تعذر إلغاء الطلب", "error"); }
+}
+function printCurrentOrder() {
+  const o = currentOrder || lastCreatedOrder;
+  if (!o) return;
   const area = document.getElementById("print-receipt-area");
-  if (!target || !area) return toast("لا يوجد طلب لطباعته", "info");
-  area.innerHTML = `
-    <div style="font-family:Cairo,sans-serif;direction:rtl;max-width:640px;margin:0 auto;border:2px solid #0e7490;border-radius:16px;padding:24px">
-      <h2 style="margin:0 0 8px;color:#0e7490">Red Sea Center — إيصال طلب صيانة</h2>
-      <p style="margin:0 0 16px;font-size:13px;color:#475569">كود الطلب: <strong>${escapeHtml(target.code)}</strong> | التاريخ: ${escapeHtml(formatDate(target.createdAt || target.createdAtClient))}</p>
-      <hr style="border:0;border-top:1px solid #cbd5e1;margin:12px 0">
-      <p><strong>العميل:</strong> ${escapeHtml(target.name || "—")}</p>
-      <p><strong>الهاتف:</strong> ${escapeHtml(target.phone || "—")}</p>
-      <p><strong>العنوان:</strong> ${escapeHtml(target.location || "—")}</p>
-      <p><strong>الجهاز:</strong> ${escapeHtml(target.device || "—")} (${escapeHtml(target.urgency || "عادي")})</p>
-      <p><strong>الوصف:</strong> ${escapeHtml(target.issue || "—")}</p>
-    </div>`;
-  area.classList.remove("hidden");
-  window.print();
-  setTimeout(() => area.classList.add("hidden"), 400);
-};
-window.shareLastOrder = async function shareLastOrder() {
-  const target = lastPreparedShare || lastCreatedOrder || currentOrder;
-  if (!target) return;
-  const text = buildWhatsappOrderText(target);
-  if (navigator.share) {
-    try { await navigator.share({ title: `طلب صيانة ${target.code}`, text }); return; } catch (_) {}
-  }
-  copyText(text);
-};
-window.copyText = function copyText(txt) {
-  if (!txt) return;
-  navigator.clipboard?.writeText(txt).then(() => toast("تم النسخ", "success")).catch(() => toast("تعذر النسخ", "info"));
-};
-
-/* ===== التنقل والثيم واللغة ===== */
-window.switchTab = function switchTab(tab) {
-  const isTrack = tab === "track";
-  document.getElementById("view-book")?.classList.toggle("hidden", isTrack);
-  document.getElementById("view-track")?.classList.toggle("hidden", !isTrack);
-  const bTab = document.getElementById("tab-book"), tTab = document.getElementById("tab-track");
-  if (bTab) bTab.className = isTrack ? TAB_IDLE_CLS : TAB_ACTIVE_CLS;
-  if (tTab) tTab.className = isTrack ? TAB_ACTIVE_CLS : TAB_IDLE_CLS;
-  document.querySelectorAll("#dock button[data-tab]").forEach((btn) => btn.classList.toggle("on", btn.dataset.tab === tab));
-  if (isTrack) renderRecentTickets();
-};
-window.selectServiceAndFocus = function selectServiceAndFocus(device, urgency) {
-  switchTab("book");
-  const devEl = document.getElementById("book-device"), urgEl = document.getElementById("book-urgency");
-  if (devEl && device) devEl.value = device;
-  if (urgEl && urgency) urgEl.value = urgency;
-  document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  document.getElementById("book-name")?.focus();
-};
-function applyThemeIcon() {
-  const icon = document.getElementById("theme-icon");
-  const isDark = document.documentElement.classList.contains("dark");
-  if (icon) icon.className = isDark ? "fa-solid fa-sun text-xs sm:text-sm" : "fa-solid fa-moon text-xs sm:text-sm";
-}
-window.toggleTheme = function toggleTheme() {
-  const root = document.documentElement;
-  const nextDark = !root.classList.contains("dark");
-  root.classList.toggle("dark", nextDark);
-  storageSet(localStorage, "rsc_theme", nextDark ? "dark" : "light");
-  applyThemeIcon();
-};
-function applyLanguage(lang) {
-  currentLang = I18N[lang] ? lang : "ar";
-  const dict = I18N[currentLang];
-  const root = document.getElementById("html-root");
-  if (root) { root.lang = currentLang; root.dir = currentLang === "ar" ? "rtl" : "ltr"; }
-  document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.dataset.i18n; if (dict[k]) el.textContent = dict[k]; });
-  document.querySelectorAll("[data-opt-i18n]").forEach((el) => { const k = el.dataset.optI18n; if (dict[k]) el.textContent = dict[k]; });
-  const mapPh = { "book-name": "phName", "book-phone": "phPhone", "book-location": "phLocation", "book-issue": "phIssue", "track-code-input": "phTrackCode", "track-phone-input": "phTrackPhone" };
-  Object.entries(mapPh).forEach(([id, k]) => { const el = document.getElementById(id); if (el && dict[k]) el.placeholder = dict[k]; });
-  syncMicButtonLabel?.();
-  applyWeatherVisuals(weatherState);
-  setDbStatusPill(Boolean(window.__dbConnected));
-}
-window.setLanguage = function setLanguage(lang) { storageSet(localStorage, "rsc_lang", lang); applyLanguage(lang); };
-function updatePendingBadge() {
-  const count = RSC_DB.getPendingQueue().length;
-  document.getElementById("pending-sync-badge")?.classList.toggle("hidden", count === 0);
-}
-function updateOnlineBanner() {
-  const count = RSC_DB.getPendingQueue().length;
-  const banner = document.getElementById("offline-banner"), syncBtn = document.getElementById("sync-now-btn"), txt = document.getElementById("offline-banner-text");
-  const dict = I18N[currentLang] || I18N.ar;
-  if (!banner) return;
-  if (!navigator.onLine || count > 0) {
-    banner.classList.remove("hidden");
-    if (txt) txt.textContent = count > 0 ? `يوجد ${count} طلب بانتظار المزامنة.` : dict.offlineNotice;
-    if (syncBtn) syncBtn.classList.toggle("hidden", count === 0 || !navigator.onLine);
-  } else {
-    banner.classList.add("hidden");
-  }
+  area.innerHTML = `<div style="font-family:Cairo,sans-serif;direction:rtl;max-width:520px;margin:0 auto;"><h2>Red Sea Center</h2><p>كود الطلب: <strong>${escapeHtml(o.code)}</strong> | واتساب: <strong>01030567142</strong></p><hr/><p><strong>${escapeHtml(o.name || "")}</strong></p><p><strong dir="ltr">${escapeHtml(o.phone || "")}</strong></p><p><strong>${escapeHtml(o.location || "")}</strong></p><p><strong>${escapeHtml(o.device || "")}</strong></p><p><strong>${escapeHtml(o.urgency || "عادي")}</strong></p><p><strong dir="ltr">${escapeHtml(o.equipmentCode || "—")}</strong></p><p>${escapeHtml(o.issue || "")}</p><p>${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</p></div>`;
+  area.classList.remove("hidden"); window.print(); area.classList.add("hidden");
 }
 
-/* ===== محرك Sprites 2D + حرب الحرارة ===== */
-const funState = {
-  open: false, paused: false, muted: storageGet(localStorage, FUN_MUTE_KEY, "0") === "1",
-  diff: storageGet(localStorage, FUN_DIFF_KEY, "normal") || "normal",
-  best: Number(storageGet(localStorage, FUN_BEST_KEY, "0") || 0),
-  score: 0, level: 1, lives: 3, over: false, rafId: 0, lastTs: 0, fireCd: 0, spawnCd: 0, diveCd: 4.5, rapidTimer: 0, shieldTimer: 0, shake: 0,
-  player: { x: 170, y: 318, w: 46, h: 30, targetX: 170, vx: 0 },
-  bullets: [], enemies: [], eBullets: [], powerups: [], particles: [], stars: []
-};
-let funAudioCtx = null;
-function playFunTone(freq, dur = 0.08, type = "triangle", vol = 0.06) {
-  if (funState.muted) return;
+/* ===== حرب الحرارة: درع التبريد ===== */
+let audioCtx = null;
+let isFunMuted = storageGet(localStorage, FUN_MUTE_KEY) === "true";
+let currentFunDiff = DIFF_CFG[storageGet(localStorage, FUN_DIFF_KEY)] ? storageGet(localStorage, FUN_DIFF_KEY) : "normal";
+let funAnimId = null, funCtx = null, funPaused = false, funState = null, lastFunTs = 0, funOpen = false, funDpr = 1;
+const funKeys = {};
+const STAGES = [
+  { n: "المطبخ الساخن", boss: "الفرن المتمرد", tint: "#ea580c", sil: "#431407" },
+  { n: "غرفة التبريد", boss: "الضاغط المعطّل", tint: "#22d3ee", sil: "#0e3a4a" },
+  { n: "سطح الفندق", boss: "المكثف المحترق", tint: "#a855f7", sil: "#1f1235" },
+  { n: "ليل البحر الأحمر", boss: "ملك موجة الحر", tint: "#10b981", sil: "#022c22" }
+];
+const stageOf = (w) => STAGES[Math.floor(Math.max(0, w - 1) / 5) % STAGES.length];
+
+function syncMuteIcon() { const icon = document.getElementById("fun-mute-icon"); if (icon) icon.className = isFunMuted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high"; }
+function toggleFunMute() { isFunMuted = !isFunMuted; storageSet(localStorage, FUN_MUTE_KEY, String(isFunMuted)); syncMuteIcon(); }
+function tone(freqs, type, dur, vol, gap, slideTo) {
+  if (isFunMuted) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
   try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!funAudioCtx) funAudioCtx = new Ctx();
-    if (funAudioCtx.state === "suspended") funAudioCtx.resume().catch(() => {});
-    const osc = funAudioCtx.createOscillator(), gain = funAudioCtx.createGain();
-    osc.type = type; osc.frequency.value = freq;
-    gain.gain.setValueAtTime(vol, funAudioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, funAudioCtx.currentTime + dur);
-    osc.connect(gain); gain.connect(funAudioCtx.destination);
-    osc.start(); osc.stop(funAudioCtx.currentTime + dur);
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    const now = audioCtx.currentTime;
+    freqs.forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = now + i * gap;
+      o.type = type; o.frequency.setValueAtTime(f, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    });
   } catch (_) {}
 }
-
-const RSC_SPRITES = (() => {
-  const cache = new Map();
-  function make(key, w, h, drawFn) {
-    if (cache.has(key)) return cache.get(key);
-    const c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    drawFn(c.getContext("2d"), w, h);
-    cache.set(key, c);
-    return c;
+const sfx = {
+  shoot: () => tone([900], "square", 0.05, 0.015, 0, 500), boom: () => tone([190], "sawtooth", 0.2, 0.1, 0, 40),
+  hit: () => tone([150], "sawtooth", 0.3, 0.14, 0, 40), power: () => tone([523, 659, 784, 1047], "triangle", 0.2, 0.1, 0.05),
+  wave: () => tone([392, 523, 659], "triangle", 0.25, 0.1, 0.1), bomb: () => tone([300], "sawtooth", 0.5, 0.15, 0, 30),
+  dive: () => tone([700], "sine", 0.25, 0.05, 0, 250)
+};
+function getBestFun() { return parseInt(storageGet(localStorage, FUN_BEST_KEY, "0"), 10) || 0; }
+function refreshFunBests() { const el = document.getElementById("fun-best"); if (el) el.textContent = String(getBestFun()); }
+function syncFunDiffButtons() { ["easy", "normal", "hyper"].forEach((k) => document.getElementById(`diff-btn-${k}`)?.classList.toggle("diff-pill-active", k === currentFunDiff)); }
+function setFunDifficulty(diff) { if (!DIFF_CFG[diff]) return; currentFunDiff = diff; storageSet(localStorage, FUN_DIFF_KEY, diff); syncFunDiffButtons(); if (funOpen) startFun(); }
+function initFunCanvas2D() {
+  const canvas = document.getElementById("fun-game-canvas");
+  if (!canvas) return null;
+  funDpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = 340 * funDpr; canvas.height = 360 * funDpr;
+  funCtx = canvas.getContext("2d", { alpha: false });
+  funCtx.setTransform(funDpr, 0, 0, funDpr, 0, 0);
+  return funCtx;
+}
+function startFun() {
+  if (funAnimId) cancelAnimationFrame(funAnimId);
+  funAnimId = null; document.getElementById("fun-3d-overlay")?.classList.add("hidden");
+  funPaused = false; document.getElementById("fun-pause-icon").className = "fa-solid fa-pause";
+  const cfg = DIFF_CFG[currentFunDiff] || DIFF_CFG.normal;
+  funState = {
+    score: 0, best: getBestFun(), level: 1, lives: cfg.lives, over: false, time: 0,
+    x: 170, tx: 170, cd: 0, weapon: 1, shield: 0, rapid: 0, inv: 0, wave: 0, wait: 0.6, fx: 0, fy: 0, fdir: 1,
+    combo: 0, comboT: 0, diveT: 4, banner: null, drag: false, pointerId: null,
+    bullets: [], enemies: [], eb: [], drops: [], particles: [], floaters: [], shake: 0, flash: 0, flashColor: "#ef4444",
+    stars: Array.from({ length: 40 }, () => ({ x: Math.random() * 340, y: Math.random() * 360, s: 10 + Math.random() * 50, r: 0.4 + Math.random() * 1.6 }))
+  };
+  initFunCanvas2D(); updateFunHud(); lastFunTs = performance.now(); funAnimId = requestAnimationFrame(funLoop);
+}
+function restartFunGame() { startFun(); }
+function openFunLounge() { document.getElementById("fun-lounge-modal").classList.remove("hidden"); funOpen = true; window.mountFunExtras?.(); startFun(); }
+function closeFunLounge() {
+  if (funAnimId) cancelAnimationFrame(funAnimId);
+  funAnimId = null; funOpen = false; funState = null; funPaused = false;
+  document.getElementById("fun-3d-overlay")?.classList.add("hidden"); document.getElementById("fun-lounge-modal").classList.add("hidden");
+  refreshFunBests();
+}
+function toggleFunPause() {
+  if (!funState || funState.over) return;
+  funPaused = !funPaused; document.getElementById("fun-pause-icon").className = funPaused ? "fa-solid fa-play" : "fa-solid fa-pause";
+  if (funPaused && funCtx) {
+    funCtx.fillStyle = "rgba(2,6,23,0.55)"; funCtx.fillRect(0, 0, 340, 360);
+    funCtx.fillStyle = "#fff"; funCtx.font = "900 22px Cairo, sans-serif"; funCtx.textAlign = "center"; funCtx.fillText("⏸", 170, 185);
+  } else if (!funAnimId) { lastFunTs = performance.now(); funAnimId = requestAnimationFrame(funLoop); }
+}
+function updateFunHud() {
+  if (!funState) return;
+  document.getElementById("fun-score").textContent = String(funState.score);
+  document.getElementById("fun-level").textContent = String(funState.level);
+  document.getElementById("fun-best").textContent = String(funState.best);
+  document.getElementById("fun-lives").innerHTML = '<i class="fa-solid fa-heart mx-0.5"></i>'.repeat(funState.lives) || "0";
+}
+function addFunScore(base) {
+  const cfg = DIFF_CFG[currentFunDiff] || DIFF_CFG.normal;
+  const pts = Math.max(1, Math.round(base * cfg.scoreMult));
+  funState.score += pts;
+  if (funState.score > funState.best) { funState.best = funState.score; storageSet(localStorage, FUN_BEST_KEY, String(funState.best)); }
+  updateFunHud(); return pts;
+}
+function burst(x, y, colors, n = 12) {
+  for (let i = 0; i < n && funState.particles.length < MAX_PARTICLES; i++) {
+    const a = Math.random() * 6.28, sp = 40 + Math.random() * 130;
+    funState.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 1.5 + Math.random() * 3, life: 0.55, color: colors[i % colors.length] });
   }
-  return {
-    ship(shield) {
-      return make(`ship_${shield ? 1 : 0}`, 56, 42, (ctx, w, h) => {
-        ctx.save(); ctx.translate(w / 2, h / 2);
-        const g = ctx.createLinearGradient(0, -18, 0, 18);
-        g.addColorStop(0, "#67e8f9"); g.addColorStop(0.55, "#0284c7"); g.addColorStop(1, "#312e81");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(22, 12); ctx.lineTo(9, 16); ctx.lineTo(0, 10); ctx.lineTo(-9, 16); ctx.lineTo(-22, 12); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.ellipse(0, -2, 6, 9, 0, 0, Math.PI * 2); ctx.fill();
-        if (shield) { ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.stroke(); }
-        ctx.restore();
-      });
-    },
-    enemy(kind) {
-      return make(`enemy_${kind}`, 40, 34, (ctx, w, h) => {
-        ctx.save(); ctx.translate(w / 2, h / 2);
-        const colors = kind === "boss" ? ["#fb7185", "#9f1239"] : kind === "fast" ? ["#fbbf24", "#b45309"] : ["#fb923c", "#c2410c"];
-        const g = ctx.createLinearGradient(0, -14, 0, 14);
-        g.addColorStop(0, colors[0]); g.addColorStop(1, colors[1]);
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(17, -6); ctx.lineTo(10, -14); ctx.lineTo(-10, -14); ctx.lineTo(-17, -6); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.fillRect(-7, -4, 4, 4); ctx.fillRect(3, -4, 4, 4);
-        ctx.restore();
-      });
+}
+function floater(x, y, text, color) { funState.floaters.push({ x, y, text, color, life: 1.3 }); }
+function spawnWave() {
+  const s = funState; s.wave++; s.level = s.wave; s.fx = 0; s.fy = 0; s.fdir = 1; s.diveT = 3;
+  const hp = 1 + Math.floor(s.wave / 4), st = stageOf(s.wave);
+  if (s.wave % 5 === 0) {
+    const m = 30 + s.wave * 5;
+    s.enemies.push({ type: "boss", x: 170, y: 78, bx: 170, by: 78, r: 34, hp: m, max: m, cd: 1.2, cd2: 0.5, ang: 0 });
+    s.banner = { text: "⚠ " + st.boss, life: 2, color: "#fca5a5" };
+  } else {
+    const rows = Math.min(4, 2 + Math.floor(s.wave / 2)), pat = s.wave % 3;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < 6; c++) {
+      const by = 40 + r * 36 + (pat === 1 ? Math.abs(c - 2.5) * 12 : pat === 2 ? Math.sin(c * 1.3) * 12 : 0);
+      s.enemies.push({ type: "grunt", bx: 45 + c * 50, by, x: 0, y: 0, r: 13, hp, max: hp, dive: false });
     }
+    s.banner = { text: s.wave % 5 === 1 ? st.n : "الموجة " + s.wave, life: 1.6, color: "#7dd3fc" };
+  }
+  sfx.wave();
+}
+function hurt() {
+  const s = funState; if (s.inv > 0 || s.over) return;
+  s.inv = 1.4; s.combo = 0; s.comboT = 0;
+  if (s.shield > 0) { s.shield = 0; sfx.power(); burst(s.x, 306, ["#7dd3fc", "#fff"], 14); return; }
+  s.lives--; s.weapon = Math.max(1, s.weapon - 1); s.shake = 0.3; s.flash = 0.4; s.flashColor = "#ef4444";
+  sfx.hit(); burst(s.x, 306, ["#ef4444", "#fbbf24"], 18);
+  if (s.lives <= 0) { s.lives = 0; s.over = true; }
+  updateFunHud();
+}
+function removeEnemy(e) { const s = funState, i = s.enemies.indexOf(e); if (i >= 0) s.enemies.splice(i, 1); if (!s.enemies.length) s.wait = 1.6; }
+function killEnemy(e, silent) {
+  const s = funState;
+  for (let i = 0; i < 6 && s.particles.length < MAX_PARTICLES; i++) s.particles.push({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 40, r: 5 + Math.random() * 6, life: 0.55, color: "rgba(148,163,184,.45)" });
+  removeEnemy(e); burst(e.x, e.y, ["#fde047", "#f97316", "#ef4444"], e.type === "boss" ? 40 : silent ? 8 : 14); sfx.boom();
+  if (silent) return;
+  s.combo = s.comboT > 0 ? s.combo + 1 : 1; s.comboT = 1.6;
+  const mult = Math.min(4, 1 + Math.floor(s.combo / 4)), pts = addFunScore((e.type === "boss" ? 200 : e.dive ? 20 : 10) * mult);
+  floater(e.x, e.y, "+" + pts, "#fde047");
+  if (e.type === "boss") { s.shake = 0.4; s.lives = Math.min(5, s.lives + 1); updateFunHud(); }
+  const r = Math.random();
+  if (e.type === "boss" || r < 0.09) s.drops.push({ type: "freon", x: e.x, y: e.y });
+  else if (r < 0.13) s.drops.push({ type: "shield", x: e.x, y: e.y });
+  else if (r < 0.17) s.drops.push({ type: "rapid", x: e.x, y: e.y });
+  else if (r < 0.2) s.drops.push({ type: "bomb", x: e.x, y: e.y });
+  if (!s.enemies.length) floater(170, 120, "مكافأة +" + addFunScore(30 * s.wave), "#fde047");
+}
+function freezeBlast() {
+  const s = funState; sfx.bomb(); s.eb = []; s.flash = 0.6; s.flashColor = "#bae6fd"; s.shake = 0.35;
+  for (const e of s.enemies.slice()) { e.hp -= 3; burst(e.x, e.y, ["#e0f2fe", "#38bdf8"], 8); if (e.hp <= 0) killEnemy(e); }
+}
+function stepFun(dt) {
+  const s = funState, cfg = DIFF_CFG[currentFunDiff] || DIFF_CFG.normal; s.time += dt;
+  const dir = (funKeys.right ? 1 : 0) - (funKeys.left ? 1 : 0);
+  if (dir) s.tx = Math.max(20, Math.min(320, s.tx + dir * 290 * dt));
+  s.x += (s.tx - s.x) * Math.min(1, 18 * dt);
+  s.inv = Math.max(0, s.inv - dt); s.rapid = Math.max(0, s.rapid - dt); s.comboT -= dt; if (s.comboT <= 0) s.combo = 0;
+  if (s.banner && (s.banner.life -= dt) <= 0) s.banner = null;
+  s.cd -= dt;
+  if (s.cd <= 0) {
+    s.cd = s.rapid > 0 ? 0.11 : 0.2;
+    const offs = s.weapon === 1 ? [[0, 0]] : s.weapon === 2 ? [[-7, 0], [7, 0]] : [[-8, -45], [0, 0], [8, 45]];
+    for (const [ox, vx] of offs) s.bullets.push({ x: s.x + ox, y: 290, vx });
+    sfx.shoot();
+  }
+  s.bullets = s.bullets.filter((b) => { b.y -= 430 * dt; b.x += b.vx * dt; return b.y > -12; });
+  if (!s.enemies.length) { s.wait -= dt; if (s.wait <= 0) spawnWave(); }
+  const grunts = s.enemies.filter((e) => e.type === "grunt"), forming = grunts.filter((e) => !e.dive);
+  if (forming.length) {
+    s.fx += s.fdir * (34 + s.wave * 4) * cfg.speedMult * dt;
+    const minx = Math.min(...forming.map((e) => e.bx)) + s.fx, maxx = Math.max(...forming.map((e) => e.bx)) + s.fx;
+    if (maxx > 322) { s.fdir = -1; s.fy += 10; } else if (minx < 18) { s.fdir = 1; s.fy += 10; }
+  }
+  s.diveT -= dt;
+  if (s.diveT <= 0 && s.wave >= 2 && forming.length > 2) {
+    const e = forming[Math.floor(Math.random() * forming.length)];
+    e.dive = true; e.x0 = e.x; e.y0 = e.y; e.tx = s.x; e.t = 0; s.diveT = Math.max(1.6, 5.5 - s.wave * 0.3) / cfg.rateMult; sfx.dive();
+  }
+  for (const e of s.enemies) {
+    if (e.type === "boss") {
+      e.x = 170 + Math.sin(s.time * 0.9) * 105; e.y = 78 + Math.sin(s.time * 1.7) * 8; e.cd -= dt;
+      if (e.cd <= 0) { e.cd = 1.0 / cfg.rateMult; for (const vx of [-70, 0, 70]) s.eb.push({ x: e.x, y: e.y + 30, vx, vy: 150 * cfg.speedMult }); }
+      if (e.hp < e.max / 2) { e.cd2 -= dt; if (e.cd2 <= 0) { e.cd2 = 0.2 / cfg.rateMult; e.ang += 0.55; s.eb.push({ x: e.x, y: e.y + 28, vx: Math.cos(e.ang) * 110, vy: 95 + Math.abs(Math.sin(e.ang)) * 55 }); } }
+    } else if (e.dive) { e.t += dt * 0.55 * cfg.speedMult; e.x = e.x0 + (e.tx - e.x0) * e.t + Math.sin(e.t * 12) * 14; e.y = e.y0 + (350 - e.y0) * e.t; }
+    else { e.x = e.bx + s.fx; e.y = e.by + s.fy + Math.sin(s.time * 2 + e.bx * 0.05) * 3; }
+  }
+  if (forming.length && Math.random() < (0.55 + s.wave * 0.1) * cfg.rateMult * dt * 3) {
+    const e = forming[Math.floor(Math.random() * forming.length)];
+    s.eb.push({ x: e.x, y: e.y + 12, vx: 0, vy: (130 + s.wave * 6) * cfg.speedMult });
+  }
+  for (const b of s.bullets.slice()) for (const e of s.enemies) if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 4) {
+    s.bullets.splice(s.bullets.indexOf(b), 1); e.hp--; burst(b.x, b.y, ["#67e8f9", "#fff"], 3); if (e.hp <= 0) killEnemy(e); break;
+  }
+  s.eb = s.eb.filter((b) => { b.x += b.vx * dt; b.y += b.vy * dt; if (Math.hypot(b.x - s.x, b.y - 306) < 13) { hurt(); return false; } return b.y < 372 && b.x > -10 && b.x < 350; });
+  for (const e of s.enemies.slice()) {
+    if (e.type === "boss") continue;
+    if (Math.hypot(e.x - s.x, e.y - 306) < e.r + 10) { killEnemy(e, true); hurt(); }
+    else if (e.dive && e.y > 355) removeEnemy(e);
+    else if (!e.dive && e.y > 292) { killEnemy(e, true); hurt(); }
+  }
+  s.drops = s.drops.filter((d) => {
+    d.y += 85 * dt;
+    if (Math.hypot(d.x - s.x, d.y - 306) < 22) {
+      sfx.power();
+      if (d.type === "shield") { s.shield = 1; floater(d.x, d.y, "🛡 درع", "#7dd3fc"); }
+      else if (d.type === "rapid") { s.rapid = 8; floater(d.x, d.y, "⚡ نار سريعة", "#fde047"); }
+      else if (d.type === "bomb") { freezeBlast(); floater(d.x, d.y, "❄ انفجار تجميد", "#e0f2fe"); }
+      else if (s.weapon < 3) { s.weapon++; floater(d.x, d.y, "❄ سلاح x" + s.weapon, "#67e8f9"); }
+      else addFunScore(50);
+      return false;
+    }
+    return d.y < 380;
+  });
+  s.particles = s.particles.filter((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.life > 0; });
+  s.floaters = s.floaters.filter((f) => { f.life -= dt; f.y -= 24 * dt; return f.life > 0; });
+  for (const st of s.stars) { st.y += st.s * dt; if (st.y > 362) { st.y = -4; st.x = Math.random() * 340; } }
+  s.shake = Math.max(0, s.shake - dt); s.flash = Math.max(0, s.flash - dt * 1.6);
+}
+function drawFun() {
+  const c = funCtx, s = funState; if (!c) return;
+  c.fillStyle = "#020617"; c.fillRect(0, 0, 340, 360);
+}
+function showFunOver() {
+  const dict = I18N[currentLang] || I18N.ar;
+  document.getElementById("fun-3d-over-title").textContent = dict.gameOverTitle;
+  document.getElementById("fun-3d-over-stats").textContent = `${dict.hudScore}: ${funState.score}  |  ${dict.hudLevel}: ${funState.wave}  |  ${dict.bestShort}: ${funState.best}`;
+  document.getElementById("fun-3d-overlay").classList.remove("hidden");
+}
+function funLoop(ts) {
+  funAnimId = null; if (!funOpen || !funState || funPaused) return;
+  const dt = Math.min(0.05, Math.max(0.001, (ts - (lastFunTs || ts)) / 1000)); lastFunTs = ts;
+  stepFun(dt); drawFun();
+  if (funState.over) { showFunOver(); return; }
+  funAnimId = requestAnimationFrame(funLoop);
+}
+function funCoordX(e) { const canvas = document.getElementById("fun-game-canvas"); if (!canvas) return 170; const rect = canvas.getBoundingClientRect(); return ((e.clientX - rect.left) / Math.max(1, rect.width)) * 340; }
+function onFunPointerDown(e) {
+  if (!funState || funState.over || funPaused) return;
+  if (e.cancelable) e.preventDefault();
+  tone([200], "sine", 0.01, 0.0001, 0);
+  funState.drag = true; funState.pointerId = e.pointerId; funState.tx = Math.max(20, Math.min(320, funCoordX(e)));
+  try { document.getElementById("fun-game-canvas")?.setPointerCapture(e.pointerId); } catch (_) {}
+}
+function onFunPointerMove(e) {
+  if (!funState || funState.over || funPaused) return;
+  if (!funState.drag) { if (e.pointerType === "mouse") funState.tx = Math.max(20, Math.min(320, funCoordX(e))); return; }
+  if (funState.pointerId !== null && e.pointerId !== undefined && e.pointerId !== funState.pointerId) return;
+  if (e.cancelable) e.preventDefault();
+  funState.tx = Math.max(20, Math.min(320, funCoordX(e)));
+}
+function onFunPointerUp(e) {
+  if (!funState) return;
+  if (funState.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== funState.pointerId) return;
+  try { document.getElementById("fun-game-canvas")?.releasePointerCapture(funState.pointerId); } catch (_) {}
+  funState.drag = false; funState.pointerId = null;
+}
+
+window.addEventListener("keydown", (e) => {
+  if (!funOpen) return;
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { funKeys.left = true; e.preventDefault(); }
+  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { funKeys.right = true; e.preventDefault(); }
+  else if (e.key === " " || e.key === "p" || e.key === "P" || e.key === "Escape") { e.preventDefault(); toggleFunPause(); }
+});
+window.addEventListener("keyup", (e) => {
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") funKeys.left = false;
+  else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") funKeys.right = false;
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && funOpen && funState && !funState.over && !funPaused) toggleFunPause(); });
+
+function updateOnlineBanner() {
+  const banner = document.getElementById("offline-banner"), syncBtn = document.getElementById("sync-now-btn");
+  if (!banner) return;
+  const pendingCount = RSC_DB.getPendingQueue().length;
+  banner.classList.toggle("hidden", navigator.onLine && pendingCount === 0);
+  if (syncBtn) syncBtn.classList.toggle("hidden", !(navigator.onLine && pendingCount > 0));
+}
+window.addEventListener("online", () => { setDbStatusPill(Boolean(window.__dbConnected)); updateOnlineBanner(); runOnceGuard("syncPendingOnline", () => syncPendingOrders(true)); window.refreshAutoWeather(false); });
+window.addEventListener("offline", () => { setDbStatusPill(false); updateOnlineBanner(); });
+
+async function loadPublicSettings() {
+  try {
+    await withTimeout(RSC_DB.ensureAuth());
+    const wa = await RSC_DB.fetchPublicWhatsapp();
+    if (wa && normalizePhone(wa).length >= 8) {
+      publicWhatsapp = wa;
+      const hBtn = document.getElementById("whatsapp-header-btn"), fab = document.getElementById("wa-fab");
+      if (hBtn) hBtn.href = `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`;
+      if (fab) fab.href = `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`;
+    }
+  } catch (_) {}
+}
+async function refreshLastTicketStatus() {
+  let list = [];
+  try { list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
+  const last = Array.isArray(list) ? list[0] : null;
+  if (!last || !window.__dbConnected || !navigator.onLine) return;
+  try { const o = await RSC_DB.strictFindOrderByCode(last.code); if (o && window.phoneMatches(o.phone || o.phoneDigits, last.phone)) saveMyTicket(o.code, last.phone, o.device || last.device, o.status); } catch (_) {}
+}
+function initClientApp() {
+  if (dbInitHandled) return;
+  dbInitHandled = true;
+  setDbStatusPill(Boolean(window.__dbConnected)); updateOnlineBanner();
+  runOnceGuard("syncPendingInit", () => syncPendingOrders(false));
+  loadPublicSettings(); refreshLastTicketStatus();
+}
+
+/* ===== تحسينات الموقع والصور والصوت ===== */
+function initEnhancements() {
+  const mainEl = document.querySelector("main"), bookingForm = document.getElementById("booking-form"), locInput = document.getElementById("book-location"), issueInput = document.getElementById("book-issue"), heroInner = document.querySelector(".hero-card > div.relative");
+  if (!mainEl || !bookingForm || !locInput || !issueInput) return;
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.getElementById("welcome-actions-row")?.addEventListener("click", (e) => {
+    const action = e.target.closest("button")?.dataset.a;
+    if (!action) return;
+    if (action === "track") return openLastSavedTicket();
+    if (action === "again") {
+      let tickets = [];
+      try { tickets = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
+      selectServiceAndFocus(tickets?.[0]?.device || "تكييف سبليت / مركزي", "عادي");
+    } else switchTab("book");
+    document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  if (!document.getElementById("emergency-call-banner")) {
+    mainEl.insertAdjacentHTML("afterbegin", `<section id="emergency-call-banner" class="rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-white" style="background:linear-gradient(120deg,#9f1239,#c2410c)"><div><div class="font-black text-sm">التبريد وقف تماماً؟</div><div class="text-xs">كلّمنا مباشرة لطلبات الطوارئ</div></div><a href="tel:+201030567142" class="px-5 py-3 rounded-xl bg-white text-rose-800 text-sm font-black">📞 اتصل الآن</a></section>`);
+  }
+
+  const QUICK = [
+    ["❄️", "التكييف مش بيبرد", "تكييف سبليت / مركزي", "عادي"],
+    ["💧", "التكييف بينقط مياه", "تكييف سبليت / مركزي", "عادي"],
+    ["🌡️", "غرفة التبريد حرارتها عالية", "غرفة تبريد / تجميد", "عاجل"],
+    ["🧊", "صانعة الثلج واقفة", "صانعة ثلج", "عاجل"],
+    ["🍽️", "ثلاجة المطعم مش بتبرد", "ثلاجة عرض / مطبخ تجاري", "عاجل"],
+    ["💨", "الهود مش بيسحب", "هود مطابخ وشفاطات", "عادي"]
+  ];
+  const icons = ["fa-temperature-high", "fa-droplet", "fa-thermometer", "fa-cubes", "fa-utensils", "fa-fan"];
+  if (!document.getElementById("quick-issues")) {
+    bookingForm.insertAdjacentHTML("afterbegin", `<div><div class="text-xs font-bold text-slate-400 mb-2">إيه المشكلة؟ اضغط للاختيار السريع</div><div id="quick-issues" class="grid grid-cols-2 sm:grid-cols-3 gap-2">${QUICK.map((q, i) => `<button type="button" data-i="${i}" class="ui-ctrl rounded-xl border border-slate-700 bg-slate-900/70 px-2 py-3 text-xs font-bold"><i class="fa-solid ${icons[i]}" aria-hidden="true"></i>${escapeHtml(q[1])}</button>`).join("")}</div></div>`);
+  }
+  const quickBox = document.getElementById("quick-issues");
+  quickBox?.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const item = QUICK[Number(b.dataset.i)]; if (!item) return;
+    const [, text, device, urgency] = item;
+    selectServiceAndFocus(device, urgency); issueInput.value = text; issueInput.dispatchEvent(new Event("input"));
+    [...quickBox.children].forEach((x) => x.classList.toggle("diff-pill-active", x === b));
+  });
+
+  if (heroInner && !document.getElementById("gauge")) {
+    heroInner.insertAdjacentHTML("afterbegin", `<div aria-hidden="true" class="mx-auto flex items-center justify-center temp-gauge-shell wx-sunny" id="gauge" style="width:132px;height:132px"><div class="rounded-full flex flex-col items-center justify-center" style="width:112px;height:112px;background:#0f172a;color:#fff" dir="ltr"><span class="text-3xl font-black leading-none" id="deg">16°</span><span class="text-[10px] font-bold text-cyan-300 mt-1" id="gauge-sub">الغردقة</span></div></div>`);
+    gaugePaintFn = (p) => {
+      const targetTemp = Number.isFinite(Number(weatherState.temp)) ? Math.round(Number(weatherState.temp)) : HURGHADA_TEMP_C;
+      const degEl = document.getElementById("deg"), subEl = document.getElementById("gauge-sub"), gaugeEl = document.getElementById("gauge");
+      if (degEl) degEl.textContent = Math.round(26 - (26 - targetTemp) * p) + "°";
+      if (subEl) subEl.textContent = weatherState.place || "الغردقة";
+      if (gaugeEl) {
+        const hue = weatherState.kind === "rainy" ? 205 : (weatherState.kind === "cloudy" ? 195 : (targetTemp >= 30 ? 22 : 188));
+        gaugeEl.style.background = `conic-gradient(hsl(${hue} 90% 54%) ${25 + 75 * p}%, rgba(148,163,184,.25) 0)`;
+      }
+    };
+    gaugePaintFn(1);
+  }
+
+  if (!document.getElementById("smart-tip")) issueInput.insertAdjacentHTML("afterend", `<p id="smart-tip" class="text-xs font-bold mt-1 text-cyan-500" aria-live="polite"></p>`);
+  const rules = [[/هود|شفاط/, "هود مطابخ وشفاطات"], [/صانعة|مكعبات/, "صانعة ثلج"], [/غرفة|تجميد|فريزر/, "غرفة تبريد / تجميد"], [/ثلاجة|مطعم/, "ثلاجة عرض / مطبخ تجاري"], [/تكييف|مكيف/, "تكييف سبليت / مركزي"]];
+  const smartTip = document.getElementById("smart-tip");
+  issueInput.addEventListener("input", (e) => {
+    const v = e.target.value, hit = rules.find(([re]) => re.test(v)), urgent = /واقف|وقف|حريق|دخان|ريحة|شرار/.test(v);
+    if (hit) document.getElementById("book-device").value = hit[1];
+    if (urgent) document.getElementById("book-urgency").value = "عاجل";
+    if (!smartTip) return;
+    smartTip.textContent = /حريق|دخان|شرار/.test(v) ? "⚠️ افصل الكهرباء عن الجهاز فوراً واتصل بينا." : (hit || urgent ? `اخترنا لك: ${document.getElementById("book-device").value} (${document.getElementById("book-urgency").value})` : "");
+  });
+
+  if (!document.getElementById("geo-me")) {
+    locInput.parentElement.insertAdjacentHTML("beforeend", `<div class="flex flex-wrap gap-2 mt-2"><button type="button" id="geo-me" class="px-3 py-2 rounded-xl bg-cyan-600 text-white text-xs font-black">📍 موقعي الحالي</button><button type="button" id="geo-map" class="ui-ctrl px-3 py-2 rounded-xl border border-slate-700 text-xs font-bold">🗺️ الخريطة</button></div><div id="map-box" class="hidden rounded-2xl mt-2" style="height:240px"></div><p id="geo-status" class="text-xs text-slate-400 mt-1" aria-live="polite"></p>`);
+  }
+
+  let geo = null, map = null, pin = null;
+  const sayGeo = (txt) => { const el = document.getElementById("geo-status"); if (el) el.textContent = txt; };
+  function setGeo(g) {
+    geo = g ? { lat: Number(Number(g.lat).toFixed(6)), lng: Number(Number(g.lng).toFixed(6)) } : null;
+    sayGeo(geo ? "✅ تم تحديد الموقع. تقدر تسحب العلامة لضبطه." : "");
+    if (geo && !locInput.value.trim()) locInput.value = "موقع محدد على الخريطة";
+    if (!map) return;
+    if (geo) { pin.setLatLng(geo).addTo(map); map.setView(geo, 16); } else pin.remove();
+  }
+  function openMap() {
+    if (!window.L) return sayGeo("الخريطة محتاجة إنترنت.");
+    const mapBox = document.getElementById("map-box"); mapBox.classList.remove("hidden");
+    if (!map) {
+      const start = geo || { lat: 27.2579, lng: 33.8116 };
+      map = L.map("map-box").setView(start, 13);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+      pin = L.marker(start, { draggable: true }); if (geo) pin.addTo(map);
+      map.on("click", (e) => setGeo(e.latlng)); pin.on("dragend", () => setGeo(pin.getLatLng()));
+    }
+    setTimeout(() => map.invalidateSize(), 50);
+  }
+  document.getElementById("geo-map")?.addEventListener("click", openMap);
+  document.getElementById("geo-me")?.addEventListener("click", () => {
+    if (!navigator.geolocation) { openMap(); return sayGeo("اضغط على مكانك في الخريطة."); }
+    sayGeo("جاري تحديد موقعك...");
+    navigator.geolocation.getCurrentPosition(
+      (p) => { openMap(); setGeo({ lat: p.coords.latitude, lng: p.coords.longitude }); fetchWeatherByCoords(p.coords.latitude, p.coords.longitude, "موقعك الحالي").catch(() => {}); },
+      () => { openMap(); sayGeo("تعذر تحديد الموقع. اسمح بالإذن أو اضغط على الخريطة."); },
+      { enableHighAccuracy: true, timeout: 12000 }
+    );
+  });
+
+  bookingForm.addEventListener("reset", () => {
+    setGeo(null);
+    if (smartTip) smartTip.textContent = "";
+    if (quickBox) [...quickBox.children].forEach((x) => x.classList.remove("diff-pill-active"));
+  });
+
+  const baseBuildPayload = RSC_DB.buildPayload.bind(RSC_DB);
+  RSC_DB.buildPayload = function (raw) {
+    const merged = geo ? { ...raw, ...geo, mapUrl: mapUrl(geo) } : raw;
+    return baseBuildPayload(merged);
+  };
+
+  if (!document.getElementById("dock")) {
+    const dock = document.createElement("nav");
+    dock.id = "dock"; dock.className = "glass-card";
+    dock.innerHTML = [["home","fa-house","الرئيسية"],["book","fa-calendar-plus","احجز"],["track","fa-location-crosshairs","تتبع"],["game","fa-gamepad","اللعبة"],["wa","fa-comment-dots","واتساب"]].map(([a, ic, lbl]) => `<button type="button" data-a="${a}"><i class="fa-solid ${ic}" aria-hidden="true"></i>${lbl}</button>`).join("");
+    document.body.appendChild(dock);
+    dock.addEventListener("click", (e) => {
+      const a = e.target.closest("button")?.dataset.a; if (!a) return;
+      if (a === "game") return openFunLounge();
+      if (a === "wa") return window.open(document.getElementById("wa-fab")?.href || `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`, "_blank", "noopener");
+      if (a === "home") { markDock("home"); return window.scrollTo({ top: 0, behavior: "smooth" }); }
+      switchTab(a); document.getElementById("view-" + a)?.scrollIntoView({ behavior: "smooth" });
+    });
+    markDock("home");
+  }
+
+  const ok = document.getElementById("booking-success-box");
+  if (ok && !ok.dataset.obsBound) {
+    ok.dataset.obsBound = "1";
+    new MutationObserver(() => {
+      if (ok.classList.contains("hidden")) return;
+      if (!calm) for (let i = 0; i < 24; i++) {
+        const f = document.createElement("span"); f.className = "flake"; f.textContent = "❄";
+        f.style.cssText = `left:${Math.random() * 98}%;font-size:${12 + Math.random() * 18}px;animation-delay:${Math.random()}s`;
+        document.body.appendChild(f); setTimeout(() => f.remove(), 3600);
+      }
+      ok.scrollIntoView({ behavior: "smooth", block: "center" });
+    }).observe(ok, { attributes: true, attributeFilter: ["class"] });
+  }
+  renderWelcomeCard();
+}
+
+/* ===== التشخيص + الصوت + الصور ===== */
+function initUpgradeSuite() {
+  const $ = (id) => document.getElementById(id);
+  const form = $("booking-form"), issue = $("book-issue");
+  if (!form || !issue) return;
+
+  if (!$("sp")) {
+    document.body.insertAdjacentHTML("afterbegin", '<div id="sp" aria-hidden="true"></div>');
+    addEventListener("scroll", () => { const max = document.documentElement.scrollHeight - innerHeight; $("sp").style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`; }, { passive: true });
+  }
+
+  const D = [
+    { t: "التكييف مش بيبرد", d: "تكييف سبليت / مركزي", c: ["الريموت على وضع التبريد ❄ ودرجة 24", "فلتر الوحدة الداخلية نضيف", "مروحة الوحدة الخارجية شغالة"] },
+    { t: "تنقيط مياه", d: "تكييف سبليت / مركزي", c: ["فلتر الوحدة الداخلية نضيف", "ماسورة الصرف مش مسدودة"] },
+    { t: "غرفة التبريد سخنة", d: "غرفة تبريد / تجميد", u: 1, c: ["الباب بيقفل كويس والجوان سليم", "مفيش ثلج متراكم على المبخر"] },
+    { t: "صانعة الثلج واقفة", d: "صانعة ثلج", u: 1, c: ["محبس المياه مفتوح", "صندوق الثلج مش مليان"] },
+    { t: "الهود مش بيسحب", d: "هود مطابخ وشفاطات", c: ["الفلاتر مش مسدودة بالدهون", "مفتاح الشفاط على السرعة العالية"] }
+  ];
+
+  if (!$("dx")) {
+    form.closest("section").insertAdjacentHTML("beforebegin", `<section id="dx" aria-label="مساعد التشخيص"><h2 class="text-lg font-black">شخّص العطل في دقيقة</h2><p class="text-xs opacity-80 mb-3">اختار المشكلة وجرّب الخطوات الآمنة.</p><div class="flex flex-wrap gap-2">${D.map((x, i) => `<button type="button" aria-pressed="false" data-i="${i}">${escapeHtml(x.t)}</button>`).join("")}</div><div id="dx-out" aria-live="polite"></div></section>`);
+    let cur;
+    $("dx").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.i !== undefined) {
+        cur = D[Number(b.dataset.i)]; if (!cur) return;
+        $("dx").querySelectorAll("[data-i]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        $("dx-out").innerHTML = `<ul class="my-3">${cur.c.map((c) => `<li><label class="flex gap-2 items-center"><input type="checkbox" class="w-5 h-5"><span>${escapeHtml(c)}</span></label></li>`).join("")}</ul><button type="button" class="go">لسه العطل موجود، احجز فني</button>`;
+      } else if (b.classList.contains("go") && cur) {
+        const done = [...$("dx-out").querySelectorAll("input:checked")].map((x) => x.parentElement.textContent.trim());
+        selectServiceAndFocus(cur.d, cur.u ? "عاجل" : "عادي");
+        issue.value = (cur.t + (done.length ? " — تم التأكد من: " + done.join("، ") : "")).slice(0, 500);
+        issue.dispatchEvent(new Event("input", { bubbles: true })); progress(); form.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  }
+
+  const req = ["book-name", "book-phone", "book-location", "book-issue"];
+  if (!$("meter")) form.insertAdjacentHTML("afterbegin", '<div><div id="meter"><i></i></div><p id="meter-t" class="text-xs mt-1 text-slate-400"></p></div>');
+  function progress() {
+    const meter = $("meter"), meterT = $("meter-t"); if (!meter || !meterT) return;
+    const n = req.filter((id) => $(id)?.value?.trim()).length;
+    meter.firstChild.style.width = n * 25 + "%";
+    meterT.textContent = n === 4 ? "جاهز للإرسال ✓" : `فاضل ${4 - n} من 4 خانات مطلوبة`;
+    try { sessionStorage.setItem(DRAFT_ISSUE_KEY, issue.value); } catch (_) {}
+  }
+  form.addEventListener("input", progress);
+  form.addEventListener("click", () => setTimeout(progress));
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!$("voice-box")) {
+    ($("smart-tip") || issue).insertAdjacentHTML("afterend", `
+      <div id="voice-box" class="mt-2 space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="mic" aria-pressed="false" class="ui-ctrl px-3.5 py-2 rounded-xl border border-slate-700 text-xs font-bold transition"></button>
+          <button type="button" id="rec-audio-btn" aria-pressed="false" class="ui-ctrl px-3.5 py-2 rounded-xl border border-slate-700 text-xs font-bold transition"></button>
+          <label class="ui-ctrl px-3.5 py-2 rounded-xl border border-slate-700 text-xs font-bold cursor-pointer transition">📷 صور (حد أقصى 3)<input id="issue-photos" type="file" accept="image/*" multiple class="hidden"></label>
+        </div>
+        <div id="photos-preview" class="flex flex-wrap gap-2"></div>
+        <div id="audio-memo-wrap" class="hidden flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-slate-900/80 border border-cyan-500/30">
+          <span id="audio-memo-label" class="text-xs font-bold text-cyan-300 w-full"></span>
+          <audio id="audio-memo-player" controls class="h-9 max-w-full flex-1"></audio>
+          <button type="button" id="audio-memo-del" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold transition"></button>
+        </div>
+      </div>
+    `);
+  }
+
+  const micBtn = $("mic"), recAudioBtn = $("rec-audio-btn"), memoWrap = $("audio-memo-wrap"), memoLabel = $("audio-memo-label"), memoPlayer = $("audio-memo-player"), memoDelBtn = $("audio-memo-del"), photosInput = $("issue-photos"), photosPreview = $("photos-preview");
+  let activeRec = null, isListening = false, baseBeforeSpeech = "", finalTranscript = "", mediaRecorder = null, isRecordingAudio = false, audioChunks = [], currentAudioUrl = "";
+
+  const clearPhotos = () => {
+    attachedPhotos.forEach((p) => { try { URL.revokeObjectURL(p.url); } catch (_) {} });
+    attachedPhotos = [];
+    if (photosPreview) photosPreview.innerHTML = "";
+    if (photosInput) photosInput.value = "";
+  };
+  const renderPhotos = () => {
+    if (!photosPreview) return;
+    photosPreview.innerHTML = attachedPhotos.map((p, idx) => `<div class="relative w-16 h-16 rounded-xl overflow-hidden border border-cyan-500/40"><img src="${escapeHtml(p.url)}" alt="" class="w-full h-full object-cover"><button type="button" data-idx="${idx}" class="rm-photo absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black">×</button></div>`).join("");
+  };
+  photosInput?.addEventListener("change", () => {
+    const files = [...(photosInput.files || [])].slice(0, 3);
+    clearPhotos();
+    attachedPhotos = files.map((f) => ({ name: f.name, url: URL.createObjectURL(f) }));
+    renderPhotos();
+  });
+  photosPreview?.addEventListener("click", (e) => {
+    const b = e.target.closest(".rm-photo"); if (!b) return;
+    const idx = Number(b.dataset.idx);
+    const removed = attachedPhotos.splice(idx, 1)[0];
+    if (removed) try { URL.revokeObjectURL(removed.url); } catch (_) {}
+    renderPhotos();
+  });
+
+  const clearAudioMemo = () => {
+    if (mediaRecorder && isRecordingAudio) try { mediaRecorder.stop(); } catch (_) {}
+    isRecordingAudio = false; hasVoiceMemoAttached = false;
+    if (currentAudioUrl) { try { URL.revokeObjectURL(currentAudioUrl); } catch (_) {} currentAudioUrl = ""; }
+    if (memoPlayer) { memoPlayer.pause(); memoPlayer.removeAttribute("src"); }
+    if (memoWrap) { memoWrap.classList.add("hidden"); memoWrap.classList.remove("flex"); }
+    syncMicButtonLabel?.();
+  };
+
+  syncMicButtonLabel = () => {
+    const dict = I18N[currentLang] || I18N.ar;
+    if (micBtn) { micBtn.style.display = SR ? "" : "none"; micBtn.textContent = isListening ? dict.micListening : dict.micBtn; micBtn.classList.toggle("listening", isListening); micBtn.setAttribute("aria-pressed", String(isListening)); }
+    if (recAudioBtn) { const canRec = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder); recAudioBtn.style.display = canRec ? "" : "none"; recAudioBtn.textContent = isRecordingAudio ? dict.recAudioStop : dict.recAudioBtn; recAudioBtn.classList.toggle("recording", isRecordingAudio); recAudioBtn.setAttribute("aria-pressed", String(isRecordingAudio)); }
+    if (memoLabel) memoLabel.textContent = dict.recAudioSaved;
+    if (memoDelBtn) memoDelBtn.textContent = dict.recAudioDelete;
+  };
+  syncMicButtonLabel();
+
+  form.addEventListener("reset", () => { clearAudioMemo(); clearPhotos(); try { sessionStorage.removeItem(DRAFT_ISSUE_KEY); } catch (_) {} setTimeout(progress); });
+
+  micBtn?.addEventListener("click", () => {
+    const dict = I18N[currentLang] || I18N.ar;
+    if (isListening) { try { activeRec?.stop(); } catch (_) {} isListening = false; activeRec = null; syncMicButtonLabel(); return; }
+    if (!SR) return issue.focus();
+    try {
+      const rec = new SR();
+      rec.lang = currentLang === "en" ? "en-US" : currentLang === "de" ? "de-DE" : currentLang === "ru" ? "ru-RU" : "ar-EG";
+      rec.interimResults = true; rec.continuous = false;
+      baseBeforeSpeech = issue.value.trim(); finalTranscript = "";
+      rec.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const txt = event.results[i][0]?.transcript || "";
+          if (event.results[i].isFinal) finalTranscript += (finalTranscript ? " " : "") + txt.trim();
+          else interim += (interim ? " " : "") + txt.trim();
+        }
+        const spoken = (finalTranscript + (interim ? (finalTranscript ? " " : "") + interim : "")).trim();
+        issue.value = (baseBeforeSpeech ? baseBeforeSpeech + (spoken ? " " + spoken : "") : spoken).trim().slice(0, 500);
+        issue.dispatchEvent(new Event("input", { bubbles: true })); progress();
+      };
+      rec.onerror = (ev) => { if (ev?.error === "no-speech") toast(dict.micNoSpeech, "info"); else if (ev?.error !== "aborted") toast(dict.micNetwork, "error"); };
+      rec.onend = () => { isListening = false; activeRec = null; syncMicButtonLabel(); };
+      activeRec = rec; isListening = true; syncMicButtonLabel(); rec.start();
+    } catch (_) { isListening = false; activeRec = null; syncMicButtonLabel(); toast(dict.micNetwork, "info"); }
+  });
+
+  recAudioBtn?.addEventListener("click", async () => {
+    const dict = I18N[currentLang] || I18N.ar;
+    if (isRecordingAudio && mediaRecorder) { try { mediaRecorder.stop(); } catch (_) {} return; }
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return issue.focus();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      const mr = new MediaRecorder(stream); mediaRecorder = mr;
+      mr.ondataavailable = (ev) => { if (ev.data?.size > 0) audioChunks.push(ev.data); };
+      mr.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        isRecordingAudio = false; mediaRecorder = null; syncMicButtonLabel();
+        if (!audioChunks.length) return;
+        const blob = new Blob(audioChunks, { type: mr.mimeType || "audio/webm" });
+        if (currentAudioUrl) try { URL.revokeObjectURL(currentAudioUrl); } catch (_) {}
+        currentAudioUrl = URL.createObjectURL(blob); hasVoiceMemoAttached = true;
+        if (memoPlayer) memoPlayer.src = currentAudioUrl;
+        if (memoWrap) { memoWrap.classList.remove("hidden"); memoWrap.classList.add("flex"); }
+        if (!issue.value.trim()) { issue.value = dict.recAudioNote; issue.dispatchEvent(new Event("input", { bubbles: true })); }
+        progress(); toast(dict.recAudioSaved, "success");
+      };
+      mr.start(); isRecordingAudio = true; syncMicButtonLabel();
+    } catch (_) { isRecordingAudio = false; syncMicButtonLabel(); toast(dict.micNetwork, "error"); }
+  });
+
+  memoDelBtn?.addEventListener("click", () => {
+    const dict = I18N[currentLang] || I18N.ar;
+    clearAudioMemo();
+    if (issue.value.trim() === dict.recAudioNote) { issue.value = ""; issue.dispatchEvent(new Event("input", { bubbles: true })); }
+    progress();
+  });
+
+  try { const draft = sessionStorage.getItem(DRAFT_ISSUE_KEY); if (draft && !issue.value) issue.value = draft; } catch (_) {}
+  setTimeout(progress);
+}
+
+/* ===== بوابة الدخول ===== */
+(() => {
+  const SEEN = "rsc_gate_seen";
+  const SERVICES = [
+    ["❄️", "تكييف", "Air conditioning", "تكييف سبليت / مركزي", "عادي"],
+    ["🧊", "غرفة تبريد", "Cold room", "غرفة تبريد / تجميد", "عاجل"],
+    ["🍽️", "ثلاجة مطعم", "Restaurant fridge", "ثلاجة عرض / مطبخ تجاري", "عاجل"],
+    ["💨", "هود مطبخ", "Kitchen hood", "هود مطابخ وشفاطات", "عادي"]
+  ];
+  const tr = (ar, en) => (currentLang === "ar" ? ar : en);
+  function openGate() {
+    try { if (sessionStorage.getItem(SEEN)) return; sessionStorage.setItem(SEEN, "1"); } catch (_) {}
+    let name = "";
+    try { name = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null")?.name || ""; } catch (_) {}
+    const h = new Date().getHours();
+    const greeting = (h < 12 ? tr("صباح الخير", "Good morning") : tr("مساء الخير", "Good evening")) + (name ? " " + name : "");
+    const gate = document.createElement("div");
+    gate.id = "gate"; gate.setAttribute("role", "dialog"); gate.setAttribute("aria-modal", "true");
+    gate.innerHTML = `<div class="in"><div>${escapeHtml(greeting)} 👋</div><h2>${tr("إيه اللي محتاج يبرد النهارده؟", "What needs cooling today?")}</h2><div class="grid-s">${SERVICES.map((s, i) => `<button type="button" class="svc" data-i="${i}"><b aria-hidden="true">${s[0]}</b>${tr(s[1], s[2])}</button>`).join("")}</div><button type="button" class="link" data-go="track">${tr("تتبع طلبي", "Track my order")}</button><button type="button" class="link" data-go="home">${tr("دخول المنصة", "Enter the portal")}</button></div>`;
+    document.body.appendChild(gate);
+    const prevOverflow = document.body.style.overflow; document.body.style.overflow = "hidden";
+    const behind = [...document.body.children].filter((el) => el !== gate && !el.inert);
+    behind.forEach((el) => { try { el.inert = true; } catch (_) {} });
+    let frost, ui, closed = false;
+    const unfrost = () => {
+      if (!frost) return;
+      const f = frost; frost = null;
+      if (ui) { ui.remove(); ui = null; }
+      f.style.opacity = "0"; f.style.pointerEvents = "none"; setTimeout(() => f.remove(), 600);
+    };
+    const close = () => {
+      if (closed) return; closed = true; unfrost();
+      behind.forEach((el) => { try { el.inert = false; } catch (_) {} });
+      document.body.style.overflow = prevOverflow; gate.classList.add("bye"); setTimeout(() => gate.remove(), 450);
+    };
+    gate.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b || b.closest("#frost-ui")) return;
+      close();
+      if (b.dataset.go === "track") return switchTab("track");
+      if (b.dataset.i !== undefined) { const s = SERVICES[Number(b.dataset.i)]; if (s) setTimeout(() => selectServiceAndFocus(s[3], s[4]), 100); }
+    });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    frost = document.createElement("canvas"); frost.id = "frost";
+    const W = Math.max(1, innerWidth), H = Math.max(1, innerHeight); frost.width = W; frost.height = H;
+    const c = frost.getContext("2d"); if (!c) return;
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#e0f2fe"); g.addColorStop(0.5, "#bae6fd"); g.addColorStop(1, "#f0f9ff");
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#075985"; c.textAlign = "center"; c.font = "900 26px Cairo, sans-serif"; c.fillText("Red Sea Center", W / 2, H * 0.36);
+    c.font = "800 17px Cairo, sans-serif"; c.fillText(tr("امسح الثلج بصباعك 👆", "Wipe away the frost 👆"), W / 2, H * 0.36 + 42);
+    let last = null, wiped = new Set();
+    frost.addEventListener("pointermove", (e) => {
+      if (!frost || (e.pointerType === "mouse" && !e.buttons)) return;
+      const p = { x: e.clientX, y: e.clientY };
+      c.globalCompositeOperation = "destination-out"; c.lineWidth = 90; c.lineCap = "round"; c.strokeStyle = "#000";
+      c.beginPath(); c.moveTo((last || p).x, (last || p).y); c.lineTo(p.x + 0.1, p.y); c.stroke(); last = p;
+      wiped.add(Math.floor(p.x / W * 8) + "," + Math.floor(p.y / H * 12));
+      if (wiped.size > 26) unfrost();
+    });
+    ui = document.createElement("div"); ui.id = "frost-ui"; ui.innerHTML = `<button type="button">${tr("افتح مباشرة", "Open now")}</button>`;
+    ui.firstChild.onclick = unfrost; gate.append(frost, ui);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", openGate); else openGate();
+})();
+
+/* ===== Co-op + Saga ===== */
+(() => {
+  const COL = "game_signals", MAX_GUESTS = 3, ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+  let role = null, peers = [], unsub = null, hostLink = null, snap = null, myId = 0, myX = 170, lastSend = 0, pending = 0;
+  const MAX_STAGE = 1000, SAGA_KEY = "rsc_saga_v1";
+  const reached = () => Math.min(MAX_STAGE, Number(storageGet(localStorage, SAGA_KEY, "1")) || 1);
+  const say = (msg) => { const el = document.getElementById("coop-info"); if (el) el.textContent = msg; };
+  function fillSelect() {
+    const sel = document.querySelector("#saga select"); if (!sel) return;
+    const points = [1]; for (let n = 10; n <= reached(); n += 10) points.push(n);
+    sel.innerHTML = points.reverse().map((n) => `<option value="${n}">ابدأ من المرحلة ${n}</option>`).join("");
+  }
+  function leave(msg = "") {
+    unsub?.(); unsub = null; peers.forEach((p) => { try { p.pc.close(); } catch (_) {} }); peers = [];
+    if (hostLink?.pc) { try { hostLink.pc.close(); } catch (_) {} } hostLink = null; role = null; snap = null; say(msg);
+  }
+  async function host() {
+    leave(); role = "host"; await withTimeout(RSC_DB.ensureAuth());
+    const code = String(1000 + Math.floor(Math.random() * 9000)), seen = new Set(), since = Date.now();
+    unsub = window.onSnapshot(window.query(window.collection(window.db, COL), window.where("room", "==", code), window.limit(20)), (qs) => {
+      qs.docs.forEach(async (d) => {
+        const x = d.data(); if (!x || seen.has(d.id) || x.answer || !x.offer || x.at < since - 600000 || peers.length >= MAX_GUESTS) return;
+        seen.add(d.id); const pc = new RTCPeerConnection(ICE), p = { pc, id: peers.length, x: 170, cd: 0, down: 0, ch: null }; peers.push(p);
+        pc.ondatachannel = ({ channel }) => { p.ch = channel; channel.onopen = () => { say(`غرفة ${code} | اللاعبين: ${peers.length + 1}`); startFun(); }; channel.onmessage = (e) => { const v = Number(JSON.parse(e.data).x); if (Number.isFinite(v)) p.x = Math.max(20, Math.min(320, v)); }; };
+        await pc.setRemoteDescription(JSON.parse(x.offer)); await pc.setLocalDescription(await pc.createAnswer());
+        await window.updateDoc(window.doc(window.db, COL, d.id), { answer: JSON.stringify(pc.localDescription), answeredAt: Date.now() });
+      });
+    });
+    say(`رقم الغرفة: ${code}`);
+  }
+  async function join(code) {
+    if (!/^\d{4}$/.test(code)) return say("اكتب رقم الغرفة (٤ أرقام)");
+    leave(); role = "guest"; await withTimeout(RSC_DB.ensureAuth());
+    const pc = new RTCPeerConnection(ICE), ch = pc.createDataChannel("game"); hostLink = { pc, ch };
+    ch.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id !== undefined) { myId = m.id; return say("متصل ✅"); } snap = m; };
+    await pc.setLocalDescription(await pc.createOffer());
+    const ref = await window.addDoc(window.collection(window.db, COL), { room: code, offer: JSON.stringify(pc.localDescription), at: Date.now() });
+    unsub = window.onSnapshot(window.doc(window.db, COL, ref.id), (d) => { const ans = d.data()?.answer; if (ans && !pc.remoteDescription) pc.setRemoteDescription(JSON.parse(ans)).catch(() => {}); });
+    startFun();
+  }
+  const baseStart = startFun, baseStep = stepFun;
+  window.startFun = () => { baseStart(); if (pending > 1 && funState) { funState.wave = pending - 1; funState.weapon = 2; } pending = 0; };
+  window.stepFun = (dt) => {
+    const s = funState; if (!s) return baseStep(dt);
+    if (role === "guest") { myX += (s.tx - myX) * Math.min(1, 18 * dt); if (performance.now() - lastSend > 50 && hostLink?.ch?.readyState === "open") { lastSend = performance.now(); hostLink.ch.send(JSON.stringify({ x: Math.round(myX) })); } if (snap) { Object.assign(s, snap); updateFunHud(); } return; }
+    baseStep(dt);
+    if (role === "host" && peers.length && performance.now() - lastSend > 66) {
+      lastSend = performance.now();
+      const state = Object.fromEntries(["x","time","wave","level","lives","score","over","weapon","shield","rapid","inv","combo","banner","enemies","bullets","eb","drops","floaters"].map((k) => [k, s[k]]));
+      peers.forEach((p) => { if (p.ch?.readyState === "open") p.ch.send(JSON.stringify(state)); });
+    }
+  };
+  window.mountFunExtras = () => {
+    const area = document.getElementById("fun-play-area"); if (!area) return;
+    if (!document.getElementById("coop-bar")) {
+      const bar = document.createElement("div"); bar.id = "coop-bar";
+      bar.innerHTML = `<button type="button">🎮 افتح غرفة</button><input inputmode="numeric" maxlength="4" placeholder="رقم الغرفة"><button type="button">ادخل</button><div id="coop-info" aria-live="polite"></div>`;
+      const [open, enter] = bar.querySelectorAll("button");
+      open.onclick = () => host().catch(() => leave("تعذر الاتصال"));
+      enter.onclick = () => join(normalizePhone(bar.querySelector("input").value)).catch(() => leave("تعذر الاتصال"));
+      area.prepend(bar);
+    }
+    if (!document.getElementById("saga")) {
+      const saga = document.createElement("div"); saga.id = "saga";
+      saga.innerHTML = `<select aria-label="مرحلة البداية"></select><button type="button">ابدأ</button>`;
+      saga.querySelector("button").onclick = () => { pending = Number(saga.querySelector("select").value); setFunDifficulty(currentFunDiff); };
+      area.appendChild(saga); fillSelect();
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", window.mountFunExtras); else window.mountFunExtras();
+})();
+
+/* ===== تحسينات رسومات اللعبة (Sprites 2D + إضاءة + شظايا) ===== */
+(() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, TAU = Math.PI * 2;
+  const sprite = (w, h, fn) => { const k = document.createElement("canvas"); k.width = w * 2; k.height = h * 2; const c = k.getContext("2d"); c.scale(2, 2); c.translate(w / 2, h / 2); fn(c); return k; };
+  const circle = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+  const poly = (c, p, f) => { c.fillStyle = f; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
+  const grad = (c, r, a, b) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+  const glow = (rgb) => sprite(64, 64, (c) => circle(c, 0, 0, 32, grad(c, 32, `rgba(${rgb},1)`, `rgba(${rgb},0)`)));
+  const FIRE = glow("255,140,30"), ICE = glow("60,220,255"), GOLD = glow("255,230,110"), PINK = glow("240,90,200");
+  const ball = (c, x, y, r, hi, mid, lo) => { const g = c.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.08, x, y, r); g.addColorStop(0, hi); g.addColorStop(0.5, mid); g.addColorStop(1, lo); circle(c, x, y, r, g); };
+  const flame = (mid, lo) => sprite(48, 48, (c) => {
+    c.drawImage(FIRE, -24, -24, 48, 48);
+    for (const d of [-1, 1]) { poly(c, [d * 4, -10, d * 15, -21, d * 13, -3], "#fbbf24"); poly(c, [d * 10, -8, d * 15, -21, d * 13, -3], "#b45309"); }
+    ball(c, 0, 2, 15, "#fff7c2", mid, lo);
+    for (const d of [-1, 1]) { ball(c, d * 5.5, 0, 4, "#fff", "#e2e8f0", "#64748b"); circle(c, d * 4.8, 1, 1.8, "#111"); poly(c, [d * 11, -7, d * 1, -2, d * 11, -4], "#2b0505"); }
+    poly(c, [-7, 8, -3, 13, 0, 9, 3, 13, 7, 8], "#2b0505");
+    circle(c, -6, -7, 2.5, "rgba(255,255,255,.7)");
+  });
+  const GRUNT = flame("#f43f5e", "#5b0a1c"), DIVER = flame("#8b5cf6", "#23104f");
+  const BOSS = sprite(108, 96, (c) => {
+    c.drawImage(FIRE, -54, -50, 108, 100);
+    const hex = [-38, -26, 38, -26, 46, 14, 24, 34, -24, 34, -46, 14];
+    for (let d = 9; d > 0; d--) poly(c, hex.map((v, i) => (i % 2 ? v + d : v)), "#0b1120");
+    const g = c.createLinearGradient(-40, -30, 40, 36); g.addColorStop(0, "#cbd5e1"); g.addColorStop(0.45, "#475569"); g.addColorStop(1, "#111827"); poly(c, hex, g);
+    for (const d of [-1, 1]) { poly(c, [d * 38, -20, d * 48, -46, d * 22, -28], "#fb923c"); poly(c, [d * 34, -27, d * 48, -46, d * 22, -28], "#9a3412"); ball(c, d * 36, 14, 7, "#e2e8f0", "#64748b", "#0f172a"); poly(c, [d * 28, -16, d * 7, -8, d * 24, -3], "#fde047"); }
+    circle(c, 0, 9, 19, "#020617"); ball(c, 0, 9, 16, "#fffbe6", "#f97316", "#7f1d1d");
+  });
+  const SHIP = sprite(48, 52, (c) => {
+    poly(c, [0, -2, 23, 17, 21, 24, 0, 17, -21, 24, -23, 17], "#082f49");
+    poly(c, [0, -8, -23, 16, 0, 12], "#38bdf8"); poly(c, [0, -8, 23, 16, 0, 12], "#0369a1");
+    poly(c, [0, -25, -10, 13, 0, 20], "#f0f9ff"); poly(c, [0, -25, 10, 13, 0, 20], "#64a8d8");
+    ball(c, 0, -3, 5.5, "#fff", "#22d3ee", "#0c4a6e");
+    ball(c, -19, 17, 3.5, "#fff", "#f472b6", "#831843"); ball(c, 19, 17, 3.5, "#fff", "#a3e635", "#365314");
+  });
+  const bgCache = {};
+  const background = (tint) => (bgCache[tint] ||= sprite(340, 360, (c) => {
+    const g = c.createLinearGradient(0, -180, 0, 180); g.addColorStop(0, "#030617"); g.addColorStop(1, "#0b2a4a");
+    c.fillStyle = g; c.fillRect(-170, -180, 340, 360);
+    c.globalAlpha = 0.28; for (const [x, y, r] of [[-90, -70, 150], [110, 40, 170]]) { c.save(); c.translate(x, y); circle(c, 0, 0, r, grad(c, r, tint, "transparent")); c.restore(); }
+    c.globalAlpha = 0.7; for (let i = 0; i < 11; i++) { const h = 16 + (i * 29) % 40; c.fillStyle = "#020617"; c.fillRect(-170 + i * 32, 180 - h, 27, h); c.fillStyle = tint; c.fillRect(-162 + i * 32, 186 - h, 3, 3); }
+  }));
+
+  let booms = [], bits = [], last = 0, px = 170, tilt = 0;
+  const baseKill = window.killEnemy, baseStart = window.startFun, baseClose = window.closeFunLounge;
+
+  window.killEnemy = (e, silent) => {
+    const had = funState?.enemies.includes(e);
+    baseKill(e, silent);
+    if (!had || !funState || funState.enemies.includes(e)) return;
+    const big = e.type === "boss";
+    booms.push({ x: e.x, y: e.y, t: 0, size: big ? 260 : 80 });
+    for (let i = 0; i < (big ? 60 : 14) && bits.length < 130; i++) {
+      const a = Math.random() * TAU, v = 50 + Math.random() * 190;
+      bits.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0.6, img: i % 3 ? GOLD : FIRE });
+    }
+  };
+
+  window.startFun = () => {
+    booms = []; bits = []; last = 0; px = 170; tilt = 0;
+    document.body.classList.add("gaming");
+    baseStart();
+    if (funCtx?.canvas) {
+      const k = funCtx.canvas;
+      funDpr = Math.min(devicePixelRatio || 1, 1.5);
+      k.width = 340 * funDpr; k.height = 360 * funDpr;
+      funCtx.setTransform(funDpr, 0, 0, funDpr, 0, 0);
+    }
+  };
+
+  window.closeFunLounge = () => {
+    booms = []; bits = [];
+    document.body.classList.remove("gaming");
+    baseClose();
+  };
+
+  window.drawFun = () => {
+    const c = funCtx, s = funState; if (!c || !s) return;
+    const now = performance.now(), dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    const t = s.time, st = stageOf(s.wave);
+    const put = (img, x, y, w, h = w) => c.drawImage(img, x - w / 2, y - h / 2, w, h);
+    c.setTransform(funDpr, 0, 0, funDpr, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+    c.save();
+    if (s.shake > 0 && !calm) c.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+    c.drawImage(background(st.tint), -6, -6, 352, 372);
+    c.fillStyle = "#cffafe"; for (const p of s.stars) { c.globalAlpha = 0.35 + p.r / 3; c.fillRect(p.x, p.y, p.r, p.s / 6); }
+    c.globalAlpha = 0.35; c.strokeStyle = st.tint; c.lineWidth = 1; c.beginPath();
+    for (let i = -8; i <= 8; i++) { c.moveTo(170 + i * 8, 215); c.lineTo(170 + i * 62, 372); }
+    for (let i = 0; i < 9; i++) { const z = ((i + t * 1.6) % 9) / 9, y = 215 + z * z * 157; c.moveTo(0, y); c.lineTo(340, y); }
+    c.stroke();
+    c.globalAlpha = 0.35; c.fillStyle = "#000";
+    for (const e of s.enemies) { c.beginPath(); c.ellipse(e.x + 8, e.y + (e.type === "boss" ? 52 : 21), e.r * 0.9, e.r * 0.28, 0, 0, TAU); c.fill(); }
+    c.beginPath(); c.ellipse(s.x + 8, 338, 22, 6, 0, 0, TAU); c.fill();
+    c.globalAlpha = 1;
+    for (const e of s.enemies) {
+      if (e.hidden) c.globalAlpha = 0.2;
+      if (e.type === "boss") {
+        put(BOSS, e.x, e.y, 108 + Math.sin(t * 5) * 4, 96);
+        c.fillStyle = "#0f172a"; c.fillRect(50, 12, 240, 9); c.fillStyle = "#f43f5e"; c.fillRect(51, 13, 238 * Math.max(0, e.hp / e.max), 7);
+      } else { const z = 0.9 + e.y / 900, w = 42 * z; put(e.dive || e.kind ? DIVER : GRUNT, e.x, e.y + Math.sin(t * 3 + e.bx) * 3, w * (0.86 + 0.14 * Math.cos(t * 4 + e.bx)), w); }
+      if (e.kind) { c.font = "14px sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText({ zig: "〰️", sniper: "🎯", healer: "💚", ghost: "👻", bomber: "💣" }[e.kind] || "", e.x, e.y - 18); }
+      c.globalAlpha = 1;
+    }
+    c.globalCompositeOperation = "lighter";
+    for (const b of s.bullets) { put(ICE, b.x, b.y, 18, 34); c.fillStyle = "#fff"; c.fillRect(b.x - 1.5, b.y - 8, 3, 15); }
+    for (const b of s.eb) { put(FIRE, b.x, b.y, 24); circle(c, b.x, b.y, 3.5, "#fff3a0"); }
+    put(ICE, s.x, 328 + Math.random() * 4, 18, 36 + Math.random() * 10);
+    for (const p of s.particles) { c.globalAlpha = Math.max(0, p.life / 0.55); put(GOLD, p.x, p.y, p.r * 4); }
+    booms = booms.filter((b) => (b.t += dt) < 0.45);
+    for (const b of booms) {
+      const k = b.t / 0.45; c.globalAlpha = 1 - k; put(FIRE, b.x, b.y, b.size * (0.4 + k)); put(GOLD, b.x, b.y, b.size * (0.6 - k * 0.4));
+      c.strokeStyle = "#fde68a"; c.lineWidth = 3 * (1 - k); c.beginPath(); c.arc(b.x, b.y, b.size * k * 0.7, 0, TAU); c.stroke();
+    }
+    bits = bits.filter((p) => (p.t -= dt) > 0);
+    for (const [i, p] of bits.entries()) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt; c.globalAlpha = Math.min(1, p.t * 2); put(p.img, p.x, p.y, 16);
+      const a = p.t * 12 + i, r = 5 * Math.abs(Math.cos(a)) + 1;
+      poly(c, [p.x - r, p.y, p.x, p.y - 4, p.x + r, p.y], "#fed7aa"); poly(c, [p.x - r, p.y, p.x, p.y + 4, p.x + r, p.y], "#c2410c");
+    }
+    c.globalAlpha = 1;
+    if (s.flash > 0 && s.flashColor === "#bae6fd") {
+      c.strokeStyle = "#e0f2fe"; c.lineWidth = 2.5;
+      for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(s.x, 290); for (let i = 1; i <= 7; i++) c.lineTo(s.x + (20 + k * 60 - s.x) * i / 7 + (Math.random() - 0.5) * 30, 290 - i * 40); c.stroke(); }
+    }
+    c.globalCompositeOperation = "source-over";
+    for (const d of s.drops) { put(d.type === "rapid" ? GOLD : d.type === "shield" ? ICE : PINK, d.x, d.y, 42); c.font = "18px sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText(d.type === "rapid" ? "⚡" : d.type === "shield" ? "🛡" : d.type === "bomb" ? "💥" : "❄️", d.x, d.y + 6); }
+    for (const a of s.allies || []) { c.globalAlpha = a.down ? 0.3 : 1; put([PINK, GOLD, ICE][a.id] || ICE, a.x, 320, 46); put(SHIP, a.x, 320, 34, 37); }
+    c.globalAlpha = s.inv > 0 && Math.floor(t * 16) % 2 ? 0.4 : 1; tilt += (Math.max(-1, Math.min(1, (s.x - px) / 5)) - tilt) * 0.2; px = s.x;
+    c.save(); c.translate(s.x, 306); c.rotate(tilt * 0.25); c.scale(1.12 * (1 - Math.abs(tilt) * 0.3), 1.12); c.drawImage(SHIP, -24, -26, 48, 52); c.restore(); c.globalAlpha = 1;
+    if (s.shield > 0) { c.strokeStyle = "#7dd3fc"; c.lineWidth = 3; c.beginPath(); c.arc(s.x, 306, 29 + Math.sin(t * 8) * 2, 0, TAU); c.stroke(); }
+    c.textAlign = "center"; c.font = "900 16px Cairo, sans-serif";
+    for (const f of s.floaters) { c.globalAlpha = Math.min(1, f.life); c.fillStyle = f.color; c.fillText(f.text, f.x, f.y); }
+    c.globalAlpha = 1;
+    if (s.banner) { c.font = "900 30px Cairo, sans-serif"; c.lineWidth = 5; c.strokeStyle = "#020617"; c.strokeText(s.banner.text, 170, 175); c.fillStyle = s.banner.color; c.fillText(s.banner.text, 170, 175); }
+    c.font = "900 12px Cairo, sans-serif"; c.fillStyle = "#67e8f9"; c.textAlign = "left"; c.fillText("❄ x" + s.weapon, 8, 350);
+    c.textAlign = "right"; c.fillText("مرحلة " + Math.max(1, s.wave), 332, 350);
+    if (s.flash > 0) { c.globalAlpha = Math.min(0.3, s.flash); c.fillStyle = s.flashColor; c.fillRect(-10, -10, 360, 380); c.globalAlpha = 1; }
+    c.restore();
   };
 })();
 
-function syncFunHud() {
-  const cfg = DIFF_CFG[funState.diff] || DIFF_CFG.normal;
-  document.getElementById("fun-score").textContent = String(funState.score);
-  document.getElementById("fun-level").textContent = String(funState.level);
-  document.getElementById("fun-lives").textContent = "❄".repeat(Math.max(0, funState.lives));
-  document.getElementById("fun-best").textContent = String(funState.best);
-  document.getElementById("fun-mute-icon").className = funState.muted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
-  document.getElementById("fun-pause-icon").className = funState.paused ? "fa-solid fa-play" : "fa-solid fa-pause";
-  ["easy", "normal", "hyper"].forEach((d) => document.getElementById(`diff-btn-${d}`)?.classList.toggle("diff-pill-active", funState.diff === d));
-  if (funState.score > funState.best) { funState.best = funState.score; storageSet(localStorage, FUN_BEST_KEY, String(funState.best)); }
-  return cfg;
-}
-function resetFunGame() {
-  const cfg = DIFF_CFG[funState.diff] || DIFF_CFG.normal;
-  funState.score = 0; funState.level = 1; funState.lives = cfg.lives; funState.over = false; funState.paused = false;
-  funState.fireCd = 0; funState.spawnCd = 0.2; funState.diveCd = 4; funState.rapidTimer = 0; funState.shieldTimer = 0; funState.shake = 0;
-  funState.player = { x: 170, y: 318, w: 46, h: 30, targetX: 170, vx: 0 };
-  funState.bullets = []; funState.enemies = []; funState.eBullets = []; funState.powerups = []; funState.particles = [];
-  funState.stars = Array.from({ length: 34 }, (_, i) => ({ x: (i * 47) % 340, y: (i * 73) % 360, s: (i % 3) + 1, v: 26 + (i % 4) * 16 }));
-  document.getElementById("fun-3d-overlay")?.classList.add("hidden");
-  syncFunHud();
-}
-function spawnFunParticles(x, y, color, count = 10) {
-  for (let i = 0; i < count && funState.particles.length < MAX_PARTICLES; i++) {
-    const a = Math.random() * Math.PI * 2, sp = 35 + Math.random() * 120;
-    funState.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.35 + Math.random() * 0.25, maxLife: 0.6, color, r: 2 + Math.random() * 2.5 });
-  }
-}
-function spawnEnemyWave() {
-  const kindRoll = Math.random();
-  const kind = funState.level >= 3 && kindRoll > 0.84 ? "boss" : kindRoll > 0.58 ? "fast" : "heat";
-  const hp = kind === "boss" ? 3 + Math.floor(funState.level / 2) : kind === "fast" ? 1 : 2;
-  funState.enemies.push({ x: 26 + Math.random() * 288, y: -24, w: kind === "boss" ? 38 : 30, h: 28, hp, kind, phase: Math.random() * 6.28, diving: false, fireCd: 1.2 + Math.random() * 1.8 });
-}
-function stepFunGame(dt) {
-  const cfg = DIFF_CFG[funState.diff] || DIFF_CFG.normal;
-  const p = funState.player;
-  const prevX = p.x;
-  p.x += (p.targetX - p.x) * Math.min(1, dt * 18);
-  p.x = Math.max(24, Math.min(316, p.x));
-  p.vx = (p.x - prevX) / Math.max(dt, 0.001);
+/* ===== التهيئة ===== */
+document.addEventListener("DOMContentLoaded", () => {
+  const savedTheme = storageGet(localStorage, "rsc_theme");
+  const isDark = savedTheme ? savedTheme === "dark" : true;
+  document.getElementById("html-root").classList.toggle("dark", isDark);
+  const tIcon = document.getElementById("theme-icon");
+  if (tIcon) tIcon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
 
-  if (funState.rapidTimer > 0) funState.rapidTimer = Math.max(0, funState.rapidTimer - dt);
-  if (funState.shieldTimer > 0) funState.shieldTimer = Math.max(0, funState.shieldTimer - dt);
-  if (funState.shake > 0) funState.shake = Math.max(0, funState.shake - dt * 28);
+  syncMuteIcon(); initEnhancements(); initUpgradeSuite(); window.mountFunExtras?.();
+  setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
+  applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, place: "الغردقة", isAuto: false });
+  window.refreshAutoWeather(false);
+  syncFunDiffButtons(); loadSavedProfile(); renderWelcomeCard(); renderMyRecentTickets(); refreshFunBests(); updatePendingBadge(); updateOnlineBanner();
 
-  funState.fireCd -= dt;
-  const rate = (funState.rapidTimer > 0 ? 0.14 : 0.26) / cfg.rateMult;
-  if (funState.fireCd <= 0) {
-    funState.fireCd = rate;
-    if (funState.rapidTimer > 0) {
-      funState.bullets.push({ x: p.x - 10, y: p.y - 14, vy: -440 }, { x: p.x + 10, y: p.y - 14, vy: -440 });
-    } else {
-      funState.bullets.push({ x: p.x, y: p.y - 16, vy: -430 });
-    }
-    playFunTone(720, 0.04, "square", 0.025);
-  }
-
-  funState.spawnCd -= dt;
-  if (funState.spawnCd <= 0) {
-    spawnEnemyWave();
-    funState.spawnCd = Math.max(0.38, (1.15 - funState.level * 0.06) / cfg.rateMult);
-  }
-
-  funState.diveCd -= dt;
-  if (funState.diveCd <= 0 && funState.enemies.length) {
-    funState.diveCd = Math.max(2.2, 5.5 - funState.level * 0.25);
-    const e = funState.enemies[Math.floor(Math.random() * funState.enemies.length)];
-    e.diving = true;
-  }
-
-  for (const s of funState.stars) { s.y += s.v * dt; if (s.y > 360) { s.y = -4; s.x = Math.random() * 340; } }
-  for (let i = funState.bullets.length - 1; i >= 0; i--) { const b = funState.bullets[i]; b.y += b.vy * dt; if (b.y < -20) funState.bullets.splice(i, 1); }
-
-  for (let i = funState.enemies.length - 1; i >= 0; i--) {
-    const e = funState.enemies[i];
-    e.phase += dt * 3;
-    const baseSpd = (e.kind === "fast" ? 98 : e.kind === "boss" ? 44 : 64) * cfg.speedMult * (1 + (funState.level - 1) * 0.07);
-    e.y += (e.diving ? baseSpd * 2.1 : baseSpd) * dt;
-    e.x += Math.sin(e.phase) * (e.diving ? 90 : 34) * dt;
-    e.fireCd -= dt;
-    if (e.fireCd <= 0 && e.y > 20 && e.y < 230) {
-      e.fireCd = 2.0 + Math.random() * 1.8;
-      funState.eBullets.push({ x: e.x, y: e.y + 12, vy: 155 * cfg.speedMult });
-    }
-    let hit = false;
-    for (let j = funState.bullets.length - 1; j >= 0; j--) {
-      const b = funState.bullets[j];
-      if (Math.abs(b.x - e.x) < e.w * 0.65 && Math.abs(b.y - e.y) < e.h * 0.65) {
-        funState.bullets.splice(j, 1); e.hp--; hit = true;
-        spawnFunParticles(b.x, b.y, "#67e8f9", 4);
-        break;
-      }
-    }
-    if (e.hp <= 0) {
-      const pts = Math.round((e.kind === "boss" ? 50 : e.kind === "fast" ? 20 : 12) * cfg.scoreMult);
-      funState.score += pts;
-      funState.level = 1 + Math.floor(funState.score / 180);
-      spawnFunParticles(e.x, e.y, e.kind === "boss" ? "#fb7185" : "#fb923c", 14);
-      playFunTone(220, 0.09, "sawtooth", 0.04);
-      if (Math.random() < 0.16) {
-        const types = ["freon", "rapid", "shield"];
-        funState.powerups.push({ x: e.x, y: e.y, vy: 95, type: types[Math.floor(Math.random() * types.length)] });
-      }
-      funState.enemies.splice(i, 1);
-      syncFunHud();
-      continue;
-    }
-    if (Math.hypot(e.x - p.x, e.y - p.y) < 28) {
-      funState.enemies.splice(i, 1);
-      damagePlayer();
-      continue;
-    }
-    if (e.y > 385 && !hit) funState.enemies.splice(i, 1);
-  }
-
-  for (let i = funState.eBullets.length - 1; i >= 0; i--) {
-    const eb = funState.eBullets[i]; eb.y += eb.vy * dt;
-    if (Math.hypot(eb.x - p.x, eb.y - p.y) < 20) { funState.eBullets.splice(i, 1); damagePlayer(); continue; }
-    if (eb.y > 375) funState.eBullets.splice(i, 1);
-  }
-
-  for (let i = funState.powerups.length - 1; i >= 0; i--) {
-    const pw = funState.powerups[i]; pw.y += pw.vy * dt;
-    if (Math.hypot(pw.x - p.x, pw.y - p.y) < 28) {
-      if (pw.type === "freon") funState.lives = Math.min(5, funState.lives + 1);
-      else if (pw.type === "rapid") funState.rapidTimer = 7;
-      else funState.shieldTimer = 8;
-      funState.score += Math.round(15 * cfg.scoreMult);
-      playFunTone(880, 0.1, "sine", 0.05);
-      syncFunHud();
-      funState.powerups.splice(i, 1);
-      continue;
-    }
-    if (pw.y > 380) funState.powerups.splice(i, 1);
-  }
-
-  for (let i = funState.particles.length - 1; i >= 0; i--) {
-    const pt = funState.particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
-    if (pt.life <= 0) funState.particles.splice(i, 1);
-  }
-}
-function damagePlayer() {
-  if (funState.shieldTimer > 0) { funState.shieldTimer = 0; spawnFunParticles(funState.player.x, funState.player.y, "#38bdf8", 12); return; }
-  funState.lives--; funState.shake = 10;
-  playFunTone(120, 0.18, "sawtooth", 0.06);
-  syncFunHud();
-  if (funState.lives <= 0) {
-    funState.over = true;
-    const dict = I18N[currentLang] || I18N.ar;
-    document.getElementById("fun-3d-over-title").textContent = dict.gameOverTitle;
-    document.getElementById("fun-3d-over-stats").textContent = `${dict.hudScore}: ${funState.score} • ${dict.bestShort}: ${funState.best}`;
-    document.getElementById("fun-3d-overlay")?.classList.remove("hidden");
-  }
-}
-function drawFunGame() {
   const canvas = document.getElementById("fun-game-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  ctx.save();
-  if (funState.shake > 0) ctx.translate((Math.random() - 0.5) * funState.shake, (Math.random() - 0.5) * funState.shake);
-  const bg = ctx.createLinearGradient(0, 0, 0, 360);
-  bg.addColorStop(0, "#04122b"); bg.addColorStop(1, "#0f172a");
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, 340, 360);
-
-  ctx.fillStyle = "#bae6fd";
-  for (const s of funState.stars) { ctx.globalAlpha = 0.55; ctx.fillRect(s.x, s.y, s.s, s.s); }
-  ctx.globalAlpha = 1;
-
-  ctx.fillStyle = "#67e8f9";
-  for (const b of funState.bullets) ctx.fillRect(b.x - 2, b.y - 8, 4, 12);
-  ctx.fillStyle = "#fb7185";
-  for (const eb of funState.eBullets) { ctx.beginPath(); ctx.arc(eb.x, eb.y, 4.5, 0, Math.PI * 2); ctx.fill(); }
-
-  for (const e of funState.enemies) {
-    const sp = RSC_SPRITES.enemy(e.kind);
-    ctx.drawImage(sp, e.x - sp.width / 2, e.y - sp.height / 2);
+  if (canvas) {
+    canvas.addEventListener("pointerdown", onFunPointerDown, { passive: false });
+    canvas.addEventListener("pointermove", onFunPointerMove, { passive: false });
+    canvas.addEventListener("pointerup", onFunPointerUp, { passive: false });
+    canvas.addEventListener("pointercancel", onFunPointerUp, { passive: false });
   }
-
-  ctx.font = "18px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (const pw of funState.powerups) ctx.fillText(pw.type === "freon" ? "❄" : pw.type === "rapid" ? "⚡" : "🛡", pw.x, pw.y);
-
-  const shipSp = RSC_SPRITES.ship(funState.shieldTimer > 0);
-  ctx.drawImage(shipSp, funState.player.x - shipSp.width / 2, funState.player.y - shipSp.height / 2);
-
-  for (const pt of funState.particles) {
-    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-    ctx.fillStyle = pt.color;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.restore();
-}
-function funLoop(ts) {
-  if (!funState.open) return;
-  if (!funState.lastTs) funState.lastTs = ts;
-  const dt = Math.min(0.05, (ts - funState.lastTs) / 1000);
-  funState.lastTs = ts;
-  if (!funState.paused && !funState.over) stepFunGame(dt);
-  drawFunGame();
-  funState.rafId = requestAnimationFrame(funLoop);
-}
-function bindFunCanvasControls() {
-  const canvas = document.getElementById("fun-game-canvas");
-  if (!canvas || canvas.dataset.bound) return;
-  canvas.dataset.bound = "1";
-  const updateTarget = (clientX) => {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width) return;
-    funState.player.targetX = ((clientX - rect.left) / rect.width) * 340;
-  };
-  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture?.(e.pointerId); updateTarget(e.clientX); });
-  canvas.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "touch") updateTarget(e.clientX); });
-  window.addEventListener("keydown", (e) => {
-    if (!funState.open) return;
-    if (e.key === "ArrowLeft" || e.key === "a") funState.player.targetX = Math.max(24, funState.player.targetX - 28);
-    if (e.key === "ArrowRight" || e.key === "d") funState.player.targetX = Math.min(316, funState.player.targetX + 28);
+  document.querySelectorAll(".card-surface").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      if (e.target?.closest?.("#map-box, .leaflet-container")) return;
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      card.style.setProperty("--mx", `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+    });
   });
-}
-window.openFunLounge = function openFunLounge() {
-  document.getElementById("fun-lounge-modal")?.classList.remove("hidden");
-  document.body.classList.add("gaming");
-  funState.open = true; funState.lastTs = 0;
-  bindFunCanvasControls();
-  resetFunGame();
-  cancelAnimationFrame(funState.rafId);
-  funState.rafId = requestAnimationFrame(funLoop);
-};
-window.closeFunLounge = function closeFunLounge() {
-  funState.open = false;
-  cancelAnimationFrame(funState.rafId);
-  document.body.classList.remove("gaming");
-  document.getElementById("fun-lounge-modal")?.classList.add("hidden");
-};
-window.restartFunGame = function restartFunGame() { resetFunGame(); };
-window.toggleFunMute = function toggleFunMute() { funState.muted = !funState.muted; storageSet(localStorage, FUN_MUTE_KEY, funState.muted ? "1" : "0"); syncFunHud(); };
-window.toggleFunPause = function toggleFunPause() { funState.paused = !funState.paused; syncFunHud(); };
-window.setFunDifficulty = function setFunDifficulty(diff) { if (!DIFF_CFG[diff]) return; funState.diff = diff; storageSet(localStorage, FUN_DIFF_KEY, diff); resetFunGame(); };
 
-/* ===== Co-op + Saga ===== */
-const coop = { code: "", role: "", seq: 0, timer: 0, unsub: null, last: 0 };
-const Saga = {
-  db: null,
-  open() {
-    return new Promise((res, rej) => {
-      if (this.db) return res(this.db);
-      const r = indexedDB.open("rsc_saga", 1);
-      r.onupgradeneeded = () => r.result.createObjectStore("saves", { keyPath: "id" });
-      r.onsuccess = () => { this.db = r.result; res(this.db); };
-      r.onerror = () => rej(r.error);
-    });
-  },
-  async put(id, data) {
-    const db = await this.open();
-    return new Promise((res, rej) => {
-      const tx = db.transaction("saves", "readwrite");
-      tx.objectStore("saves").put({ id, ...data, t: Date.now() });
-      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-    });
-  },
-  async all() {
-    const db = await this.open();
-    return new Promise((res) => {
-      const out = [];
-      const tx = db.transaction("saves", "readonly");
-      tx.objectStore("saves").openCursor().onsuccess = (e) => {
-        const c = e.target.result;
-        if (c) { out.push(c.value); c.continue(); } else res(out);
-      };
-    });
-  },
-  render() {
-    const sel = document.getElementById("saga-list");
-    if (!sel) return;
-    this.all().then((rows) => {
-      sel.innerHTML = `<option value="">— حفظ السلسلة —</option>` + rows.sort((a, b) => b.t - a.t).map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.id)} • ${r.score || 0}</option>`).join("");
-    }).catch(() => {});
-  },
-  async save() {
-    const id = prompt("اسم الحفظ:", `موجة-${funState.level || 1}`);
-    if (!id) return;
-    await this.put(id.trim(), { score: funState.score, level: funState.level, lives: funState.lives, diff: funState.diff });
-    this.render();
-    toast("تم حفظ السلسلة", "success");
-  },
-  async load() {
-    const id = document.getElementById("saga-list")?.value;
-    if (!id) return;
-    const rows = await this.all();
-    const row = rows.find((r) => r.id === id);
-    if (!row) return;
-    funState.diff = DIFF_CFG[row.diff] ? row.diff : "normal";
-    resetFunGame();
-    funState.score = Number(row.score || 0);
-    funState.level = Number(row.level || 1);
-    funState.lives = Number(row.lives || 3);
-    syncFunHud();
-    toast(`تم تحميل ${id}`, "info");
-  }
-};
-window.Saga = Saga;
-
-function ensureCoopUi() {
-  const playArea = document.getElementById("fun-play-area");
-  if (!playArea || document.getElementById("coop-bar")) return;
-  const bar = document.createElement("div");
-  bar.id = "coop-bar";
-  bar.innerHTML = `
-    <input id="coop-code" placeholder="كود الغرفة" maxlength="8" dir="ltr">
-    <button type="button" onclick="Coop.host()">إنشاء غرفة</button>
-    <button type="button" onclick="Coop.join()">دخول</button>
-    <div id="coop-info">لعب تعاوني: أنشئ غرفة أو أدخل كود صديقك</div>`;
-  playArea.appendChild(bar);
-
-  const saga = document.createElement("div");
-  saga.id = "saga";
-  saga.innerHTML = `
-    <select id="saga-list"><option value="">— حفظ السلسلة —</option></select>
-    <button type="button" onclick="Saga.save()">حفظ</button>
-    <button type="button" onclick="Saga.load()">تحميل</button>`;
-  playArea.appendChild(saga);
-  Saga.render();
-}
-function coopRef(code) { return window.doc(window.db, "coop_rooms", code); }
-function coopSend(data) {
-  if (!coop.code || !window.db || !window.setDoc) return Promise.resolve();
-  return window.setDoc(coopRef(coop.code), { ...data, role: coop.role, seq: ++coop.seq, at: Date.now() }, { merge: true }).catch(() => {});
-}
-function coopInfo(msg) { const el = document.getElementById("coop-info"); if (el) el.textContent = msg; }
-function coopListen(code) {
-  if (coop.unsub) { try { coop.unsub(); } catch (_) {} coop.unsub = null; }
-  coop.unsub = window.onSnapshot(coopRef(code), (snap) => {
-    if (!snap.exists()) return;
-    const d = snap.data();
-    if (d.role === coop.role || d.seq <= coop.last) return;
-    coop.last = d.seq;
-    if (d.type === "joined") coopInfo(`انضم الشريك • غرفة ${code}`);
-    if (d.type === "input" && coop.role === "host") funState.player.targetX = Math.max(24, Math.min(316, Number(d.x) || 170));
-    if (d.type === "snap" && coop.role === "guest") {
-      funState.score = Math.max(funState.score, Number(d.score || 0));
-      funState.level = Math.max(funState.level, Number(d.level || 1));
-      funState.lives = Number(d.lives ?? funState.lives);
-      if (d.over) {
-        funState.over = true;
-        const dict = I18N[currentLang] || I18N.ar;
-        document.getElementById("fun-3d-over-title").textContent = dict.gameOverTitle;
-        document.getElementById("fun-3d-over-stats").textContent = `${dict.hudScore}: ${funState.score} • ${dict.bestShort}: ${funState.best}`;
-        document.getElementById("fun-3d-overlay")?.classList.remove("hidden");
-      }
-      syncFunHud();
-    }
-  });
-}
-window.Coop = {
-  async host() {
-    await RSC_DB.ensureAuth();
-    const code = Math.random().toString(36).slice(2, 7).toUpperCase();
-    coop.code = code; coop.role = "host"; coop.seq = 0; coop.last = 0;
-    const inp = document.getElementById("coop-code"); if (inp) inp.value = code;
-    await coopSend({ type: "host", score: funState.score, level: funState.level });
-    coopListen(code);
-    clearInterval(coop.timer);
-    coop.timer = setInterval(() => {
-      if (!coop.open && !funState.open) return;
-      coopSend({ type: "snap", score: funState.score, level: funState.level, lives: funState.lives, over: funState.over });
-    }, 350);
-    coopInfo(`غرفة ${code} جاهزة — شارك الكود`);
-  },
-  async join() {
-    await RSC_DB.ensureAuth();
-    const code = (document.getElementById("coop-code")?.value || "").trim().toUpperCase();
-    if (!code) return toast("أدخل كود الغرفة", "error");
-    coop.code = code; coop.role = "guest"; coop.seq = 0; coop.last = 0;
-    coopListen(code);
-    await coopSend({ type: "joined" });
-    clearInterval(coop.timer);
-    coop.timer = setInterval(() => {
-      if (!funState.open) return;
-      coopSend({ type: "input", x: funState.player.targetX });
-    }, 120);
-    coopInfo(`متصل بالغرفة ${code}`);
-  }
-};
-
-/* ===== تحسينات البوابة (الخريطة، التشخيص، الصوت، الصور، البوابة الثلجية) ===== */
-function mapUrl(g) { return `https://maps.google.com/?q=${encodeURIComponent(g.lat)},${encodeURIComponent(g.lng)}`; }
-function setGate(open) {
-  const g = document.getElementById("gate"), f = document.getElementById("frost"), ui = document.getElementById("frost-ui");
-  if (!g) return;
-  if (open) {
-    g.classList.add("bye");
-    if (f) { f.style.opacity = "0"; f.style.pointerEvents = "none"; }
-    if (ui) ui.style.display = "none";
-    setTimeout(() => { g.remove(); f?.remove(); ui?.remove(); }, 500);
-  } else {
-    g.classList.remove("bye");
-  }
-}
-function frostGate() {
-  const c = document.getElementById("frost"), ui = document.getElementById("frost-ui");
-  if (!c || !ui) return;
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches) { setGate(true); return; }
-  const ctx = c.getContext("2d");
-  let w = 0, h = 0, cleared = 0, total = 1, down = false, done = false;
-  const r = 46, step = 28;
-  const paint = () => {
-    w = c.width = innerWidth; h = c.height = innerHeight;
-    const g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, "#e0f2fecc"); g.addColorStop(.5, "#bae6fdd9"); g.addColorStop(1, "#7dd3fccc");
-    ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#082f49"; ctx.textAlign = "center";
-    ctx.font = `900 ${Math.min(28, w / 14)}px Cairo,sans-serif`;
-    ctx.fillText("امسح الصقيع للدخول", w / 2, h * .42);
-    ctx.font = "700 14px Cairo,sans-serif";
-    ctx.fillText("اسحب بإصبعك أو اضغط دخول", w / 2, h * .42 + 34);
-    total = Math.max(1, Math.ceil(w / step) * Math.ceil(h / step)); cleared = 0;
-  };
-  const scratch = (x, y) => {
-    if (done) return;
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    cleared += Math.PI * r * r / (step * step) * .45;
-    if (cleared / total > .32) { done = true; setGate(true); }
-  };
-  paint();
-  addEventListener("resize", () => !done && paint());
-  c.addEventListener("pointerdown", (e) => { down = true; scratch(e.clientX, e.clientY); });
-  c.addEventListener("pointermove", (e) => down && scratch(e.clientX, e.clientY));
-  addEventListener("pointerup", () => { down = false; });
-  ui.querySelector("button").onclick = () => { done = true; setGate(true); };
-}
-function mountGate() {
-  if (sessionStorage.getItem("rsc_gate") || location.hash === "#skip") return;
-  sessionStorage.setItem("rsc_gate", "1");
-  const f = document.createElement("canvas"); f.id = "frost";
-  const ui = document.createElement("div"); ui.id = "frost-ui"; ui.innerHTML = `<button type="button">دخول مباشر</button>`;
-  const g = document.createElement("div"); g.id = "gate";
-  g.innerHTML = `<div class="in"><div style="font-size:12px;font-weight:900;opacity:.85">Red Sea Center • الغردقة</div><h2>التبريد واقف؟<br>فنيّنا يوصلك</h2><div class="grid-s"><button class="svc" data-s="تكييف سبليت / مركزي"><b>❄️</b>تكييف</button><button class="svc" data-s="غرفة تبريد / تجميد"><b>🧊</b>غرفة تبريد</button><button class="svc" data-s="ثلاجة عرض / مطبخ تجاري"><b>🏪</b>ثلاجة عرض</button><button class="svc" data-s="صانعة ثلج"><b>🥤</b>صانعة ثلج</button></div><button class="link" type="button">تصفح البوابة</button></div>`;
-  document.body.append(g, f, ui);
-  g.querySelectorAll(".svc").forEach((b) => b.onclick = () => { selectServiceAndFocus(b.dataset.s, "عاجل"); setGate(true); });
-  g.querySelector(".link").onclick = () => setGate(true);
-  frostGate();
-}
-
-function initEnhancements() {
-  const sp = document.createElement("div"); sp.id = "sp"; document.body.append(sp);
-  addEventListener("scroll", () => {
-    const h = document.documentElement.scrollHeight - innerHeight;
-    sp.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`;
-  }, { passive: true });
-
-  const form = document.getElementById("booking-form"), issue = document.getElementById("book-issue");
-  if (form && issue) {
-    const draft = storageGet(localStorage, DRAFT_ISSUE_KEY);
-    if (draft && !issue.value) issue.value = draft;
-    issue.addEventListener("input", () => storageSet(localStorage, DRAFT_ISSUE_KEY, issue.value));
-
-    const dx = document.createElement("div"); dx.id = "dx";
-    dx.innerHTML = `<b>تشخيص سريع</b> <small style="opacity:.75">اختار الأعراض</small><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button data-k="hot">هواء سخن</button><button data-k="ice">ثلج على المواسير</button><button data-k="noise">صوت / اهتزاز</button><button data-k="leak">تنقيط مياه</button><button data-k="off">فاصل كهرباء</button></div><ul style="list-style:none;padding:0;margin:0"></ul><div id="meter"><i></i></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="go" type="button">اعتماد التشخيص</button><button type="button" data-clear>مسح</button></div>`;
-    form.before(dx);
-    const RULES = {
-      hot: ["نقص فريون أو ضعف كفاءة الضاغط", "اتساخ الكوندنسر الخارجي"],
-      ice: ["انسداد الفلاتر أو ضعف حركة الهواء", "نقص شحنة التبريد"],
-      noise: ["تآكل رمان بلي المروحة أو ارتخاء القاعدة", "اهتزاز مواسير التبريد"],
-      leak: ["انسداد خرطوم الصرف أو ميل الحوض", "تجمد المبخر ثم ذوبانه"],
-      off: ["فصل الأوفرلود أو مشكلة في الكونتاكتور", "تذبذب الجهد الكهربائي"]
-    };
-    const picks = new Set(), checks = new Set();
-    const paintDx = () => {
-      const list = dx.querySelector("ul");
-      const items = [...picks].flatMap((k) => RULES[k] || []);
-      list.innerHTML = items.map((t, i) => `<li data-i="${i}"><input type="checkbox" ${checks.has(i) ? "checked" : ""}><span>${escapeHtml(t)}</span></li>`).join("");
-      list.querySelectorAll("li").forEach((li) => li.onclick = () => { const i = +li.dataset.i; checks.has(i) ? checks.delete(i) : checks.add(i); paintDx(); });
-      dx.querySelector("#meter i").style.width = (items.length ? checks.size / items.length * 100 : 0) + "%";
-    };
-    dx.querySelectorAll("button[data-k]").forEach((b) => b.onclick = () => {
-      const k = b.dataset.k, on = b.getAttribute("aria-pressed") === "true";
-      b.setAttribute("aria-pressed", !on); on ? picks.delete(k) : picks.add(k); checks.clear(); paintDx();
-    });
-    dx.querySelector("[data-clear]").onclick = () => { picks.clear(); checks.clear(); dx.querySelectorAll("[aria-pressed]").forEach((b) => b.setAttribute("aria-pressed", "false")); paintDx(); };
-    dx.querySelector(".go").onclick = () => {
-      const lines = [...dx.querySelectorAll("li input:checked")].map((i) => i.nextElementSibling.textContent);
-      issue.value = (issue.value ? issue.value + "\n" : "") + (lines.length ? "الفحص: " + lines.join("، ") : "الأعراض: " + [...picks].join(", "));
-      issue.dispatchEvent(new Event("input"));
-      issue.focus();
-      toast("تمت إضافة التشخيص", "success");
-    };
-
-    const voiceRow = document.createElement("div");
-    voiceRow.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:8px";
-    voiceRow.innerHTML = `<button type="button" id="mic" class="ui-ctrl px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold border border-slate-700"></button><button type="button" id="rec-audio-btn" class="ui-ctrl px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold border border-slate-700"></button>`;
-    const memoBox = document.createElement("div");
-    memoBox.id = "voice-memo-box";
-    memoBox.className = "hidden mt-2 flex items-center gap-2 text-xs";
-    issue.after(voiceRow, memoBox);
-
-    const mic = document.getElementById("mic"), recBtn = document.getElementById("rec-audio-btn");
-    let listening = false, rec = null, chunks = [], memoUrl = "";
-    syncMicButtonLabel = () => {
-      const d = I18N[currentLang] || I18N.ar;
-      if (mic) mic.textContent = listening ? d.micListening : d.micBtn;
-      if (recBtn) recBtn.textContent = (rec && rec.state === "recording") ? d.recAudioStop : d.recAudioBtn;
-    };
-    syncMicButtonLabel();
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR && mic) {
-      const r = new SR(); r.lang = "ar-EG"; r.interimResults = true;
-      r.onresult = (e) => { issue.value = [...e.results].map((x) => x[0].transcript).join(" "); issue.dispatchEvent(new Event("input")); };
-      r.onerror = (e) => { listening = false; mic.classList.remove("listening"); syncMicButtonLabel(); toast((I18N[currentLang] || I18N.ar).micNetwork, "info"); };
-      r.onend = () => { listening = false; mic.classList.remove("listening"); syncMicButtonLabel(); };
-      mic.onclick = () => { if (listening) r.stop(); else { listening = true; mic.classList.add("listening"); syncMicButtonLabel(); try { r.start(); } catch (_) {} } };
-    } else if (mic) {
-      mic.onclick = () => toast("المتصفح لا يدعم الإملاء الصوتي المباشر", "info");
-    }
-    if (navigator.mediaDevices?.getUserMedia && window.MediaRecorder && recBtn) {
-      recBtn.onclick = async () => {
-        if (rec && rec.state === "recording") { rec.stop(); return; }
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          chunks = []; rec = new MediaRecorder(stream);
-          rec.ondataavailable = (e) => chunks.push(e.data);
-          rec.onstop = () => {
-            stream.getTracks().forEach((t) => t.stop());
-            const blob = new Blob(chunks, { type: "audio/webm" });
-            if (memoUrl) URL.revokeObjectURL(memoUrl);
-            memoUrl = URL.createObjectURL(blob);
-            hasVoiceMemoAttached = true;
-            const d = I18N[currentLang] || I18N.ar;
-            memoBox.classList.remove("hidden");
-            memoBox.innerHTML = `<audio controls src="${memoUrl}" style="height:30px"></audio><button type="button" id="del-memo" class="px-2 py-1 rounded-lg bg-rose-600/20 text-rose-300 font-bold">${d.recAudioDelete}</button>`;
-            memoBox.querySelector("#del-memo").onclick = () => { hasVoiceMemoAttached = false; memoBox.classList.add("hidden"); memoBox.innerHTML = ""; };
-            syncMicButtonLabel();
-            toast(d.recAudioSaved, "success");
-          };
-          rec.start(); recBtn.classList.add("recording"); syncMicButtonLabel();
-        } catch (_) { toast("تعذر الوصول للميكروفون", "error"); }
-      };
-    }
-
-    const photoInput = document.createElement("input");
-    photoInput.type = "file"; photoInput.accept = "image/*"; photoInput.multiple = true; photoInput.className = "hidden";
-    const photoBtn = document.createElement("button");
-    photoBtn.type = "button"; photoBtn.className = "ui-ctrl mt-2 px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold border border-slate-700";
-    photoBtn.innerHTML = `<i class="fa-solid fa-camera ml-1"></i> إرفاق صور (حتى 3)`;
-    const photoPreview = document.createElement("div"); photoPreview.className = "flex gap-2 flex-wrap mt-2";
-    memoBox.after(photoBtn, photoInput, photoPreview);
-    photoBtn.onclick = () => photoInput.click();
-    photoInput.onchange = () => {
-      attachedPhotos = [...photoInput.files].slice(0, 3);
-      photoPreview.innerHTML = attachedPhotos.map((f) => `<span class="px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 text-[11px] font-bold">${escapeHtml(f.name)}</span>`).join("");
-    };
-
-    const locInput = document.getElementById("book-location");
-    if (locInput && window.L) {
-      const mapWrap = document.createElement("div");
-      mapWrap.className = "mt-2 space-y-1.5";
-      mapWrap.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="pin-loc" class="ui-ctrl px-3 py-1.5 rounded-xl bg-cyan-600/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold"><i class="fa-solid fa-location-dot ml-1"></i> تحديد موقعي على الخريطة</button><button type="button" id="clear-loc" class="hidden ui-ctrl px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold">مسح الموقع</button></div><div id="map" class="hidden" style="height:190px;border-radius:16px;overflow:hidden;border:1px solid rgba(56,189,248,.35)"></div>`;
-      locInput.parentElement.append(mapWrap);
-      let map, marker;
-      const clearBtn = mapWrap.querySelector("#clear-loc");
-      const place = (lat, lng) => {
-        window.__rscGeoCoords = { lat, lng };
-        clearBtn.classList.remove("hidden");
-        const mapEl = document.getElementById("map"); mapEl.classList.remove("hidden");
-        if (!map) {
-          map = L.map("map").setView([lat, lng], 15);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OSM" }).addTo(map);
-          marker = L.marker([lat, lng], { draggable: true }).addTo(map);
-          marker.on("dragend", () => { const p = marker.getLatLng(); place(p.lat, p.lng); });
-        } else { map.setView([lat, lng], 15); marker.setLatLng([lat, lng]); }
-        setTimeout(() => map.invalidateSize(), 120);
-      };
-      mapWrap.querySelector("#pin-loc").onclick = () => navigator.geolocation?.getCurrentPosition((p) => place(p.coords.latitude, p.coords.longitude), () => place(27.2579, 33.8116));
-      clearBtn.onclick = () => { window.__rscGeoCoords = null; clearBtn.classList.add("hidden"); document.getElementById("map")?.classList.add("hidden"); };
-    }
-  }
-
-  const dock = document.createElement("nav");
-  dock.id = "dock"; dock.className = "glass-card";
-  dock.innerHTML = `<button data-tab="book" class="on" onclick="switchTab('book')"><i class="fa-solid fa-plus"></i>حجز</button><button data-tab="track" onclick="switchTab('track')"><i class="fa-solid fa-magnifying-glass"></i>تتبع</button><button onclick="openFunLounge()"><i class="fa-solid fa-gamepad"></i>لعب</button><button onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i>مظهر</button><a href="https://wa.me/${DEFAULT_WHATSAPP}" target="_blank" rel="noopener noreferrer" style="text-align:center;font-size:10px;font-weight:800;padding:6px 0;color:#34d399"><i class="fa-brands fa-whatsapp" style="display:block;font-size:19px;margin-bottom:3px"></i>واتساب</a>`;
-  document.body.append(dock);
-
-  ensureCoopUi();
-  mountGate();
-}
+  if (window.__dbConnected) initClientApp();
+  else setTimeout(initClientApp, 4500);
+});
 
 window.ClientAppInit = {
-  dbReady() {
-    if (dbInitHandled) return;
-    dbInitHandled = true;
-    setDbStatusPill(true);
-    RSC_DB.fetchPublicWhatsapp().then((wa) => {
-      if (wa) {
-        const clean = normalizePhone(wa);
-        if (clean.length >= 9) {
-          publicWhatsapp = clean;
-          const hBtn = document.getElementById("whatsapp-header-btn"), fab = document.getElementById("wa-fab");
-          if (hBtn) hBtn.href = `https://wa.me/${clean}`;
-          if (fab) fab.href = `https://wa.me/${clean}`;
-        }
-      }
-    }).catch(() => {});
-    if (navigator.onLine && RSC_DB.getPendingQueue().length > 0) syncPendingOrders(false);
-  },
-  dbError() { setDbStatusPill(false); }
+  dbReady: () => { setDbStatusPill(true); initClientApp(); refreshLastTicketStatus(); },
+  dbError: () => { setDbStatusPill(false); initClientApp(); }
 };
-
-document.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = storageGet(localStorage, "rsc_theme", "dark");
-  document.documentElement.classList.toggle("dark", savedTheme !== "light");
-  applyThemeIcon();
-  applyLanguage(storageGet(localStorage, "rsc_lang", "ar") || "ar");
-  loadSavedProfile();
-  renderRecentTickets();
-  updatePendingBadge();
-  updateOnlineBanner();
-  initEnhancements();
-  refreshAutoWeather(false);
-
-  window.addEventListener("online", () => { updateOnlineBanner(); setDbStatusPill(Boolean(window.__dbConnected)); if (RSC_DB.getPendingQueue().length > 0) syncPendingOrders(false); });
-  window.addEventListener("offline", () => { updateOnlineBanner(); setDbStatusPill(false); });
-  window.addEventListener("beforeunload", () => { cleanupOrderListener(); cancelAnimationFrame(funState.rafId); clearInterval(coop.timer); });
-});
 </script>
 </body>
 </html>

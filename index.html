@@ -25,6 +25,7 @@ tailwind.config = {
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <!-- Firebase Auth + Firestore -->
 <script type="module">
@@ -293,18 +294,18 @@ html[dir=ltr] #track-result-card .bg-cyan-500 { transform-origin: left; }
 .toast.error { background: linear-gradient(135deg, #dc2626, #f43f5e); }
 .toast.info { background: linear-gradient(135deg, #0891b2, #0284c7); }
 
-#fun-game-canvas {
-  touch-action: none !important; -ms-touch-action: none !important; user-select: none; -webkit-user-select: none;
-  border: 2px solid rgba(56, 189, 248, 0.68); border-radius: 22px; display: block; width: 100%; max-width: 400px;
-  aspect-ratio: 340 / 360; height: auto; margin: 0 auto; background: #020617;
+#fun-stage-wrap {
+  position: relative; width: 100%; max-width: 400px; aspect-ratio: 340 / 360; margin: 0 auto;
+  border: 2px solid rgba(56, 189, 248, 0.68); border-radius: 22px; overflow: hidden; background: #020617;
   box-shadow: 0 24px 56px rgba(2, 132, 199, 0.42), 0 0 0 1px rgba(103, 232, 249, 0.18), inset 0 0 28px rgba(255, 255, 255, 0.08);
-  animation: canvasGlow 3.2s ease-in-out infinite;
 }
-@keyframes canvasGlow {
-  0%, 100% { box-shadow: 0 24px 56px rgba(2,132,199,.42), inset 0 0 28px rgba(255,255,255,.08); }
-  50% { box-shadow: 0 26px 70px rgba(34,211,238,.62), inset 0 0 38px rgba(255,255,255,.14); }
+#fun-game-canvas, #fun-3d-canvas {
+  touch-action: none !important; -ms-touch-action: none !important; user-select: none; -webkit-user-select: none;
+  display: block; width: 100%; height: 100%;
 }
-#fun-lounge-modal #fun-game-canvas { animation: none !important; box-shadow: 0 0 38px rgba(34,211,238,0.45); }
+#fun-3d-canvas { position: absolute; inset: 0; z-index: 2; }
+#fun-game-canvas { position: relative; z-index: 1; }
+#fun-lounge-modal #fun-stage-wrap { box-shadow: 0 0 38px rgba(34,211,238,0.45); }
 body.gaming .hero-orb, body.gaming .hero-snow, body.gaming .weather-fx-layer, body.gaming #wa-fab, body.gaming .cloud-sky::after, body.gaming .cloud-sky::before { display: none !important; }
 .diff-pill-active { background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%) !important; color: #ffffff !important; border-color: rgba(103, 232, 249, 0.9) !important; box-shadow: 0 8px 22px rgba(6, 182, 212, 0.4); }
 
@@ -483,7 +484,7 @@ html:not(.dark) #dx button[aria-pressed=true], html:not(.dark) #dx .go { backgro
     </div>
 
     <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-      <button type="button" onclick="openFunLounge()" title="حرب الحرارة: درع التبريد"
+      <button type="button" onclick="openFunLounge()" title="حرب الحرارة: درع التبريد 3D"
         class="ui-ctrl relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 transition">
         <i class="fa-solid fa-gamepad text-xs sm:text-sm"></i>
         <span id="pending-sync-badge" class="hidden -top-1 -right-1 absolute w-2.5 h-2.5 rounded-full bg-amber-400"></span>
@@ -550,7 +551,7 @@ html:not(.dark) #dx button[aria-pressed=true], html:not(.dark) #dx .go { backgro
         </button>
         <button type="button" onclick="openFunLounge()"
           class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition hover:-translate-y-0.5 shadow-lg shadow-emerald-600/20">
-          <i class="fa-solid fa-gamepad ml-1"></i> <span data-i18n="heroGameBtn">العب حرب الحرارة</span>
+          <i class="fa-solid fa-gamepad ml-1"></i> <span data-i18n="heroGameBtn">العب حرب الحرارة 3D</span>
         </button>
       </div>
       <div class="grid grid-cols-3 gap-2 pt-2 text-center text-[10px] sm:text-xs font-bold">
@@ -759,7 +760,7 @@ html:not(.dark) #dx button[aria-pressed=true], html:not(.dark) #dx .go { backgro
   <div class="glass-card rounded-3xl p-4 sm:p-5 w-full max-w-md space-y-3 border-cyan-500/40 max-h-[92dvh] overflow-y-auto">
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
-        <h3 id="fun-modal-title" class="font-black text-white text-sm sm:text-base flex items-center gap-2 truncate"><i class="fa-solid fa-gamepad text-cyan-500 shrink-0"></i> <span data-i18n="funTitle">حرب الحرارة: درع التبريد</span></h3>
+        <h3 id="fun-modal-title" class="font-black text-white text-sm sm:text-base flex items-center gap-2 truncate"><i class="fa-solid fa-gamepad text-cyan-500 shrink-0"></i> <span data-i18n="funTitle">حرب الحرارة: درع التبريد 3D</span></h3>
         <p id="fun-stage-subtitle" class="text-[11px] text-slate-400 mt-0.5 line-clamp-2" data-i18n="funSub">أسقط وحوش الحرارة وحافظ على التبريد</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -787,8 +788,11 @@ html:not(.dark) #dx button[aria-pressed=true], html:not(.dark) #dx .go { backgro
       </div>
 
       <div class="relative flex justify-center">
-        <canvas id="fun-game-canvas" width="340" height="360"></canvas>
-        <div id="fun-3d-overlay" class="hidden absolute inset-0 rounded-[22px] bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center space-y-3">
+        <div id="fun-stage-wrap">
+          <canvas id="fun-game-canvas" width="340" height="360"></canvas>
+          <canvas id="fun-3d-canvas"></canvas>
+        </div>
+        <div id="fun-3d-overlay" class="hidden absolute inset-0 z-10 rounded-[22px] bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center space-y-3">
           <div id="fun-3d-over-title" class="text-white font-black text-xl"></div>
           <div id="fun-3d-over-stats" class="text-cyan-300 font-bold text-sm"></div>
           <button type="button" onclick="restartFunGame()" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs shadow-lg transition" data-i18n="retryPlay">إعادة اللعب</button>
@@ -843,14 +847,14 @@ const I18N = {
     trackTitle: "تتبع حالة طلبك", trackSub: "أدخل كود الطلب ورقم الهاتف لعرض حالة الصيانة وتفاصيل الزيارة",
     prevOrders: "طلباتي السابقة:", refreshStatus: "تحديث الحالة", phTrackCode: "كود الطلب (RSC-482910)", phTrackPhone: "رقم الهاتف المسجل بالطلب", btnSearch: "بحث",
     editOrderTitle: "تعديل تفاصيل الطلب", saveChanges: "حفظ التعديلات", cancelBtn: "إلغاء",
-    funTitle: "حرب الحرارة: درع التبريد", funSub: "عبر الكواكب: أسقط وحوش الحرارة وحافظ على التبريد",
+    funTitle: "حرب الحرارة: درع التبريد 3D", funSub: "عبر الكواكب: أسقط وحوش الحرارة وحافظ على التبريد",
     funHint: "اسحب لتحريك السفينة (النار تلقائية). التقط ❄ فريون و⚡ نار سريعة و🛡 درع، وتجنب القناص والمفخخ والشبح!",
     diffLabel: "المستوى:", diffEasy: "هادئ", diffNormal: "متوسط", diffHyper: "سريع", bestShort: "أعلى",
     hudScore: "النقاط", hudLevel: "الموجة", hudLives: "المحاولات", heroBadge: "الغردقة • 16° الآن",
     heroTitle: "التبريد واقف؟ فنيّنا يوصلك بسرعة", heroSub: "احجز زيارة فني، تابع طلبك لحظة بلحظة، وتواصل معنا على واتساب — كل ده من مكان واحد.",
     step1T: "أرسل طلبك", step1S: "املأ البيانات في دقيقة", step2T: "تعيين الفني", step2S: "يصلك تحديث بالحالة",
     step3T: "التنفيذ", step3S: "الفني يعمل في موقعك", step4T: "الإنجاز والتقييم", step4S: "قيّم الخدمة بعد الانتهاء",
-    heroBookBtn: "احجز فني الآن", heroTrackBtn: "تتبع طلبي", heroGameBtn: "العب حرب الحرارة",
+    heroBookBtn: "احجز فني الآن", heroTrackBtn: "تتبع طلبي", heroGameBtn: "العب حرب الحرارة 3D",
     featFast: "استجابة سريعة", featTrack: "تتبع مباشر للطلب", featWa: "دعم واتساب",
     svcTag1: "تكييف", svcTitle1: "تكييف سبليت ومركزي", svcSub1: "شحن فريون وصيانة شاملة",
     svcTag2: "طوارئ", svcTitle2: "غرف تبريد وتجميد", svcSub2: "ضواغط وضبط درجات الحرارة",
@@ -883,14 +887,14 @@ const I18N = {
     trackTitle: "Track Your Request", trackSub: "Enter your order code and phone number to view service status",
     prevOrders: "Recent Orders:", refreshStatus: "Refresh Status", phTrackCode: "Order Code (RSC-482910)", phTrackPhone: "Phone number on order", btnSearch: "Search",
     editOrderTitle: "Edit Order Details", saveChanges: "Save Changes", cancelBtn: "Cancel",
-    funTitle: "Heat Invaders", funSub: "Blast heat monsters across the planets",
+    funTitle: "Heat Invaders 3D", funSub: "Blast heat monsters across the planets",
     funHint: "Drag to move (auto-fire). Grab ❄, ⚡ & 🛡, dodge snipers, bombers & ghosts!",
     diffLabel: "Pace:", diffEasy: "Chill", diffNormal: "Normal", diffHyper: "Fast", bestShort: "Best",
     hudScore: "Score", hudLevel: "Wave", hudLives: "Tries", heroBadge: "Hurghada • 16° Now",
     heroTitle: "Cooling down? Our tech reaches you fast", heroSub: "Book a technician, track your order live, and reach us on WhatsApp — all in one place.",
     step1T: "Send Request", step1S: "Fill the form in a minute", step2T: "Tech Assigned", step2S: "You get a status update",
     step3T: "On-site Work", step3S: "Technician is at your site", step4T: "Done & Rate", step4S: "Rate the service when finished",
-    heroBookBtn: "Book Technician Now", heroTrackBtn: "Track My Order", heroGameBtn: "Play Heat Invaders",
+    heroBookBtn: "Book Technician Now", heroTrackBtn: "Track My Order", heroGameBtn: "Play Heat Invaders 3D",
     featFast: "Fast Response", featTrack: "Live Order Tracking", featWa: "WhatsApp Support",
     svcTag1: "HVAC", svcTitle1: "Split & Central AC", svcSub1: "Gas recharge & full service",
     svcTag2: "Urgent", svcTitle2: "Cold & Freezer Rooms", svcSub2: "Compressors & temp control",
@@ -923,14 +927,14 @@ const I18N = {
     trackTitle: "Auftrag verfolgen", trackSub: "Code und Telefonnummer eingeben",
     prevOrders: "Letzte Aufträge:", refreshStatus: "Aktualisieren", phTrackCode: "Code (RSC-482910)", phTrackPhone: "Telefonnummer", btnSearch: "Suchen",
     editOrderTitle: "Auftrag bearbeiten", saveChanges: "Speichern", cancelBtn: "Abbrechen",
-    funTitle: "Hitze-Invasion", funSub: "Hitzegegner abwehren & Kälte sichern",
+    funTitle: "Hitze-Invasion 3D", funSub: "Hitzegegner abwehren & Kälte sichern",
     funHint: "Ziehen zum Steuern (Autofeuer). Sammle ❄, ⚡ und 🛡!",
     diffLabel: "Tempo:", diffEasy: "Ruhig", diffNormal: "Normal", diffHyper: "Schnell", bestShort: "Rekord",
     hudScore: "Punkte", hudLevel: "Welle", hudLives: "Versuche", heroBadge: "Hurghada • 16°",
     heroTitle: "Kühlung ausgefallen? Schnell vor Ort", heroSub: "Techniker buchen, Status live verfolgen und per WhatsApp schreiben.",
     step1T: "Anfrage", step1S: "In einer Minute", step2T: "Techniker", step2S: "Status-Update",
     step3T: "Einsatz", step3S: "Vor Ort aktiv", step4T: "Fertig", step4S: "Service bewerten",
-    heroBookBtn: "Jetzt buchen", heroTrackBtn: "Verfolgen", heroGameBtn: "Hitze-Invasion",
+    heroBookBtn: "Jetzt buchen", heroTrackBtn: "Verfolgen", heroGameBtn: "Hitze-Invasion 3D",
     featFast: "Schnell", featTrack: "Live-Tracking", featWa: "WhatsApp",
     svcTag1: "Klima", svcTitle1: "Split & Zentral", svcSub1: "Gas & Wartung",
     svcTag2: "Notfall", svcTitle2: "Kühlräume", svcSub2: "Kompressoren",
@@ -962,14 +966,14 @@ const I18N = {
     trackTitle: "Отслеживание", trackSub: "Введите код заявки и телефон",
     prevOrders: "Недавние:", refreshStatus: "Обновить", phTrackCode: "Код (RSC-482910)", phTrackPhone: "Телефон", btnSearch: "Найти",
     editOrderTitle: "Изменить заявку", saveChanges: "Сохранить", cancelBtn: "Отмена",
-    funTitle: "Тепловое вторжение", funSub: "Отбейте волны тепла",
+    funTitle: "Тепловое вторжение 3D", funSub: "Отбейте волны тепла",
     funHint: "Ведите корабль (огонь авто). Ловите ❄, ⚡ и 🛡!",
     diffLabel: "Темп:", diffEasy: "Лёгкий", diffNormal: "Средний", diffHyper: "Быстрый", bestShort: "Рекорд",
     hudScore: "Очки", hudLevel: "Волна", hudLives: "Жизни", heroBadge: "Хургада • 16°",
     heroTitle: "Нет холода? Мастер скоро приедет", heroSub: "Заявка, живой статус и WhatsApp в одном месте.",
     step1T: "Заявка", step1S: "За минуту", step2T: "Мастер", step2S: "Обновление",
     step3T: "Ремонт", step3S: "На объекте", step4T: "Готово", step4S: "Оценка",
-    heroBookBtn: "Вызвать мастера", heroTrackBtn: "Статус", heroGameBtn: "Играть",
+    heroBookBtn: "Вызвать мастера", heroTrackBtn: "Статус", heroGameBtn: "Играть 3D",
     featFast: "Быстро", featTrack: "Онлайн-статус", featWa: "WhatsApp",
     svcTag1: "ОВК", svcTitle1: "Сплит и центр", svcSub1: "Заправка и сервис",
     svcTag2: "Срочно", svcTitle2: "Камеры холода", svcSub2: "Компрессоры",
@@ -2002,7 +2006,7 @@ function stepFun(dt) {
   s.shake = Math.max(0, s.shake - dt); s.flash = Math.max(0, s.flash - dt * 1.6);
 }
 function drawFun() {
-  const c = funCtx, s = funState; if (!c) return;
+  const c = funCtx, s = funState; if (!c || !s) return;
   c.fillStyle = "#020617"; c.fillRect(0, 0, 340, 360);
 }
 function showFunOver() {
@@ -2021,13 +2025,13 @@ function funLoop(ts) {
   if (funState.over) { showFunOver(); return; }
   funAnimId = requestAnimationFrame(funLoop);
 }
-function funCoordX(e) { const canvas = document.getElementById("fun-game-canvas"); if (!canvas) return 170; const rect = canvas.getBoundingClientRect(); return ((e.clientX - rect.left) / Math.max(1, rect.width)) * 340; }
+function funCoordX(e) { const stage = document.getElementById("fun-stage-wrap") || document.getElementById("fun-game-canvas"); if (!stage) return 170; const rect = stage.getBoundingClientRect(); return ((e.clientX - rect.left) / Math.max(1, rect.width)) * 340; }
 function onFunPointerDown(e) {
   if (!funState || funState.over || funPaused) return;
   if (e.cancelable) e.preventDefault();
   tone([200], "sine", 0.01, 0.0001, 0);
   funState.drag = true; funState.pointerId = e.pointerId; funState.tx = Math.max(20, Math.min(320, funCoordX(e)));
-  try { document.getElementById("fun-game-canvas")?.setPointerCapture(e.pointerId); } catch (_) {}
+  try { (document.getElementById("fun-3d-canvas") || document.getElementById("fun-game-canvas"))?.setPointerCapture(e.pointerId); } catch (_) {}
 }
 function onFunPointerMove(e) {
   if (!funState || funState.over || funPaused) return;
@@ -2039,7 +2043,7 @@ function onFunPointerMove(e) {
 function onFunPointerUp(e) {
   if (!funState) return;
   if (funState.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== funState.pointerId) return;
-  try { document.getElementById("fun-game-canvas")?.releasePointerCapture(funState.pointerId); } catch (_) {}
+  try { (document.getElementById("fun-3d-canvas") || document.getElementById("fun-game-canvas"))?.releasePointerCapture(funState.pointerId); } catch (_) {}
   funState.drag = false; funState.pointerId = null;
 }
 
@@ -2515,286 +2519,388 @@ function initUpgradeSuite() {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", window.mountFunExtras); else window.mountFunExtras();
 })();
 
-/* ===== رسومات اللعبة (وضوح كامل للشخصيات والسفينة والزعيم) ===== */
+/* ===== محرك Three.js 3D حقيقي للعبة «حرب الحرارة» + شريط طاقة الزعيم + دخول الكواكب ===== */
 (() => {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, TAU = Math.PI * 2;
-  const sprite = (w, h, fn) => { const k = document.createElement("canvas"); k.width = w * 2; k.height = h * 2; const c = k.getContext("2d"); c.scale(2, 2); c.translate(w / 2, h / 2); fn(c); return k; };
-  const circle = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
-  const poly = (c, p, f) => { c.fillStyle = f; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
-  const grad = (c, r, a, b) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
-  const glow = (rgb) => sprite(64, 64, (c) => circle(c, 0, 0, 32, grad(c, 32, `rgba(${rgb},0.78)`, `rgba(${rgb},0)`)));
-  const FIRE = glow("255,140,30"), ICE = glow("60,220,255"), GOLD = glow("255,230,110"), PINK = glow("240,90,200"), EMERALD = glow("52,211,153"), VIOLET = glow("168,85,247");
-  const ball = (c, x, y, r, hi, mid, lo) => { const g = c.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.08, x, y, r); g.addColorStop(0, hi); g.addColorStop(0.5, mid); g.addColorStop(1, lo); circle(c, x, y, r, g); };
-  const flame = (mid, lo, eye) => sprite(48, 48, (c) => {
-    for (const d of [-1, 1]) { poly(c, [d * 4, -10, d * 15, -21, d * 13, -3], "#fbbf24"); poly(c, [d * 10, -8, d * 15, -21, d * 13, -3], "#b45309"); }
-    ball(c, 0, 2, 15.5, "#fff7c2", mid, lo);
-    c.strokeStyle = "rgba(2,6,23,0.9)"; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 2, 15.5, 0, TAU); c.stroke();
-    for (const d of [-1, 1]) { ball(c, d * 5.5, 0, 4.3, "#fff", "#e2e8f0", "#64748b"); circle(c, d * 4.8, 1, 2.1, eye); poly(c, [d * 11.5, -7, d * 1, -2, d * 11.5, -4], "#1a0404"); }
-    poly(c, [-7.5, 8.5, -3.5, 13.5, 0, 9.5, 3.5, 13.5, 7.5, 8.5], "#1a0404");
-    circle(c, -6, -7, 2.6, "rgba(255,255,255,.78)");
-  });
-  const SPRITES = {
-    grunt:  flame("#f43f5e", "#5b0a1c", "#111"),
-    zig:    flame("#f59e0b", "#78350f", "#451a03"),
-    sniper: flame("#ec4899", "#500724", "#fef08a"),
-    healer: flame("#10b981", "#064e3b", "#ecfdf5"),
-    ghost:  flame("#a855f7", "#23104f", "#f3e8ff"),
-    bomber: flame("#fb923c", "#7c2d12", "#fef08a"),
-    tank:   flame("#94a3b8", "#1e293b", "#fef08a"),
-    split:  flame("#eab308", "#713f12", "#111")
-  };
-  const BOSS = sprite(108, 96, (c) => {
-    const hex = [-38, -26, 38, -26, 46, 14, 24, 34, -24, 34, -46, 14];
-    for (let d = 9; d > 0; d--) poly(c, hex.map((v, i) => (i % 2 ? v + d : v)), "#020617");
-    const g = c.createLinearGradient(-40, -30, 40, 36); g.addColorStop(0, "#e2e8f0"); g.addColorStop(0.45, "#475569"); g.addColorStop(1, "#0f172a"); poly(c, hex, g);
-    c.strokeStyle = "#fb923c"; c.lineWidth = 2; c.beginPath(); c.moveTo(hex[0], hex[1]); for (let i = 2; i < hex.length; i += 2) c.lineTo(hex[i], hex[i + 1]); c.closePath(); c.stroke();
-    for (const d of [-1, 1]) { poly(c, [d * 38, -20, d * 48, -46, d * 22, -28], "#fb923c"); poly(c, [d * 34, -27, d * 48, -46, d * 22, -28], "#9a3412"); ball(c, d * 36, 14, 7, "#e2e8f0", "#64748b", "#0f172a"); poly(c, [d * 28, -16, d * 7, -8, d * 24, -3], "#fde047"); }
-    circle(c, 0, 9, 20, "#020617"); ball(c, 0, 9, 16.5, "#fffbe6", "#f97316", "#7f1d1d");
-  });
-  const SHIP = sprite(52, 56, (c) => {
-    poly(c, [0, -2, 23, 17, 21, 24, 0, 17, -21, 24, -23, 17], "#082f49");
-    poly(c, [0, -8, -23, 16, 0, 12], "#38bdf8"); poly(c, [0, -8, 23, 16, 0, 12], "#0369a1");
-    poly(c, [0, -25, -10, 13, 0, 20], "#f8fafc"); poly(c, [0, -25, 10, 13, 0, 20], "#64a8d8");
-    c.strokeStyle = "rgba(224,242,254,0.9)"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -25); c.lineTo(23, 17); c.lineTo(0, 17); c.lineTo(-23, 17); c.closePath(); c.stroke();
-    ball(c, 0, -3, 5.8, "#fff", "#22d3ee", "#0c4a6e");
-    ball(c, -19, 17, 3.8, "#fff", "#f472b6", "#831843"); ball(c, 19, 17, 3.8, "#fff", "#a3e635", "#365314");
-  });
-  const bgCache = {};
-  const background = (mode, tint) => (bgCache[mode] ||= sprite(340, 360, (c) => {
-    const palettes = {
-      neon:   ["#030712", "#0b2a4a"],
-      storm:  ["#071324", "#164e63"],
-      magma:  ["#1a0707", "#7c2d12"],
-      aurora: ["#09051a", "#3b0764"],
-      cyber:  ["#02131a", "#0f766e"],
-      sand:   ["#1c1108", "#78350f"]
-    };
-    const [top, bot] = palettes[mode] || palettes.neon;
-    const g = c.createLinearGradient(0, -180, 0, 180); g.addColorStop(0, top); g.addColorStop(1, bot);
-    c.fillStyle = g; c.fillRect(-170, -180, 340, 360);
-    c.globalAlpha = 0.25; for (const [x, y, r] of [[-90, -70, 150], [110, 40, 170]]) { c.save(); c.translate(x, y); circle(c, 0, 0, r, grad(c, r, tint, "transparent")); c.restore(); }
-    c.globalAlpha = 0.78; for (let i = 0; i < 11; i++) { const h = 16 + (i * 29) % 40; c.fillStyle = "#020617"; c.fillRect(-170 + i * 32, 180 - h, 27, h); c.fillStyle = tint; c.fillRect(-162 + i * 32, 186 - h, 3, 3); }
-  }));
+  const THREE_OK = Boolean(window.THREE);
+  const canvas3d = document.getElementById("fun-3d-canvas");
+  const canvas2d = document.getElementById("fun-game-canvas");
+  let renderer = null, scene = null, camera = null, ready3d = false;
+  let shipGroup = null, shieldMesh = null, planetGroup = null, planetRing = null, warpRing = null, starPoints = null;
+  let bossHpGroup = null, bossHpFill = null, bossHpMat = null;
+  let lastPlanetKey = "", planetIntro = 0;
+  const enemyMeshes = new Map(), bulletMeshes = [], ebMeshes = [], dropMeshes = [], burstMeshes = [];
 
-  const drawClearSprite = (c, img, x, y, w, h, shadowColor = "rgba(2,6,23,0.95)") => {
-    c.save();
-    c.globalCompositeOperation = "source-over";
-    c.shadowColor = shadowColor;
-    c.shadowBlur = 9;
-    c.drawImage(img, x - w / 2, y - h / 2, w, h);
-    c.restore();
+  const WORLD_W = 18, WORLD_H = 19.5;
+  const to3X = (x) => ((x / 340) - 0.5) * WORLD_W;
+  const to3Y = (y) => (0.5 - (y / 360)) * WORLD_H;
+
+  const KIND_COLORS = {
+    grunt:  0xf43f5e,
+    zig:    0xf59e0b,
+    sniper: 0xec4899,
+    healer: 0x10b981,
+    ghost:  0xa855f7,
+    bomber: 0xfb923c,
+    tank:   0x94a3b8,
+    split:  0xeab308,
+    boss:   0xff5722
   };
 
-  let booms = [], bits = [], last = 0, px = 170, tilt = 0;
-  const baseKill = window.killEnemy, baseStart = window.startFun, baseClose = window.closeFunLounge;
+  function init3D() {
+    if (!THREE_OK || !canvas3d || ready3d) return false;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas3d, alpha: true, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(340, 360, false);
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(48, 340 / 360, 0.1, 140);
+      camera.position.set(0, -2.6, 20.5);
+      camera.lookAt(0, 0.8, 0);
+
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
+
+      const keyLight = new THREE.DirectionalLight(0x67e8f9, 1.35);
+      keyLight.position.set(8, 12, 16);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.PointLight(0xf97316, 1.2, 45);
+      rimLight.position.set(-8, 6, 8);
+      scene.add(rimLight);
+
+      // نجوم 3D
+      const starCount = 180;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        starPos[i * 3] = (Math.random() - 0.5) * 34;
+        starPos[i * 3 + 1] = (Math.random() - 0.5) * 34;
+        starPos[i * 3 + 2] = -6 - Math.random() * 26;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+      starPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.22, transparent: true, opacity: 0.85 }));
+      scene.add(starPoints);
+
+      // كوكب 3D بحلقة + حلقة دخول الموجة
+      planetGroup = new THREE.Group();
+      const pMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(2.6, 28, 28),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.55, metalness: 0.2 })
+      );
+      planetRing = new THREE.Mesh(
+        new THREE.TorusGeometry(4.1, 0.14, 12, 48),
+        new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 })
+      );
+      planetRing.rotation.x = Math.PI * 0.36;
+      planetGroup.add(pMesh, planetRing);
+      planetGroup.position.set(5.2, 4.4, -9);
+      scene.add(planetGroup);
+
+      warpRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.4, 1.85, 48),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0, side: THREE.DoubleSide })
+      );
+      warpRing.position.set(0, 1.2, -2);
+      scene.add(warpRing);
+
+      // شريط طاقة عائم 3D فوق الزعيم
+      bossHpGroup = new THREE.Group();
+      const bgBar = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.6, 0.52),
+        new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+      );
+      bgBar.position.z = -0.02;
+      bossHpMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
+      bossHpFill = new THREE.Mesh(new THREE.PlaneGeometry(5.36, 0.32), bossHpMat);
+      bossHpGroup.add(bgBar, bossHpFill);
+      bossHpGroup.visible = false;
+      scene.add(bossHpGroup);
+
+      // سفينة التبريد 3D
+      shipGroup = new THREE.Group();
+      const hull = new THREE.Mesh(
+        new THREE.ConeGeometry(0.95, 2.5, 6),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x0284c7, emissiveIntensity: 0.35, metalness: 0.45, roughness: 0.25 })
+      );
+      const wings = new THREE.Mesh(
+        new THREE.BoxGeometry(2.9, 0.22, 0.7),
+        new THREE.MeshStandardMaterial({ color: 0x06b6d4, metalness: 0.5, roughness: 0.3 })
+      );
+      wings.position.set(0, -0.45, 0);
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.38, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+      );
+      core.position.set(0, 0.1, 0.55);
+      shieldMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.85, 20, 20),
+        new THREE.MeshBasicMaterial({ color: 0x67e8f9, wireframe: true, transparent: true, opacity: 0.42 })
+      );
+      shieldMesh.visible = false;
+      shipGroup.add(hull, wings, core, shieldMesh);
+      scene.add(shipGroup);
+
+      ready3d = true;
+      if (canvas2d) canvas2d.style.opacity = "0.18";
+      return true;
+    } catch (_) {
+      ready3d = false;
+      if (canvas3d) canvas3d.style.display = "none";
+      if (canvas2d) canvas2d.style.opacity = "1";
+      return false;
+    }
+  }
+
+  function makeEnemyMesh(e) {
+    const color = KIND_COLORS[e.kind] || KIND_COLORS.grunt;
+    const isBoss = e.type === "boss";
+    const geo = isBoss
+      ? new THREE.DodecahedronGeometry(1.95, 1)
+      : e.kind === "tank"
+        ? new THREE.BoxGeometry(1.45, 1.45, 1.45)
+        : new THREE.OctahedronGeometry(isBoss ? 1.9 : 0.88, 1);
+    const mat = new THREE.MeshStandardMaterial({
+      color, emissive: color, emissiveIntensity: 0.25, roughness: 0.35, metalness: 0.25, transparent: true, opacity: 1
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    scene.add(mesh);
+    return mesh;
+  }
+
+  function syncPool(pool, count, factory) {
+    while (pool.length < count) { const m = factory(); scene.add(m); pool.push(m); }
+    for (let i = 0; i < pool.length; i++) pool[i].visible = i < count;
+  }
+
+  function clearMeshes() {
+    if (!scene) return;
+    enemyMeshes.forEach((m) => scene.remove(m));
+    enemyMeshes.clear();
+    [bulletMeshes, ebMeshes, dropMeshes, burstMeshes].forEach((arr) => {
+      while (arr.length) { const m = arr.pop(); scene.remove(m); }
+    });
+    if (bossHpGroup) bossHpGroup.visible = false;
+    lastPlanetKey = "";
+    planetIntro = 0;
+  }
+
+  const baseStart = window.startFun;
+  const baseClose = window.closeFunLounge;
+  const baseKill = window.killEnemy;
+
+  window.startFun = () => {
+    baseStart();
+    if (init3D()) clearMeshes();
+  };
+
+  window.closeFunLounge = () => {
+    clearMeshes();
+    baseClose();
+  };
 
   window.killEnemy = (e, silent) => {
     const had = funState?.enemies.includes(e);
     baseKill(e, silent);
-    if (!had || !funState || funState.enemies.includes(e)) return;
-    const big = e.type === "boss";
-    booms.push({ x: e.x, y: e.y, t: 0, size: big ? 280 : 88 });
-    for (let i = 0; i < (big ? 58 : 14) && bits.length < 130; i++) {
-      const a = Math.random() * TAU, v = 55 + Math.random() * 200;
-      bits.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0.65, img: i % 3 ? GOLD : FIRE });
+    if (!ready3d || !had || !funState || funState.enemies.includes(e)) return;
+    const count = e.type === "boss" ? 18 : 7;
+    const col = KIND_COLORS[e.kind] || 0xfbbf24;
+    for (let i = 0; i < count && burstMeshes.length < 64; i++) {
+      const m = new THREE.Mesh(
+        new THREE.TetrahedronGeometry(e.type === "boss" ? 0.45 : 0.25, 0),
+        new THREE.MeshBasicMaterial({ color: i % 2 ? col : 0xfef08a })
+      );
+      m.position.set(to3X(e.x), to3Y(e.y), 0.5);
+      m.userData = { vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, vz: (Math.random() - 0.2) * 0.25, life: 0.55 };
+      scene.add(m);
+      burstMeshes.push(m);
     }
   };
 
-  window.startFun = () => {
-    booms = []; bits = []; last = 0; px = 170; tilt = 0;
-    document.body.classList.add("gaming");
-    baseStart();
-    if (funCtx?.canvas) {
-      const k = funCtx.canvas;
-      funDpr = Math.min(devicePixelRatio || 1, 2);
-      k.width = 340 * funDpr; k.height = 360 * funDpr;
-      funCtx.setTransform(funDpr, 0, 0, funDpr, 0, 0);
-    }
-  };
-
-  window.closeFunLounge = () => {
-    booms = []; bits = [];
-    document.body.classList.remove("gaming");
-    baseClose();
-  };
-
+  const origDraw = window.drawFun;
   window.drawFun = () => {
-    const c = funCtx, s = funState; if (!c || !s) return;
-    const now = performance.now(), dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    const t = s.time, st = planetOf(s.wave);
-    const put = (img, x, y, w, h = w) => c.drawImage(img, x - w / 2, y - h / 2, w, h);
-    c.setTransform(funDpr, 0, 0, funDpr, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
-    c.save();
-    if (s.shake > 0 && !calm) c.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
-    c.drawImage(background(st.mode, st.tint), -6, -6, 352, 372);
+    if (typeof origDraw === "function") origDraw();
+    const s = funState;
+    if (!s) return;
+    if (!ready3d && !init3D()) return;
 
-    if (st.mode === "aurora") {
-      c.save(); c.globalCompositeOperation = "lighter";
-      const ag = c.createLinearGradient(0, 10, 340, 140);
-      ag.addColorStop(0, "rgba(192,132,252,0.02)"); ag.addColorStop(0.5, "rgba(34,211,238,0.20)"); ag.addColorStop(1, "rgba(244,114,182,0.02)");
-      c.fillStyle = ag; c.beginPath(); c.moveTo(0, 90);
-      for (let x = 0; x <= 340; x += 20) c.lineTo(x, 68 + Math.sin(t * 2 + x * 0.03) * 24);
-      c.lineTo(340, 160); c.lineTo(0, 160); c.closePath(); c.fill(); c.restore();
+    const st = planetOf(s.wave);
+    const planetKey = `${st.n}-${Math.floor(Math.max(0, s.wave - 1) / 3)}`;
+    if (planetKey !== lastPlanetKey && s.wave > 0) {
+      lastPlanetKey = planetKey;
+      planetIntro = 1.0;
+      if (planetGroup) {
+        planetGroup.children[0].material.color.set(st.tint);
+        if (planetRing) planetRing.material.color.set(st.tint);
+        planetGroup.position.set(0, 6.5, -24);
+        planetGroup.scale.setScalar(0.35);
+      }
+      if (warpRing) {
+        warpRing.material.color.set(st.tint);
+        warpRing.scale.setScalar(0.35);
+        warpRing.material.opacity = 0.85;
+      }
     }
 
-    const P = s.planet || st, pxp = 264 + Math.sin(t * 0.16) * 9, pyp = 84 + Math.cos(t * 0.12) * 6, pr = 44;
-    const pg = c.createRadialGradient(pxp - 14, pyp - 15, 4, pxp, pyp, pr);
-    pg.addColorStop(0, `hsl(${P.hue} 88% 72%)`); pg.addColorStop(0.55, `hsl(${P.hue} 72% 42%)`); pg.addColorStop(1, `hsl(${P.hue} 64% 16%)`);
-    c.globalAlpha = 0.94; circle(c, pxp, pyp, pr, pg);
-    c.globalAlpha = 0.35; c.fillStyle = `hsl(${P.hue} 85% 82%)`;
-    c.beginPath(); c.ellipse(pxp, pyp - 10, pr * 0.8, 8, -0.15, 0, TAU); c.fill();
-    c.globalAlpha = 1;
-    if (P.ring) { c.save(); c.translate(pxp, pyp); c.rotate(-0.32); c.strokeStyle = `hsla(${P.hue},88%,72%,.58)`; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 0, pr * 1.55, pr * 0.42, 0, 0, TAU); c.stroke(); c.restore(); }
-    for (let m = 0; m < (P.moons || 0); m++) { const ma = t * 0.65 + m * (TAU / Math.max(1, P.moons)); circle(c, pxp + Math.cos(ma) * (pr + 14 + m * 6), pyp + Math.sin(ma) * (pr * 0.6 + 8), 2.4, "rgba(226,232,240,.88)"); }
-
-    c.fillStyle = "#cffafe"; for (const p of s.stars) { c.globalAlpha = 0.35 + p.r / 3; c.fillRect(p.x, p.y, p.r, p.r * (1.2 + p.s / 50)); }
-    c.globalAlpha = 1;
-
-    for (const p of s.pulses) {
-      c.save(); c.globalAlpha = Math.max(0, p.life * 1.9); c.strokeStyle = p.color; c.lineWidth = 2.6;
-      c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU); c.stroke(); c.restore();
+    if (planetGroup) {
+      planetGroup.rotation.y = s.time * 0.35;
+      if (planetIntro > 0) {
+        planetIntro = Math.max(0, planetIntro - 0.018);
+        const t = 1 - planetIntro;
+        planetGroup.position.x = THREE.MathUtils.lerp(0, 5.2, t);
+        planetGroup.position.y = THREE.MathUtils.lerp(6.5, 4.4, t);
+        planetGroup.position.z = THREE.MathUtils.lerp(-24, -9, t);
+        planetGroup.scale.setScalar(THREE.MathUtils.lerp(0.35, 1, t));
+      }
+    }
+    if (warpRing && warpRing.material.opacity > 0.01) {
+      warpRing.scale.multiplyScalar(1.06);
+      warpRing.material.opacity = Math.max(0, warpRing.material.opacity - 0.022);
     }
 
-    for (const d of s.drops) {
-      const col = d.type === "shield" ? "#38bdf8" : d.type === "rapid" ? "#fde047" : d.type === "bomb" ? "#e0f2fe" : "#22d3ee";
-      const ic = d.type === "shield" ? "🛡" : d.type === "rapid" ? "⚡" : d.type === "bomb" ? "💣" : "❄";
-      c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.72; put(ICE, d.x, d.y, 38); c.restore();
-      c.save(); c.globalCompositeOperation = "source-over"; c.fillStyle = "#082f49"; c.strokeStyle = col; c.lineWidth = 2;
-      c.beginPath(); c.arc(d.x, d.y, 13, 0, TAU); c.fill(); c.stroke();
-      c.fillStyle = "#fff"; c.font = "900 13px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(ic, d.x, d.y + 1); c.restore();
+    if (starPoints) starPoints.rotation.z = s.time * 0.025;
+
+    if (shipGroup) {
+      shipGroup.position.set(to3X(s.x) + (s.shake > 0 ? (Math.random() - 0.5) * 0.4 : 0), to3Y(306), 0.8);
+      shipGroup.rotation.z = (s.tx - s.x) * -0.008;
+      shipGroup.rotation.x = 0.28;
+      shipGroup.visible = s.inv <= 0 || Math.floor(s.time * 20) % 2 === 0;
+      if (shieldMesh) { shieldMesh.visible = s.shield > 0; shieldMesh.rotation.y += 0.05; }
     }
 
+    let bossObj = null;
+    const activeIds = new Set();
     for (const e of s.enemies) {
-      if (e.hidden) { c.save(); c.globalAlpha = 0.24; circle(c, e.x, e.y, e.r * 0.6, "#c084fc"); c.restore(); continue; }
-      const pulse = 1 + Math.sin(t * 9 + e.x) * 0.04;
-      if (e.type === "boss") {
-        c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.42; put(FIRE, e.x, e.y, 150 * pulse); c.restore();
-        drawClearSprite(c, BOSS, e.x, e.y, 118 * pulse, 106 * pulse, "rgba(0,0,0,0.95)");
-        c.fillStyle = "#020617"; c.fillRect(e.x - 36, e.y - 54, 72, 7);
-        c.fillStyle = "#fb7185"; c.fillRect(e.x - 35, e.y - 53, 70 * Math.max(0, e.hp / e.max), 5);
-        c.strokeStyle = "rgba(255,255,255,0.45)"; c.lineWidth = 1; c.strokeRect(e.x - 36, e.y - 54, 72, 7);
+      activeIds.add(e);
+      if (e.type === "boss") bossObj = e;
+      let mesh = enemyMeshes.get(e);
+      if (!mesh) { mesh = makeEnemyMesh(e); enemyMeshes.set(e, mesh); }
+      mesh.position.set(to3X(e.x), to3Y(e.y), e.type === "boss" ? 1.4 : 0.4);
+      mesh.rotation.y = s.time * (e.type === "boss" ? 1.4 : 2.3) + (e.phase || 0);
+      mesh.rotation.x = Math.sin(s.time * 2 + (e.phase || 0)) * 0.4;
+      mesh.material.opacity = e.hidden ? 0.16 : 1;
+      mesh.material.emissiveIntensity = e.flash > 0 ? 1.4 : 0.28;
+    }
+    enemyMeshes.forEach((mesh, e) => {
+      if (!activeIds.has(e)) { scene.remove(mesh); enemyMeshes.delete(e); }
+    });
+
+    // تحديث شريط طاقة الزعيم العائم 3D
+    if (bossHpGroup && bossHpFill && bossHpMat) {
+      if (bossObj && bossObj.max > 0) {
+        const ratio = Math.max(0.01, Math.min(1, bossObj.hp / bossObj.max));
+        bossHpGroup.visible = true;
+        bossHpGroup.position.set(to3X(bossObj.x), to3Y(bossObj.y - 46), 2.1);
+        bossHpFill.scale.x = ratio;
+        bossHpFill.position.x = -(1 - ratio) * 2.68;
+        const pulse = bossObj.flash > 0 ? 1.25 : 1;
+        bossHpGroup.scale.set(pulse, pulse, 1);
+        bossHpMat.color.setHex(ratio > 0.5 ? 0x22c55e : ratio > 0.25 ? 0xf59e0b : 0xef4444);
       } else {
-        const sp = SPRITES[e.kind] || SPRITES.grunt;
-        const glowSp = e.kind === "healer" ? EMERALD : e.kind === "ghost" ? VIOLET : (e.kind === "sniper" ? PINK : FIRE);
-        c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.34; put(glowSp, e.x, e.y, e.r * 2.8); c.restore();
-        drawClearSprite(c, sp, e.x, e.y, (e.r * 2.8) * pulse, (e.r * 2.8) * pulse, "rgba(2,6,23,0.96)");
-        if (e.hp > 1 && e.max > 1) {
-          c.fillStyle = "rgba(2,6,23,0.85)"; c.fillRect(e.x - 14, e.y - e.r - 8, 28, 3.5);
-          c.fillStyle = e.kind === "healer" ? "#34d399" : "#fbbf24"; c.fillRect(e.x - 14, e.y - e.r - 8, 28 * Math.max(0, e.hp / e.max), 3.5);
-        }
-      }
-      if (e.flash > 0) { c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = Math.min(0.65, e.flash * 0.65); circle(c, e.x, e.y, e.r * 1.15, "#fff"); c.restore(); }
-    }
-
-    c.save(); c.globalCompositeOperation = "lighter";
-    for (const b of s.bullets) { put(ICE, b.x, b.y, 26); c.fillStyle = "#ecfeff"; c.fillRect(b.x - 2.2, b.y - 11, 4.4, 22); }
-    for (const b of s.eb) {
-      const isSnipe = b.kind === "snipe", isEmber = b.kind === "ember";
-      put(isSnipe ? PINK : isEmber ? GOLD : FIRE, b.x, b.y, isSnipe ? 24 : 20);
-      circle(c, b.x, b.y, isSnipe ? 4.8 : 4.2, isSnipe ? "#f472b6" : "#fde047");
-    }
-    c.restore();
-
-    tilt += ((s.x - px) * 0.03 - tilt) * Math.min(1, dt * 16); px = s.x;
-    c.save(); c.translate(s.x, 306); c.rotate(tilt);
-    if (s.inv <= 0 || Math.floor(t * 20) % 2) {
-      const fl = 14 + Math.sin(t * 36) * 5 + (s.rapid > 0 ? 7 : 0);
-      c.save(); c.globalCompositeOperation = "lighter"; put(ICE, 0, 26, fl * 2.5); c.restore();
-      c.fillStyle = "#38bdf8"; poly(c, [-5, 16, 5, 16, 0, 16 + fl], "#e0f2fe");
-      c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.42; put(ICE, 0, 0, 74); c.restore();
-      c.save(); c.globalCompositeOperation = "source-over"; c.shadowColor = "rgba(2,6,23,0.92)"; c.shadowBlur = 8; c.drawImage(SHIP, -26, -28, 52, 56); c.restore();
-      if (s.shield > 0) {
-        c.strokeStyle = `hsla(${192 + Math.sin(t * 6) * 18},95%,68%,.85)`; c.lineWidth = 2.6;
-        c.beginPath(); c.arc(0, 0, 32, 0, TAU); c.stroke();
+        bossHpGroup.visible = false;
       }
     }
-    c.restore();
 
-    c.save(); c.globalCompositeOperation = "lighter";
-    for (const p of s.particles) { c.globalAlpha = Math.max(0, p.life * 1.4); circle(c, p.x, p.y, p.r, p.color); }
-    for (const bm of booms) {
-      bm.t += dt * 2.2; const k = bm.t; if (k >= 1) continue;
-      c.globalAlpha = (1 - k) * 0.85; put(FIRE, bm.x, bm.y, bm.size * (0.28 + k * 0.92));
-      c.strokeStyle = "#fde047"; c.lineWidth = 3 * (1 - k); c.beginPath(); c.arc(bm.x, bm.y, bm.size * 0.45 * k, 0, TAU); c.stroke();
-    }
-    for (const bt of bits) {
-      bt.t -= dt; bt.x += bt.vx * dt; bt.y += bt.vy * dt; bt.vy += 240 * dt;
-      if (bt.t > 0) { c.globalAlpha = Math.min(1, bt.t * 2); put(bt.img, bt.x, bt.y, 18); }
-    }
-    c.restore();
+    syncPool(bulletMeshes, s.bullets.length, () => new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.1, 8), new THREE.MeshBasicMaterial({ color: 0x67e8f9 })));
+    s.bullets.forEach((b, i) => bulletMeshes[i].position.set(to3X(b.x), to3Y(b.y), 0.7));
 
-    c.textAlign = "center";
-    for (const f of s.floaters) {
-      c.save(); c.globalAlpha = Math.min(1, f.life); c.font = "900 13px Cairo, sans-serif";
-      c.strokeStyle = "rgba(2,6,23,0.9)"; c.lineWidth = 3; c.strokeText(f.text, f.x, f.y);
-      c.fillStyle = f.color; c.fillText(f.text, f.x, f.y); c.restore();
+    syncPool(ebMeshes, s.eb.length, () => new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfde047 })));
+    s.eb.forEach((b, i) => {
+      const m = ebMeshes[i];
+      m.position.set(to3X(b.x), to3Y(b.y), 0.7);
+      m.material.color.set(b.kind === "snipe" ? 0xf472b6 : 0xfb923c);
+    });
+
+    syncPool(dropMeshes, s.drops.length, () => new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0284c7, emissiveIntensity: 0.6 })));
+    s.drops.forEach((d, i) => {
+      const m = dropMeshes[i];
+      m.position.set(to3X(d.x), to3Y(d.y), 0.9);
+      m.rotation.y = s.time * 4;
+      m.material.color.set(d.type === "shield" ? 0x38bdf8 : d.type === "rapid" ? 0xfde047 : d.type === "bomb" ? 0xe0f2fe : 0x22d3ee);
+    });
+
+    for (let i = burstMeshes.length - 1; i >= 0; i--) {
+      const m = burstMeshes[i];
+      m.userData.life -= 0.024;
+      if (m.userData.life <= 0) { scene.remove(m); burstMeshes.splice(i, 1); continue; }
+      m.position.x += m.userData.vx; m.position.y += m.userData.vy; m.position.z += m.userData.vz;
+      m.rotation.x += 0.25; m.rotation.y += 0.25;
+      m.scale.setScalar(Math.max(0.05, m.userData.life * 1.6));
     }
-    if (s.combo >= 3) {
-      c.save(); c.font = "900 12px Cairo, sans-serif"; c.textAlign = "right";
-      c.fillStyle = "#fde047"; c.fillText(`${s.combo}x`, 326, 26); c.restore();
-    }
-    if (s.banner) {
-      c.save(); c.globalAlpha = Math.min(1, s.banner.life); c.textAlign = "center";
-      c.font = s.banner.big ? "900 16px Cairo, sans-serif" : "900 14px Cairo, sans-serif";
-      c.fillStyle = "rgba(2,6,23,0.72)"; c.fillRect(24, 152, 292, 34);
-      c.fillStyle = s.banner.color; c.fillText(s.banner.text, 170, 174); c.restore();
-    }
-    if (s.flash > 0) {
-      c.save(); c.globalAlpha = s.flash * 0.42; c.fillStyle = s.flashColor || "#ef4444"; c.fillRect(0, 0, 340, 360); c.restore();
-    }
-    c.restore();
-    booms = booms.filter((b) => b.t < 1); bits = bits.filter((b) => b.t > 0);
+
+    renderer.render(scene, camera);
   };
 })();
 
-window.ClientAppInit = { dbReady: () => initClientApp(), dbError: () => initClientApp() };
-document.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = storageGet(localStorage, "rsc_theme");
-  const html = document.getElementById("html-root");
-  if (savedTheme === "light") { html.classList.remove("dark"); document.getElementById("theme-icon").className = "fa-solid fa-moon text-xs sm:text-sm"; }
-  else { html.classList.add("dark"); document.getElementById("theme-icon").className = "fa-solid fa-sun text-xs sm:text-sm"; }
-  setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
-  loadSavedProfile(); renderMyRecentTickets(); refreshFunBests(); syncFunDiffButtons(); syncMuteIcon(); updatePendingBadge(); updateOnlineBanner();
-  const gameCanvas = document.getElementById("fun-game-canvas");
-  if (gameCanvas) {
-    gameCanvas.addEventListener("pointerdown", onFunPointerDown, { passive: false });
-    gameCanvas.addEventListener("pointermove", onFunPointerMove, { passive: false });
-    gameCanvas.addEventListener("pointerup", onFunPointerUp);
-    gameCanvas.addEventListener("pointercancel", onFunPointerUp);
+window.ClientAppInit = {
+  dbReady() {
+    window.__dbConnected = true;
+    window.__firebaseAuthError = null;
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initClientApp);
+    else initClientApp();
+  },
+  dbError() {
+    window.__dbConnected = false;
+    setDbStatusPill(false);
+    updateOnlineBanner();
   }
-  initEnhancements(); initUpgradeSuite();
-  if (window.__dbConnected || window.__firebaseAuthError) initClientApp();
-  else setTimeout(() => initClientApp(), 900);
-  setTimeout(() => window.refreshAutoWeather(false), 450);
+};
 
-  const revealTargets = [...document.querySelectorAll("main > section, main > nav, #dx")];
-  revealTargets.forEach((el) => el.classList.add("reveal-up"));
-  const revealVisible = () => {
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    revealTargets.forEach((el) => { if (el.getBoundingClientRect().top < vh * 0.94) el.classList.add("visible"); });
-  };
+document.addEventListener("DOMContentLoaded", () => {
+  setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
+  if (storageGet(localStorage, "rsc_theme", "dark") === "light") toggleTheme();
+  loadSavedProfile();
+  renderMyRecentTickets();
+  updatePendingBadge();
+  updateOnlineBanner();
+  syncMuteIcon();
+  syncFunDiffButtons();
+  refreshFunBests();
+  initEnhancements();
+  initUpgradeSuite();
+  window.refreshAutoWeather(false);
+
+  const stageEl = document.getElementById("fun-stage-wrap") || document.getElementById("fun-3d-canvas") || document.getElementById("fun-game-canvas");
+  if (stageEl) {
+    stageEl.addEventListener("pointerdown", onFunPointerDown, { passive: false });
+    stageEl.addEventListener("pointermove", onFunPointerMove, { passive: false });
+    stageEl.addEventListener("pointerup", onFunPointerUp);
+    stageEl.addEventListener("pointercancel", onFunPointerUp);
+  }
+
+  document.querySelectorAll(".card-surface").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${((e.clientX - r.left) / Math.max(1, r.width)) * 100}%`);
+      card.style.setProperty("--my", `${((e.clientY - r.top) / Math.max(1, r.height)) * 100}%`);
+    }, { passive: true });
+  });
+
+  document.addEventListener("pointerdown", (e) => {
+    const host = e.target.closest("button.glow-btn, button.ripple-host, #dock button");
+    if (!host) return;
+    const r = host.getBoundingClientRect(), sz = Math.max(r.width, r.height) * 0.7;
+    const sp = document.createElement("span");
+    sp.className = "ripple";
+    sp.style.cssText = `width:${sz}px;height:${sz}px;left:${e.clientX - r.left - sz / 2}px;top:${e.clientY - r.top - sz / 2}px`;
+    host.appendChild(sp);
+    setTimeout(() => sp.remove(), 650);
+  }, { passive: true });
+
+  const targets = [...document.querySelectorAll("section[aria-label], #dx, #offline-banner")];
+  targets.forEach((el) => el.classList.add("reveal-up"));
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); } });
-    }, { threshold: 0.06, rootMargin: "0px 0px -24px 0px" });
-    revealTargets.forEach((el) => io.observe(el));
-    requestAnimationFrame(revealVisible);
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+    targets.forEach((el) => io.observe(el));
   } else {
-    revealTargets.forEach((el) => el.classList.add("visible"));
+    targets.forEach((el) => el.classList.add("visible"));
   }
-  document.addEventListener("pointermove", (e) => {
-    const card = e.target.closest(".card-surface"); if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty("--mx", `${(e.clientX - r.left).toFixed(1)}px`);
-    card.style.setProperty("--my", `${(e.clientY - r.top).toFixed(1)}px`);
-  }, { passive: true });
-  document.addEventListener("pointerdown", (e) => {
-    const host = e.target.closest(".glow-btn, .ripple-host, #dock button, #quick-issues button"); if (!host) return;
-    const r = host.getBoundingClientRect(), d = Math.max(r.width, r.height), span = document.createElement("span");
-    span.className = "ripple";
-    span.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
-    host.appendChild(span); setTimeout(() => span.remove(), 650);
-  }, { passive: true });
+
+  if (window.__dbConnected) initClientApp();
+  else setDbStatusPill(false);
 });
 </script>
 </body>

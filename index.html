@@ -269,6 +269,14 @@ html.dark .brand-gradient-text {
 @keyframes fill { from { transform: scaleX(0); } }
 html[dir=ltr] #track-result-card .bg-cyan-500 { transform-origin: left; }
 
+.reveal-up {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.988);
+  transition: opacity var(--t-slow) var(--ease-premium), transform var(--t-slow) var(--ease-premium);
+  will-change: opacity, transform;
+}
+.reveal-up.visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+
 #toasts {
   position: fixed; bottom: calc(88px + env(safe-area-inset-bottom)); left: 16px; right: 16px; z-index: 140;
   display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none;
@@ -300,6 +308,13 @@ body.gaming .hero-orb, body.gaming .hero-snow, body.gaming .weather-fx-layer, bo
 
 #fun-lounge-modal:not(.hidden) > div, #edit-order-modal:not(.hidden) > div { animation: modalPop 0.36s var(--ease-spring) both; }
 @keyframes modalPop { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.95); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+
+.ripple-host { position: relative; overflow: hidden; }
+.ripple {
+  position: absolute; border-radius: 50%; background: rgba(255,255,255,.36);
+  transform: scale(0); animation: rippleFx 0.58s var(--ease-premium) forwards; pointer-events: none;
+}
+@keyframes rippleFx { to { transform: scale(3.6); opacity: 0; } }
 
 @media print {
   body * { visibility: hidden !important; }
@@ -339,6 +354,10 @@ body.gaming .hero-orb, body.gaming .hero-snow, body.gaming .weather-fx-layer, bo
   background: linear-gradient(to bottom, transparent, rgba(125, 211, 252, 0.85)); animation: rainFall 0.78s linear infinite;
 }
 @keyframes rainFall { 0% { transform: translate3d(0, 0, 0); opacity: 0.9; } 100% { transform: translate3d(-18px, 340px, 0); opacity: 0.08; } }
+.temp-gauge-shell { position: relative; border-radius: 999px; padding: 5px; transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-premium); }
+.temp-gauge-shell.wx-sunny { box-shadow: 0 0 28px rgba(251, 191, 36, 0.34); }
+.temp-gauge-shell.wx-rainy { box-shadow: 0 0 28px rgba(56, 189, 248, 0.38); }
+.temp-gauge-shell.wx-cloudy { box-shadow: 0 0 24px rgba(148, 163, 184, 0.28); }
 
 .step-card { position: relative; transition: transform var(--t-med) var(--ease-spring), border-color var(--t-fast) var(--ease-premium), box-shadow var(--t-med) var(--ease-premium); }
 .step-card:hover { transform: translateY(-4px); border-color: rgba(34, 211, 238, 0.65); box-shadow: 0 14px 28px rgba(6, 182, 212, 0.14); }
@@ -363,6 +382,22 @@ section[aria-label="خدمات الصيانة"] > button > div:first-child > spa
   color: #fff; box-shadow: 0 10px 22px rgba(8, 145, 178, .4); transition: transform var(--t-med) var(--ease-spring);
 }
 section[aria-label="خدمات الصيانة"] > button:hover > div:first-child > span:first-child { transform: scale(1.12) rotate(-5deg); }
+#quick-issues button { transition: transform var(--t-fast) var(--ease-spring), border-color var(--t-fast) var(--ease-premium), background-color var(--t-fast) var(--ease-premium); }
+#quick-issues button:hover { transform: translateY(-2px); border-color: rgba(34, 211, 238, 0.55); }
+#quick-issues button i { display: block; font-size: 22px; margin-bottom: 6px; color: #22d3ee; }
+
+#dock {
+  position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 36;
+  display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; border-radius: 22px;
+  backdrop-filter: blur(14px);
+}
+#dock button { font-size: 10px; font-weight: 800; padding: 6px 0; border-radius: 14px; transition: transform var(--t-fast) var(--ease-spring), background-color var(--t-fast) var(--ease-premium); }
+#dock i { display: block; font-size: 19px; margin-bottom: 3px; }
+#dock button.on { background: linear-gradient(135deg, #0891b2, #0284c7); color: #fff; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(8, 145, 178, 0.35); }
+#dock button.on i { animation: hop .45s; }
+@keyframes hop { 50% { transform: translateY(-6px) scale(1.2); } }
+.flake { position: fixed; top: -20px; z-index: 150; pointer-events: none; color: #7dd3fc; animation: fall 2.5s linear forwards; will-change: transform; }
+@keyframes fall { to { transform: translate3d(24px, 105vh, 0) rotate(360deg); opacity: 0.2; } }
 
 #wa-fab {
   position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 35; width: 52px; height: 52px;
@@ -376,23 +411,55 @@ section[aria-label="خدمات الصيانة"] > button:hover > div:first-child
   50% { box-shadow: 0 10px 26px rgba(5, 150, 105, 0.45), 0 0 0 12px rgba(16, 185, 129, 0); }
 }
 
+#sp { position: fixed; top: 0; right: 0; left: 0; height: 3px; z-index: 160; transform-origin: right; transform: scaleX(0); background: linear-gradient(90deg,#22d3ee,#818cf8,#fb923c); will-change: transform; }
+html[dir=ltr] #sp { transform-origin: left; }
+#dx { border-radius: 28px; padding: 18px; border: 1px solid rgba(34,211,238,.35); background: radial-gradient(120% 90% at 100% 0,#0e7490,transparent 60%),#082f49; color: #fff; }
+html:not(.dark) #dx { background: radial-gradient(120% 90% at 100% 0,#e0f2fe,transparent 65%),#ffffff; color: #0f172a; border-color: #cbd5e1; }
+#dx button { min-height: 44px; border-radius: 14px; padding: 8px 12px; font-size: 12px; font-weight: 800; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); transition: transform var(--t-fast) var(--ease-spring), background-color var(--t-fast) var(--ease-premium); }
+html:not(.dark) #dx button { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+#dx button:hover { transform: translateY(-1px); }
+#dx button[aria-pressed=true], #dx .go { background: #fff !important; color: #082f49 !important; border-color: #fff !important; }
+html:not(.dark) #dx button[aria-pressed=true], html:not(.dark) #dx .go { background: #0284c7 !important; color: #fff !important; border-color: #0284c7 !important; }
+#dx li { display: flex; gap: 10px; align-items: center; font-size: 13px; padding: 8px 0; cursor: pointer; }
+#meter { height: 5px; border-radius: 9px; background: rgba(100,116,139,.25); overflow: hidden; }
+#meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#22d3ee,#34d399); transition: width 0.42s var(--ease-premium); }
+
+#mic.listening, #rec-audio-btn.recording {
+  border-color: #ef4444 !important; color: #fca5a5 !important; background-color: rgba(239, 68, 68, 0.14) !important; animation: micPulse 1.15s ease-in-out infinite;
+}
+@keyframes micPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); } 50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } }
+
+#gate {
+  position: fixed; inset: 0; z-index: 200; overflow-y: auto; display: flex; padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+  color: #fff; text-align: center; background: radial-gradient(90% 55% at 50% 100%,#f59e0b55,transparent),linear-gradient(180deg,#04122b,#075985 60%,#0e7490);
+  transition: opacity 0.48s var(--ease-premium), transform 0.48s var(--ease-premium);
+}
+#gate.bye { opacity: 0; transform: scale(1.06); pointer-events: none; }
+#gate .in { margin: auto; width: 100%; max-width: 420px; }
+#gate h2 { font-size: 30px; font-weight: 900; line-height: 1.35; margin: 8px 0; }
+#gate .grid-s { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0 14px; }
+#gate .svc { min-height: 112px; border-radius: 28px; background: #ffffff1a; border: 1px solid #ffffff45; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; transition: transform var(--t-med) var(--ease-spring), background-color var(--t-fast) var(--ease-premium); }
+#gate .svc:hover { transform: translateY(-4px) scale(1.02); background: #ffffff29; }
+#gate .svc b { display: block; font-size: 36px; margin-bottom: 4px; }
+#gate .link { min-height: 44px; padding: 0 16px; color: #fff; background: transparent; border: 0; font-weight: 800; text-decoration: underline; cursor: pointer; }
+#frost { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 201; touch-action: none; cursor: grab; transition: opacity 0.6s var(--ease-premium); }
+#frost-ui { position: fixed; left: 16px; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 202; display: flex; justify-content: center; }
+#frost-ui button { min-height: 48px; padding: 0 24px; border-radius: 999px; background: #082f49; color: #fff; border: 1px solid #ffffff33; font-weight: 900; font-size: 13px; cursor: pointer; transition: transform var(--t-fast) var(--ease-spring); }
+#frost-ui button:hover { transform: translateY(-2px); }
+
+#coop-bar { width: 100%; max-width: 340px; margin: 0 auto 8px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; color: #fff; }
+#coop-bar > * { min-height: 44px; min-width: 0; border-radius: 12px; font-size: 13px; font-weight: 900; text-align: center; border: 1px solid #38bdf8; background: #0c4a6e; color: #fff; }
+#coop-bar input { background: #fff; color: #0f172a; }
+#coop-info { grid-column: 1/-1; border: 0; background: none; min-height: 0; color: #22d3ee; }
+#saga { width: 100%; max-width: 340px; margin: 8px auto 0; display: flex; gap: 6px; }
+#saga select, #saga button { min-height: 44px; border-radius: 12px; font-weight: 900; font-size: 13px; }
+#saga select { flex: 1; min-width: 0; background: #fff; color: #0f172a; text-align: center; }
+#saga button { padding: 0 16px; background: #c2410c; color: #fff; border: 0; cursor: pointer; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .reveal-up { opacity: 1 !important; transform: none !important; }
 }
-</style>
-
-<!-- ===== طبقة المؤثرات + عوالم اللعبة (الدمج) ===== -->
-<style>
-@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
-#fx-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-body.gaming #fx-bg{display:none}
-.hero-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--ang),#22d3ee,transparent 25%,#818cf8 50%,transparent 75%,#22d3ee);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:fxSpin 6s linear infinite}
-@keyframes fxSpin{to{--ang:360deg}}
-section[aria-label="خدمات الصيانة"] i{animation:fxBob 2.8s ease-in-out infinite}
-section[aria-label="خدمات الصيانة"]>button:nth-child(2n) i{animation-delay:-1.4s}
-@keyframes fxBob{50%{translate:0 -4px;rotate:8deg}}
-.fx-tilt{transition:transform .18s ease-out!important}
-.fx-spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:170}
 </style>
 </head>
 <body class="relative">
@@ -425,6 +492,8 @@ section[aria-label="خدمات الصيانة"]>button:nth-child(2n) i{animation
         class="ui-ctrl text-[11px] sm:text-xs font-bold rounded-xl px-1.5 sm:px-2 py-1.5 sm:py-2 bg-slate-900/80 border border-slate-700 text-slate-200 outline-none">
         <option value="ar">عربي</option>
         <option value="en">EN</option>
+        <option value="de">DE</option>
+        <option value="ru">RU</option>
       </select>
 
       <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Toggle Theme"
@@ -754,6 +823,7 @@ const FUN_DIFF_KEY = "rsc_fun_diff_v2";
 const FUN_MUTE_KEY = "rsc_fun_muted_v1";
 const FUN_BEST_KEY = "rsc_fun_best_heatwar_v1";
 const WEATHER_CACHE_KEY = "rsc_weather_cache_v1";
+const DRAFT_ISSUE_KEY = "rsc_draft";
 const MAX_PARTICLES = 160;
 const HURGHADA_TEMP_C = 16;
 
@@ -796,7 +866,13 @@ const I18N = {
     svcTag4: "دوري", svcTitle4: "صانعات ثلج وعقود", svcSub4: "متابعة دورية وتشغيل فوري",
     devSplit: "تكييف سبليت / مركزي", devColdRoom: "غرفة تبريد / تجميد", devCommercial: "ثلاجة عرض / مطبخ تجاري",
     devHood: "هود مطابخ وشفاطات", devIce: "صانعة ثلج", devContract: "عقد صيانة دورية",
-    urgNormal: "عادي (خلال 24 ساعة)", urgUrgent: "عاجل (توقف تبريد / طوارئ)"
+    urgNormal: "عادي (خلال 24 ساعة)", urgUrgent: "عاجل (توقف تبريد / طوارئ)",
+    micBtn: "🎙️ احكي العطل بصوتك", micListening: "🔴 بسمعك... (اضغط للإيقاف)",
+    recAudioBtn: "🎧 تسجيل مقطع صوتي", recAudioStop: "⏹ إيقاف التسجيل",
+    recAudioSaved: "تم تسجيل المقطع الصوتي — يمكنك سماعه أو حذفه", recAudioDelete: "حذف المقطع",
+    recAudioNote: "[تم تسجيل ملاحظة صوتية للعطل]",
+    micNoSpeech: "لم يتم التقاط صوت واضح، يمكنك استخدام التسجيل الصوتي أو الكتابة",
+    micNetwork: "تعذر الاتصال بخدمة الكتابة الصوتية، جرّب تسجيل مقطع صوتي أو اكتب العطل"
   },
   en: {
     onlineNow: "Online", offlineStatus: "Offline", localMode: "Local",
@@ -830,7 +906,91 @@ const I18N = {
     svcTag4: "Periodic", svcTitle4: "Ice Makers & Contracts", svcSub4: "Scheduled care & fast start",
     devSplit: "Split / Central AC", devColdRoom: "Cold / Freezer Room", devCommercial: "Display Fridge / Commercial Kitchen",
     devHood: "Kitchen Hoods & Exhausts", devIce: "Ice Maker", devContract: "Periodic Maintenance Contract",
-    urgNormal: "Normal (Within 24h)", urgUrgent: "Urgent (Cooling Stop / Emergency)"
+    urgNormal: "Normal (Within 24h)", urgUrgent: "Urgent (Cooling Stop / Emergency)",
+    micBtn: "🎙️ Dictate Issue", micListening: "🔴 Listening... (Tap to stop)",
+    recAudioBtn: "🎧 Record Voice Memo", recAudioStop: "⏹ Stop Recording",
+    recAudioSaved: "Voice memo recorded — listen or delete", recAudioDelete: "Delete Memo",
+    recAudioNote: "[Voice memo recorded for issue]",
+    micNoSpeech: "No clear speech detected, try voice memo or type instead",
+    micNetwork: "Dictation network error, try voice memo or type instead"
+  },
+  de: {
+    onlineNow: "Online", offlineStatus: "Offline", localMode: "Lokal",
+    subtitle: "HLK- & Kältetechnik Buchung & Tracking", whatsappSupport: "WhatsApp: 01030567142",
+    offlineNotice: "Sie können Ihre Anfrage jetzt senden; sie wird bei Verbindung automatisch synchronisiert.",
+    syncNow: "Jetzt sync", playNow: "Jetzt spielen", retryPlay: "Erneut spielen", gameOverTitle: "Ende",
+    clearSaved: "Daten löschen", fastResponse: "Schnelle Hilfe", tabBook: "Wartung buchen", tabTrack: "Auftrag prüfen",
+    bookTitle: "Techniker / Wartung anfordern", bookSub: "Hurghada & Rotes Meer — Klima, Kühlräume, Hauben, Eisbereiter",
+    lblName: "Name / Betrieb *", phName: "Name oder Betrieb", lblPhone: "Telefon (WhatsApp) *", phPhone: "010xxxxxxxx",
+    lblLocation: "Adresse / Gebiet *", lblLocationShort: "Adresse", phLocation: "Hurghada - Gebiet",
+    lblDevice: "Gerät / Service *", lblUrgency: "Priorität", lblUrgencyShort: "Priorität",
+    lblEquipCode: "Gerätecode (optional)", lblNoEquipCode: "Kein Gerätecode", lblIssue: "Fehlerbeschreibung *", lblIssueShort: "Details",
+    phIssue: "Problem beschreiben...", btnSubmit: "Anfrage absenden", successBanner: "Anfrage eingegangen!",
+    successHint: "Code und Telefonnummer zum Verfolgen aufbewahren oder per WhatsApp senden:",
+    copyBtn: "Kopieren", sendWhatsapp: "Per WhatsApp senden", trackNow: "Jetzt verfolgen", printReceipt: "Beleg drucken", playWhileWait: "Beim Warten spielen",
+    trackTitle: "Auftrag verfolgen", trackSub: "Code und Telefonnummer eingeben",
+    prevOrders: "Letzte Aufträge:", refreshStatus: "Aktualisieren", phTrackCode: "Code (RSC-482910)", phTrackPhone: "Telefonnummer", btnSearch: "Suchen",
+    editOrderTitle: "Auftrag bearbeiten", saveChanges: "Speichern", cancelBtn: "Abbrechen",
+    funTitle: "Hitze-Invasion", funSub: "Hitzegegner abwehren & Kälte sichern",
+    funHint: "Ziehen zum Steuern (Autofeuer). Sammle ❄, ⚡ und 🛡!",
+    diffLabel: "Tempo:", diffEasy: "Ruhig", diffNormal: "Normal", diffHyper: "Schnell", bestShort: "Rekord",
+    hudScore: "Punkte", hudLevel: "Welle", hudLives: "Versuche", heroBadge: "Hurghada • 16°",
+    heroTitle: "Kühlung ausgefallen? Schnell vor Ort", heroSub: "Techniker buchen, Status live verfolgen und per WhatsApp schreiben.",
+    step1T: "Anfrage", step1S: "In einer Minute", step2T: "Techniker", step2S: "Status-Update",
+    step3T: "Einsatz", step3S: "Vor Ort aktiv", step4T: "Fertig", step4S: "Service bewerten",
+    heroBookBtn: "Jetzt buchen", heroTrackBtn: "Verfolgen", heroGameBtn: "Hitze-Invasion",
+    featFast: "Schnell", featTrack: "Live-Tracking", featWa: "WhatsApp",
+    svcTag1: "Klima", svcTitle1: "Split & Zentral", svcSub1: "Gas & Wartung",
+    svcTag2: "Notfall", svcTitle2: "Kühlräume", svcSub2: "Kompressoren",
+    svcTag3: "Gewerbe", svcTitle3: "Kühlschränke & Hauben", svcSub3: "Gastronomie",
+    svcTag4: "Abo", svcTitle4: "Eisbereiter", svcSub4: "Wartungsvertrag",
+    devSplit: "Split / Zentralklima", devColdRoom: "Kühl- / Tiefkühlraum", devCommercial: "Gewerbekühlung",
+    devHood: "Küchenhauben", devIce: "Eisbereiter", devContract: "Wartungsvertrag",
+    urgNormal: "Normal (24h)", urgUrgent: "Dringend (Notfall)",
+    micBtn: "🎙️ Diktieren", micListening: "🔴 Hört zu...",
+    recAudioBtn: "🎧 Sprachnotiz", recAudioStop: "⏹ Stopp",
+    recAudioSaved: "Sprachnotiz gespeichert", recAudioDelete: "Löschen",
+    recAudioNote: "[Sprachnotiz aufgenommen]",
+    micNoSpeech: "Keine Sprache erkannt", micNetwork: "Sprachdienst nicht verfügbar"
+  },
+  ru: {
+    onlineNow: "Онлайн", offlineStatus: "Офлайн", localMode: "Локально",
+    subtitle: "Запись и отслеживание ОВК и холода", whatsappSupport: "WhatsApp: 01030567142",
+    offlineNotice: "Заявку можно отправить сейчас — синхронизация пройдёт при связи.",
+    syncNow: "Синхр.", playNow: "Играть", retryPlay: "Ещё раз", gameOverTitle: "Конец боя",
+    clearSaved: "Очистить", fastResponse: "Быстро", tabBook: "Новая заявка", tabTrack: "Статус заказа",
+    bookTitle: "Вызов мастера / сервис", bookSub: "Хургада и Красное море — кондиционеры, камеры, вытяжки, льдогенераторы",
+    lblName: "Имя / Объект *", phName: "Имя или объект", lblPhone: "Телефон (WhatsApp) *", phPhone: "010xxxxxxxx",
+    lblLocation: "Адрес / Район *", lblLocationShort: "Адрес", phLocation: "Хургада - район",
+    lblDevice: "Оборудование *", lblUrgency: "Приоритет", lblUrgencyShort: "Приоритет",
+    lblEquipCode: "Код (опционально)", lblNoEquipCode: "Без кода", lblIssue: "Описание *", lblIssueShort: "Детали",
+    phIssue: "Опишите проблему...", btnSubmit: "Отправить заявку", successBanner: "Заявка принята!",
+    successHint: "Сохраните код и телефон для проверки или отправьте в WhatsApp:",
+    copyBtn: "Копировать", sendWhatsapp: "В WhatsApp", trackNow: "Проверить", printReceipt: "Печать", playWhileWait: "Играть",
+    trackTitle: "Отслеживание", trackSub: "Введите код заявки и телефон",
+    prevOrders: "Недавние:", refreshStatus: "Обновить", phTrackCode: "Код (RSC-482910)", phTrackPhone: "Телефон", btnSearch: "Найти",
+    editOrderTitle: "Изменить заявку", saveChanges: "Сохранить", cancelBtn: "Отмена",
+    funTitle: "Тепловое вторжение", funSub: "Отбейте волны тепла",
+    funHint: "Ведите корабль (огонь авто). Ловите ❄, ⚡ и 🛡!",
+    diffLabel: "Темп:", diffEasy: "Лёгкий", diffNormal: "Средний", diffHyper: "Быстрый", bestShort: "Рекорд",
+    hudScore: "Очки", hudLevel: "Волна", hudLives: "Жизни", heroBadge: "Хургада • 16°",
+    heroTitle: "Нет холода? Мастер скоро приедет", heroSub: "Заявка, живой статус и WhatsApp в одном месте.",
+    step1T: "Заявка", step1S: "За минуту", step2T: "Мастер", step2S: "Обновление",
+    step3T: "Ремонт", step3S: "На объекте", step4T: "Готово", step4S: "Оценка",
+    heroBookBtn: "Вызвать мастера", heroTrackBtn: "Статус", heroGameBtn: "Играть",
+    featFast: "Быстро", featTrack: "Онлайн-статус", featWa: "WhatsApp",
+    svcTag1: "ОВК", svcTitle1: "Сплит и центр", svcSub1: "Заправка и сервис",
+    svcTag2: "Срочно", svcTitle2: "Камеры холода", svcSub2: "Компрессоры",
+    svcTag3: "Кухня", svcTitle3: "Витрины и вытяжки", svcSub3: "Рестораны",
+    svcTag4: "ТО", svcTitle4: "Льдогенераторы", svcSub4: "Регламент",
+    devSplit: "Сплит / центр", devColdRoom: "Камера охлаждения", devCommercial: "Коммерческий холод",
+    devHood: "Вытяжки", devIce: "Льдогенератор", devContract: "Договор ТО",
+    urgNormal: "Обычно (24ч)", urgUrgent: "Срочно",
+    micBtn: "🎙️ Голос", micListening: "🔴 Слушаю...",
+    recAudioBtn: "🎧 Запись", recAudioStop: "⏹ Стоп",
+    recAudioSaved: "Запись сохранена", recAudioDelete: "Удалить",
+    recAudioNote: "[Голосовая заметка]",
+    micNoSpeech: "Речь не распознана", micNetwork: "Ошибка голосового сервиса"
   }
 };
 
@@ -855,11 +1015,16 @@ let lastCreatedOrder = null;
 let activeOrderUnsub = null;
 let trackSessionId = 0;
 const runningGuards = new Set();
+let confirmCancelPending = false;
 let dbInitHandled = false;
 let syncInFlight = false;
+let syncMicButtonLabel = null;
+let hasVoiceMemoAttached = false;
+let attachedPhotos = [];
 let lastPreparedShare = null;
 
 let weatherState = { temp: HURGHADA_TEMP_C, code: 1, kind: "sunny", label: "مشمس جزئياً", place: "الغردقة", isAuto: false };
+let gaugePaintFn = null;
 
 function storageGet(store, key, fallback = null) { try { const v = store.getItem(key); return v === null ? fallback : v; } catch (_) { return fallback; } }
 function storageSet(store, key, value) { try { store.setItem(key, value); } catch (_) {} }
@@ -927,7 +1092,7 @@ function classifyWeatherCode(code) {
 }
 function applyWeatherVisuals(info) {
   weatherState = { ...weatherState, ...info };
-  const fx = document.getElementById("weather-fx-layer"), badgeText = document.getElementById("weather-badge-text"), condIcon = document.getElementById("weather-cond-icon"), smartNote = document.getElementById("weather-smart-note");
+  const fx = document.getElementById("weather-fx-layer"), badgeText = document.getElementById("weather-badge-text"), condIcon = document.getElementById("weather-cond-icon"), gaugeEl = document.getElementById("gauge"), smartNote = document.getElementById("weather-smart-note");
   const meta = classifyWeatherCode(weatherState.code);
   weatherState.kind = meta.kind;
   const isEn = currentLang !== "ar";
@@ -936,6 +1101,7 @@ function applyWeatherVisuals(info) {
   const tempNum = Number.isFinite(Number(weatherState.temp)) ? Math.round(Number(weatherState.temp)) : HURGHADA_TEMP_C;
   if (badgeText) badgeText.textContent = `${placeLabel} • ${tempNum}° • ${condLabel}`;
   if (condIcon) condIcon.className = `fa-solid ${meta.icon}`;
+  if (gaugeEl) { gaugeEl.classList.remove("wx-sunny", "wx-cloudy", "wx-rainy"); gaugeEl.classList.add(`wx-${meta.kind}`); }
   if (fx) {
     if (meta.kind === "rainy") {
       fx.innerHTML = `<div class="wx-cloud-puff c1"></div>` + Array.from({ length: 16 }, (_, i) => `<span class="wx-rain-drop" style="left:${(i * 6.2 + 2) % 98}%;animation-delay:${((i * 0.13) % 0.8).toFixed(2)}s"></span>`).join("");
@@ -952,6 +1118,7 @@ function applyWeatherVisuals(info) {
         ? (isEn ? `🔥 High heat (${tempNum}°): cooling loads are elevated.` : `🔥 حرارة مرتفعة (${tempNum}°): ضغط التبريد عالٍ—يفضل اختيار أولوية عاجلة.`)
         : (isEn ? `☀ ${condLabel} (${tempNum}°): steady cooling check recommended.` : `☀ ${condLabel} (${tempNum}°): متابعة كفاءة التكييف والتبريد متاحة على مدار اليوم.`);
   }
+  if (typeof gaugePaintFn === "function") gaugePaintFn(1);
 }
 async function fetchWeatherByCoords(lat, lng, fallbackPlace = "موقعك الحالي") {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,weather_code&timezone=auto`;
@@ -985,9 +1152,6 @@ window.refreshAutoWeather = function refreshAutoWeather(manual = false) {
 };
 
 /* ===== طبقة قاعدة البيانات + مرآة التتبع ===== */
-const mapUrl = (g) => `https://maps.google.com/?q=${Number(g.lat)},${Number(g.lng)}`;
-const hasGeo = (o) => typeof o?.lat === "number" && typeof o?.lng === "number";
-
 const RSC_DB = {
   collections: {
     orders: "orders",
@@ -1166,6 +1330,7 @@ function setLanguage(lang) {
   const phMap = { "book-name": "phName", "book-phone": "phPhone", "book-location": "phLocation", "book-issue": "phIssue", "track-code-input": "phTrackCode", "track-phone-input": "phTrackPhone" };
   Object.entries(phMap).forEach(([id, key]) => { const el = document.getElementById(id); if (el && dict[key]) el.placeholder = dict[key]; });
 
+  if (typeof syncMicButtonLabel === "function") syncMicButtonLabel();
   setDbStatusPill(Boolean(window.__dbConnected));
   updateOnlineBanner();
   renderWelcomeCard();
@@ -1185,19 +1350,25 @@ function toggleTheme() {
     requestAnimationFrame(() => { icon.style.transform = "rotate(0deg) scale(1)"; });
   }
 }
+function markDock(action) {
+  const dock = document.getElementById("dock");
+  if (!dock) return;
+  [...dock.children].forEach((b) => b.classList.toggle("on", b.dataset.a === action));
+}
 function switchTab(tab) {
   const bookBtn = document.getElementById("tab-book"), trackBtn = document.getElementById("tab-track"), bookView = document.getElementById("view-book"), trackView = document.getElementById("view-track");
   if (tab === "track") {
     bookView.classList.add("hidden"); trackView.classList.remove("hidden");
     trackView.classList.remove("view-animate"); void trackView.offsetWidth; trackView.classList.add("view-animate");
     trackBtn.className = TAB_ACTIVE_CLS; bookBtn.className = TAB_IDLE_CLS;
-    renderMyRecentTickets();
+    markDock("track"); renderMyRecentTickets();
     runOnceGuard("syncPendingTrack", () => syncPendingOrders(false));
   } else {
     clearActiveListeners();
     trackView.classList.add("hidden"); bookView.classList.remove("hidden");
     bookView.classList.remove("view-animate"); void bookView.offsetWidth; bookView.classList.add("view-animate");
     bookBtn.className = TAB_ACTIVE_CLS; trackBtn.className = TAB_IDLE_CLS;
+    markDock("book");
   }
 }
 
@@ -1207,6 +1378,8 @@ function formatWhatsappIntl(num) {
   else if (d.startsWith("0") && d.length === 11) d = "20" + d.slice(1);
   return d || DEFAULT_WHATSAPP;
 }
+const mapUrl = (g) => `https://maps.google.com/?q=${Number(g.lat)},${Number(g.lng)}`;
+const hasGeo = (o) => typeof o?.lat === "number" && typeof o?.lng === "number";
 
 function buildWhatsappOrderUrl(order) {
   const num = formatWhatsappIntl(publicWhatsapp || DEFAULT_WHATSAPP);
@@ -1305,870 +1478,4 @@ function renderMyRecentTickets() {
   }).join("");
   renderWelcomeCard();
 }
-function quickTrack(code, phone) {
-  const codeEl = document.getElementById("track-code-input");
-  const phoneEl = document.getElementById("track-phone-input");
-  if (codeEl) codeEl.value = code || "";
-  if (phoneEl) phoneEl.value = phone || "";
-  switchTab("track");
-  if (code && phone) searchOrder(code, phone);
-}
-
-function updateOnlineBanner() {
-  const banner = document.getElementById("offline-banner"), syncBtn = document.getElementById("sync-now-btn"), txt = document.getElementById("offline-banner-text");
-  if (!banner) return;
-  const pendingCount = RSC_DB.getPendingQueue().length;
-  const dict = I18N[currentLang] || I18N.ar;
-  if (!navigator.onLine) {
-    banner.classList.remove("hidden");
-    if (txt) txt.textContent = pendingCount > 0 ? `${dict.offlineNotice} (${pendingCount})` : dict.offlineNotice;
-    if (syncBtn) syncBtn.classList.add("hidden");
-  } else if (pendingCount > 0) {
-    banner.classList.remove("hidden");
-    if (txt) txt.textContent = `يوجد ${pendingCount} طلب بانتظار المزامنة مع قاعدة البيانات.`;
-    if (syncBtn) syncBtn.classList.remove("hidden");
-  } else {
-    banner.classList.add("hidden");
-  }
-}
-
-async function syncPendingOrders(showToast = false) {
-  if (syncInFlight || !navigator.onLine) return;
-  const queue = RSC_DB.getPendingQueue();
-  if (!queue.length) { updatePendingBadge(); updateOnlineBanner(); return; }
-  syncInFlight = true;
-  let synced = 0;
-  const remaining = [];
-  try {
-    const user = await withTimeout(RSC_DB.ensureAuth());
-    for (const item of queue) {
-      try {
-        const cleanItem = RSC_DB.buildPayload(item);
-        const ref = await withTimeout(window.addDoc(window.collection(window.db, RSC_DB.collections.orders), { ...cleanItem, uid: user.uid, createdAt: window.serverTimestamp() }));
-        await RSC_DB.mirrorTracking({ ...cleanItem, _id: ref.id, uid: user.uid });
-        synced += 1;
-      } catch (_) {
-        remaining.push(item);
-      }
-    }
-    RSC_DB.setPendingQueue(remaining);
-    if (synced > 0 && showToast) toast(`تمت مزامنة ${synced} طلب بنجاح`, "success");
-  } catch (_) {
-    if (showToast) toast("تعذر المزامنة حالياً", "error");
-  } finally {
-    syncInFlight = false;
-  }
-}
-
-async function handleBookingSubmit(e) {
-  e.preventDefault();
-  const btn = document.getElementById("book-submit-btn");
-  const name = document.getElementById("book-name").value.trim();
-  const phone = document.getElementById("book-phone").value.trim();
-  const location = document.getElementById("book-location").value.trim();
-  const device = document.getElementById("book-device").value;
-  const urgency = document.getElementById("book-urgency").value;
-  const noCode = document.getElementById("book-no-equip-code").checked;
-  const equipmentCode = noCode ? "بدون كود" : (document.getElementById("book-equip-code").value.trim() || "بدون كود");
-  const issue = document.getElementById("book-issue").value.trim();
-
-  if (!name || !phone || !location || !issue) return toast("يرجى إكمال جميع الحقول المطلوبة", "error");
-  if (!isValidPhoneInput(phone)) return toast("يرجى إدخال رقم هاتف صحيح", "error");
-
-  btn.disabled = true;
-  try {
-    const { order, queued } = await RSC_DB.createOrder({ name, phone, location, device, urgency, equipmentCode, issue });
-    lastCreatedOrder = order;
-    lastPreparedShare = order;
-    saveProfile(name, phone, location);
-    saveMyTicket(order.code, phone, device, order.status);
-
-    document.getElementById("success-order-code").textContent = order.code;
-    document.getElementById("success-banner-text").textContent = queued ? "تم حفظ الطلب محلياً وسيُرسل تلقائياً" : (I18N[currentLang]?.successBanner || "تم استلام طلب الصيانة بنجاح!");
-    document.getElementById("whatsapp-order-btn").href = buildWhatsappOrderUrl(order);
-    document.getElementById("booking-success-box").classList.remove("hidden");
-    document.getElementById("book-issue").value = "";
-    toast(queued ? "تم حفظ الطلب في قائمة الانتظار" : "تم إرسال طلب الصيانة بنجاح", "success");
-  } catch (_) {
-    toast("حدث خطأ أثناء إرسال الطلب", "error");
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-function trackJustCreated() {
-  if (!lastCreatedOrder) return;
-  quickTrack(lastCreatedOrder.code, lastCreatedOrder.phone);
-}
-
-function handleSearchSubmit(e) {
-  e.preventDefault();
-  const code = document.getElementById("track-code-input").value.trim().toUpperCase();
-  const phone = document.getElementById("track-phone-input").value.trim();
-  if (!code || !phone) return toast("أدخل كود الطلب ورقم الهاتف", "error");
-  searchOrder(code, phone);
-}
-
-async function searchOrder(code, phone) {
-  clearActiveListeners();
-  const session = ++trackSessionId;
-  const card = document.getElementById("track-result-card");
-  card.classList.remove("hidden");
-  card.innerHTML = `<div class="text-center py-6 text-sm font-bold text-cyan-400"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري البحث عن الطلب...</div>`;
-
-  const queued = RSC_DB.getPendingQueue().find((x) => x.code === code);
-  if (queued && window.phoneMatches(queued.phone, phone)) {
-    currentOrder = queued;
-    renderOrderResult(queued, true);
-    return;
-  }
-
-  try {
-    const order = await RSC_DB.findOrderByCode(code);
-    if (session !== trackSessionId) return;
-    if (!order || !window.phoneMatches(order.phone || order.phoneDigits, phone)) {
-      card.innerHTML = `<div class="text-center py-6 text-sm font-bold text-rose-400">لم يتم العثور على طلب مطابق للكود ورقم الهاتف.</div>`;
-      return;
-    }
-    currentOrder = order;
-    saveMyTicket(order.code, phone, order.device, order.status);
-    renderOrderResult(order, false);
-    if (order._col && order._id) {
-      activeOrderUnsub = RSC_DB.subscribeOrder(order._col, order._id, (updated) => {
-        if (session !== trackSessionId) return;
-        currentOrder = updated;
-        saveMyTicket(updated.code, phone, updated.device, updated.status);
-        renderOrderResult(updated, false);
-      });
-    }
-  } catch (_) {
-    if (session !== trackSessionId) return;
-    card.innerHTML = `<div class="text-center py-6 text-sm font-bold text-amber-400">تعذر الوصول لقاعدة البيانات حالياً.</div>`;
-  }
-}
-
-function renderOrderResult(order, isQueued) {
-  const card = document.getElementById("track-result-card");
-  const st = STATUS_MAP[order.status] || STATUS_MAP.new;
-  const pct = st.step ? Math.round((st.step / 4) * 100) : 0;
-  card.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <div class="text-xs text-slate-400">كود الطلب</div>
-        <div class="text-xl font-black text-cyan-400" dir="ltr">${escapeHtml(order.code)}</div>
-      </div>
-      <span class="px-3 py-1.5 rounded-full text-xs font-black border ${st.color}">${escapeHtml(isQueued ? "بانتظار المزامنة" : st.label)}</span>
-    </div>
-    <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
-      <div class="h-full bg-cyan-500 transition-all" style="width:${pct}%"></div>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">العميل:</span> <strong class="text-white">${escapeHtml(order.name || "—")}</strong></div>
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">الجهاز:</span> <strong class="text-white">${escapeHtml(order.device || "—")}</strong></div>
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">العنوان:</span> <strong class="text-white">${escapeHtml(order.location || "—")}</strong></div>
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800"><span class="text-slate-400">الفني المعين:</span> <strong class="text-cyan-300">${escapeHtml(order.assignedTech || "لم يُعيّن بعد")}</strong></div>
-    </div>
-    <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 text-xs">
-      <div class="text-slate-400 mb-1">وصف العطل</div>
-      <div class="text-white font-bold">${escapeHtml(order.issue || "—")}</div>
-    </div>
-    <div class="flex flex-wrap gap-2">
-      ${(!isQueued && order._col && order._id) ? `<button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">تعديل الطلب</button>` : ""}
-      <a href="${escapeHtml(buildWhatsappOrderUrl(order))}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">تواصل واتساب</a>
-      <button type="button" onclick="printCurrentOrder()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">طباعة الإيصال</button>
-    </div>
-  `;
-}
-
-function openEditModal() {
-  if (!currentOrder) return;
-  document.getElementById("edit-location").value = currentOrder.location || "";
-  document.getElementById("edit-urgency").value = currentOrder.urgency || "عادي";
-  document.getElementById("edit-issue").value = currentOrder.issue || "";
-  document.getElementById("edit-order-modal").classList.remove("hidden");
-}
-function closeEditModal() { document.getElementById("edit-order-modal").classList.add("hidden"); }
-async function submitOrderEdit(e) {
-  e.preventDefault();
-  if (!currentOrder?._col || !currentOrder?._id) return;
-  const fields = {
-    location: document.getElementById("edit-location").value.trim(),
-    urgency: document.getElementById("edit-urgency").value === "عاجل" ? "عاجل" : "عادي",
-    issue: document.getElementById("edit-issue").value.trim()
-  };
-  try {
-    await RSC_DB.updateOrderFields(currentOrder._col, currentOrder._id, fields, currentOrder);
-    currentOrder = { ...currentOrder, ...fields };
-    renderOrderResult(currentOrder, false);
-    closeEditModal();
-    toast("تم حفظ التعديلات", "success");
-  } catch (_) {
-    toast("تعذر حفظ التعديلات", "error");
-  }
-}
-
-function printCurrentOrder() {
-  const o = currentOrder || lastCreatedOrder;
-  if (!o) return toast("لا يوجد طلب لطباعته", "info");
-  const area = document.getElementById("print-receipt-area");
-  area.innerHTML = `<h2 style="font-size:22px;font-weight:900">Red Sea Center — إيصال صيانة</h2><p>كود الطلب: <b>${escapeHtml(o.code)}</b></p><p>العميل: ${escapeHtml(o.name || "—")}</p><p>الهاتف: ${escapeHtml(o.phone || "—")}</p><p>الجهاز: ${escapeHtml(o.device || "—")}</p><p>العنوان: ${escapeHtml(o.location || "—")}</p><p>العطل: ${escapeHtml(o.issue || "—")}</p><p>التاريخ: ${escapeHtml(formatDate(o.createdAt || o.createdAtClient))}</p>`;
-  window.print();
-}
-
-/* ===== إعدادات اللعبة ===== */
-let funDiff = storageGet(localStorage, FUN_DIFF_KEY, "normal");
-if (!DIFF_CFG[funDiff]) funDiff = "normal";
-let funMuted = storageGet(localStorage, FUN_MUTE_KEY, "0") === "1";
-let funPaused = false;
-let funBest = Number(storageGet(localStorage, FUN_BEST_KEY, "0")) || 0;
-
-function syncFunDiffButtons() {
-  ["easy", "normal", "hyper"].forEach((k) => {
-    const btn = document.getElementById(`diff-btn-${k}`);
-    if (btn) btn.classList.toggle("diff-pill-active", k === funDiff);
-  });
-  const bestEl = document.getElementById("fun-best");
-  if (bestEl) bestEl.textContent = String(funBest);
-  const mIc = document.getElementById("fun-mute-icon");
-  if (mIc) mIc.className = funMuted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
-}
-function setFunDifficulty(d) {
-  if (!DIFF_CFG[d]) return;
-  funDiff = d;
-  storageSet(localStorage, FUN_DIFF_KEY, d);
-  syncFunDiffButtons();
-}
-function toggleFunMute() {
-  funMuted = !funMuted;
-  storageSet(localStorage, FUN_MUTE_KEY, funMuted ? "1" : "0");
-  syncFunDiffButtons();
-}
-function toggleFunPause() {
-  funPaused = !funPaused;
-  const ic = document.getElementById("fun-pause-icon");
-  if (ic) ic.className = funPaused ? "fa-solid fa-play" : "fa-solid fa-pause";
-}
-function openFunLounge() {
-  document.body.classList.add("gaming");
-  document.getElementById("fun-lounge-modal").classList.remove("hidden");
-  syncFunDiffButtons();
-  if (typeof window.spawnWave === "function") {
-    try { window.spawnWave(); } catch (_) {}
-  }
-}
-function closeFunLounge() {
-  document.body.classList.remove("gaming");
-  document.getElementById("fun-lounge-modal").classList.add("hidden");
-}
-function restartFunGame() {
-  funPaused = false;
-  const pIc = document.getElementById("fun-pause-icon");
-  if (pIc) pIc.className = "fa-solid fa-pause";
-  document.getElementById("fun-3d-overlay")?.classList.add("hidden");
-  if (typeof window.spawnWave === "function") {
-    try { window.spawnWave(); } catch (_) {}
-  }
-}
-
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest("#welcome-actions-row button");
-  if (!btn) return;
-  const act = btn.dataset.a;
-  if (act === "track") openLastSavedTicket();
-  else if (act === "again") {
-    let list = [];
-    try { list = JSON.parse(storageGet(localStorage, MY_TICKETS_KEY, "[]")); } catch (_) {}
-    const last = Array.isArray(list) ? list[0] : null;
-    switchTab("book");
-    if (last?.device) document.getElementById("book-device").value = last.device;
-  } else if (act === "start") selectServiceAndFocus("تكييف سبليت / مركزي", "عادي");
-});
-
-document.addEventListener("pointermove", (e) => {
-  const card = e.target.closest(".card-surface");
-  if (!card) return;
-  const r = card.getBoundingClientRect();
-  card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  card.style.setProperty("--my", `${e.clientY - r.top}px`);
-}, { passive: true });
-
-window.addEventListener("online", () => { setDbStatusPill(Boolean(window.__dbConnected)); updateOnlineBanner(); syncPendingOrders(true); });
-window.addEventListener("offline", () => { setDbStatusPill(false); updateOnlineBanner(); });
-
-window.ClientAppInit = {
-  dbReady() {
-    if (dbInitHandled) return;
-    dbInitHandled = true;
-    setDbStatusPill(true);
-    RSC_DB.fetchPublicWhatsapp().then((wa) => {
-      if (wa) {
-        publicWhatsapp = String(wa);
-        const hdr = document.getElementById("whatsapp-header-btn");
-        if (hdr) hdr.href = `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`;
-        const fab = document.getElementById("wa-fab");
-        if (fab) fab.href = `https://wa.me/${formatWhatsappIntl(publicWhatsapp)}`;
-      }
-    }).catch(() => {});
-    syncPendingOrders(false);
-  },
-  dbError() { setDbStatusPill(false); updateOnlineBanner(); }
-};
-
-(function init() {
-  const savedLang = storageGet(localStorage, "rsc_lang", "ar");
-  const savedTheme = storageGet(localStorage, "rsc_theme", "dark");
-  document.getElementById("html-root").classList.toggle("dark", savedTheme !== "light");
-  const tIcon = document.getElementById("theme-icon");
-  if (tIcon) tIcon.className = savedTheme === "light" ? "fa-solid fa-moon text-xs sm:text-sm" : "fa-solid fa-sun text-xs sm:text-sm";
-  loadSavedProfile();
-  setLanguage(savedLang);
-  updatePendingBadge();
-  updateOnlineBanner();
-  refreshAutoWeather(false);
-})();
-</script>
-
-<!-- ===== محرك لعبة حرب الحرارة (Standalone Loop) ===== -->
-<script>
-(() => {
-  "use strict";
-
-  const CANVAS_W = 340;
-  const CANVAS_H = 360;
-  const SHIP_Y = 306;
-  const ENEMY_KINDS = ["flame", "sniper", "healer", "bomber", "tank", "split"];
-  const KEYS = new Set();
-
-  let rafId = 0;
-  let lastTs = 0;
-  let audioCtx = null;
-  let pointerActive = false;
-
-  const canvas = document.getElementById("fun-game-canvas");
-  if (!canvas) return;
-
-  const ctx = canvas.getContext("2d");
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = CANVAS_W * dpr;
-  canvas.height = CANVAS_H * dpr;
-  window.funCtx = ctx;
-  window.funDpr = dpr;
-
-  function playTone(freq, dur = 0.08, type = "triangle", gainVal = 0.05) {
-    if (typeof funMuted !== "undefined" && funMuted) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
-    } catch (_) {}
-  }
-
-  function createState(level = 1) {
-    const cfg = DIFF_CFG[funDiff] || DIFF_CFG.normal;
-    return {
-      level,
-      wave: level,
-      score: 0,
-      lives: cfg.lives,
-      combo: 0,
-      comboTimer: 0,
-      time: 0,
-      x: CANVAS_W / 2,
-      tx: CANVAS_W / 2,
-      fireCd: 0,
-      enemyFireCd: 1.1,
-      rapidTimer: 0,
-      shield: 0,
-      inv: 0,
-      hitstop: 0,
-      shake: 0,
-      flash: 0,
-      flashColor: "#22d3ee",
-      gameOver: false,
-      bullets: [],
-      eb: [],
-      enemies: [],
-      drops: [],
-      particles: [],
-      pulses: [],
-      floaters: [],
-      allies: [],
-      banner: null,
-      planet: null
-    };
-  }
-
-  window.funState = createState(1);
-
-  function syncHud() {
-    const s = window.funState;
-    if (!s) return;
-    const scoreEl = document.getElementById("fun-score");
-    const levelEl = document.getElementById("fun-level");
-    const livesEl = document.getElementById("fun-lives");
-    const bestEl = document.getElementById("fun-best");
-    if (scoreEl) scoreEl.textContent = String(Math.floor(s.score));
-    if (levelEl) levelEl.textContent = String(s.level);
-    if (livesEl) livesEl.textContent = "❄".repeat(Math.max(0, s.lives));
-    if (bestEl) bestEl.textContent = String(Math.max(funBest || 0, Math.floor(s.score)));
-  }
-
-  function showGameOver() {
-    const s = window.funState;
-    if (!s || s.gameOver) return;
-    s.gameOver = true;
-    playTone(150, 0.35, "sawtooth", 0.08);
-    const finalScore = Math.floor(s.score);
-    if (finalScore > (funBest || 0)) {
-      funBest = finalScore;
-      storageSet(localStorage, FUN_BEST_KEY, String(funBest));
-    }
-    syncHud();
-    const overlay = document.getElementById("fun-3d-overlay");
-    const title = document.getElementById("fun-3d-over-title");
-    const stats = document.getElementById("fun-3d-over-stats");
-    if (title) title.textContent = (I18N[currentLang] || I18N.ar).gameOverTitle;
-    if (stats) stats.textContent = `النقاط: ${finalScore} • الموجة: ${s.level} • الأعلى: ${funBest}`;
-    overlay?.classList.remove("hidden");
-  }
-
-  window.spawnWave = function baseSpawnWave() {
-    const s = window.funState;
-    if (!s) return;
-    const lv = s.level || 1;
-    s.wave = lv;
-    s.enemies = [];
-    s.eb = [];
-    s.bullets = [];
-
-    if (lv % 5 === 0) {
-      const hp = 18 + lv * 4;
-      s.enemies.push({
-        type: "boss", kind: "flame", x: CANVAS_W / 2, y: 86, bx: CANVAS_W / 2, by: 86,
-        r: 32, hp, max: hp, dir: 1, flash: 0
-      });
-      return;
-    }
-
-    const cols = 5;
-    const rows = Math.min(4, 2 + Math.floor((lv - 1) / 2));
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = 44 + c * 63;
-        const y = 52 + r * 38;
-        const kind = ENEMY_KINDS[(r * cols + c + lv) % ENEMY_KINDS.length];
-        const hp = kind === "tank" ? 3 : (lv >= 4 && r === 0 ? 2 : 1);
-        s.enemies.push({
-          type: "minion", kind, x, y, bx: x, by: y,
-          r: kind === "tank" ? 16 : 13, hp, max: hp, dir: (r % 2 === 0 ? 1 : -1), flash: 0
-        });
-      }
-    }
-  };
-
-  window.killEnemy = function baseKillEnemy(e, silent = false) {
-    const s = window.funState;
-    if (!s || !e) return;
-    const idx = s.enemies.indexOf(e);
-    if (idx === -1) return;
-    s.enemies.splice(idx, 1);
-
-    const cfg = DIFF_CFG[funDiff] || DIFF_CFG.normal;
-    s.combo = Math.min(12, s.combo + 1);
-    s.comboTimer = 2.6;
-    const basePts = e.type === "boss" ? 500 : (e.kind === "tank" ? 60 : 25);
-    const pts = Math.round(basePts * (1 + s.combo * 0.1) * cfg.scoreMult);
-    s.score += pts;
-
-    if (!silent) {
-      playTone(e.type === "boss" ? 95 : 240, e.type === "boss" ? 0.3 : 0.1, "square", 0.05);
-      s.shake = Math.max(s.shake, e.type === "boss" ? 1.2 : 0.35);
-      s.floaters.push({ x: e.x, y: e.y, text: `+${pts}`, life: 0.85, color: "#fde047" });
-    }
-
-    if (e.kind === "split" && e.r > 10) {
-      for (const d of [-1, 1]) {
-        s.enemies.push({
-          type: "minion", kind: "flame", x: e.x + d * 14, y: e.y, bx: e.x + d * 14, by: e.y,
-          r: 9, hp: 1, max: 1, dir: d, flash: 0
-        });
-      }
-    }
-
-    if (Math.random() < (e.type === "boss" ? 1 : 0.16)) {
-      const types = ["freeze", "rapid", "shield", "bomb"];
-      s.drops.push({ x: e.x, y: e.y, vy: 78, type: types[Math.floor(Math.random() * types.length)] });
-    }
-  };
-
-  function damagePlayer() {
-    const s = window.funState;
-    if (!s || s.inv > 0 || s.gameOver) return;
-    if (s.shield > 0) {
-      s.shield = 0; s.inv = 1.0;
-      playTone(520, 0.12, "sine", 0.06);
-      return;
-    }
-    s.lives -= 1; s.combo = 0; s.inv = 1.6; s.hitstop = 0.08; s.shake = 1.0;
-    playTone(130, 0.22, "sawtooth", 0.07);
-    syncHud();
-    if (s.lives <= 0) showGameOver();
-  }
-
-  window.stepFun = function baseStepFun(dt) {
-    const s = window.funState;
-    if (!s || s.gameOver) return;
-    const cfg = DIFF_CFG[funDiff] || DIFF_CFG.normal;
-    s.time += dt;
-
-    if (s.hitstop > 0) { s.hitstop = Math.max(0, s.hitstop - dt); return; }
-    if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
-    if (s.shield > 0) s.shield = Math.max(0, s.shield - dt);
-    if (s.rapidTimer > 0) s.rapidTimer = Math.max(0, s.rapidTimer - dt);
-    if (s.shake > 0) s.shake = Math.max(0, s.shake - dt * 2.4);
-    if (s.flash > 0) s.flash = Math.max(0, s.flash - dt * 1.6);
-    if (s.banner) { s.banner.life -= dt; if (s.banner.life <= 0) s.banner = null; }
-    if (s.comboTimer > 0) { s.comboTimer -= dt; if (s.comboTimer <= 0) s.combo = 0; }
-
-    const keyDir = (KEYS.has("ArrowLeft") || KEYS.has("KeyA") ? -1 : 0) + (KEYS.has("ArrowRight") || KEYS.has("KeyD") ? 1 : 0);
-    if (keyDir !== 0) s.tx = Math.max(24, Math.min(CANVAS_W - 24, s.tx + keyDir * 280 * dt));
-    s.x += (s.tx - s.x) * Math.min(1, dt * 14);
-
-    s.fireCd -= dt;
-    if (s.fireCd <= 0) {
-      s.fireCd = s.rapidTimer > 0 ? 0.13 : 0.26;
-      s.bullets.push({ x: s.x, y: SHIP_Y - 22, vy: -440 });
-      if (s.rapidTimer > 0) {
-        s.bullets.push({ x: s.x - 12, y: SHIP_Y - 12, vy: -430 });
-        s.bullets.push({ x: s.x + 12, y: SHIP_Y - 12, vy: -430 });
-      }
-      playTone(760, 0.04, "triangle", 0.025);
-    }
-
-    for (let i = s.bullets.length - 1; i >= 0; i--) {
-      const b = s.bullets[i];
-      b.y += b.vy * dt;
-      if (b.y < -20) { s.bullets.splice(i, 1); continue; }
-      let hit = false;
-      for (let j = s.enemies.length - 1; j >= 0; j--) {
-        const e = s.enemies[j];
-        const r = e.type === "boss" ? 34 : e.r + 4;
-        if (Math.hypot(b.x - e.x, b.y - e.y) <= r) {
-          e.hp -= 1; e.flash = 0.22; hit = true;
-          if (e.hp <= 0) window.killEnemy(e);
-          else playTone(420, 0.05, "sine", 0.03);
-          break;
-        }
-      }
-      if (hit) s.bullets.splice(i, 1);
-    }
-
-    const spd = 28 * cfg.speedMult;
-    for (const e of s.enemies) {
-      if (e.flash > 0) e.flash = Math.max(0, e.flash - dt);
-      if (e.type === "boss") {
-        e.bx += e.dir * spd * 1.4 * dt;
-        if (e.bx < 68 || e.bx > CANVAS_W - 68) e.dir *= -1;
-        e.x = e.bx;
-      } else {
-        e.bx += e.dir * spd * 0.55 * dt;
-        if (e.bx < 26 || e.bx > CANVAS_W - 26) {
-          e.dir *= -1;
-          e.by = Math.min(SHIP_Y - 75, e.by + 10);
-        }
-        e.x = e.bx;
-        e.y += (e.by - e.y) * Math.min(1, dt * 6);
-      }
-    }
-
-    s.enemyFireCd -= dt / cfg.rateMult;
-    if (s.enemyFireCd <= 0 && s.enemies.length > 0) {
-      s.enemyFireCd = Math.max(0.45, 1.35 - s.level * 0.06);
-      const shooter = s.enemies[Math.floor(Math.random() * s.enemies.length)];
-      const ang = Math.atan2(SHIP_Y - shooter.y, s.x - shooter.x);
-      const bSpd = shooter.kind === "sniper" ? 235 : 155;
-      s.eb.push({ x: shooter.x, y: shooter.y + 10, vx: Math.cos(ang) * bSpd * 0.35, vy: Math.abs(Math.sin(ang) * bSpd) + 85 });
-    }
-
-    for (let i = s.eb.length - 1; i >= 0; i--) {
-      const b = s.eb[i];
-      b.x += (b.vx || 0) * dt; b.y += b.vy * dt;
-      if (b.y > CANVAS_H + 20 || b.x < -20 || b.x > CANVAS_W + 20) { s.eb.splice(i, 1); continue; }
-      if (Math.hypot(b.x - s.x, b.y - SHIP_Y) < 18) { s.eb.splice(i, 1); damagePlayer(); }
-    }
-
-    for (let i = s.drops.length - 1; i >= 0; i--) {
-      const d = s.drops[i];
-      d.y += d.vy * dt;
-      if (d.y > CANVAS_H + 24) { s.drops.splice(i, 1); continue; }
-      if (Math.hypot(d.x - s.x, d.y - SHIP_Y) < 26) {
-        s.drops.splice(i, 1);
-        playTone(880, 0.14, "sine", 0.05);
-        if (d.type === "shield") s.shield = 7;
-        else if (d.type === "rapid") s.rapidTimer = 7;
-        else if (d.type === "freeze") s.enemyFireCd += 2.2;
-        else if (d.type === "bomb") { s.flash = 0.8; s.flashColor = "#fde047"; [...s.enemies].forEach((en) => window.killEnemy(en)); }
-      }
-    }
-
-    for (let i = s.pulses.length - 1; i >= 0; i--) { const p = s.pulses[i]; p.life -= dt; p.r += (p.maxR - p.r) * Math.min(1, dt * 8); if (p.life <= 0) s.pulses.splice(i, 1); }
-    for (let i = s.particles.length - 1; i >= 0; i--) { const p = s.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) s.particles.splice(i, 1); }
-    for (let i = s.floaters.length - 1; i >= 0; i--) { const f = s.floaters[i]; f.y -= 28 * dt; f.life -= dt; if (f.life <= 0) s.floaters.splice(i, 1); }
-
-    if (s.enemies.length === 0) {
-      s.level += 1;
-      s.score += 150 * cfg.scoreMult;
-      window.spawnWave();
-    }
-
-    syncHud();
-  };
-
-  function setTargetFromClientX(clientX) {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width) return;
-    window.funState.tx = Math.max(22, Math.min(CANVAS_W - 22, ((clientX - rect.left) / rect.width) * CANVAS_W));
-  }
-
-  canvas.addEventListener("pointerdown", (e) => { pointerActive = true; setTargetFromClientX(e.clientX); }, { passive: true });
-  window.addEventListener("pointermove", (e) => { if (pointerActive) setTargetFromClientX(e.clientX); }, { passive: true });
-  window.addEventListener("pointerup", () => { pointerActive = false; }, { passive: true });
-  window.addEventListener("keydown", (e) => { if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) KEYS.add(e.code); });
-  window.addEventListener("keyup", (e) => { KEYS.delete(e.code); });
-
-  const prevOpen = window.openFunLounge;
-  const prevRestart = window.restartFunGame;
-
-  function startLoop() {
-    if (rafId) cancelAnimationFrame(rafId);
-    lastTs = performance.now();
-    const tick = (now) => {
-      rafId = requestAnimationFrame(tick);
-      const modal = document.getElementById("fun-lounge-modal");
-      if (!modal || modal.classList.contains("hidden")) return;
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
-      lastTs = now;
-      if (!funPaused && typeof window.stepFun === "function") window.stepFun(dt);
-      if (typeof window.drawFun === "function") window.drawFun();
-    };
-    rafId = requestAnimationFrame(tick);
-  }
-
-  window.openFunLounge = function wiredOpenFunLounge() {
-    window.funState = createState(1);
-    document.getElementById("fun-3d-overlay")?.classList.add("hidden");
-    if (typeof prevOpen === "function") prevOpen();
-    syncHud();
-    startLoop();
-  };
-
-  window.restartFunGame = function wiredRestartFunGame() {
-    window.funState = createState(1);
-    if (typeof prevRestart === "function") prevRestart();
-    syncHud();
-    startLoop();
-  };
-})();
-</script>
-
-<!-- ===== طبقة المؤثرات + 8 عوالم اللعبة ===== -->
-<script>
-(() => {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, TAU = Math.PI * 2, R = Math.random;
-
-  if (!calm) {
-    const cv = document.createElement("canvas"); cv.id = "fx-bg"; document.body.prepend(cv);
-    const x = cv.getContext("2d"); let w, h, pts, mx = -999, my = -999;
-    const size = () => { w = cv.width = innerWidth; h = cv.height = innerHeight; pts = Array.from({ length: w < 700 ? 34 : 70 }, () => ({ x: R() * w, y: R() * h, vx: R() * .5 - .25, vy: R() * .4 + .1 })); };
-    size(); addEventListener("resize", size);
-    addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
-    const loop = () => {
-      requestAnimationFrame(loop);
-      if (document.hidden || document.body.classList.contains("gaming")) return;
-      const col = document.documentElement.classList.contains("dark") ? "125,211,252" : "2,132,199";
-      x.clearRect(0, 0, w, h);
-      pts.forEach((p, i) => {
-        const d = Math.hypot(p.x - mx, p.y - my);
-        if (d < 110 && d > 0) { p.x += (p.x - mx) / d * 2; p.y += (p.y - my) / d * 2; }
-        p.x = (p.x + p.vx + w) % w; p.y = (p.y + p.vy) % h;
-        x.fillStyle = `rgba(${col},.7)`; x.beginPath(); x.arc(p.x, p.y, 1.8, 0, TAU); x.fill();
-        for (let j = i + 1; j < pts.length; j++) {
-          const q = pts[j], k = Math.hypot(p.x - q.x, p.y - q.y);
-          if (k < 100) { x.strokeStyle = `rgba(${col},${.25 * (1 - k / 100)})`; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(q.x, q.y); x.stroke(); }
-        }
-      });
-    };
-    loop();
-
-    document.addEventListener("pointerdown", (e) => {
-      if (!e.target.closest("button,a") || e.target.closest("#fun-lounge-modal")) return;
-      for (let i = 0; i < 10; i++) {
-        const s = document.createElement("span"), a = i / 10 * TAU; s.className = "fx-spark";
-        s.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;background:${i % 2 ? "#22d3ee" : "#818cf8"}`;
-        document.body.appendChild(s);
-        s.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${Math.cos(a) * 46}px,${Math.sin(a) * 46}px) scale(0)`, opacity: 0 }], { duration: 550, easing: "ease-out" }).onfinish = () => s.remove();
-      }
-    }, { passive: true });
-
-    document.addEventListener("DOMContentLoaded", () => {
-      document.querySelectorAll('section[aria-label="خدمات الصيانة"]>button,.step-card').forEach((el) => {
-        el.classList.add("fx-tilt");
-        el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); el.style.transform = `perspective(500px) rotateY(${((e.clientX - r.left) / r.width - .5) * 16}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 16}deg) scale(1.04)`; });
-        ["pointerleave", "pointerup", "pointercancel"].forEach((n) => el.addEventListener(n, () => { el.style.transform = ""; }));
-      });
-    });
-  }
-
-  const W = [
-    { n: "ميناء الجليد", tip: "بداية المعركة", a: "#020b24", b: "#0e4a6e", c: "#38bdf8", sky: "snow", m: "flame" },
-    { n: "أعماق المارينا", tip: "الوحوش تتموج", a: "#01201f", b: "#065f5b", c: "#2dd4bf", sky: "bubble", m: "jelly", sway: 1 },
-    { n: "مصنع الضواغط", tip: "دروع أقوى", a: "#160f2e", b: "#3b2a6b", c: "#a78bfa", sky: "bolt", m: "gear", armor: 1 },
-    { n: "عاصفة الدون تاون", tip: "الرياح تدفع سفينتك", a: "#1e0b25", b: "#6b1d55", c: "#f472b6", sky: "rain", m: "bat", wind: 1 },
-    { n: "ضباب السخنة", tip: "الرؤية محدودة", a: "#1c1410", b: "#57534e", c: "#fdba74", sky: "bubble", m: "ghost", fog: 1 },
-    { n: "فضاء الجونة", tip: "الوحوش تنتقل فجأة", a: "#05031a", b: "#1e1b4b", c: "#818cf8", sky: "warp", m: "ufo", jump: 1 },
-    { n: "صحراء القصير", tip: "احذر النيازك", a: "#2a0c04", b: "#9a3412", c: "#fb923c", sky: "ember", m: "spider", meteor: 1 },
-    { n: "قلب الحرارة", tip: "كل الأخطار معاً", a: "#1a0208", b: "#7f1d1d", c: "#f43f5e", sky: "ember", m: "demon", wind: 1, meteor: 1, jump: 1 }
-  ];
-  const world = (lv) => W[(Math.max(1, lv) - 1) % W.length];
-
-  const spawn = window.spawnWave;
-  window.spawnWave = () => {
-    if (typeof spawn === "function") spawn();
-    const s = window.funState; if (!s) return;
-    const w = world(s.wave || s.level || 1);
-    s.planet = { n: w.n };
-    if (w.armor && Array.isArray(s.enemies)) s.enemies.forEach((e) => { if (e.type !== "boss") e.max = e.hp = (e.hp || 1) + 1; });
-    s.banner = { text: `${(s.wave || 1) % 5 ? "" : "⚠ زعيم: "}${w.n}: ${w.tip}`, life: 2.6, color: w.c, big: true };
-    const sub = document.getElementById("fun-stage-subtitle"); if (sub) sub.textContent = `المرحلة ${s.wave || 1} • ${w.n}`;
-    s.flash = .5; s.flashColor = w.c;
-  };
-
-  const step = window.stepFun;
-  window.stepFun = (dt) => {
-    const s = window.funState; if (!s) return;
-    const w = world(s.level || 1);
-    if (!(s.hitstop > 0)) {
-      if (w.wind && typeof s.tx === "number") s.tx = Math.max(20, Math.min(320, s.tx + Math.sin(s.time * .9) * 55 * dt));
-      if (w.meteor && R() < dt * .7 && Array.isArray(s.eb)) s.eb.push({ x: 20 + R() * 300, y: -8, vx: R() * 60 - 30, vy: 130 + R() * 60, kind: "ember" });
-      for (const e of s.enemies || []) {
-        if (e.type === "boss" || e.enter || e.dive) continue;
-        if (w.sway) e.bx += Math.cos(s.time * 2 + e.by) * 14 * dt;
-        if (w.jump && R() < dt * .06) { s.pulses?.push({ x: e.x, y: e.y, r: 4, maxR: 30, color: w.c, life: .3 }); e.bx = 45 + R() * 250; }
-      }
-    }
-    if (typeof step === "function") step(dt);
-  };
-
-  const kill = window.killEnemy;
-  window.killEnemy = (e, silent) => {
-    const s = window.funState, had = Array.isArray(s?.enemies) && s.enemies.includes(e);
-    if (typeof kill === "function") kill(e, silent);
-    if (!had || !s || s.enemies.includes(e)) return;
-    const c = world(s.level || 1).c;
-    s.pulses?.push({ x: e.x, y: e.y, r: 6, maxR: e.type === "boss" ? 220 : 42, color: c, life: .45 });
-    for (let i = 0; i < 10 && Array.isArray(s.particles) && s.particles.length < MAX_PARTICLES; i++) { const a = R() * TAU, v = 90 + R() * 160; s.particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1 + R() * 2.5, life: .7, color: i % 2 ? c : "#fff" }); }
-  };
-
-  const oval = (c, x, y, rx, ry) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); };
-  const star = (c, n, a, b, rot) => { c.beginPath(); for (let i = 0; i < n * 2; i++) { const q = rot + i * Math.PI / n, r = i % 2 ? b : a; c.lineTo(Math.cos(q) * r, Math.sin(q) * r); } c.fill(); };
-  const wing = (c, d, x, y) => { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(d * x * .6, -y - 8, d * x, y * .3); c.quadraticCurveTo(d * x * .5, y * .1, 0, 6); c.fill(); };
-  const SHAPE = {
-    flame: (c, r, t) => { c.beginPath(); c.moveTo(0, -r * 1.6 - Math.sin(t * 9) * 3); c.bezierCurveTo(r * 1.6, -r * .2, r, r, 0, r); c.bezierCurveTo(-r, r, -r * 1.6, -r * .2, 0, -r * 1.6); c.fill(); },
-    jelly: (c, r, t) => { c.beginPath(); c.arc(0, 0, r, Math.PI, 0); c.fill(); c.lineWidth = 2; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * r * .4, 0); c.quadraticCurveTo(i * r * .4 + Math.sin(t * 6 + i) * 6, r * .8, i * r * .4, r * 1.5); c.stroke(); } },
-    gear: (c, r, t) => star(c, 9, r * 1.25, r * .9, t * 1.5),
-    bat: (c, r, t) => { const f = Math.sin(t * 12) * 6; wing(c, 1, r * 2, f); wing(c, -1, r * 2, f); oval(c, 0, 0, r * .8, r); },
-    ghost: (c, r, t) => { c.beginPath(); c.arc(0, -2, r, Math.PI, 0); for (let i = 0; i <= 6; i++) c.lineTo(r - i * r / 3, r + (i % 2 ? -4 : 3) + Math.sin(t * 7 + i) * 2); c.fill(); },
-    ufo: (c, r, t) => { oval(c, 0, 3, r * 1.6, r * .5); oval(c, 0, -3, r * .8, r * .8); c.fillStyle = "#fff"; for (let i = -1; i <= 1; i++) oval(c, i * r * .9 + Math.sin(t * 5) * 2, 4, 1.8, 1.8); },
-    spider: (c, r, t) => { c.lineWidth = 2.5; for (let i = 0; i < 8; i++) { const d = i < 4 ? 1 : -1, y = (i % 4) * 5 - 7, k = Math.sin(t * 10 + i) * 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(d * r * 1.1, y - 6 + k); c.lineTo(d * r * 1.6, y + 4 + k); c.stroke(); } oval(c, 0, 0, r * .8, r * .9); },
-    demon: (c, r, t) => { star(c, 3, r * 1.6, r * .9, -Math.PI / 2 + Math.sin(t * 3) * .2); oval(c, 0, 0, r, r); }
-  };
-
-  function monster(c, e, w, t, px) {
-    const boss = e.type === "boss", r = boss ? 32 : e.r;
-    const tone = { sniper: "#f43f5e", healer: "#22c55e", bomber: "#f97316", tank: "#94a3b8", split: "#eab308" }[e.kind] || w.c;
-    c.save(); c.translate(e.x, e.y + Math.sin(t * 4 + e.x * .05) * 2); c.globalAlpha = e.hidden ? .2 : 1;
-    c.shadowColor = tone; c.shadowBlur = boss ? 28 : 12; c.fillStyle = c.strokeStyle = tone;
-    if (boss) { c.save(); star(c, 12, r * 1.45, r * 1.1, -t); c.fillStyle = w.b; oval(c, 0, 0, r * 1.15, r * 1.15); c.restore(); }
-    SHAPE[w.m](c, r, t + e.y * .01);
-    c.shadowBlur = 0;
-    const look = Math.max(-2, Math.min(2, (px - e.x) / 40)), k = boss ? 2.3 : 1;
-    for (const d of [-1, 1]) { c.fillStyle = "#fff"; oval(c, d * 5 * k, -2 * k, 3.6 * k, 3.6 * k); c.fillStyle = "#020617"; oval(c, d * 5 * k + look, -k, 1.8 * k, 1.8 * k); }
-    if (e.flash > .05) { c.globalAlpha = Math.min(.8, e.flash); c.fillStyle = "#fff"; oval(c, 0, 0, r, r); }
-    c.restore();
-    if (boss) { c.fillStyle = "#020617"; c.fillRect(70, 12, 200, 8); c.fillStyle = w.c; c.fillRect(70, 12, 200 * Math.max(0, e.hp / e.max), 8); }
-    else if (e.max > 1 && e.hp < e.max) { c.fillStyle = "#fff"; c.fillRect(e.x - 12, e.y - r - 9, 24 * e.hp / e.max, 3); }
-  }
-
-  function sky(c, w, t) {
-    const g = c.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, w.a); g.addColorStop(1, w.b); c.fillStyle = g; c.fillRect(-8, -8, 356, 376);
-    c.globalAlpha = .18; c.fillStyle = w.c;
-    for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(0, 0); for (let x = 0; x <= 340; x += 20) c.lineTo(x, 60 + i * 45 + Math.sin(x * .02 + t * (.6 + i * .2) + i) * 30); c.lineTo(340, 0); c.fill(); }
-    c.globalAlpha = .65; c.fillStyle = c.strokeStyle = w.c; c.lineWidth = 1.5;
-    const up = w.sky === "bubble" || w.sky === "ember", fast = { rain: 320, warp: 260, snow: 40, bolt: 90 }[w.sky] || 55;
-    for (let i = 0; i < 40; i++) {
-      let y = (i * 53 + t * fast * (1 + (i % 3) * .3)) % 370; if (up) y = 360 - y;
-      const x = (i * 89 + Math.sin(t + i) * 12 + 340) % 340;
-      if (w.sky === "rain" || w.sky === "warp") c.fillRect(x, y, 1.2, w.sky === "rain" ? 12 : 22);
-      else if (w.sky === "bubble") { c.beginPath(); c.arc(x, y, 1 + i % 4, 0, TAU); c.stroke(); }
-      else oval(c, x, y, 1 + (i % 3) * .7, 1 + (i % 3) * .7);
-    }
-    if (w.sky === "bolt" && t % 2.5 < .18) { c.beginPath(); let x = (Math.floor(t / 2.5) * 97) % 300 + 20; c.moveTo(x, 0); for (let y = 30; y < 260; y += 30) c.lineTo(x += Math.sin(y * 7) * 22, y); c.stroke(); }
-    c.globalAlpha = 1;
-  }
-
-  window.drawFun = () => {
-    const c = window.funCtx, s = window.funState, dpr = window.funDpr || 1;
-    if (!c || !s) return;
-    const w = world(s.level || 1), t = s.time || 0;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.save();
-    if (s.shake > 0 && !calm) c.translate(R() * 8 - 4, R() * 8 - 4);
-    sky(c, w, t);
-    for (const e of s.enemies || []) monster(c, e, w, t, s.x || 170);
-
-    c.globalCompositeOperation = "lighter";
-    for (const b of s.bullets || []) { c.fillStyle = "#22d3ee55"; oval(c, b.x, b.y + 6, 5, 16); c.fillStyle = "#fff"; oval(c, b.x, b.y, 2, 9); }
-    for (const b of s.eb || []) { c.fillStyle = w.c; c.globalAlpha = .4; oval(c, b.x - (b.vx || 0) * .04, b.y - b.vy * .04, 6, 6); c.globalAlpha = 1; oval(c, b.x, b.y, 5, 5); c.fillStyle = "#fff"; oval(c, b.x, b.y, 2.5, 2.5); }
-    for (const p of s.pulses || []) { c.globalAlpha = Math.max(0, Math.min(1, p.life * 2.5)); c.strokeStyle = p.color; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU); c.stroke(); }
-    for (const p of s.particles || []) { c.globalAlpha = Math.min(1, p.life * 2); c.fillStyle = p.color; oval(c, p.x, p.y, p.r, p.r); }
-    c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
-
-    c.font = "20px Cairo, sans-serif";
-    for (const d of s.drops || []) { c.fillStyle = "#ffffff33"; oval(c, d.x, d.y, 14 + Math.sin(t * 8) * 2, 14 + Math.sin(t * 8) * 2); c.fillStyle = "#fff"; c.fillText({ shield: "🛡", rapid: "⚡", bomb: "💥" }[d.type] || "❄", d.x, d.y); }
-
-    const ship = (x, a) => {
-      c.save(); c.translate(x, 306); c.globalAlpha = a; c.shadowColor = "#22d3ee"; c.shadowBlur = 18;
-      c.fillStyle = "#f97316"; oval(c, 0, 24 + R() * 3, 4, 10 + R() * 6);
-      c.fillStyle = "#38bdf8"; c.beginPath(); c.moveTo(0, -20); c.lineTo(22, 16); c.lineTo(0, 9); c.lineTo(-22, 16); c.fill();
-      c.fillStyle = "#f0f9ff"; c.beginPath(); c.moveTo(0, -22); c.lineTo(8, 13); c.lineTo(-8, 13); c.fill();
-      c.restore();
-    };
-    for (const a of s.allies || []) ship(a.x, .65);
-    if (!(s.inv > 0 && Math.floor(t * 20) % 2)) ship(s.x || 170, 1);
-    if (s.shield > 0) { c.strokeStyle = "#67e8f9"; c.lineWidth = 3; c.beginPath(); c.arc(s.x || 170, 306, 30 + Math.sin(t * 10) * 2, 0, TAU); c.stroke(); }
-
-    if (w.fog) { const f = c.createRadialGradient(s.x || 170, 290, 60, s.x || 170, 290, 300); f.addColorStop(0, "#d6d3d100"); f.addColorStop(1, "#d6d3d1aa"); c.fillStyle = f; c.fillRect(0, 0, 340, 360); }
-
-    c.font = "900 14px Cairo, sans-serif";
-    for (const f of s.floaters || []) { c.globalAlpha = Math.min(1, f.life); c.fillStyle = f.color || "#fde047"; c.fillText(f.text, f.x, f.y); }
-    c.globalAlpha = 1;
-    if (s.combo > 1) { c.fillStyle = "#67e8f9"; c.fillText(`×${s.combo} سلسلة`, 170, 348); }
-    if (s.banner) { c.globalAlpha = Math.min(1, s.banner.life); c.fillStyle = "#020617cc"; c.fillRect(0, 158, 340, 42); c.fillStyle = s.banner.color || "#7dd3fc"; c.font = "900 17px Cairo, sans-serif"; c.fillText(s.banner.text, 170, 179); }
-    if (s.flash > 0) { c.globalAlpha = Math.min(.35, s.flash * .4); c.fillStyle = s.flashColor; c.fillRect(0, 0, 340, 360); }
-    c.restore();
-  };
-})();
-</script>
-</body>
-</html>
+function quickTrack(code, phone) { document.g

@@ -427,13 +427,9 @@ html:not(.dark) #dx button[aria-pressed=true], html:not(.dark) #dx .go { backgro
           <div class="text-sm sm:text-base font-black text-white" id="welcome-greeting-line">أهلاً بك 👋</div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="weather-loc-badge" class="ui-badge-cyan inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-              <i id="weather-cond-icon" class="fa-solid fa-cloud-sun"></i>
-              <span id="weather-badge-text" data-i18n="heroBadge">الغردقة • 16° الآن</span>
+              <i id="weather-cond-icon" class="fa-solid fa-temperature-half"></i>
+              <span id="weather-badge-text" data-i18n="heroBadge">جاري تحديد درجة الحرارة...</span>
             </span>
-            <button id="refresh-weather-btn" type="button" onclick="refreshAutoWeather(true)" title="تحديث الموقع والطقس"
-              class="ui-ctrl px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[10.5px] font-bold text-cyan-300 transition">
-              <i class="fa-solid fa-location-crosshairs"></i>
-            </button>
           </div>
         </div>
         <p id="welcome-status-line" class="text-xs text-slate-300">احجز في ٣ خطوات: اختار المشكلة، حدد موقعك، وأكد الطلب.</p>
@@ -760,7 +756,7 @@ const I18N = {
     funTitle: "حرب الحرارة: درع التبريد", funSub: "أسقط وحوش الحرارة وحافظ على التبريد",
     funHint: "اسحب لتحريك السفينة (النار تلقائية). التقط ❄ فريون و⚡ نار سريعة و🛡 درع، وتجنب الوحوش المنقضّة!",
     diffLabel: "المستوى:", diffEasy: "هادئ", diffNormal: "متوسط", diffHyper: "سريع", bestShort: "أعلى",
-    hudScore: "النقاط", hudLevel: "الموجة", hudLives: "المحاولات", heroBadge: "الغردقة • 16° الآن",
+    hudScore: "النقاط", hudLevel: "الموجة", hudLives: "المحاولات", heroBadge: "جاري تحديد درجة الحرارة...",
     heroTitle: "التبريد واقف؟ فنيّنا يوصلك بسرعة", heroSub: "احجز زيارة فني، تابع طلبك لحظة بلحظة، وتواصل معنا على واتساب — كل ده من مكان واحد.",
     step1T: "أرسل طلبك", step1S: "املأ البيانات في دقيقة", step2T: "تعيين الفني", step2S: "يصلك تحديث بالحالة",
     step3T: "التنفيذ", step3S: "الفني يعمل في موقعك", step4T: "الإنجاز والتقييم", step4S: "قيّم الخدمة بعد الانتهاء",
@@ -800,7 +796,7 @@ const I18N = {
     funTitle: "Heat Invaders", funSub: "Blast heat monsters, grab freon cans",
     funHint: "Drag to move (auto-fire). Grab ❄ freon, ⚡ rapid & 🛡 shield, dodge diving monsters!",
     diffLabel: "Pace:", diffEasy: "Chill", diffNormal: "Normal", diffHyper: "Fast", bestShort: "Best",
-    hudScore: "Score", hudLevel: "Wave", hudLives: "Tries", heroBadge: "Hurghada • 16° Now",
+    hudScore: "Score", hudLevel: "Wave", hudLives: "Tries", heroBadge: "Detecting temperature...",
     heroTitle: "Cooling down? Our tech reaches you fast", heroSub: "Book a technician, track your order live, and reach us on WhatsApp — all in one place.",
     step1T: "Send Request", step1S: "Fill the form in a minute", step2T: "Tech Assigned", step2S: "You get a status update",
     step3T: "On-site Work", step3S: "Technician is at your site", step4T: "Done & Rate", step4S: "Rate the service when finished",
@@ -840,7 +836,7 @@ const I18N = {
     funTitle: "Hitze-Invasion", funSub: "Hitzegegner abwehren & Kälte sichern",
     funHint: "Ziehen zum Steuern (Autofeuer). Sammle ❄, ⚡ und 🛡!",
     diffLabel: "Tempo:", diffEasy: "Ruhig", diffNormal: "Normal", diffHyper: "Schnell", bestShort: "Rekord",
-    hudScore: "Punkte", hudLevel: "Welle", hudLives: "Versuche", heroBadge: "Hurghada • 16°",
+    hudScore: "Punkte", hudLevel: "Welle", hudLives: "Versuche", heroBadge: "Temperatur wird erkannt...",
     heroTitle: "Kühlung ausgefallen? Schnell vor Ort", heroSub: "Techniker buchen, Status live verfolgen und per WhatsApp schreiben.",
     step1T: "Anfrage", step1S: "In einer Minute", step2T: "Techniker", step2S: "Status-Update",
     step3T: "Einsatz", step3S: "Vor Ort aktiv", step4T: "Fertig", step4S: "Service bewerten",
@@ -879,7 +875,7 @@ const I18N = {
     funTitle: "Тепловое вторжение", funSub: "Отбейте волны тепла",
     funHint: "Ведите корабль (огонь авто). Ловите ❄, ⚡ и 🛡!",
     diffLabel: "Темп:", diffEasy: "Лёгкий", diffNormal: "Средний", diffHyper: "Быстрый", bestShort: "Рекорд",
-    hudScore: "Очки", hudLevel: "Волна", hudLives: "Жизни", heroBadge: "Хургада • 16°",
+    hudScore: "Очки", hudLevel: "Волна", hudLives: "Жизни", heroBadge: "Определяем температуру...",
     heroTitle: "Нет холода? Мастер скоро приедет", heroSub: "Заявка, живой статус и WhatsApp в одном месте.",
     step1T: "Заявка", step1S: "За минуту", step2T: "Мастер", step2S: "Обновление",
     step3T: "Ремонт", step3S: "На объекте", step4T: "Готово", step4S: "Оценка",
@@ -929,8 +925,18 @@ let hasVoiceMemoAttached = false;
 let attachedPhotos = [];
 let lastPreparedShare = null;
 
-let weatherState = { temp: HURGHADA_TEMP_C, code: 1, kind: "sunny", label: "مشمس جزئياً", place: "الغردقة", isAuto: false };
+let weatherState = {
+  temp: HURGHADA_TEMP_C,
+  maxTemp: null,
+  minTemp: null,
+  code: 1,
+  kind: "sunny",
+  place: "",
+  detected: false,
+  source: "init"
+};
 let gaugePaintFn = null;
+let autoWeatherRetried = false;
 
 function storageGet(store, key, fallback = null) { try { const v = store.getItem(key); return v === null ? fallback : v; } catch (_) { return fallback; } }
 function storageSet(store, key, value) { try { store.setItem(key, value); } catch (_) {} }
@@ -983,12 +989,22 @@ function withTimeout(promise, ms = 12000) {
   return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error("timeout"), { code: "timeout" })), ms))]);
 }
 
-/* ===== الطقس ===== */
+/* ===== الطقس والتبريد التلقائي المباشر ===== */
 function classifyWeatherCode(code) {
   const c = Number(code);
-  if (c >= 51) return { kind: "rainy", icon: "fa-cloud-showers-heavy", labelAr: c >= 95 ? "عاصفة رعدية" : (c >= 71 ? "تساقط" : "هطول أمطار"), labelEn: c >= 95 ? "Storm" : (c >= 71 ? "Snow" : "Rain") };
-  if (c >= 2) return { kind: "cloudy", icon: c === 3 ? "fa-cloud" : "fa-cloud-sun", labelAr: c === 3 ? "غائم كلياً" : "غائم جزئياً", labelEn: c === 3 ? "Cloudy" : "Partly Cloudy" };
-  return { kind: "sunny", icon: "fa-sun", labelAr: "مشمس وصافٍ", labelEn: "Sunny" };
+  if (c >= 51) return { kind: "rainy", icon: "fa-cloud-showers-heavy", labelAr: c >= 95 ? "عاصفة رعدية" : (c >= 71 ? "تساقط" : "أمطار"), labelEn: c >= 95 ? "Storm" : (c >= 71 ? "Snow" : "Rain") };
+  if (c >= 2) return { kind: "cloudy", icon: c === 3 ? "fa-cloud" : "fa-cloud-sun", labelAr: c === 3 ? "غائم" : "غائم جزئياً", labelEn: c === 3 ? "Cloudy" : "Partly Cloudy" };
+  return { kind: "sunny", icon: "fa-sun", labelAr: "مشمس", labelEn: "Sunny" };
+}
+function describeCoolingToday(temp, maxTemp, minTemp, isEn) {
+  const t = Number(temp);
+  const hi = Number.isFinite(Number(maxTemp)) ? Math.round(Number(maxTemp)) : null;
+  const lo = Number.isFinite(Number(minTemp)) ? Math.round(Number(minTemp)) : null;
+  const rangeStr = (hi !== null && lo !== null) ? (isEn ? ` (H:${hi}° L:${lo}°)` : ` (عظمى ${hi}° / صغرى ${lo}°)`) : "";
+  if (t >= 34) return { tag: isEn ? "Peak Heat" : "ذروة حرارة", note: isEn ? `🔥 Extreme heat (${t}°)${rangeStr}: heavy cooling load today.` : `🔥 حرارة مرتفعة (${t}°)${rangeStr}: ضغط التبريد عالٍ اليوم — يُنصح بأولوية عاجلة.` };
+  if (t >= 27) return { tag: isEn ? "Warm Cooling" : "حرارة تبريد", note: isEn ? `☀ Warm day (${t}°)${rangeStr}: AC & refrigeration demand is active.` : `☀ حرارة نهارية (${t}°)${rangeStr}: تشغيل التكييف والتبريد نشط اليوم.` };
+  if (t >= 19) return { tag: isEn ? "Mild" : "معتدل", note: isEn ? `🌤 Mild (${t}°)${rangeStr}: balanced cooling & cold-room check.` : `🌤 أجواء معتدلة (${t}°)${rangeStr}: متابعة الغرف والثلاجات مستقرة.` };
+  return { tag: isEn ? "Cool / Cold" : "برودة اليوم", note: isEn ? `❄ Cool (${t}°)${rangeStr}: watch defrost cycles & outdoor units.` : `❄ برودة ملحوظة (${t}°)${rangeStr}: انتبه لدورات الإذابة والصرف والوحدات الخارجية.` };
 }
 function applyWeatherVisuals(info) {
   weatherState = { ...weatherState, ...info };
@@ -996,10 +1012,16 @@ function applyWeatherVisuals(info) {
   const meta = classifyWeatherCode(weatherState.code);
   weatherState.kind = meta.kind;
   const isEn = currentLang !== "ar";
-  const condLabel = isEn ? meta.labelEn : meta.labelAr;
-  const placeLabel = weatherState.place || (isEn ? "Hurghada" : "الغردقة");
   const tempNum = Number.isFinite(Number(weatherState.temp)) ? Math.round(Number(weatherState.temp)) : HURGHADA_TEMP_C;
-  if (badgeText) badgeText.textContent = `${placeLabel} • ${tempNum}° • ${condLabel}`;
+  const cooling = describeCoolingToday(tempNum, weatherState.maxTemp, weatherState.minTemp, isEn);
+
+  if (badgeText) {
+    if (!weatherState.detected && weatherState.source === "init") {
+      badgeText.textContent = isEn ? "Detecting temperature..." : "جاري تحديد درجة الحرارة...";
+    } else {
+      badgeText.textContent = `${tempNum}° • ${cooling.tag}`;
+    }
+  }
   if (condIcon) condIcon.className = `fa-solid ${meta.icon}`;
   if (gaugeEl) { gaugeEl.classList.remove("wx-sunny", "wx-cloudy", "wx-rainy"); gaugeEl.classList.add(`wx-${meta.kind}`); }
   if (fx) {
@@ -1011,45 +1033,72 @@ function applyWeatherVisuals(info) {
       fx.innerHTML = `<div class="wx-sun-glow"></div>`;
     }
   }
-  if (smartNote) {
-    smartNote.textContent = meta.kind === "rainy"
-      ? (isEn ? "🌧 Rainy weather: check outdoor units & drainage." : "🌧 أجواء ممطرة: يُنصح بالاطمئنان على صرف المياه والوحدات الخارجية.")
-      : tempNum >= 31
-        ? (isEn ? `🔥 High heat (${tempNum}°): cooling loads are elevated.` : `🔥 حرارة مرتفعة (${tempNum}°): ضغط التبريد عالٍ—يفضل اختيار أولوية عاجلة.`)
-        : (isEn ? `☀ ${condLabel} (${tempNum}°): steady cooling check recommended.` : `☀ ${condLabel} (${tempNum}°): متابعة كفاءة التكييف والتبريد متاحة على مدار اليوم.`);
-  }
+  if (smartNote) smartNote.textContent = cooling.note;
   if (typeof gaugePaintFn === "function") gaugePaintFn(1);
 }
-async function fetchWeatherByCoords(lat, lng, fallbackPlace = "موقعك الحالي") {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,weather_code&timezone=auto`;
-  const res = await withTimeout(fetch(url), 8000);
+async function fetchWeatherByCoords(lat, lng, fallbackPlace = "") {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+  const res = await withTimeout(fetch(url), 8500);
   if (!res.ok) throw new Error("weather_http");
   const data = await res.json();
   let place = fallbackPlace;
-  try {
-    const geoRes = await withTimeout(fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=ar`), 5000);
-    if (geoRes.ok) { const g = await geoRes.json(); place = g?.address?.city || g?.address?.town || g?.address?.state || g?.address?.suburb || fallbackPlace; }
-  } catch (_) {}
-  const payload = { temp: typeof data?.current?.temperature_2m === "number" ? Math.round(data.current.temperature_2m) : HURGHADA_TEMP_C, code: data?.current?.weather_code ?? 1, place, isAuto: true, savedAt: Date.now() };
+  if (!place) {
+    try {
+      const geoRes = await withTimeout(fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=ar`), 4500);
+      if (geoRes.ok) { const g = await geoRes.json(); place = g?.address?.city || g?.address?.town || g?.address?.state || ""; }
+    } catch (_) {}
+  }
+  const payload = {
+    temp: typeof data?.current?.temperature_2m === "number" ? Math.round(data.current.temperature_2m) : HURGHADA_TEMP_C,
+    maxTemp: typeof data?.daily?.temperature_2m_max?.[0] === "number" ? Math.round(data.daily.temperature_2m_max[0]) : null,
+    minTemp: typeof data?.daily?.temperature_2m_min?.[0] === "number" ? Math.round(data.daily.temperature_2m_min[0]) : null,
+    code: data?.current?.weather_code ?? 1,
+    place,
+    detected: true,
+    source: "gps",
+    savedAt: Date.now()
+  };
   storageSet(localStorage, WEATHER_CACHE_KEY, JSON.stringify(payload));
   applyWeatherVisuals(payload);
 }
-function runGeolocationWeather(showFeedback = false) {
-  if (!navigator.geolocation) return applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, place: "الغردقة", isAuto: false });
-  navigator.geolocation.getCurrentPosition(
-    (pos) => fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, "موقعك الحالي").then(() => showFeedback && toast("تم تحديث الموقع والطقس", "success")).catch(() => applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, place: "الغردقة", isAuto: false })),
-    () => applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, place: "الغردقة", isAuto: false }),
-    { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
-  );
+async function fetchWeatherByIpFallback() {
+  const res = await withTimeout(fetch("https://ipapi.co/json/"), 6000);
+  if (!res.ok) throw new Error("ip_geo_failed");
+  const info = await res.json();
+  if (typeof info?.latitude === "number" && typeof info?.longitude === "number") {
+    await fetchWeatherByCoords(info.latitude, info.longitude, info.city || "");
+    weatherState.source = "ip";
+    return true;
+  }
+  return false;
 }
-window.refreshAutoWeather = function refreshAutoWeather(manual = false) {
+function autoDetectTempAndCooling() {
   try {
     const cached = JSON.parse(storageGet(localStorage, WEATHER_CACHE_KEY, "null") || "null");
-    if (cached?.savedAt && (Date.now() - cached.savedAt) < 20 * 60 * 1000 && !manual) applyWeatherVisuals(cached);
+    if (cached?.savedAt && (Date.now() - cached.savedAt) < 30 * 60 * 1000 && typeof cached.temp === "number") {
+      applyWeatherVisuals({ ...cached, detected: true });
+    }
   } catch (_) {}
-  if (manual) return runGeolocationWeather(true);
-  navigator.permissions?.query({ name: "geolocation" }).then((s) => { if (s.state === "granted") runGeolocationWeather(false); }).catch(() => {});
-};
+
+  const fallback = () => {
+    fetchWeatherByIpFallback().catch(() => {
+      if (!autoWeatherRetried) {
+        autoWeatherRetried = true;
+        setTimeout(() => fetchWeatherByCoords(27.2579, 33.8116, "").catch(() => applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, detected: true, source: "fallback" })), 1200);
+      } else {
+        applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, detected: true, source: "fallback" });
+      }
+    });
+  };
+
+  if (!navigator.geolocation) return fallback();
+  navigator.geolocation.getCurrentPosition(
+    (pos) => fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude, "").catch(fallback),
+    fallback,
+    { enableHighAccuracy: false, timeout: 7500, maximumAge: 600000 }
+  );
+}
+window.refreshAutoWeather = function refreshAutoWeather() { autoDetectTempAndCooling(); };
 
 /* ===== طبقة قاعدة البيانات + مرآة التتبع ===== */
 const RSC_DB = {
@@ -1623,7 +1672,6 @@ const STAGES = [
   { n: "ليل البحر الأحمر", boss: "ملك موجة الحر", tint: "#10b981", sil: "#022c22" }
 ];
 const stageOf = (w) => STAGES[Math.floor(Math.max(0, w - 1) / 5) % STAGES.length];
-const ENEMY_KINDS = ["grunt", "zig", "sniper", "healer", "ghost", "bomber"];
 
 function syncMuteIcon() { const icon = document.getElementById("fun-mute-icon"); if (icon) icon.className = isFunMuted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high"; }
 function toggleFunMute() { isFunMuted = !isFunMuted; storageSet(localStorage, FUN_MUTE_KEY, String(isFunMuted)); syncMuteIcon(); }
@@ -1721,8 +1769,7 @@ function pickEnemyKind(wave, r, c) {
   if (wave >= 3) pool.push("sniper", "bomber");
   if (wave >= 4) pool.push("ghost");
   if (wave >= 5) pool.push("healer");
-  const idx = (wave * 7 + r * 3 + c) % pool.length;
-  return pool[idx] || "grunt";
+  return pool[(wave * 7 + r * 3 + c) % pool.length] || "grunt";
 }
 function spawnWave() {
   const s = funState; s.wave++; s.level = s.wave; s.fx = 0; s.fy = 0; s.fdir = 1; s.diveT = 2.6;
@@ -1736,12 +1783,9 @@ function spawnWave() {
     const rows = Math.min(4, 2 + Math.floor(s.wave / 2)), pat = s.wave % 3;
     for (let r = 0; r < rows; r++) for (let c = 0; c < 6; c++) {
       const kind = pickEnemyKind(s.wave, r, c);
-      const kHp = kind === "bomber" ? hp + 1 : kind === "healer" ? hp + 1 : hp;
+      const kHp = kind === "bomber" || kind === "healer" ? hp + 1 : hp;
       const by = 40 + r * 36 + (pat === 1 ? Math.abs(c - 2.5) * 12 : pat === 2 ? Math.sin(c * 1.3) * 12 : 0);
-      s.enemies.push({
-        type: "grunt", kind, bx: 45 + c * 50, by, x: 45 + c * 50, y: by, r: kind === "bomber" ? 15 : 13,
-        hp: kHp, max: kHp, dive: false, phase: Math.random() * 6.28, cd: 1.8 + Math.random() * 1.8, hidden: false
-      });
+      s.enemies.push({ type: "grunt", kind, bx: 45 + c * 50, by, x: 45 + c * 50, y: by, r: kind === "bomber" ? 15 : 13, hp: kHp, max: kHp, dive: false, phase: Math.random() * 6.28, cd: 1.8 + Math.random() * 1.8, hidden: false });
     }
     s.banner = { text: s.wave % 5 === 1 ? st.n : "الموجة " + s.wave, life: 1.6, color: "#7dd3fc" };
   }
@@ -1762,10 +1806,7 @@ function killEnemy(e, silent) {
   for (let i = 0; i < 6 && s.particles.length < MAX_PARTICLES; i++) s.particles.push({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 44, vy: -22 - Math.random() * 44, r: 5 + Math.random() * 6, life: 0.55, color: "rgba(148,163,184,.45)" });
   if (e.kind === "bomber") {
     s.pulses.push({ x: e.x, y: e.y, r: 10, maxR: 72, life: 0.45, color: "#fb923c" });
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      s.eb.push({ x: e.x, y: e.y, vx: Math.cos(a) * 105, vy: Math.sin(a) * 105 });
-    }
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; s.eb.push({ x: e.x, y: e.y, vx: Math.cos(a) * 105, vy: Math.sin(a) * 105 }); }
   }
   removeEnemy(e); burst(e.x, e.y, ["#fde047", "#f97316", "#ef4444"], e.type === "boss" ? 42 : silent ? 8 : 15); sfx.boom();
   if (silent) return;
@@ -1830,20 +1871,11 @@ function stepFun(dt) {
       if (e.kind === "ghost") e.hidden = Math.sin(s.time * 3.2 + (e.phase || 0)) > 0.62;
       if (e.kind === "healer") {
         e.cd = (e.cd || 2.8) - dt;
-        if (e.cd <= 0) {
-          e.cd = 3.2;
-          s.pulses.push({ x: e.x, y: e.y, r: 8, maxR: 54, life: 0.45, color: "#34d399" });
-          for (const ally of s.enemies) if (ally !== e && ally.hp < ally.max && Math.hypot(ally.x - e.x, ally.y - e.y) < 95) ally.hp = Math.min(ally.max, ally.hp + 1);
-        }
+        if (e.cd <= 0) { e.cd = 3.2; s.pulses.push({ x: e.x, y: e.y, r: 8, maxR: 54, life: 0.45, color: "#34d399" }); for (const ally of s.enemies) if (ally !== e && ally.hp < ally.max && Math.hypot(ally.x - e.x, ally.y - e.y) < 95) ally.hp = Math.min(ally.max, ally.hp + 1); }
       }
       if (e.kind === "sniper") {
         e.cd = (e.cd || 2.2) - dt;
-        if (e.cd <= 0) {
-          e.cd = Math.max(1.3, 2.5 - s.wave * 0.08) / cfg.rateMult;
-          const ang = Math.atan2(306 - e.y, s.x - e.x);
-          const spd = 175 * cfg.speedMult;
-          s.eb.push({ x: e.x, y: e.y + 12, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd });
-        }
+        if (e.cd <= 0) { e.cd = Math.max(1.3, 2.5 - s.wave * 0.08) / cfg.rateMult; const ang = Math.atan2(306 - e.y, s.x - e.x); const spd = 175 * cfg.speedMult; s.eb.push({ x: e.x, y: e.y + 12, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd }); }
       }
     }
   }
@@ -1880,10 +1912,7 @@ function stepFun(dt) {
   for (const st of s.stars) { st.y += st.s * dt; if (st.y > 362) { st.y = -4; st.x = Math.random() * 340; } }
   s.shake = Math.max(0, s.shake - dt); s.flash = Math.max(0, s.flash - dt * 1.6);
 }
-function drawFun() {
-  const c = funCtx, s = funState; if (!c) return;
-  c.fillStyle = "#020617"; c.fillRect(0, 0, 340, 360);
-}
+function drawFun() { const c = funCtx, s = funState; if (!c) return; c.fillStyle = "#020617"; c.fillRect(0, 0, 340, 360); }
 function showFunOver() {
   const dict = I18N[currentLang] || I18N.ar;
   document.getElementById("fun-3d-over-title").textContent = dict.gameOverTitle;
@@ -1938,7 +1967,7 @@ function updateOnlineBanner() {
   banner.classList.toggle("hidden", navigator.onLine && pendingCount === 0);
   if (syncBtn) syncBtn.classList.toggle("hidden", !(navigator.onLine && pendingCount > 0));
 }
-window.addEventListener("online", () => { setDbStatusPill(Boolean(window.__dbConnected)); updateOnlineBanner(); runOnceGuard("syncPendingOnline", () => syncPendingOrders(true)); window.refreshAutoWeather(false); });
+window.addEventListener("online", () => { setDbStatusPill(Boolean(window.__dbConnected)); updateOnlineBanner(); runOnceGuard("syncPendingOnline", () => syncPendingOrders(true)); autoDetectTempAndCooling(); });
 window.addEventListener("offline", () => { setDbStatusPill(false); updateOnlineBanner(); });
 
 async function loadPublicSettings() {
@@ -2012,12 +2041,12 @@ function initEnhancements() {
   });
 
   if (heroInner && !document.getElementById("gauge")) {
-    heroInner.insertAdjacentHTML("afterbegin", `<div aria-hidden="true" class="mx-auto flex items-center justify-center temp-gauge-shell wx-sunny" id="gauge" style="width:132px;height:132px"><div class="rounded-full flex flex-col items-center justify-center" style="width:112px;height:112px;background:#0f172a;color:#fff" dir="ltr"><span class="text-3xl font-black leading-none" id="deg">16°</span><span class="text-[10px] font-bold text-cyan-300 mt-1" id="gauge-sub">الغردقة</span></div></div>`);
+    heroInner.insertAdjacentHTML("afterbegin", `<div aria-hidden="true" class="mx-auto flex items-center justify-center temp-gauge-shell wx-sunny" id="gauge" style="width:132px;height:132px"><div class="rounded-full flex flex-col items-center justify-center" style="width:112px;height:112px;background:#0f172a;color:#fff" dir="ltr"><span class="text-3xl font-black leading-none" id="deg">16°</span><span class="text-[10px] font-bold text-cyan-300 mt-1" id="gauge-sub">اليوم</span></div></div>`);
     gaugePaintFn = (p) => {
       const targetTemp = Number.isFinite(Number(weatherState.temp)) ? Math.round(Number(weatherState.temp)) : HURGHADA_TEMP_C;
       const degEl = document.getElementById("deg"), subEl = document.getElementById("gauge-sub"), gaugeEl = document.getElementById("gauge");
       if (degEl) degEl.textContent = Math.round(26 - (26 - targetTemp) * p) + "°";
-      if (subEl) subEl.textContent = weatherState.place || "الغردقة";
+      if (subEl) subEl.textContent = describeCoolingToday(targetTemp, weatherState.maxTemp, weatherState.minTemp, currentLang !== "ar").tag;
       if (gaugeEl) {
         const hue = weatherState.kind === "rainy" ? 205 : (weatherState.kind === "cloudy" ? 195 : (targetTemp >= 30 ? 22 : 188));
         gaugeEl.style.background = `conic-gradient(hsl(${hue} 90% 54%) ${25 + 75 * p}%, rgba(148,163,184,.25) 0)`;
@@ -2037,8 +2066,8 @@ function initEnhancements() {
     smartTip.textContent = /حريق|دخان|شرار/.test(v) ? "⚠️ افصل الكهرباء عن الجهاز فوراً واتصل بينا." : (hit || urgent ? `اخترنا لك: ${document.getElementById("book-device").value} (${document.getElementById("book-urgency").value})` : "");
   });
 
-  if (!document.getElementById("geo-me")) {
-    locInput.parentElement.insertAdjacentHTML("beforeend", `<div class="flex flex-wrap gap-2 mt-2"><button type="button" id="geo-me" class="px-3 py-2 rounded-xl bg-cyan-600 text-white text-xs font-black">📍 موقعي الحالي</button><button type="button" id="geo-map" class="ui-ctrl px-3 py-2 rounded-xl border border-slate-700 text-xs font-bold">🗺️ الخريطة</button></div><div id="map-box" class="hidden rounded-2xl overflow-hidden mt-2 relative z-10" style="height:240px"></div><p id="geo-status" class="text-xs text-slate-400 mt-1" aria-live="polite"></p>`);
+  if (!document.getElementById("geo-map")) {
+    locInput.parentElement.insertAdjacentHTML("beforeend", `<div class="flex flex-wrap gap-2 mt-2"><button type="button" id="geo-map" class="ui-ctrl px-3 py-2 rounded-xl border border-slate-700 text-xs font-bold">🗺️ ضبط العلامة على الخريطة</button></div><div id="map-box" class="hidden rounded-2xl overflow-hidden mt-2 relative z-10" style="height:240px"></div><p id="geo-status" class="text-xs text-slate-400 mt-1" aria-live="polite"></p>`);
   }
 
   let geo = null, map = null, pin = null;
@@ -2063,15 +2092,6 @@ function initEnhancements() {
     setTimeout(() => map.invalidateSize(), 50);
   }
   document.getElementById("geo-map")?.addEventListener("click", openMap);
-  document.getElementById("geo-me")?.addEventListener("click", () => {
-    if (!navigator.geolocation) { openMap(); return sayGeo("اضغط على مكانك في الخريطة."); }
-    sayGeo("جاري تحديد موقعك...");
-    navigator.geolocation.getCurrentPosition(
-      (p) => { openMap(); setGeo({ lat: p.coords.latitude, lng: p.coords.longitude }); fetchWeatherByCoords(p.coords.latitude, p.coords.longitude, "موقعك الحالي").catch(() => {}); },
-      () => { openMap(); sayGeo("تعذر تحديد الموقع. اسمح بالإذن أو اضغط على الخريطة."); },
-      { enableHighAccuracy: true, timeout: 12000 }
-    );
-  });
 
   bookingForm.addEventListener("reset", () => {
     setGeo(null);
@@ -2423,7 +2443,7 @@ function initUpgradeSuite() {
 /* ===== Co-op + Saga ===== */
 (() => {
   const COL = "game_signals", MAX_GUESTS = 3, ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
-  let role = null, peers = [], unsub = null, hostLink = null, snap = null, myId = 0, myX = 170, lastSend = 0, pending = 0;
+  let role = null, peers = [], unsub = null, hostLink = null, snap = null, myX = 170, lastSend = 0, pending = 0;
   const MAX_STAGE = 1000, SAGA_KEY = "rsc_saga_v1";
   const reached = () => Math.min(MAX_STAGE, Number(storageGet(localStorage, SAGA_KEY, "1")) || 1);
   const say = (msg) => { const el = document.getElementById("coop-info"); if (el) el.textContent = msg; };
@@ -2454,7 +2474,7 @@ function initUpgradeSuite() {
     if (!/^\d{4}$/.test(code)) return say("اكتب رقم الغرفة (٤ أرقام)");
     leave(); role = "guest"; await withTimeout(RSC_DB.ensureAuth());
     const pc = new RTCPeerConnection(ICE), ch = pc.createDataChannel("game"); hostLink = { pc, ch };
-    ch.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id !== undefined) { myId = m.id; return say("متصل ✅"); } snap = m; };
+    ch.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id !== undefined) return say("متصل ✅"); snap = m; };
     await pc.setLocalDescription(await pc.createOffer());
     const ref = await window.addDoc(window.collection(window.db, COL), { room: code, offer: JSON.stringify(pc.localDescription), at: Date.now() });
     unsub = window.onSnapshot(window.doc(window.db, COL, ref.id), (d) => { const ans = d.data()?.answer; if (ans && !pc.remoteDescription) pc.setRemoteDescription(JSON.parse(ans)).catch(() => {}); });
@@ -2592,10 +2612,7 @@ function initUpgradeSuite() {
     for (const e of s.enemies) { c.beginPath(); c.ellipse(e.x + 8, e.y + (e.type === "boss" ? 52 : 21), e.r * 0.9, e.r * 0.28, 0, 0, TAU); c.fill(); }
     c.beginPath(); c.ellipse(s.x + 8, 338, 22, 6, 0, 0, TAU); c.fill();
     c.globalAlpha = 1;
-    for (const p of s.pulses || []) {
-      c.strokeStyle = p.color; c.lineWidth = 2.5; c.globalAlpha = Math.max(0, p.life / 0.5);
-      c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU); c.stroke();
-    }
+    for (const p of s.pulses || []) { c.strokeStyle = p.color; c.lineWidth = 2.5; c.globalAlpha = Math.max(0, p.life / 0.5); c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU); c.stroke(); }
     c.globalAlpha = 1;
     for (const e of s.enemies) {
       if (e.hidden) c.globalAlpha = 0.22;
@@ -2606,10 +2623,7 @@ function initUpgradeSuite() {
         const z = 0.9 + e.y / 900, w = (e.kind === "bomber" ? 46 : 42) * z;
         const spr = KIND_SPR[e.kind] || (e.dive ? KIND_SPR.sniper : KIND_SPR.grunt);
         put(spr, e.x, e.y + Math.sin(t * 3 + e.bx) * 3, w * (0.86 + 0.14 * Math.cos(t * 4 + e.bx)), w);
-        if (e.max > 1) {
-          c.fillStyle = "rgba(15,23,42,0.8)"; c.fillRect(e.x - 13, e.y - 22, 26, 4);
-          c.fillStyle = e.kind === "healer" ? "#34d399" : "#fb923c"; c.fillRect(e.x - 13, e.y - 22, 26 * Math.max(0, e.hp / e.max), 4);
-        }
+        if (e.max > 1) { c.fillStyle = "rgba(15,23,42,0.8)"; c.fillRect(e.x - 13, e.y - 22, 26, 4); c.fillStyle = e.kind === "healer" ? "#34d399" : "#fb923c"; c.fillRect(e.x - 13, e.y - 22, 26 * Math.max(0, e.hp / e.max), 4); }
       }
       if (e.kind && e.kind !== "grunt") { c.font = "12px sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText({ zig: "〰️", sniper: "🎯", healer: "💚", ghost: "👻", bomber: "💣" }[e.kind] || "", e.x, e.y - 25); }
       c.globalAlpha = 1;
@@ -2620,21 +2634,11 @@ function initUpgradeSuite() {
     put(ICE, s.x, 328 + Math.random() * 4, 18, 36 + Math.random() * 10);
     for (const p of s.particles) { c.globalAlpha = Math.max(0, p.life / 0.55); put(GOLD, p.x, p.y, p.r * 4); }
     booms = booms.filter((b) => (b.t += dt) < 0.45);
-    for (const b of booms) {
-      const k = b.t / 0.45; c.globalAlpha = 1 - k; put(FIRE, b.x, b.y, b.size * (0.4 + k)); put(GOLD, b.x, b.y, b.size * (0.6 - k * 0.4));
-      c.strokeStyle = "#fde68a"; c.lineWidth = 3 * (1 - k); c.beginPath(); c.arc(b.x, b.y, b.size * k * 0.7, 0, TAU); c.stroke();
-    }
+    for (const b of booms) { const k = b.t / 0.45; c.globalAlpha = 1 - k; put(FIRE, b.x, b.y, b.size * (0.4 + k)); put(GOLD, b.x, b.y, b.size * (0.6 - k * 0.4)); c.strokeStyle = "#fde68a"; c.lineWidth = 3 * (1 - k); c.beginPath(); c.arc(b.x, b.y, b.size * k * 0.7, 0, TAU); c.stroke(); }
     bits = bits.filter((p) => (p.t -= dt) > 0);
-    for (const [i, p] of bits.entries()) {
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt; c.globalAlpha = Math.min(1, p.t * 2); put(p.img, p.x, p.y, 16);
-      const a = p.t * 12 + i, r = 5 * Math.abs(Math.cos(a)) + 1;
-      poly(c, [p.x - r, p.y, p.x, p.y - 4, p.x + r, p.y], "#fed7aa"); poly(c, [p.x - r, p.y, p.x, p.y + 4, p.x + r, p.y], "#c2410c");
-    }
+    for (const [i, p] of bits.entries()) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt; c.globalAlpha = Math.min(1, p.t * 2); put(p.img, p.x, p.y, 16); const a = p.t * 12 + i, r = 5 * Math.abs(Math.cos(a)) + 1; poly(c, [p.x - r, p.y, p.x, p.y - 4, p.x + r, p.y], "#fed7aa"); poly(c, [p.x - r, p.y, p.x, p.y + 4, p.x + r, p.y], "#c2410c"); }
     c.globalAlpha = 1;
-    if (s.flash > 0 && s.flashColor === "#bae6fd") {
-      c.strokeStyle = "#e0f2fe"; c.lineWidth = 2.5;
-      for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(s.x, 290); for (let i = 1; i <= 7; i++) c.lineTo(s.x + (20 + k * 60 - s.x) * i / 7 + (Math.random() - 0.5) * 30, 290 - i * 40); c.stroke(); }
-    }
+    if (s.flash > 0 && s.flashColor === "#bae6fd") { c.strokeStyle = "#e0f2fe"; c.lineWidth = 2.5; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(s.x, 290); for (let i = 1; i <= 7; i++) c.lineTo(s.x + (20 + k * 60 - s.x) * i / 7 + (Math.random() - 0.5) * 30, 290 - i * 40); c.stroke(); } }
     c.globalCompositeOperation = "source-over";
     for (const d of s.drops) { put(d.type === "rapid" ? GOLD : d.type === "shield" ? ICE : PINK, d.x, d.y, 42); c.font = "18px sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText(d.type === "rapid" ? "⚡" : d.type === "shield" ? "🛡" : d.type === "bomb" ? "💥" : "❄️", d.x, d.y + 6); }
     for (const a of s.allies || []) { c.globalAlpha = a.down ? 0.3 : 1; put([PINK, GOLD, ICE][a.id] || ICE, a.x, 320, 46); put(SHIP, a.x, 320, 34, 37); }
@@ -2646,38 +2650,49 @@ function initUpgradeSuite() {
     c.globalAlpha = 1;
     if (s.banner) { c.font = "900 30px Cairo, sans-serif"; c.lineWidth = 5; c.strokeStyle = "#020617"; c.strokeText(s.banner.text, 170, 175); c.fillStyle = s.banner.color; c.fillText(s.banner.text, 170, 175); }
     c.font = "900 12px Cairo, sans-serif"; c.fillStyle = "#67e8f9"; c.textAlign = "right";
-    c.fillText(st.n + (s.combo > 1 ? " • x" + s.combo : ""), 330, 348);
-    if (s.flash > 0) { c.fillStyle = s.flashColor; c.globalAlpha = s.flash * 0.45; c.fillRect(0, 0, 340, 360); }
+    if (s.combo >= 2) c.fillText("🔥 x" + s.combo, 330, 34);
+    if (s.rapid > 0) c.fillText("⚡ " + s.rapid.toFixed(1) + "s", 330, 52);
+    if (s.flash > 0 && s.flashColor !== "#bae6fd") { c.fillStyle = s.flashColor; c.globalAlpha = s.flash * 0.45; c.fillRect(0, 0, 340, 360); }
     c.restore();
   };
 })();
 
-window.ClientAppInit = {
-  dbReady() { initClientApp(); },
-  dbError() { setDbStatusPill(false); updateOnlineBanner(); }
-};
-
+/* ===== الإقلاع ===== */
+window.ClientAppInit = { dbReady: initClientApp, dbError: () => initClientApp() };
 (function bootstrap() {
-  const savedTheme = storageGet(localStorage, "rsc_theme", "dark");
-  const html = document.getElementById("html-root");
-  if (savedTheme === "light") { html.classList.remove("dark"); document.getElementById("theme-icon").className = "fa-solid fa-moon"; }
-  else { html.classList.add("dark"); document.getElementById("theme-icon").className = "fa-solid fa-sun"; }
+  const savedTheme = storageGet(localStorage, "rsc_theme");
+  const isDark = savedTheme ? savedTheme === "dark" : true;
+  document.getElementById("html-root").classList.toggle("dark", isDark);
+  document.getElementById("theme-icon").className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
 
-  syncMuteIcon(); syncFunDiffButtons(); refreshFunBests();
-  loadSavedProfile(); updatePendingBadge(); updateOnlineBanner(); renderMyRecentTickets();
-  setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
-  window.refreshAutoWeather(false);
-  initEnhancements(); initUpgradeSuite();
+  const savedLang = storageGet(localStorage, "rsc_lang", "ar");
+  currentLang = I18N[savedLang] ? savedLang : "ar";
+  setLanguage(currentLang);
+
+  loadSavedProfile(); updatePendingBadge(); updateOnlineBanner(); syncMuteIcon(); syncFunDiffButtons(); renderMyRecentTickets();
+  autoDetectTempAndCooling();
 
   const canvas = document.getElementById("fun-game-canvas");
   if (canvas) {
     canvas.addEventListener("pointerdown", onFunPointerDown, { passive: false });
     canvas.addEventListener("pointermove", onFunPointerMove, { passive: false });
-    canvas.addEventListener("pointerup", onFunPointerUp);
-    canvas.addEventListener("pointercancel", onFunPointerUp);
+    canvas.addEventListener("pointerup", onFunPointerUp, { passive: false });
+    canvas.addEventListener("pointercancel", onFunPointerUp, { passive: false });
   }
+
+  initEnhancements();
+  initUpgradeSuite();
+
   if (window.__dbConnected) initClientApp();
-  else setTimeout(() => { if (!dbInitHandled) initClientApp(); }, 1800);
+  else setTimeout(() => { if (!dbInitHandled) initClientApp(); }, 4500);
+
+  document.querySelectorAll(".card-surface").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
 })();
 </script>
 </body>

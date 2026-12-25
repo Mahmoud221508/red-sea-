@@ -1920,10 +1920,17 @@ function showFunOver() {
   document.getElementById("fun-3d-overlay").classList.remove("hidden");
 }
 function funLoop(ts) {
-  funAnimId = null; if (!funOpen || !funState || funPaused) return;
-  const dt = Math.min(0.05, Math.max(0.001, (ts - (lastFunTs || ts)) / 1000)); lastFunTs = ts;
-  stepFun(dt); drawFun();
-  if (funState.over) { showFunOver(); return; }
+  funAnimId = null;
+  if (!funOpen || !funState || funPaused) return;
+  try {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - (lastFunTs || ts)) / 1000));
+    lastFunTs = ts;
+    stepFun(dt);
+    drawFun();
+    if (funState.over) { showFunOver(); return; }
+  } catch (_) {
+    // منع تجمد الحلقة بالكامل عند أي خطأ عابر
+  }
   funAnimId = requestAnimationFrame(funLoop);
 }
 function funCoordX(e) { const canvas = document.getElementById("fun-game-canvas"); if (!canvas) return 170; const rect = canvas.getBoundingClientRect(); return ((e.clientX - rect.left) / Math.max(1, rect.width)) * 340; }
@@ -2440,92 +2447,206 @@ function initUpgradeSuite() {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", openGate); else openGate();
 })();
 
-/* ===== Co-op + Saga (محدث مع مزامنة allies وحفظ تحكم الضيف وتنظيف الغرف) ===== */
+/* ===== Co-op + Saga (آمن ضد توقف الدخول والمزامنة) ===== */
 (() => {
   const COL = "game_signals", MAX_GUESTS = 3, ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
-  let role = null, peers = [], unsub = null, hostLink = null, snap = null, myX = 170, lastSend = 0, pending = 0, activeSignalIds = [];
+  let role = null, peers = [], unsub = null, hostLink = null, snap = null, myX = 170, lastSend = 0, pending = 0, activeSignalIds = [], joinTimer = null;
   const MAX_STAGE = 1000, SAGA_KEY = "rsc_saga_v1";
   const reached = () => Math.min(MAX_STAGE, Number(storageGet(localStorage, SAGA_KEY, "1")) || 1);
   const say = (msg) => { const el = document.getElementById("coop-info"); if (el) el.textContent = msg; };
+  const safeParse = (raw) => { try { return JSON.parse(raw); } catch (_) { return null; } };
+
   function fillSelect() {
     const sel = document.querySelector("#saga select"); if (!sel) return;
     const points = [1]; for (let n = 10; n <= reached(); n += 10) points.push(n);
     sel.innerHTML = points.reverse().map((n) => `<option value="${n}">ابدأ من المرحلة ${n}</option>`).join("");
   }
+
   function leave(msg = "") {
+    if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
     unsub?.(); unsub = null;
-    peers.forEach((p) => { try { p.pc.close(); } catch (_) {} }); peers = [];
-    if (hostLink?.pc) { try { hostLink.pc.close(); } catch (_) {} } hostLink = null;
-    if (activeSignalIds.length && window.db && window.deleteDoc && window.doc) {
-      activeSignalIds.forEach((id) => { try { window.deleteDoc(window.doc(window.db, COL, id)).catch(() => {}); } catch (_) {} });
-      activeSignalIds = [];
+    peers.forEach((p) => { try { p.ch?.close(); } catch (_) {} try { p.pc?.close(); } catch (_) {} }); peers = [];
+    if (hostLink) {
+      try { hostLink.ch?.close(); } catch (_) {}
+      try { hostLink.pc?.close(); } catch (_) {}
+      hostLink = null;
     }
-    role = null; snap = null;
+    if (activeSignalIds.length && window.db && window.deleteDoc && window.doc) {
+      const ids = activeSignalIds.splice(0);
+      ids.forEach((id) => { try { window.deleteDoc(window.doc(window.db, COL, id)).catch(() => {}); } catch (_) {} });
+    }
+    role = null; snap = null; myX = funState?.x || 170;
     if (funState) funState.allies = [];
     say(msg);
   }
-  async function host() {
-    leave(); role = "host"; await withTimeout(RSC_DB.ensureAuth());
-    const code = String(1000 + Math.floor(Math.random() * 9000)), seen = new Set(), since = Date.now();
-    unsub = window.onSnapshot(window.query(window.collection(window.db, COL), window.where("room", "==", code), window.limit(20)), (qs) => {
-      qs.docs.forEach(async (d) => {
-        const x = d.data(); if (!x || seen.has(d.id) || x.answer || !x.offer || x.at < since - 600000 || peers.length >= MAX_GUESTS) return;
-        seen.add(d.id); activeSignalIds.push(d.id);
-        const pc = new RTCPeerConnection(ICE), p = { pc, id: peers.length, x: 170, cd: 0, down: 0, ch: null }; peers.push(p);
-        pc.ondatachannel = ({ channel }) => {
-          p.ch = channel;
-          channel.onopen = () => { say(`غرفة ${code} | اللاعبين: ${peers.length + 1}`); startFun(); };
-          channel.onmessage = (e) => { const v = Number(JSON.parse(e.data).x); if (Number.isFinite(v)) p.x = Math.max(20, Math.min(320, v)); };
-          channel.onclose = () => { p.down = 1; };
-        };
-        await pc.setRemoteDescription(JSON.parse(x.offer)); await pc.setLocalDescription(await pc.createAnswer());
-        await window.updateDoc(window.doc(window.db, COL, d.id), { answer: JSON.stringify(pc.localDescription), answeredAt: Date.now() });
-      });
+
+  function waitIceComplete(pc, timeoutMs = 1500) {
+    if (!pc || pc.iceGatheringState === "complete") return Promise.resolve();
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => { if (done) return; done = true; clearTimeout(timer); pc.removeEventListener("icegatheringstatechange", onState); resolve(); };
+      const onState = () => { if (pc.iceGatheringState === "complete") finish(); };
+      const timer = setTimeout(finish, timeoutMs);
+      pc.addEventListener("icegatheringstatechange", onState);
     });
+  }
+
+  async function host() {
+    leave(); role = "host";
+    await withTimeout(RSC_DB.ensureAuth());
+    const code = String(1000 + Math.floor(Math.random() * 9000)), seen = new Set(), since = Date.now();
+    unsub = window.onSnapshot(
+      window.query(window.collection(window.db, COL), window.where("room", "==", code), window.limit(20)),
+      (qs) => {
+        if (role !== "host") return;
+        qs.docs.forEach(async (d) => {
+          const x = d.data();
+          if (!x || seen.has(d.id) || x.answer || !x.offer || (x.at && x.at < since - 600000) || peers.length >= MAX_GUESTS) return;
+          seen.add(d.id); activeSignalIds.push(d.id);
+          const offerObj = safeParse(x.offer);
+          if (!offerObj) return;
+          const pc = new RTCPeerConnection(ICE);
+          const p = { pc, id: peers.length, x: 170, cd: 0, down: 0, ch: null };
+          peers.push(p);
+          pc.onconnectionstatechange = () => {
+            if (pc.connectionState === "failed" || pc.connectionState === "closed" || pc.connectionState === "disconnected") p.down = 1;
+          };
+          pc.ondatachannel = ({ channel }) => {
+            p.ch = channel;
+            channel.onopen = () => {
+              p.down = 0;
+              say(`غرفة ${code} | اللاعبين: ${peers.filter((peer) => !peer.down).length + 1}`);
+              try { channel.send(JSON.stringify({ id: p.id })); } catch (_) {}
+            };
+            channel.onmessage = (e) => {
+              const msg = safeParse(e.data);
+              const v = Number(msg?.x);
+              if (Number.isFinite(v)) p.x = Math.max(20, Math.min(320, v));
+            };
+            channel.onclose = () => { p.down = 1; };
+            channel.onerror = () => { p.down = 1; };
+          };
+          try {
+            await pc.setRemoteDescription(offerObj);
+            await pc.setLocalDescription(await pc.createAnswer());
+            await waitIceComplete(pc, 1200);
+            if (role !== "host") return;
+            await window.updateDoc(window.doc(window.db, COL, d.id), { answer: JSON.stringify(pc.localDescription), answeredAt: Date.now() });
+          } catch (_) {
+            p.down = 1;
+          }
+        });
+      },
+      () => {}
+    );
     say(`رقم الغرفة: ${code}`);
   }
+
   async function join(code) {
     if (!/^\d{4}$/.test(code)) return say("اكتب رقم الغرفة (٤ أرقام)");
-    leave(); role = "guest"; await withTimeout(RSC_DB.ensureAuth());
-    const pc = new RTCPeerConnection(ICE), ch = pc.createDataChannel("game"); hostLink = { pc, ch };
-    ch.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id !== undefined) return say("متصل ✅"); snap = m; };
+    leave("جاري الاتصال بالغرفة...");
+    role = "guest";
+    if (!funState || funState.over) startFun();
+    await withTimeout(RSC_DB.ensureAuth());
+    if (role !== "guest") return;
+
+    const pc = new RTCPeerConnection(ICE);
+    const ch = pc.createDataChannel("game", { ordered: false, maxRetransmits: 1 });
+    hostLink = { pc, ch };
+
+    ch.onmessage = (e) => {
+      const m = safeParse(e.data);
+      if (!m || typeof m !== "object") return;
+      if (m.id !== undefined) { say("متصل ✅"); return; }
+      snap = m;
+    };
     ch.onopen = () => say("متصل ✅");
-    await pc.setLocalDescription(await pc.createOffer());
-    const ref = await window.addDoc(window.collection(window.db, COL), { room: code, offer: JSON.stringify(pc.localDescription), at: Date.now() });
-    activeSignalIds.push(ref.id);
-    unsub = window.onSnapshot(window.doc(window.db, COL, ref.id), (d) => { const ans = d.data()?.answer; if (ans && !pc.remoteDescription) pc.setRemoteDescription(JSON.parse(ans)).catch(() => {}); });
-    startFun();
+    ch.onclose = () => { if (role === "guest") say("انقطع الاتصال بالمضيف — يمكنك اللعب محلياً"); };
+    ch.onerror = () => { if (role === "guest") say("تعذر إرسال البيانات للغرفة"); };
+    pc.onconnectionstatechange = () => {
+      if (role === "guest" && (pc.connectionState === "failed" || pc.connectionState === "closed")) {
+        say("تعذر إكمال الربط المباشر");
+      }
+    };
+
+    try {
+      await pc.setLocalDescription(await pc.createOffer());
+      await waitIceComplete(pc, 1500);
+      if (role !== "guest") return;
+      const ref = await window.addDoc(window.collection(window.db, COL), {
+        room: code,
+        offer: JSON.stringify(pc.localDescription),
+        at: Date.now()
+      });
+      activeSignalIds.push(ref.id);
+      unsub = window.onSnapshot(
+        window.doc(window.db, COL, ref.id),
+        async (d) => {
+          if (role !== "guest") return;
+          const ansRaw = d.data()?.answer;
+          if (!ansRaw || pc.remoteDescription || pc.signalingState === "closed") return;
+          const ansObj = safeParse(ansRaw);
+          if (!ansObj) return;
+          try { await pc.setRemoteDescription(ansObj); } catch (_) {}
+        },
+        () => {}
+      );
+      joinTimer = setTimeout(() => {
+        if (role === "guest" && hostLink?.ch?.readyState !== "open") {
+          say("لم يرد المضيف بعد — تأكد من رقم الغرفة");
+        }
+      }, 12000);
+    } catch (_) {
+      leave("تعذر إنشاء طلب الدخول");
+    }
   }
+
   const baseStart = startFun, baseStep = stepFun, baseCloseCoop = closeFunLounge;
   window.startFun = () => { baseStart(); if (pending > 1 && funState) { funState.wave = pending - 1; funState.weapon = 2; } pending = 0; fillSelect(); };
   window.closeFunLounge = () => { leave(); baseCloseCoop(); };
+
   window.stepFun = (dt) => {
     const s = funState; if (!s) return baseStep(dt);
     if (role === "guest") {
-      myX += (s.tx - myX) * Math.min(1, 18 * dt);
-      if (performance.now() - lastSend > 50 && hostLink?.ch?.readyState === "open") {
+      baseStep(dt);
+      myX = Number.isFinite(s.tx) ? s.tx : myX;
+      if (performance.now() - lastSend > 55 && hostLink?.ch?.readyState === "open") {
         lastSend = performance.now();
-        hostLink.ch.send(JSON.stringify({ x: Math.round(myX) }));
+        try { hostLink.ch.send(JSON.stringify({ x: Math.round(myX) })); } catch (_) {}
       }
-      if (snap) {
-        const localTx = s.tx;
-        Object.assign(s, snap);
+      if (snap && typeof snap === "object") {
+        const localX = s.x, localTx = s.tx;
+        const keys = ["time","wave","level","lives","score","over","weapon","shield","rapid","inv","combo","banner","enemies","bullets","eb","drops","floaters","allies"];
+        for (const k of keys) {
+          if (snap[k] !== undefined) s[k] = snap[k];
+        }
+        if (Number.isFinite(snap.x)) s.x += (snap.x - s.x) * Math.min(1, 14 * dt);
+        else s.x = localX;
         s.tx = localTx;
+        if (s.over && !funOpen) s.over = false;
         updateFunHud();
       }
       return;
     }
+
     baseStep(dt);
     if (role === "host" && peers.length) {
+      const activePeers = peers.filter((p) => !p.down && p.pc?.connectionState !== "closed");
       s.allies = peers.map((p, idx) => ({ id: idx, x: p.x, down: p.down || 0 }));
-      if (performance.now() - lastSend > 66) {
+      if (activePeers.length && performance.now() - lastSend > 66) {
         lastSend = performance.now();
         const keys = ["x","time","wave","level","lives","score","over","weapon","shield","rapid","inv","combo","banner","enemies","bullets","eb","drops","floaters","allies"];
         const state = Object.fromEntries(keys.map((k) => [k, s[k]]));
-        peers.forEach((p) => { if (p.ch?.readyState === "open") p.ch.send(JSON.stringify(state)); });
+        const payload = JSON.stringify(state);
+        activePeers.forEach((p) => {
+          if (p.ch?.readyState === "open") {
+            try { p.ch.send(payload); } catch (_) { p.down = 1; }
+          }
+        });
       }
     }
   };
+
   window.mountFunExtras = () => {
     const area = document.getElementById("fun-play-area"); if (!area) return;
     if (!document.getElementById("coop-bar")) {
@@ -2668,63 +2789,73 @@ function initUpgradeSuite() {
     put(ICE, s.x, 328 + Math.random() * 4, 18, 36 + Math.random() * 10);
     for (const p of s.particles) { c.globalAlpha = Math.max(0, p.life / 0.55); put(GOLD, p.x, p.y, p.r * 4); }
     booms = booms.filter((b) => (b.t += dt) < 0.45);
-    for (const b of booms) { const k = b.t / 0.45; c.globalAlpha = 1 - k; put(FIRE, b.x, b.y, b.size * (0.4 + k)); put(GOLD, b.x, b.y, b.size * (0.6 - k * 0.4)); c.strokeStyle = "#fde68a"; c.lineWidth = 3 * (1 - k); c.beginPath(); c.arc(b.x, b.y, b.size * k * 0.7, 0, TAU); c.stroke(); }
-    bits = bits.filter((p) => (p.t -= dt) > 0);
-    for (const [i, p] of bits.entries()) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt; c.globalAlpha = Math.min(1, p.t * 2); put(p.img, p.x, p.y, 16); const a = p.t * 12 + i, r = 5 * Math.abs(Math.cos(a)) + 1; poly(c, [p.x - r, p.y, p.x, p.y - 4, p.x + r, p.y], "#fed7aa"); poly(c, [p.x - r, p.y, p.x, p.y + 4, p.x + r, p.y], "#c2410c"); }
-    c.globalAlpha = 1;
-    if (s.flash > 0 && s.flashColor === "#bae6fd") { c.strokeStyle = "#e0f2fe"; c.lineWidth = 2.5; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(s.x, 290); for (let i = 1; i <= 7; i++) c.lineTo(s.x + (20 + k * 60 - s.x) * i / 7 + (Math.random() - 0.5) * 30, 290 - i * 40); c.stroke(); } }
-    c.globalCompositeOperation = "source-over";
-    for (const d of s.drops) { put(d.type === "rapid" ? GOLD : d.type === "shield" ? ICE : PINK, d.x, d.y, 42); c.font = "18px sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText(d.type === "rapid" ? "⚡" : d.type === "shield" ? "🛡" : d.type === "bomb" ? "💥" : "❄️", d.x, d.y + 6); }
-    for (const a of s.allies || []) { c.globalAlpha = a.down ? 0.3 : 1; put([PINK, GOLD, ICE][a.id] || ICE, a.x, 320, 46); put(SHIP, a.x, 320, 34, 37); }
-    c.globalAlpha = s.inv > 0 && Math.floor(t * 16) % 2 ? 0.4 : 1; tilt += (Math.max(-1, Math.min(1, (s.x - px) / 5)) - tilt) * 0.2; px = s.x;
-    c.save(); c.translate(s.x, 306); c.rotate(tilt * 0.25); c.scale(1.12 * (1 - Math.abs(tilt) * 0.3), 1.12); c.drawImage(SHIP, -24, -26, 48, 52); c.restore(); c.globalAlpha = 1;
-    if (s.shield > 0) { c.strokeStyle = "#7dd3fc"; c.lineWidth = 3; c.beginPath(); c.arc(s.x, 306, 29 + Math.sin(t * 8) * 2, 0, TAU); c.stroke(); }
-    c.textAlign = "center"; c.font = "900 16px Cairo, sans-serif";
-    for (const f of s.floaters) { c.globalAlpha = Math.min(1, f.life); c.fillStyle = f.color; c.fillText(f.text, f.x, f.y); }
-    c.globalAlpha = 1;
-    if (s.banner) { c.font = "900 30px Cairo, sans-serif"; c.lineWidth = 5; c.strokeStyle = "#020617"; c.strokeText(s.banner.text, 170, 175); c.fillStyle = s.banner.color; c.fillText(s.banner.text, 170, 175); }
-    if (s.combo >= 4) { c.font = "900 18px Cairo, sans-serif"; c.fillStyle = "#fde047"; c.fillText(`🔥 x${Math.min(4, 1 + Math.floor(s.combo / 4))}`, 170, 348); }
-    if (s.flash > 0) { c.globalAlpha = s.flash * 0.45; c.fillStyle = s.flashColor; c.fillRect(0, 0, 340, 360); }
+    for (const b of booms) { const k = b.t / 0.45; c.globalAlpha = 1 - k; put(FIRE, b.x, b.y, b.size * (0.4 + k)); put(GOLD, b.x, b.y, b.size * (0.2 + k * 0.7)); }
+    bits = bits.filter((p) => (p.t -= dt) > 0 && (p.x += p.vx * dt, p.y += p.vy * dt, p.vy += 260 * dt, true));
+    for (const p of bits) { c.globalAlpha = p.t / 0.6; put(p.img, p.x, p.y, 26); }
+    c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+    for (const d of s.drops) {
+      c.save(); c.translate(d.x, d.y); c.rotate(Math.sin(t * 5 + d.y) * 0.25);
+      c.fillStyle = d.type === "shield" ? "#1d4ed8" : d.type === "rapid" ? "#eab308" : d.type === "bomb" ? "#06b6d4" : "#0ea5e9";
+      c.fillRect(-10, -14, 20, 28); c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(-10, -14, 20, 28);
+      c.font = "14px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(d.type === "shield" ? "🛡" : d.type === "rapid" ? "⚡" : d.type === "bomb" ? "❄" : "❄", 0, 1); c.restore();
+    }
+    for (const a of s.allies || []) {
+      if (a.down) continue;
+      c.save(); c.translate(a.x, 306); c.globalAlpha = 0.68; c.drawImage(SHIP, -19, -20, 38, 41);
+      c.fillStyle = "#fde047"; c.font = "900 10px Cairo, sans-serif"; c.textAlign = "center"; c.fillText("P" + (a.id + 2), 0, -24); c.restore();
+    }
+    if (s.inv <= 0 || Math.floor(t * 14) % 2) {
+      tilt += ((s.x - px) * 0.035 - tilt) * 0.25; px = s.x;
+      c.save(); c.translate(s.x, 306); c.rotate(tilt); c.drawImage(SHIP, -24, -26, 48, 52);
+      if (s.shield > 0) { c.strokeStyle = "#67e8f9"; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 28, 0, TAU); c.stroke(); }
+      c.restore();
+    }
+    if (s.flash > 0) { c.globalAlpha = s.flash * 0.35; c.fillStyle = s.flashColor || "#ef4444"; c.fillRect(0, 0, 340, 360); c.globalAlpha = 1; }
+    c.textAlign = "center";
+    if (s.combo > 1) { c.fillStyle = "#fde047"; c.font = "900 13px Cairo, sans-serif"; c.fillText("×" + s.combo, 308, 36); }
+    if (s.banner) { c.globalAlpha = Math.min(1, s.banner.life); c.fillStyle = s.banner.color; c.font = "900 22px Cairo, sans-serif"; c.fillText(s.banner.text, 170, 175); c.globalAlpha = 1; }
+    for (const f of s.floaters) { c.globalAlpha = Math.min(1, f.life); c.fillStyle = f.color; c.font = "900 14px Cairo, sans-serif"; c.fillText(f.text, f.x, f.y); }
     c.restore();
   };
 })();
 
 window.ClientAppInit = {
-  dbReady() { window.__dbConnected = true; setDbStatusPill(true); initClientApp(); },
-  dbError() { window.__dbConnected = false; setDbStatusPill(false); initClientApp(); }
+  dbReady: () => { window.__dbConnected = true; initClientApp(); },
+  dbError: () => { window.__dbConnected = false; setDbStatusPill(false); updateOnlineBanner(); }
 };
-
-document.addEventListener("pointermove", (e) => {
-  const card = e.target?.closest?.(".card-surface"); if (!card) return;
-  const r = card.getBoundingClientRect();
-  card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  card.style.setProperty("--my", `${e.clientY - r.top}px`);
-}, { passive: true });
 
 document.addEventListener("DOMContentLoaded", () => {
   const savedTheme = storageGet(localStorage, "rsc_theme");
   if (savedTheme === "light") { document.getElementById("html-root").classList.remove("dark"); document.getElementById("theme-icon").className = "fa-solid fa-moon"; }
-  setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
-  loadSavedProfile(); renderMyRecentTickets(); refreshFunBests(); syncMuteIcon(); syncFunDiffButtons(); updatePendingBadge(); updateOnlineBanner();
+  else { document.getElementById("html-root").classList.add("dark"); document.getElementById("theme-icon").className = "fa-solid fa-sun"; }
 
-  const funCanvas = document.getElementById("fun-game-canvas");
-  if (funCanvas) {
-    funCanvas.addEventListener("pointerdown", onFunPointerDown, { passive: false });
-    funCanvas.addEventListener("pointermove", onFunPointerMove, { passive: false });
-    funCanvas.addEventListener("pointerup", onFunPointerUp);
-    funCanvas.addEventListener("pointercancel", onFunPointerUp);
-    funCanvas.addEventListener("pointerleave", onFunPointerUp);
+  const savedLang = storageGet(localStorage, "rsc_lang");
+  setLanguage(savedLang && I18N[savedLang] ? savedLang : "ar");
+
+  loadSavedProfile(); updatePendingBadge(); updateOnlineBanner(); syncMuteIcon(); refreshFunBests(); syncFunDiffButtons();
+  initEnhancements(); initUpgradeSuite();
+
+  const canvas = document.getElementById("fun-game-canvas");
+  if (canvas) {
+    canvas.addEventListener("pointerdown", onFunPointerDown, { passive: false });
+    canvas.addEventListener("pointermove", onFunPointerMove, { passive: false });
+    canvas.addEventListener("pointerup", onFunPointerUp);
+    canvas.addEventListener("pointercancel", onFunPointerUp);
   }
 
-  initEnhancements();
-  initUpgradeSuite();
-  autoDetectTempAndCooling();
+  document.querySelectorAll(".card-surface").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
 
-  const params = new URLSearchParams(window.location.search);
-  const codeParam = params.get("code"), phoneParam = params.get("phone");
-  if (codeParam) { switchTab("track"); document.getElementById("track-code-input").value = codeParam; if (phoneParam) document.getElementById("track-phone-input").value = phoneParam; }
-  if (window.auth?.currentUser || window.__dbConnected || window.__firebaseAuthError) initClientApp();
-  else setTimeout(initClientApp, 3000);
+  if (window.auth && window.db) initClientApp();
+  else setTimeout(() => { if (!dbInitHandled) initClientApp(); }, 1800);
+
+  autoDetectTempAndCooling();
 });
 </script>
 </body>

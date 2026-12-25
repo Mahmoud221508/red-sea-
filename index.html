@@ -527,6 +527,7 @@ html:not(.dark) #dx button[aria-pressed=true], html:not(.dark) #dx .go { backgro
         <p class="text-xs text-slate-400 mt-0.5" data-i18n="bookSub">الغردقة والبحر الأحمر — تكييف مركزي، غرف تبريد، هود مطابخ، صانعات ثلج</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <span id="draft-saved-pill" class="hidden text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">مسودة محفوظة</span>
         <button id="clear-profile-btn" type="button" onclick="clearSavedProfile()" class="ui-ctrl hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 hover:bg-rose-600/30 text-slate-300 border border-slate-700 transition" data-i18n="clearSaved">مسح البيانات المحفوظة</button>
         <span class="ui-badge-cyan text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30"><i class="fa-solid fa-bolt ml-1"></i> <span data-i18n="fastResponse">استجابة سريعة</span></span>
       </div>
@@ -728,6 +729,7 @@ const FUN_MUTE_KEY = "rsc_fun_muted_v1";
 const FUN_BEST_KEY = "rsc_fun_best_heatwar_v1";
 const WEATHER_CACHE_KEY = "rsc_weather_cache_v1";
 const DRAFT_ISSUE_KEY = "rsc_draft";
+const DRAFT_FORM_KEY = "rsc_draft_form_v1";
 const MAX_PARTICLES = 160;
 const HURGHADA_TEMP_C = 16;
 
@@ -1315,9 +1317,10 @@ function saveProfile(name, phone, location) {
   document.getElementById("clear-profile-btn")?.classList.remove("hidden");
 }
 function clearSavedProfile() {
-  storageRemove(localStorage, PROFILE_KEY); storageRemove(localStorage, MY_TICKETS_KEY);
+  storageRemove(localStorage, PROFILE_KEY); storageRemove(localStorage, MY_TICKETS_KEY); storageRemove(sessionStorage, DRAFT_FORM_KEY);
   document.getElementById("book-name").value = ""; document.getElementById("book-phone").value = ""; document.getElementById("book-location").value = "";
   document.getElementById("clear-profile-btn")?.classList.add("hidden");
+  document.getElementById("draft-saved-pill")?.classList.add("hidden");
   renderMyRecentTickets(); toast("تم مسح البيانات المحفوظة", "info");
 }
 function saveMyTicket(code, phone, device, status = "new") {
@@ -1421,6 +1424,8 @@ async function handleBookingSubmit(e) {
   document.getElementById("whatsapp-order-btn").href = buildWhatsappOrderUrl(payload);
   okBox.classList.remove("hidden");
   storageRemove(sessionStorage, DRAFT_ISSUE_KEY);
+  storageRemove(sessionStorage, DRAFT_FORM_KEY);
+  document.getElementById("draft-saved-pill")?.classList.add("hidden");
   document.getElementById("booking-form").reset();
   toggleNoEquipCode(false);
   loadSavedProfile();
@@ -2033,7 +2038,7 @@ function initEnhancements() {
   });
 
   if (!document.getElementById("geo-me")) {
-    locInput.parentElement.insertAdjacentHTML("beforeend", `<div class="flex flex-wrap gap-2 mt-2"><button type="button" id="geo-me" class="px-3 py-2 rounded-xl bg-cyan-600 text-white text-xs font-black">📍 موقعي الحالي</button><button type="button" id="geo-map" class="ui-ctrl px-3 py-2 rounded-xl border border-slate-700 text-xs font-bold">🗺️ الخريطة</button></div><div id="map-box" class="hidden rounded-2xl mt-2" style="height:240px"></div><p id="geo-status" class="text-xs text-slate-400 mt-1" aria-live="polite"></p>`);
+    locInput.parentElement.insertAdjacentHTML("beforeend", `<div class="flex flex-wrap gap-2 mt-2"><button type="button" id="geo-me" class="px-3 py-2 rounded-xl bg-cyan-600 text-white text-xs font-black">📍 موقعي الحالي</button><button type="button" id="geo-map" class="ui-ctrl px-3 py-2 rounded-xl border border-slate-700 text-xs font-bold">🗺️ الخريطة</button></div><div id="map-box" class="hidden rounded-2xl overflow-hidden mt-2 relative z-10" style="height:240px"></div><p id="geo-status" class="text-xs text-slate-400 mt-1" aria-live="polite"></p>`);
   }
 
   let geo = null, map = null, pin = null;
@@ -2111,6 +2116,37 @@ function initEnhancements() {
   renderWelcomeCard();
 }
 
+/* ===== ضغط الصور التلقائي على Canvas ===== */
+async function compressImageFile(file, maxDim = 1024, quality = 0.72) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const tmpUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+          else { width = Math.round((width * maxDim) / height); height = maxDim; }
+        }
+        const c = document.createElement("canvas");
+        c.width = width; c.height = height;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        c.toBlob((blob) => {
+          URL.revokeObjectURL(tmpUrl);
+          if (!blob) return resolve({ name: file.name, url: URL.createObjectURL(file), kb: Math.round(file.size / 1024) });
+          resolve({ name: file.name, url: URL.createObjectURL(blob), kb: Math.max(1, Math.round(blob.size / 1024)) });
+        }, "image/jpeg", quality);
+      } catch (_) {
+        URL.revokeObjectURL(tmpUrl);
+        resolve({ name: file.name, url: URL.createObjectURL(file), kb: Math.round(file.size / 1024) });
+      }
+    };
+    img.onerror = () => { URL.revokeObjectURL(tmpUrl); resolve(null); };
+    img.src = tmpUrl;
+  });
+}
+
 /* ===== التشخيص + الصوت + الصور ===== */
 function initUpgradeSuite() {
   const $ = (id) => document.getElementById(id);
@@ -2150,14 +2186,30 @@ function initUpgradeSuite() {
 
   const req = ["book-name", "book-phone", "book-location", "book-issue"];
   if (!$("meter")) form.insertAdjacentHTML("afterbegin", '<div><div id="meter"><i></i></div><p id="meter-t" class="text-xs mt-1 text-slate-400"></p></div>');
+  function saveFormDraft() {
+    try {
+      const draft = {
+        device: $("book-device")?.value || "",
+        urgency: $("book-urgency")?.value || "عادي",
+        equipCode: $("book-equip-code")?.value || "",
+        noEquip: Boolean($("book-no-equip-code")?.checked),
+        issue: issue.value || ""
+      };
+      sessionStorage.setItem(DRAFT_FORM_KEY, JSON.stringify(draft));
+      sessionStorage.setItem(DRAFT_ISSUE_KEY, issue.value);
+      const pill = $("draft-saved-pill");
+      if (pill) pill.classList.toggle("hidden", !draft.issue.trim() && !draft.equipCode.trim());
+    } catch (_) {}
+  }
   function progress() {
     const meter = $("meter"), meterT = $("meter-t"); if (!meter || !meterT) return;
     const n = req.filter((id) => $(id)?.value?.trim()).length;
     meter.firstChild.style.width = n * 25 + "%";
     meterT.textContent = n === 4 ? "جاهز للإرسال ✓" : `فاضل ${4 - n} من 4 خانات مطلوبة`;
-    try { sessionStorage.setItem(DRAFT_ISSUE_KEY, issue.value); } catch (_) {}
+    saveFormDraft();
   }
   form.addEventListener("input", progress);
+  form.addEventListener("change", progress);
   form.addEventListener("click", () => setTimeout(progress));
 
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2190,12 +2242,15 @@ function initUpgradeSuite() {
   };
   const renderPhotos = () => {
     if (!photosPreview) return;
-    photosPreview.innerHTML = attachedPhotos.map((p, idx) => `<div class="relative w-16 h-16 rounded-xl overflow-hidden border border-cyan-500/40"><img src="${escapeHtml(p.url)}" alt="" class="w-full h-full object-cover"><button type="button" data-idx="${idx}" class="rm-photo absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black">×</button></div>`).join("");
+    photosPreview.innerHTML = attachedPhotos.map((p, idx) => `<div class="relative w-16 h-16 rounded-xl overflow-hidden border border-cyan-500/40"><img src="${escapeHtml(p.url)}" alt="" class="w-full h-full object-cover"><span class="absolute bottom-0 inset-x-0 bg-black/65 text-[9px] text-cyan-200 text-center font-bold">${escapeHtml(String(p.kb || ""))}KB</span><button type="button" data-idx="${idx}" class="rm-photo absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black">×</button></div>`).join("");
   };
-  photosInput?.addEventListener("change", () => {
+  photosInput?.addEventListener("change", async () => {
     const files = [...(photosInput.files || [])].slice(0, 3);
     clearPhotos();
-    attachedPhotos = files.map((f) => ({ name: f.name, url: URL.createObjectURL(f) }));
+    if (!files.length) return;
+    toast("جاري ضغط الصور لتسريع الإرسال...", "info");
+    const compressed = await Promise.all(files.map((f) => compressImageFile(f)));
+    attachedPhotos = compressed.filter(Boolean);
     renderPhotos();
   });
   photosPreview?.addEventListener("click", (e) => {
@@ -2224,7 +2279,7 @@ function initUpgradeSuite() {
   };
   syncMicButtonLabel();
 
-  form.addEventListener("reset", () => { clearAudioMemo(); clearPhotos(); try { sessionStorage.removeItem(DRAFT_ISSUE_KEY); } catch (_) {} setTimeout(progress); });
+  form.addEventListener("reset", () => { clearAudioMemo(); clearPhotos(); try { sessionStorage.removeItem(DRAFT_ISSUE_KEY); sessionStorage.removeItem(DRAFT_FORM_KEY); } catch (_) {} setTimeout(progress); });
 
   micBtn?.addEventListener("click", () => {
     const dict = I18N[currentLang] || I18N.ar;
@@ -2284,7 +2339,20 @@ function initUpgradeSuite() {
     progress();
   });
 
-  try { const draft = sessionStorage.getItem(DRAFT_ISSUE_KEY); if (draft && !issue.value) issue.value = draft; } catch (_) {}
+  try {
+    const rawDraft = sessionStorage.getItem(DRAFT_FORM_KEY);
+    if (rawDraft) {
+      const d = JSON.parse(rawDraft);
+      if (d?.device && $("book-device")) $("book-device").value = d.device;
+      if (d?.urgency && $("book-urgency")) $("book-urgency").value = d.urgency;
+      if (d?.equipCode && $("book-equip-code")) $("book-equip-code").value = d.equipCode;
+      if (d?.noEquip && $("book-no-equip-code")) { $("book-no-equip-code").checked = true; toggleNoEquipCode(true); }
+      if (d?.issue && !issue.value) issue.value = d.issue;
+    } else {
+      const draftIssue = sessionStorage.getItem(DRAFT_ISSUE_KEY);
+      if (draftIssue && !issue.value) issue.value = draftIssue;
+    }
+  } catch (_) {}
   setTimeout(progress);
 }
 
@@ -2577,52 +2645,40 @@ function initUpgradeSuite() {
     for (const f of s.floaters) { c.globalAlpha = Math.min(1, f.life); c.fillStyle = f.color; c.fillText(f.text, f.x, f.y); }
     c.globalAlpha = 1;
     if (s.banner) { c.font = "900 30px Cairo, sans-serif"; c.lineWidth = 5; c.strokeStyle = "#020617"; c.strokeText(s.banner.text, 170, 175); c.fillStyle = s.banner.color; c.fillText(s.banner.text, 170, 175); }
-    c.font = "900 12px Cairo, sans-serif"; c.fillStyle = "#67e8f9"; c.textAlign = "left"; c.fillText("❄ x" + s.weapon + (s.combo > 1 ? "  🔥x" + s.combo : ""), 8, 350);
-    c.textAlign = "right"; c.fillText("مرحلة " + Math.max(1, s.wave), 332, 350);
-    if (s.flash > 0) { c.globalAlpha = Math.min(0.3, s.flash); c.fillStyle = s.flashColor; c.fillRect(-10, -10, 360, 380); c.globalAlpha = 1; }
+    c.font = "900 12px Cairo, sans-serif"; c.fillStyle = "#67e8f9"; c.textAlign = "right";
+    c.fillText(st.n + (s.combo > 1 ? " • x" + s.combo : ""), 330, 348);
+    if (s.flash > 0) { c.fillStyle = s.flashColor; c.globalAlpha = s.flash * 0.45; c.fillRect(0, 0, 340, 360); }
     c.restore();
   };
 })();
 
-/* ===== التهيئة ===== */
-document.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = storageGet(localStorage, "rsc_theme");
-  const isDark = savedTheme ? savedTheme === "dark" : true;
-  document.getElementById("html-root").classList.toggle("dark", isDark);
-  const tIcon = document.getElementById("theme-icon");
-  if (tIcon) tIcon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+window.ClientAppInit = {
+  dbReady() { initClientApp(); },
+  dbError() { setDbStatusPill(false); updateOnlineBanner(); }
+};
 
-  syncMuteIcon(); initEnhancements(); initUpgradeSuite(); window.mountFunExtras?.();
+(function bootstrap() {
+  const savedTheme = storageGet(localStorage, "rsc_theme", "dark");
+  const html = document.getElementById("html-root");
+  if (savedTheme === "light") { html.classList.remove("dark"); document.getElementById("theme-icon").className = "fa-solid fa-moon"; }
+  else { html.classList.add("dark"); document.getElementById("theme-icon").className = "fa-solid fa-sun"; }
+
+  syncMuteIcon(); syncFunDiffButtons(); refreshFunBests();
+  loadSavedProfile(); updatePendingBadge(); updateOnlineBanner(); renderMyRecentTickets();
   setLanguage(storageGet(localStorage, "rsc_lang", "ar"));
-  applyWeatherVisuals({ temp: HURGHADA_TEMP_C, code: 1, place: "الغردقة", isAuto: false });
   window.refreshAutoWeather(false);
-  syncFunDiffButtons(); loadSavedProfile(); renderWelcomeCard(); renderMyRecentTickets(); refreshFunBests(); updatePendingBadge(); updateOnlineBanner();
+  initEnhancements(); initUpgradeSuite();
 
   const canvas = document.getElementById("fun-game-canvas");
   if (canvas) {
     canvas.addEventListener("pointerdown", onFunPointerDown, { passive: false });
     canvas.addEventListener("pointermove", onFunPointerMove, { passive: false });
-    canvas.addEventListener("pointerup", onFunPointerUp, { passive: false });
-    canvas.addEventListener("pointercancel", onFunPointerUp, { passive: false });
+    canvas.addEventListener("pointerup", onFunPointerUp);
+    canvas.addEventListener("pointercancel", onFunPointerUp);
   }
-  document.querySelectorAll(".card-surface").forEach((card) => {
-    card.addEventListener("pointermove", (e) => {
-      if (e.target?.closest?.("#map-box, .leaflet-container")) return;
-      const rect = card.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      card.style.setProperty("--mx", `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
-      card.style.setProperty("--my", `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
-    });
-  });
-
   if (window.__dbConnected) initClientApp();
-  else setTimeout(initClientApp, 4500);
-});
-
-window.ClientAppInit = {
-  dbReady: () => { setDbStatusPill(true); initClientApp(); refreshLastTicketStatus(); },
-  dbError: () => { setDbStatusPill(false); initClientApp(); }
-};
+  else setTimeout(() => { if (!dbInitHandled) initClientApp(); }, 1800);
+})();
 </script>
 </body>
 </html>
